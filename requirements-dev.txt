@@ -1,5 +1,5 @@
 -r requirements.txt
 pytest==9.2.0
 httpx==0.29.0
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
 execnet==2.1.2

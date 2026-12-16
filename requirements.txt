@@ -1,6 +1,6 @@
-fastapi==0.165.0
-uvicorn==0.54.0
-sqlalchemy==2.1.9
+fastapi==0.168.0
+uvicorn==0.56.0
+sqlalchemy==2.1.10
 psycopg2-binary==2.9.13
 pyjwt[crypto]==2.15.1
 httpx==0.29.0
