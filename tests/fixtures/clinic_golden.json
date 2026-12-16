@@ -1,0 +1,350 @@
+{
+ "accounts-create-by-advanced": {
+  "body": "{\"detail\": \"Needs Master. Your account is Advanced. Ask a Master user if you need it.\"}",
+  "headers": {},
+  "status": 403,
+  "url": "POST /users"
+ },
+ "accounts-create-duplicate": {
+  "body": "{\"detail\": \"A user with username 'valley_basic' already exists\"}",
+  "headers": {},
+  "status": 409,
+  "url": "POST /users"
+ },
+ "accounts-create-link": {
+  "body": "{\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": null, \"email_sent\": null, \"id\": \"<random>\", \"role\": \"owner\", \"setup_link\": \"(dev mode -- no real Supabase project) recovery link for valley_new_master@users.referralfinderx.internal\", \"temporary_password\": null, \"tutorial_dismissed_at\": null, \"username\": \"valley_new_master\"}",
+  "headers": {},
+  "status": 201,
+  "url": "POST /users"
+ },
+ "accounts-create-password": {
+  "body": "{\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"Valley New\", \"email\": null, \"email_sent\": null, \"id\": \"<random>\", \"role\": \"staff\", \"setup_link\": null, \"temporary_password\": \"<random>\", \"tutorial_dismissed_at\": null, \"username\": \"valley_new_basic\"}",
+  "headers": {},
+  "status": 201,
+  "url": "POST /users"
+ },
+ "accounts-list": {
+  "body": "[{\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": \"valley_advanced@example.org\", \"id\": \"<random>\", \"role\": \"steward\", \"tutorial_dismissed_at\": null, \"username\": \"valley_advanced\"}, {\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": \"valley_basic@example.org\", \"id\": \"<random>\", \"role\": \"staff\", \"tutorial_dismissed_at\": null, \"username\": \"valley_basic\"}, {\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": \"valley_master@example.org\", \"id\": \"<random>\", \"role\": \"owner\", \"tutorial_dismissed_at\": null, \"username\": \"valley_master\"}]",
+  "headers": {},
+  "status": 200,
+  "url": "GET /users"
+ },
+ "accounts-list-after": {
+  "body": "[{\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": \"valley_advanced@example.org\", \"id\": \"<random>\", \"role\": \"steward\", \"tutorial_dismissed_at\": null, \"username\": \"valley_advanced\"}, {\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": \"valley_basic@example.org\", \"id\": \"<random>\", \"role\": \"staff\", \"tutorial_dismissed_at\": null, \"username\": \"valley_basic\"}, {\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": \"valley_master@example.org\", \"id\": \"<random>\", \"role\": \"owner\", \"tutorial_dismissed_at\": null, \"username\": \"valley_master\"}, {\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"Valley New\", \"email\": null, \"id\": \"<random>\", \"role\": \"staff\", \"tutorial_dismissed_at\": null, \"username\": \"valley_new_basic\"}, {\"analytics_excluded\": false, \"created_at\": \"<random>\", \"disabled_at\": null, \"display_name\": \"\", \"email\": null, \"id\": \"<random>\", \"role\": \"owner\", \"tutorial_dismissed_at\": null, \"username\": \"valley_new_master\"}]",
+  "headers": {},
+  "status": 200,
+  "url": "GET /users"
+ },
+ "affected-cardiology": {
+  "body": "{\"count\":2,\"offices\":[{\"id\":9,\"provider_name\":\"Valley Heart Old Site\"},{\"id\":1,\"provider_name\":\"Valley Heart North\"}],\"same_named\":{\"tags\":[],\"subspecialty\":null,\"listed_names\":[],\"scoped\":[{\"id\":1,\"name\":\"Sleep Medicine\",\"parent\":null}]}}",
+  "headers": {},
+  "status": 200,
+  "url": "/specialties/Cardiology/affected"
+ },
+ "affected-family": {
+  "body": "{\"count\":0,\"offices\":[],\"same_named\":{\"tags\":[],\"subspecialty\":null,\"listed_names\":[],\"scoped\":[]}}",
+  "headers": {},
+  "status": 200,
+  "url": "/specialties/Family%20Medicine/affected"
+ },
+ "after-db-specialty-ids": {
+  "body": "{\"Valley Children's Clinic\": 4, \"Valley Counseling Center\": 1, \"Valley Family Practice\": 3, \"Valley Foot Care\": 6, \"Valley Heart North\": 2, \"Valley Heart Old Site\": 2, \"Valley Heart South\": null, \"Valley New Heart Site\": null, \"Valley Rehab\": null, \"Valley Sports Medicine\": null, \"Valley Walk-in Desk\": null}",
+  "headers": {},
+  "status": 200,
+  "url": "offices.specialty_id"
+ },
+ "after-offices-cardiology": {
+  "body": "[{\"age_match\": null, \"age_match_text\": null, \"age_ranges\": [], \"ages_confirmed_by\": null, \"ages_note\": null, \"ages_text\": \"Ages not recorded\", \"booking_delay\": \"\", \"clinician_age_ranges\": [], \"closing_on\": null, \"closure\": null, \"created_at\": \"<clock>\", \"custom\": {}, \"derived\": null, \"fax\": \"262-555-0199\", \"group_name\": null, \"id\": 1, \"insurance\": {\"Ashcombe Health\": \"accepted\"}, \"insurance_verified\": null, \"is_closed\": false, \"location\": \"Valleytown\", \"new_patients\": \"accepted\", \"notes\": \"\", \"pedi\": \"unknown\", \"phone\": \"262-555-0100\", \"place\": null, \"practice_name\": null, \"provider_name\": \"Valley Heart North\", \"region\": \"Valley County\", \"spanish\": \"unknown\", \"specialty\": \"Cardiology\", \"specialty_match\": {\"label\": \"Cardiology\", \"people\": [], \"people_count\": 0, \"reason\": \"main\", \"tier\": 0}, \"subspecialty\": \"Sleep Medicine\", \"town\": null, \"updated_at\": \"<clock>\", \"verified_at\": \"2026-09-15T09:30:00\", \"verified_by\": null, \"website\": \"\"}, {\"age_match\": null, \"age_match_text\": null, \"age_ranges\": [], \"ages_confirmed_by\": null, \"ages_note\": null, \"ages_text\": \"Ages not recorded\", \"booking_delay\": \"\", \"clinician_age_ranges\": [], \"closing_on\": null, \"closure\": null, \"created_at\": \"<clock>\", \"custom\": {}, \"derived\": null, \"fax\": \"\", \"group_name\": null, \"id\": 11, \"insurance\": {}, \"insurance_verified\": null, \"is_closed\": false, \"location\": \"Valleytown\", \"new_patients\": \"unknown\", \"notes\": \"\", \"pedi\": \"unknown\", \"phone\": \"\", \"place\": null, \"practice_name\": null, \"provider_name\": \"Valley New Heart Site\", \"region\": \"\", \"spanish\": \"unknown\", \"specialty\": \"Cardiology\", \"specialty_match\": {\"label\": \"Cardiology\", \"people\": [], \"people_count\": 0, \"reason\": \"main\", \"tier\": 0}, \"subspecialty\": \"\", \"town\": null, \"updated_at\": \"<clock>\", \"verified_at\": null, \"verified_by\": null, \"website\": \"\"}]",
+  "headers": {},
+  "status": 200,
+  "url": "GET /offices?specialty=Cardiology"
+ },
+ "after-search-behavioral": {
+  "body": "[{\"best_tier\": 0, \"group\": null, \"kind\": \"office\", \"office\": {\"address_line\": \"\", \"context\": false, \"fax\": \"262-555-0199\", \"id\": 5, \"is_closed\": false, \"location\": \"Valleytown\", \"match\": {\"label\": \"Behavioral Health\", \"people\": [], \"people_count\": 0, \"reason\": \"main\", \"tier\": 0}, \"name\": \"Valley Counseling Center\", \"new_patients\": \"accepted\", \"own_address\": false, \"people\": [], \"people_count\": 0, \"phone\": \"262-555-0100\", \"practice\": null, \"specialty\": \"Behavioral Health\", \"verified_at\": null, \"website\": \"\"}, \"office_matches\": 1, \"offices\": [], \"places\": [], \"practice_matches\": []}, {\"best_tier\": 0, \"group\": null, \"kind\": \"office\", \"office\": {\"address_line\": \"\", \"context\": false, \"fax\": \"262-555-0199\", \"id\": 7, \"is_closed\": false, \"location\": \"Valleytown\", \"match\": {\"label\": \"Behavioral Health\", \"people\": [], \"people_count\": 0, \"reason\": \"main\", \"tier\": 0}, \"name\": \"Valley Foot Care\", \"new_patients\": \"unknown\", \"own_address\": false, \"people\": [], \"people_count\": 0, \"phone\": \"262-555-0100\", \"practice\": null, \"specialty\": \"Behavioral Health\", \"verified_at\": null, \"website\": \"\"}, \"office_matches\": 1, \"offices\": [], \"places\": [], \"practice_matches\": []}]",
+  "headers": {},
+  "status": 200,
+  "url": "GET /directory/search?specialty=Behavioral%20Health"
+ },
+ "after-search-cardiology": {
+  "body": "[{\"best_tier\": 0, \"group\": null, \"kind\": \"office\", \"office\": {\"address_line\": \"\", \"context\": false, \"fax\": \"262-555-0199\", \"id\": 1, \"is_closed\": false, \"location\": \"Valleytown\", \"match\": {\"label\": \"Cardiology\", \"people\": [], \"people_count\": 0, \"reason\": \"main\", \"tier\": 0}, \"name\": \"Valley Heart North\", \"new_patients\": \"accepted\", \"own_address\": false, \"people\": [], \"people_count\": 0, \"phone\": \"262-555-0100\", \"practice\": null, \"specialty\": \"Cardiology\", \"verified_at\": \"2026-09-15T09:30:00\", \"website\": \"\"}, \"office_matches\": 1, \"offices\": [], \"places\": [], \"practice_matches\": []}, {\"best_tier\": 0, \"group\": null, \"kind\": \"office\", \"office\": {\"address_line\": \"\", \"context\": false, \"fax\": \"\", \"id\": 11, \"is_closed\": false, \"location\": \"Valleytown\", \"match\": {\"label\": \"Cardiology\", \"people\": [], \"people_count\": 0, \"reason\": \"main\", \"tier\": 0}, \"name\": \"Valley New Heart Site\", \"new_patients\": \"unknown\", \"own_address\": true, \"people\": [], \"people_count\": 0, \"phone\": \"\", \"practice\": null, \"specialty\": \"Cardiology\", \"verified_at\": null, \"website\": \"\"}, \"office_matches\": 1, \"offices\": [], \"places\": [], \"practice_matches\": []}]",
+  "headers": {},
+  "status": 200,
+  "url": "GET /directory/search?specialty=Cardiology"
+ },
+ "after-search-podiatry": {
+  "body": "[{\"best_tier\": 0, \"group\": null, \"kind\": \"office\", \"office\": {\"address_line\": \"\", \"context\": false, \"fax\": \"262-555-0199\", \"id\": 2, \"is_closed\": false, \"location\": \"Riverton\", \"match\": {\"label\": \"Podiatry\", \"people\": [], \"people_count\": 0, \"reason\": \"main\", \"tier\": 0}, \"name\": \"Valley Heart South\", \"new_patients\": \"accepted\", \"own_address\": false, \"people\": [], \"people_count\": 0, \"phone\": \"262-555-0100\", \"practice\": null, \"specialty\": \"Podiatry\", \"verified_at\": null, \"website\": \"\"}, \"office_matches\": 1, \"offices\": [], \"places\": [], \"practice_matches\": []}]",
+  "headers": {},
+  "status": 200,
+  "url": "GET /directory/search?specialty=Podiatry"
+ },
+ "after-specialties": {
+  "body": "[{\"count\": 2, \"id\": 1, \"specialist_referred\": null, \"value\": \"Behavioral Health\"}, {\"count\": 3, \"id\": 2, \"specialist_referred\": null, \"value\": \"Cardiology\"}, {\"count\": 2, \"id\": 5, \"specialist_referred\": null, \"value\": \"Physical Therapy\"}, {\"count\": 1, \"id\": 6, \"specialist_referred\": null, \"value\": \"Podiatry\"}, {\"count\": 1, \"id\": null, \"specialist_referred\": null, \"value\": \"PT\"}, {\"count\": 1, \"id\": 7, \"specialist_referred\": null, \"value\": \"Speech Therapy\"}, {\"count\": 1, \"id\": null, \"specialist_referred\": null, \"value\": \"Sports Medicine\"}]",
+  "headers": {},
+  "status": 200,
+  "url": "GET /specialties"
+ },
+ "edit-create": {
+  "body": "{\"age_match\": null, \"age_match_text\": null, \"age_ranges\": [], \"ages_confirmed_by\": null, \"ages_note\": null, \"ages_text\": \"Ages not recorded\", \"booking_delay\": \"\", \"clinician_age_ranges\": [], \"closing_on\": null, \"closure\": null, \"created_at\": \"<clock>\", \"custom\": {}, \"derived\": null, \"fax\": \"\", \"group_name\": null, \"id\": 11, \"insurance\": {}, \"insurance_verified\": null, \"is_closed\": false, \"location\": \"Valleytown\", \"new_patients\": \"unknown\", \"notes\": \"\", \"pedi\": \"unknown\", \"phone\": \"\", \"place\": null, \"practice_name\": null, \"provider_name\": \"Valley New Heart Site\", \"region\": \"\", \"spanish\": \"unknown\", \"specialty\": \"Cardiology\", \"specialty_match\": null, \"subspecialty\": \"\", \"town\": null, \"updated_at\": \"<clock>\", \"verified_at\": null, \"verified_by\": null, \"website\": \"\"}",
+  "headers": {},
+  "status": 201,
+  "url": "POST /offices"
+ },
+ "edit-direct": {
+  "body": "{\"age_match\": null, \"age_match_text\": null, \"age_ranges\": [], \"ages_confirmed_by\": null, \"ages_note\": null, \"ages_text\": \"Ages not recorded\", \"booking_delay\": \"\", \"clinician_age_ranges\": [], \"closing_on\": null, \"closure\": null, \"created_at\": \"<clock>\", \"custom\": {}, \"derived\": null, \"fax\": \"262-555-0199\", \"group_name\": null, \"id\": 2, \"insurance\": {}, \"insurance_verified\": null, \"is_closed\": false, \"location\": \"Riverton\", \"new_patients\": \"accepted\", \"notes\": \"\", \"pedi\": \"unknown\", \"phone\": \"262-555-0100\", \"place\": null, \"practice_name\": null, \"provider_name\": \"Valley Heart South\", \"region\": \"Valley County\", \"spanish\": \"unknown\", \"specialty\": \"Podiatry\", \"specialty_match\": null, \"subspecialty\": \"\", \"town\": null, \"updated_at\": \"<clock>\", \"verified_at\": null, \"verified_by\": null, \"website\": \"\"}",
+  "headers": {},
+  "status": 200,
+  "url": "PATCH /offices/2"
+ },
+ "edit-request-approve": {
+  "body": "",
+  "headers": {},
+  "status": 200,
+  "url": "POST /change-requests/<id>/approve"
+ },
+ "edit-request-submit": {
+  "body": "",
+  "headers": {},
+  "status": 201,
+  "url": "POST /change-requests"
+ },
+ "groups-all": {
+  "body": "[{\"kind\":\"group\",\"provider_name\":\"Valley Counseling Center\",\"site_count\":1,\"specialties\":[\"Behavioral Health\"],\"regions\":[\"Valley County\"],\"towns\":[\"Valleytown\"],\"subspecialty\":\"Anxiety, Depression\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"unknown\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":null,\"closed_count\":0,\"sites\":[{\"id\":5,\"provider_name\":\"Valley Counseling Center\",\"specialty\":\"Behavioral Health\",\"subspecialty\":\"Anxiety, Depression\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"},{\"kind\":\"group\",\"provider_name\":\"Valley Foot Care\",\"site_count\":1,\"specialties\":[\"Podiatry\"],\"regions\":[\"Valley County\"],\"towns\":[\"Valleytown\"],\"subspecialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"unknown\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"unknown\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":null,\"closed_count\":0,\"sites\":[{\"id\":7,\"provider_name\":\"Valley Foot Care\",\"specialty\":\"Podiatry\",\"subspecialty\":\"\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"unknown\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"},{\"kind\":\"group\",\"provider_name\":\"Valley Heart North\",\"site_count\":1,\"specialties\":[\"Cardiology\"],\"regions\":[\"Valley County\"],\"towns\":[\"Valleytown\"],\"subspecialty\":\"Sleep Medicine\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"accepted\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":\"2026-09-15T09:30:00\",\"closed_count\":0,\"sites\":[{\"id\":1,\"provider_name\":\"Valley Heart North\",\"specialty\":\"Cardiology\",\"subspecialty\":\"Sleep Medicine\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":\"2026-09-15T09:30:00\",\"verified_by\":null,\"insurance\":{\"Ashcombe Health\":\"accepted\"},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"},{\"kind\":\"group\",\"provider_name\":\"Valley Heart South\",\"site_count\":1,\"specialties\":[\"cardiology\"],\"regions\":[\"Valley County\"],\"towns\":[\"Riverton\"],\"subspecialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"unknown\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":null,\"closed_count\":0,\"sites\":[{\"id\":2,\"provider_name\":\"Valley Heart South\",\"specialty\":\"cardiology\",\"subspecialty\":\"\",\"location\":\"Riverton\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"},{\"kind\":\"group\",\"provider_name\":\"Valley Rehab\",\"site_count\":1,\"specialties\":[\"PT\"],\"regions\":[\"Valley County\"],\"towns\":[\"Valleytown\"],\"subspecialty\":\"Speech\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"unknown\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":null,\"closed_count\":0,\"sites\":[{\"id\":6,\"provider_name\":\"Valley Rehab\",\"specialty\":\"PT\",\"subspecialty\":\"Speech\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"},{\"kind\":\"group\",\"provider_name\":\"Valley Sports Medicine\",\"site_count\":1,\"specialties\":[\"Sports Medicine\"],\"regions\":[\"Valley County\"],\"towns\":[\"Valleytown\"],\"subspecialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"unknown\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":null,\"closed_count\":0,\"sites\":[{\"id\":10,\"provider_name\":\"Valley Sports Medicine\",\"specialty\":\"Sports Medicine\",\"subspecialty\":\"\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"},{\"kind\":\"group\",\"provider_name\":\"Valley Walk-in Desk\",\"site_count\":1,\"specialties\":[],\"regions\":[\"Valley County\"],\"towns\":[\"Valleytown\"],\"subspecialty\":\"Physical Therapy\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"unknown\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":null,\"closed_count\":0,\"sites\":[{\"id\":8,\"provider_name\":\"Valley Walk-in Desk\",\"specialty\":\"\",\"subspecialty\":\"Physical Therapy\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"}]",
+  "headers": {
+   "x-total-count": "7",
+   "x-total-site-count": "7"
+  },
+  "status": 200,
+  "url": "/offices/groups"
+ },
+ "groups-cardiology": {
+  "body": "[{\"kind\":\"group\",\"provider_name\":\"Valley Heart North\",\"site_count\":1,\"specialties\":[\"Cardiology\"],\"regions\":[\"Valley County\"],\"towns\":[\"Valleytown\"],\"subspecialty\":\"Sleep Medicine\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"accepted\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":\"2026-09-15T09:30:00\",\"closed_count\":0,\"sites\":[{\"id\":1,\"provider_name\":\"Valley Heart North\",\"specialty\":\"Cardiology\",\"subspecialty\":\"Sleep Medicine\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":\"2026-09-15T09:30:00\",\"verified_by\":null,\"insurance\":{\"Ashcombe Health\":\"accepted\"},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"Cardiology\",\"people\":[],\"people_count\":0},\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"},{\"kind\":\"group\",\"provider_name\":\"Valley Heart South\",\"site_count\":1,\"specialties\":[\"cardiology\"],\"regions\":[\"Valley County\"],\"towns\":[\"Riverton\"],\"subspecialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"booking_delay\":\"\",\"website\":\"\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"insurance\":{\"Ashcombe Health\":\"unknown\",\"NFP Medicaid\":\"unknown\"},\"varies\":[],\"verified_at\":null,\"closed_count\":0,\"sites\":[{\"id\":2,\"provider_name\":\"Valley Heart South\",\"specialty\":\"cardiology\",\"subspecialty\":\"\",\"location\":\"Riverton\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"cardiology\",\"people\":[],\"people_count\":0},\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}],\"ages_text\":\"Ages not recorded\"}]",
+  "headers": {
+   "x-total-count": "2",
+   "x-total-site-count": "2"
+  },
+  "status": 200,
+  "url": "/offices/groups?specialty=Cardiology"
+ },
+ "layers-cardiology": {
+  "body": "[]",
+  "headers": {
+   "x-total-count": "0"
+  },
+  "status": 200,
+  "url": "/directory/layer-matches?specialty=Cardiology"
+ },
+ "office-directory": {
+  "body": "{\"detail\":\"Not found\"}",
+  "headers": {},
+  "status": 404,
+  "url": "/directory/offices/3"
+ },
+ "office-one": {
+  "body": "{\"id\":1,\"provider_name\":\"Valley Heart North\",\"specialty\":\"Cardiology\",\"subspecialty\":\"Sleep Medicine\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":\"2026-09-15T09:30:00\",\"verified_by\":null,\"insurance\":{\"Ashcombe Health\":\"accepted\"},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null,\"address_line\":null,\"name_editable\":true}",
+  "headers": {},
+  "status": 200,
+  "url": "/offices/1"
+ },
+ "offices-all": {
+  "body": "[{\"id\":5,\"provider_name\":\"Valley Counseling Center\",\"specialty\":\"Behavioral Health\",\"subspecialty\":\"Anxiety, Depression\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":7,\"provider_name\":\"Valley Foot Care\",\"specialty\":\"Podiatry\",\"subspecialty\":\"\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"unknown\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":1,\"provider_name\":\"Valley Heart North\",\"specialty\":\"Cardiology\",\"subspecialty\":\"Sleep Medicine\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":\"2026-09-15T09:30:00\",\"verified_by\":null,\"insurance\":{\"Ashcombe Health\":\"accepted\"},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":2,\"provider_name\":\"Valley Heart South\",\"specialty\":\"cardiology\",\"subspecialty\":\"\",\"location\":\"Riverton\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":6,\"provider_name\":\"Valley Rehab\",\"specialty\":\"PT\",\"subspecialty\":\"Speech\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":10,\"provider_name\":\"Valley Sports Medicine\",\"specialty\":\"Sports Medicine\",\"subspecialty\":\"\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":8,\"provider_name\":\"Valley Walk-in Desk\",\"specialty\":\"\",\"subspecialty\":\"Physical Therapy\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}]",
+  "headers": {
+   "x-total-count": "7"
+  },
+  "status": 200,
+  "url": "/offices"
+ },
+ "offices-cardiology": {
+  "body": "[{\"id\":1,\"provider_name\":\"Valley Heart North\",\"specialty\":\"Cardiology\",\"subspecialty\":\"Sleep Medicine\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":\"2026-09-15T09:30:00\",\"verified_by\":null,\"insurance\":{\"Ashcombe Health\":\"accepted\"},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"Cardiology\",\"people\":[],\"people_count\":0},\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":2,\"provider_name\":\"Valley Heart South\",\"specialty\":\"cardiology\",\"subspecialty\":\"\",\"location\":\"Riverton\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"cardiology\",\"people\":[],\"people_count\":0},\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}]",
+  "headers": {
+   "x-total-count": "2"
+  },
+  "status": 200,
+  "url": "/offices?specialty=Cardiology"
+ },
+ "offices-family": {
+  "body": "[]",
+  "headers": {
+   "x-total-count": "0"
+  },
+  "status": 200,
+  "url": "/offices?specialty=Family%20Medicine"
+ },
+ "offices-name": {
+  "body": "[{\"id\":5,\"provider_name\":\"Valley Counseling Center\",\"specialty\":\"Behavioral Health\",\"subspecialty\":\"Anxiety, Depression\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":7,\"provider_name\":\"Valley Foot Care\",\"specialty\":\"Podiatry\",\"subspecialty\":\"\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"unknown\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":1,\"provider_name\":\"Valley Heart North\",\"specialty\":\"Cardiology\",\"subspecialty\":\"Sleep Medicine\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":\"2026-09-15T09:30:00\",\"verified_by\":null,\"insurance\":{\"Ashcombe Health\":\"accepted\"},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":2,\"provider_name\":\"Valley Heart South\",\"specialty\":\"cardiology\",\"subspecialty\":\"\",\"location\":\"Riverton\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":6,\"provider_name\":\"Valley Rehab\",\"specialty\":\"PT\",\"subspecialty\":\"Speech\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":10,\"provider_name\":\"Valley Sports Medicine\",\"specialty\":\"Sports Medicine\",\"subspecialty\":\"\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null},{\"id\":8,\"provider_name\":\"Valley Walk-in Desk\",\"specialty\":\"\",\"subspecialty\":\"Physical Therapy\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":null,\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}]",
+  "headers": {
+   "x-total-count": "7"
+  },
+  "status": 200,
+  "url": "/offices?name=valley"
+ },
+ "offices-pt": {
+  "body": "[{\"id\":6,\"provider_name\":\"Valley Rehab\",\"specialty\":\"PT\",\"subspecialty\":\"Speech\",\"location\":\"Valleytown\",\"town\":null,\"place\":null,\"region\":\"Valley County\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"new_patients\":\"accepted\",\"pedi\":\"unknown\",\"spanish\":\"unknown\",\"booking_delay\":\"\",\"notes\":\"\",\"website\":\"\",\"is_closed\":false,\"closure\":null,\"closing_on\":null,\"created_at\":\"2026-09-01T12:00:00\",\"updated_at\":\"2026-09-01T12:00:00\",\"verified_at\":null,\"verified_by\":null,\"insurance\":{},\"insurance_verified\":null,\"custom\":{},\"specialty_match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"PT\",\"people\":[],\"people_count\":0},\"derived\":null,\"group_name\":null,\"practice_name\":null,\"age_ranges\":[],\"clinician_age_ranges\":[],\"ages_text\":\"Ages not recorded\",\"ages_note\":null,\"ages_confirmed_by\":null,\"age_match\":null,\"age_match_text\":null}]",
+  "headers": {
+   "x-total-count": "1"
+  },
+  "status": 200,
+  "url": "/offices?specialty=PT"
+ },
+ "person": {
+  "body": "{\"id\":1,\"full_name\":\"Dana Smith, NP\",\"first_name\":\"Dana\",\"last_name\":\"Smith\",\"credentials\":\"NP\",\"display\":\"Dana Smith, NP, NP\",\"specialty\":\"\",\"bio_url\":\"\",\"npi\":\"\",\"npi_citation\":null,\"verified_at\":null,\"licenses\":[],\"affiliations\":[],\"works_at\":[],\"tags\":[]}",
+  "headers": {},
+  "status": 200,
+  "url": "/directory/people/1"
+ },
+ "search-all": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":5,\"name\":\"Valley Counseling Center\",\"practice\":null,\"specialty\":\"Behavioral Health\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":7,\"name\":\"Valley Foot Care\",\"practice\":null,\"specialty\":\"Podiatry\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"unknown\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":6,\"name\":\"Valley Rehab\",\"practice\":null,\"specialty\":\"PT\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":10,\"name\":\"Valley Sports Medicine\",\"practice\":null,\"specialty\":\"Sports Medicine\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":8,\"name\":\"Valley Walk-in Desk\",\"practice\":null,\"specialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "7",
+   "x-total-site-count": "7"
+  },
+  "status": 200,
+  "url": "/directory/search"
+ },
+ "search-behavioral": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":5,\"name\":\"Valley Counseling Center\",\"practice\":null,\"specialty\":\"Behavioral Health\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"Behavioral Health\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "1",
+   "x-total-site-count": "1"
+  },
+  "status": 200,
+  "url": "/directory/search?specialty=Behavioral%20Health"
+ },
+ "search-cardiology": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"Cardiology\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"cardiology\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "2",
+   "x-total-site-count": "2"
+  },
+  "status": 200,
+  "url": "/directory/search?specialty=Cardiology"
+ },
+ "search-closed": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"Cardiology\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":9,\"name\":\"Valley Heart Old Site\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":true,\"verified_at\":null,\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"Cardiology\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"cardiology\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "3",
+   "x-total-site-count": "3"
+  },
+  "status": 200,
+  "url": "/directory/search?include_closed=true&specialty=Cardiology"
+ },
+ "search-family-medicine": {
+  "body": "[]",
+  "headers": {
+   "x-total-count": "0",
+   "x-total-site-count": "0"
+  },
+  "status": 200,
+  "url": "/directory/search?specialty=Family%20Medicine"
+ },
+ "search-insurance": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":5,\"name\":\"Valley Counseling Center\",\"practice\":null,\"specialty\":\"Behavioral Health\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":7,\"name\":\"Valley Foot Care\",\"practice\":null,\"specialty\":\"Podiatry\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"unknown\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":6,\"name\":\"Valley Rehab\",\"practice\":null,\"specialty\":\"PT\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":10,\"name\":\"Valley Sports Medicine\",\"practice\":null,\"specialty\":\"Sports Medicine\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":8,\"name\":\"Valley Walk-in Desk\",\"practice\":null,\"specialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "7",
+   "x-total-site-count": "7"
+  },
+  "status": 200,
+  "url": "/directory/search?insurances=Ashcombe Health"
+ },
+ "search-name": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "2",
+   "x-total-site-count": "2"
+  },
+  "status": 200,
+  "url": "/directory/search?name=heart"
+ },
+ "search-name-field": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":5,\"name\":\"Valley Counseling Center\",\"practice\":null,\"specialty\":\"Behavioral Health\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":7,\"name\":\"Valley Foot Care\",\"practice\":null,\"specialty\":\"Podiatry\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"unknown\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":6,\"name\":\"Valley Rehab\",\"practice\":null,\"specialty\":\"PT\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":10,\"name\":\"Valley Sports Medicine\",\"practice\":null,\"specialty\":\"Sports Medicine\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":8,\"name\":\"Valley Walk-in Desk\",\"practice\":null,\"specialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "7",
+   "x-total-site-count": "7"
+  },
+  "status": 200,
+  "url": "/directory/search?name=valley&search_field=provider_name"
+ },
+ "search-page": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":6,\"name\":\"Valley Rehab\",\"practice\":null,\"specialty\":\"PT\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "7",
+   "x-total-site-count": "7"
+  },
+  "status": 200,
+  "url": "/directory/search?limit=3&offset=2"
+ },
+ "search-pediatrics": {
+  "body": "[]",
+  "headers": {
+   "x-total-count": "0",
+   "x-total-site-count": "0"
+  },
+  "status": 200,
+  "url": "/directory/search?specialty=Pediatrics"
+ },
+ "search-person": {
+  "body": "[]",
+  "headers": {
+   "x-total-count": "0",
+   "x-total-site-count": "0"
+  },
+  "status": 200,
+  "url": "/directory/search?name=Smith&search_field=person"
+ },
+ "search-physical-therapy": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":6,\"name\":\"Valley Rehab\",\"practice\":null,\"specialty\":\"PT\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"PT\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":1,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":8,\"name\":\"Valley Walk-in Desk\",\"practice\":null,\"specialty\":\"\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":{\"tier\":1,\"reason\":\"listed\",\"label\":\"Physical Therapy\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "2",
+   "x-total-site-count": "2"
+  },
+  "status": 200,
+  "url": "/directory/search?specialty=Physical%20Therapy"
+ },
+ "search-pt-alias": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":6,\"name\":\"Valley Rehab\",\"practice\":null,\"specialty\":\"PT\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"PT\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "1",
+   "x-total-site-count": "1"
+  },
+  "status": 200,
+  "url": "/directory/search?specialty=PT"
+ },
+ "search-region": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":1,\"name\":\"Valley Heart North\",\"practice\":null,\"specialty\":\"Cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":\"2026-09-15T09:30:00\",\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"Cardiology\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Valleytown\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}},{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":{\"tier\":0,\"reason\":\"main\",\"label\":\"cardiology\",\"people\":[],\"people_count\":0},\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "2",
+   "x-total-site-count": "2"
+  },
+  "status": 200,
+  "url": "/directory/search?locations=Valley%20County&specialty=Cardiology"
+ },
+ "search-town": {
+  "body": "[{\"kind\":\"office\",\"best_tier\":0,\"office_matches\":1,\"group\":null,\"practice_matches\":[],\"places\":[],\"offices\":[],\"office\":{\"id\":2,\"name\":\"Valley Heart South\",\"practice\":null,\"specialty\":\"cardiology\",\"phone\":\"262-555-0100\",\"fax\":\"262-555-0199\",\"website\":\"\",\"new_patients\":\"accepted\",\"is_closed\":false,\"verified_at\":null,\"match\":null,\"context\":false,\"location\":\"Riverton\",\"address_line\":\"\",\"own_address\":false,\"people\":[],\"people_count\":0}}]",
+  "headers": {
+   "x-total-count": "1",
+   "x-total-site-count": "1"
+  },
+  "status": 200,
+  "url": "/directory/search?locations=Riverton"
+ },
+ "search-unknown": {
+  "body": "[]",
+  "headers": {
+   "x-total-count": "0",
+   "x-total-site-count": "0"
+  },
+  "status": 200,
+  "url": "/directory/search?specialty=Dermatology"
+ },
+ "specialties": {
+  "body": "[{\"value\":\"Behavioral Health\",\"count\":1,\"id\":1,\"specialist_referred\":null},{\"value\":\"cardiology\",\"count\":3,\"id\":2,\"specialist_referred\":null},{\"value\":\"Physical Therapy\",\"count\":2,\"id\":5,\"specialist_referred\":null},{\"value\":\"Podiatry\",\"count\":1,\"id\":6,\"specialist_referred\":null},{\"value\":\"PT\",\"count\":1,\"id\":null,\"specialist_referred\":null},{\"value\":\"Speech Therapy\",\"count\":1,\"id\":7,\"specialist_referred\":null},{\"value\":\"Sports Medicine\",\"count\":1,\"id\":null,\"specialist_referred\":null}]",
+  "headers": {},
+  "status": 200,
+  "url": "/specialties"
+ },
+ "subspecialties": {
+  "body": "[{\"value\":\"Anxiety\",\"count\":1},{\"value\":\"Depression\",\"count\":1},{\"value\":\"Physical Therapy\",\"count\":1},{\"value\":\"Sleep Medicine\",\"count\":1},{\"value\":\"Speech\",\"count\":1}]",
+  "headers": {},
+  "status": 200,
+  "url": "/subspecialties"
+ }
+}

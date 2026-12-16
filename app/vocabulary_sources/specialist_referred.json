@@ -1,0 +1,364 @@
+{
+ "about": "Specialties and subspecialties usually reached through another specialist's referral, not primary care's: show them to primary care users with a note, never hide them. Match an office's specialty / subspecialty / procedure by `key` (the vocabulary.json key) or by `name` / `also_named` (case-insensitive). Show `note` with {referred_by} filled in.",
+ "version": 1,
+ "decided_on": "2026-10-15",
+ "decided_by": "vocabulary maintainers",
+ "note": "Usually referred by a specialist ({referred_by})",
+ "firmness_words": {
+  "specialist_only": "Specialist only: the referral almost always comes from the named specialist",
+  "usually_via_specialist": "Usually via a specialist: primary care sometimes refers, most patients arrive through the specialist"
+ },
+ "entries": [
+  {
+   "key": "subspecialty:neuro-ophthalmology",
+   "kind": "subspecialty",
+   "name": "Neuro Ophthalmology",
+   "also_named": [
+    "Neuro-ophthalmology"
+   ],
+   "parents": [
+    "specialty:neurology",
+    "specialty:ophthalmology"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "ophthalmology or neurology",
+   "reason": "Needs an eye exam and a neurology workup first."
+  },
+  {
+   "key": "specialty:radiation-oncology",
+   "kind": "specialty",
+   "name": "Radiation Oncology",
+   "also_named": [],
+   "parents": [],
+   "firmness": "specialist_only",
+   "referred_by": "oncology or a cancer surgeon",
+   "reason": "Treatment is planned only after a cancer is diagnosed and staged."
+  },
+  {
+   "key": "subspecialty:gynecology-oncology",
+   "kind": "subspecialty",
+   "name": "Gynecology Oncology",
+   "also_named": [
+    "Gynecologic Oncology"
+   ],
+   "parents": [
+    "specialty:obstetrics-and-gynecology"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "gynecology or oncology",
+   "reason": "Comes after a gynecologic finding or a biopsy result."
+  },
+  {
+   "key": "subspecialty:electrophysiology",
+   "kind": "subspecialty",
+   "name": "Electrophysiology",
+   "also_named": [],
+   "parents": [
+    "specialty:cardiology"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "cardiology",
+   "reason": "Ablations and devices follow a cardiology rhythm workup."
+  },
+  {
+   "key": "subspecialty:interventional-cardiology",
+   "kind": "subspecialty",
+   "name": "Interventional Cardiology",
+   "also_named": [],
+   "parents": [
+    "specialty:cardiology"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "cardiology",
+   "reason": "Catheterization is decided by the cardiologist."
+  },
+  {
+   "key": "subspecialty:transplant",
+   "kind": "subspecialty",
+   "name": "Transplant",
+   "also_named": [],
+   "parents": [
+    "specialty:general-surgery"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "the organ's specialist",
+   "reason": "The treating specialist (nephrology, hepatology, cardiology, pulmonology) sends the transplant evaluation."
+  },
+  {
+   "key": "subspecialty:neuro-oncology",
+   "kind": "subspecialty",
+   "name": "Neuro Oncology",
+   "also_named": [],
+   "parents": [
+    "specialty:neurology"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "neurosurgery, neurology or oncology",
+   "reason": "Follows a diagnosed brain or spine tumor."
+  },
+  {
+   "key": "subspecialty:epilepsy",
+   "kind": "subspecialty",
+   "name": "Epilepsy",
+   "also_named": [],
+   "parents": [
+    "specialty:neurology"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "neurology",
+   "reason": "Programs for seizures that resist a neurologist's treatment: monitoring units and surgery evaluation."
+  },
+  {
+   "key": "procedure:mohs-surgery",
+   "kind": "procedure",
+   "name": "Mohs Surgery",
+   "also_named": [],
+   "parents": [
+    "specialty:dermatology"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "dermatology",
+   "reason": "The dermatologist diagnoses the skin cancer and refers for Mohs."
+  },
+  {
+   "key": "subspecialty:hyperbaric-medicine",
+   "kind": "subspecialty",
+   "name": "Hyperbaric Medicine",
+   "also_named": [],
+   "parents": [
+    "specialty:wound-care"
+   ],
+   "firmness": "specialist_only",
+   "referred_by": "wound care or surgery",
+   "reason": "Treatment is prescribed for specific wounds after specialist care."
+  },
+  {
+   "key": "specialty:neonatology",
+   "kind": "specialty",
+   "name": "Neonatology",
+   "also_named": [],
+   "parents": [],
+   "firmness": "specialist_only",
+   "referred_by": "the hospital team",
+   "reason": "Newborn intensive and follow-up care, reached from the hospital."
+  },
+  {
+   "key": "subspecialty:retina",
+   "kind": "subspecialty",
+   "name": "Retina",
+   "also_named": [],
+   "parents": [
+    "specialty:ophthalmology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "ophthalmology or optometry",
+   "reason": "Retinal disease is usually found at an eye exam; primary care sometimes sends diabetic eye referrals directly."
+  },
+  {
+   "key": "subspecialty:cornea",
+   "kind": "subspecialty",
+   "name": "Cornea",
+   "also_named": [],
+   "parents": [
+    "specialty:ophthalmology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "ophthalmology or optometry",
+   "reason": "Corneal disease and transplants follow a general eye exam."
+  },
+  {
+   "key": "subspecialty:ophthalmic-plastic-surgery",
+   "kind": "subspecialty",
+   "name": "Ophthalmic Plastic Surgery",
+   "also_named": [],
+   "parents": [
+    "specialty:ophthalmology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "ophthalmology",
+   "reason": "Mostly from the eye doctor; eyelid lesions sometimes come from primary care."
+  },
+  {
+   "key": "subspecialty:ophthalmic-plastic-and-reconstructive-surgery",
+   "kind": "subspecialty",
+   "name": "Ophthalmic Plastic and Reconstructive Surgery",
+   "also_named": [],
+   "parents": [
+    "specialty:ophthalmology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "ophthalmology",
+   "reason": "Mostly from the eye doctor; eyelid lesions sometimes come from primary care."
+  },
+  {
+   "key": "subspecialty:ocular-facial-plastic-surgery",
+   "kind": "subspecialty",
+   "name": "Ocular Facial Plastic Surgery",
+   "also_named": [],
+   "parents": [
+    "specialty:ophthalmology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "ophthalmology",
+   "reason": "Mostly from the eye doctor; eyelid lesions sometimes come from primary care."
+  },
+  {
+   "key": "specialty:maternal-fetal-medicine",
+   "kind": "specialty",
+   "name": "Maternal-Fetal Medicine",
+   "also_named": [],
+   "parents": [],
+   "firmness": "usually_via_specialist",
+   "referred_by": "the obstetric provider",
+   "reason": "High-risk pregnancy care is a consult for whoever runs the pregnancy."
+  },
+  {
+   "key": "subspecialty:surgical-oncology",
+   "kind": "subspecialty",
+   "name": "Surgical Oncology",
+   "also_named": [],
+   "parents": [
+    "specialty:general-surgery"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "oncology or gastroenterology",
+   "reason": "Usually after a cancer or a mass is diagnosed."
+  },
+  {
+   "key": "subspecialty:hepatobiliary-and-pancreatic-surgery",
+   "kind": "subspecialty",
+   "name": "Hepatobiliary and Pancreatic Surgery",
+   "also_named": [],
+   "parents": [
+    "specialty:general-surgery"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "oncology or gastroenterology",
+   "reason": "Usually after a cancer or a mass is diagnosed."
+  },
+  {
+   "key": "subspecialty:endocrine-surgery",
+   "kind": "subspecialty",
+   "name": "Endocrine Surgery",
+   "also_named": [],
+   "parents": [
+    "specialty:general-surgery"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "endocrinology",
+   "reason": "A thyroid or parathyroid operation usually follows the endocrine workup and biopsy."
+  },
+  {
+   "key": "subspecialty:nuclear-cardiology",
+   "kind": "subspecialty",
+   "name": "Nuclear Cardiology",
+   "also_named": [],
+   "parents": [
+    "specialty:cardiology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "cardiology",
+   "reason": "A stress-imaging test, usually ordered by the cardiologist."
+  },
+  {
+   "key": "subspecialty:neurophysiology",
+   "kind": "subspecialty",
+   "name": "Neurophysiology",
+   "also_named": [],
+   "parents": [
+    "specialty:neurology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "neurology or physiatry",
+   "reason": "Test labs (EMG, EEG); primary care can order some of these."
+  },
+  {
+   "key": "subspecialty:vascular-neurology",
+   "kind": "subspecialty",
+   "name": "Vascular Neurology",
+   "also_named": [],
+   "parents": [
+    "specialty:neurology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "the stroke team or neurology",
+   "reason": "Follow-up after a stroke or a TIA."
+  },
+  {
+   "key": "subspecialty:cerebrovascular-disease",
+   "kind": "subspecialty",
+   "name": "Cerebrovascular Disease",
+   "also_named": [],
+   "parents": [
+    "specialty:neurology"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "the stroke team or neurology",
+   "reason": "Follow-up after a stroke or a TIA."
+  },
+  {
+   "key": "specialty:thoracic-surgery",
+   "kind": "specialty",
+   "name": "Thoracic Surgery",
+   "also_named": [],
+   "parents": [],
+   "firmness": "usually_via_specialist",
+   "referred_by": "pulmonology or oncology",
+   "reason": "Usually after a lung finding is worked up; primary care sometimes refers a nodule."
+  },
+  {
+   "key": "subspecialty:thoracic-medicine",
+   "kind": "subspecialty",
+   "name": "Thoracic Medicine",
+   "also_named": [],
+   "parents": [
+    "specialty:thoracic-surgery"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "pulmonology or oncology",
+   "reason": "Usually after a lung finding is worked up."
+  },
+  {
+   "key": "subspecialty:neuropsychology",
+   "kind": "subspecialty",
+   "name": "Neuropsychology",
+   "also_named": [],
+   "parents": [
+    "specialty:behavioral-health"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "neurology or psychiatry",
+   "reason": "Testing answers another clinician's question."
+  },
+  {
+   "key": "subspecialty:pediatric-neuropsychology",
+   "kind": "subspecialty",
+   "name": "Pediatric Neuropsychology",
+   "also_named": [],
+   "parents": [
+    "specialty:behavioral-health"
+   ],
+   "firmness": "usually_via_specialist",
+   "referred_by": "neurology, psychiatry or developmental pediatrics",
+   "reason": "Testing answers another clinician's question; pediatricians also refer here."
+  },
+  {
+   "key": "specialty:genetics",
+   "kind": "specialty",
+   "name": "Genetics",
+   "also_named": [],
+   "parents": [],
+   "firmness": "usually_via_specialist",
+   "referred_by": "oncology or maternal-fetal medicine",
+   "reason": "Mostly specialist-driven (cancer and prenatal genetics); family-history referrals come from primary care."
+  }
+ ],
+ "not_yet_in_vocabulary": [
+  {
+   "name": "Interventional Pulmonology",
+   "firmness": "specialist_only",
+   "referred_by": "pulmonology",
+   "reason": "Bronchoscopy procedures are ordered by the lung specialist; add here once the vocabulary has the entry."
+  }
+ ]
+}

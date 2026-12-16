@@ -1,0 +1,166 @@
+
+--- addition_requests ---
+POST   /requests/addition                         request_addition           require_role(staff)
+
+--- areas ---
+GET    /catalog/areas                             list_areas                 require_role(steward)
+POST   /catalog/areas                             add_area                   require_role(steward)
+DELETE /catalog/areas/{area_id}                   delete_area                require_role(steward)
+PATCH  /catalog/areas/{area_id}                   edit_area                  require_role(steward)
+
+--- catalog ---
+GET    /catalog/custom-columns                    list_custom_columns        require_role(lite)
+POST   /catalog/custom-columns                    add_custom_column          require_role(steward)
+DELETE /catalog/custom-columns/{column_id}        remove_custom_column       require_role(steward)
+GET    /catalog/insurance-plans                   list_insurance_plans       require_role(lite)
+POST   /catalog/insurance-plans                   add_insurance_plan         require_role(steward)
+PATCH  /catalog/insurance-plans/{plan_id}         rename_insurance_plan      require_role(steward)
+GET    /catalog/insurers                          list_insurers              require_role(steward)
+GET    /catalog/locations                         list_locations             require_role(lite)
+GET    /catalog/places                            list_places                require_role(lite)
+
+--- change_requests ---
+GET    /change-requests                           list_change_requests       require_role(steward)
+POST   /change-requests                           submit_change_request      require_role(staff)
+GET    /change-requests/mine                      list_my_change_requests    require_role(staff)
+POST   /change-requests/{request_id}/approve      approve_change_request     require_role(steward)
+POST   /change-requests/{request_id}/reject       reject_change_request      require_role(steward)
+POST   /change-requests/{request_id}/withdraw     withdraw_change_request    require_role(staff)
+
+--- directory ---
+GET    /directory/filter-counts                   filter_counts_read         require_verified_user
+GET    /directory/groups/{group_id}               group_detail               require_verified_user
+GET    /directory/layer-matches                   layer_matches              require_verified_user
+GET    /directory/offices/{office_id}             office_detail              require_verified_user
+GET    /directory/people/{provider_id}            person_detail              require_verified_user
+GET    /directory/places/{facility_id}            place_detail               require_verified_user
+GET    /directory/search                          search                     require_verified_user
+
+--- forgot_password ---
+POST   /auth/forgot-password                      forgot_password            UNAUTHENTICATED
+
+--- history ---
+GET    /history                                   directory_history          require_role(steward)
+GET    /offices/{office_id}/history               office_history             require_role(steward)
+
+--- logs ---
+GET    /logs                                      list_logs                  require_role(owner)
+GET    /logs/event-types                          list_event_types           require_role(owner)
+POST   /logs/export                               export_logs                require_role(owner)
+
+--- main ---
+GET    /health                                    health                     UNAUTHENTICATED
+GET    /me                                        me                         get_current_user
+PATCH  /me                                        update_me                  require_verified_user
+POST   /sign-in-address                           sign_in_address            UNAUTHENTICATED
+
+--- notes ---
+GET    /notes                                     list_my_notes              require_role(staff)
+DELETE /notes/item/{note_id}                      delete_note                require_role(staff)
+PATCH  /notes/item/{note_id}                      update_note                require_role(staff)
+GET    /notes/{office_id}                         get_notes                  require_role(staff)
+POST   /notes/{office_id}                         add_note                   require_role(staff)
+
+--- notifications ---
+GET    /notifications                             list_notifications         require_verified_user
+POST   /notifications/dismiss-many                dismiss_many               require_verified_user
+POST   /notifications/{notification_id}/dismiss   dismiss_notification       require_verified_user
+
+--- offices ---
+GET    /offices                                   list_offices               require_verified_user
+POST   /offices                                   create_office              require_role(steward)
+GET    /offices/closed                            list_closed_offices        require_role(steward)
+GET    /offices/groups                            list_office_groups         require_verified_user
+GET    /offices/points                            office_points              require_verified_user
+GET    /offices/similar                           similar_offices            require_role(staff)
+GET    /offices/{office_id}                       get_office                 require_verified_user
+PATCH  /offices/{office_id}                       update_office              require_role(steward)
+DELETE /offices/{office_id}/scheduled-closure     cancel_scheduled_closure   require_role(steward)
+POST   /offices/{office_id}/verify                verify_office              require_role(staff)
+
+--- password_changed ---
+POST   /me/password-changed                       password_changed           require_verified_user
+
+--- phi_review ---
+GET    /phi-review                                phi_review                 require_role(owner)
+
+--- saved_filters ---
+GET    /saved-filters                             list_saved_filters         require_verified_user
+POST   /saved-filters                             create_saved_filter        require_verified_user
+DELETE /saved-filters/{saved_filter_id}           delete_saved_filter        require_verified_user
+PATCH  /saved-filters/{saved_filter_id}           update_saved_filter        require_verified_user
+
+--- sign_out ---
+POST   /me/sign-out                               sign_out                   get_current_user
+POST   /me/sign-out-everywhere                    sign_out_everywhere        require_verified_user
+
+--- snapshots ---
+GET    /snapshots                                 list_snapshots             require_role(steward)
+GET    /snapshots/{snapshot_id}                   get_snapshot               require_role(steward)
+POST   /snapshots/{snapshot_id}/restore           restore                    require_role(owner)
+
+--- specialties ---
+GET    /quality-report                            quality_report             require_role(steward)
+GET    /quality/worklists                         quality_worklists          require_role(steward)
+GET    /specialties                               list_specialties           require_role(lite)
+POST   /specialties                               create_specialty           require_role(steward)
+POST   /specialties/merge                         merge_specialties          require_role(steward)
+PATCH  /specialties/rename                        rename_specialty           require_role(steward)
+DELETE /specialties/{value}                       delete_specialty           require_role(steward)
+GET    /specialties/{value}/affected              specialty_affected         require_role(steward)
+GET    /subspecialties                            list_subspecialties        require_role(lite)
+POST   /subspecialties                            create_subspecialty        require_role(steward)
+POST   /subspecialties/merge                      merge_subspecialties       require_role(steward)
+PATCH  /subspecialties/rename                     rename_subspecialty        require_role(steward)
+DELETE /subspecialties/{value}                    delete_subspecialty        require_role(steward)
+GET    /subspecialties/{value}/affected           subspecialty_affected      require_role(steward)
+
+--- teams ---
+GET    /teams                                     list_teams                 require_role(lite)
+POST   /teams                                     create_team                require_role(owner)
+PATCH  /teams/{team_id}                           update_team                require_role(owner)
+POST   /teams/{team_id}/archive                   archive_team               require_role(owner)
+GET    /teams/{team_id}/ceiling-preview           ceiling_preview            require_role(owner)
+GET    /teams/{team_id}/members                   list_team_members          require_role(lite)
+DELETE /teams/{team_id}/members/{user_id}         delete_member              require_role(owner)
+PUT    /teams/{team_id}/members/{user_id}         put_member                 require_role(owner)
+GET    /ticket-routes                             list_ticket_routes         require_role(lite)
+PUT    /ticket-routes                             put_ticket_routes          require_role(owner)
+
+--- tickets ---
+GET    /tickets                                   list_tickets               require_role(lite)
+POST   /tickets                                   create_ticket              require_role(lite)
+GET    /tickets/summary                           ticket_summary             require_role(lite)
+GET    /tickets/{ticket_id}                       get_ticket                 require_role(lite)
+POST   /tickets/{ticket_id}/assign                assign_ticket              require_role(lite)
+POST   /tickets/{ticket_id}/category              change_ticket_category     require_role(lite)
+POST   /tickets/{ticket_id}/messages              add_message                require_role(lite)
+POST   /tickets/{ticket_id}/move                  move_ticket                require_role(lite)
+POST   /tickets/{ticket_id}/release               release_ticket             require_role(lite)
+POST   /tickets/{ticket_id}/resolve               resolve_ticket             require_role(lite)
+POST   /tickets/{ticket_id}/seen                  mark_ticket_seen           require_role(lite)
+POST   /tickets/{ticket_id}/send-to-triage        send_ticket_to_triage      require_role(lite)
+POST   /tickets/{ticket_id}/take                  take_ticket                require_role(lite)
+POST   /tickets/{ticket_id}/withdraw              withdraw_ticket            require_role(lite)
+
+--- training ---
+GET    /training/tours                            tour_states                require_role(owner)
+
+--- users ---
+GET    /users                                     list_users                 require_role(owner)
+POST   /users                                     create_user                require_role(owner)
+DELETE /users/{user_id}                           delete_user                require_role(owner)
+PATCH  /users/{user_id}                           update_user                require_role(owner)
+POST   /users/{user_id}/mfa/reset                 reset_user_mfa             require_role(owner)
+POST   /users/{user_id}/reset-password            reset_user_password        require_role(owner)
+POST   /users/{user_id}/sign-out-everywhere       sign_out_everywhere        require_role(owner)
+
+--- vocabulary ---
+GET    /vocabulary/library                        list_library               require_role(steward)
+POST   /vocabulary/library/add                    add_from_library           require_role(steward)
+GET    /vocabulary/suggest                        suggest_vocabulary         require_role(lite)
+
+115 routes.
+Unauthenticated by design: GET /health -- Liveness probe. Returns {'status': 'ok'} and nothing else.
+Unauthenticated by design: POST /auth/forgot-password -- Self-service password reset: identifier and Turnstile token in, one fixed 202 sentence out whatever the account's state, with every account lookup and send done after the response. A recovery link goes only to an eligible account's own contact email. Dedicated rate bucket in main.py; per-account cooldown, per-account and daily caps in routers/forgot_password.py.
+Unauthenticated by design: POST /sign-in-address -- Pre-auth resolution for the sign-in form: it runs before the person holds a token, so no auth dependency can guard it. Identifier in, one fixed shape out -- a stored sign-in address for a known contact email, else null, never any of the input. Dedicated rate bucket in main.py.

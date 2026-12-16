@@ -1,0 +1,69 @@
+{
+  "about": "Short names people type for an insurer, and the insurer names the shared plan list uses (the part of '<insurer> — <line>' before the dash). standard_lists_map_proof.py reads it. The names are those of the invented insurance tree (app/data/insurance/). A typed name equal to an entry's name (any case, spacing trimmed) also offers the names it stands for; a name the shared list does not hold in the relevant states is simply not offered. Matching is exact on the shared list's name, so a 'stands_for' must be spelled as that list spells it.",
+  "entries": [
+    {
+      "name": "NFP",
+      "stands_for": [
+        "Northfield Health Plan"
+      ],
+      "kind": "abbreviation"
+    },
+    {
+      "name": "Northfield",
+      "stands_for": [
+        "Northfield Health Plan"
+      ],
+      "kind": "short_form"
+    },
+    {
+      "name": "BHP",
+      "stands_for": [
+        "Bramblecote Health Plan"
+      ],
+      "kind": "abbreviation"
+    },
+    {
+      "name": "Bramblecote",
+      "stands_for": [
+        "Bramblecote Health Plan"
+      ],
+      "kind": "short_form"
+    },
+    {
+      "name": "UCH",
+      "stands_for": [
+        "Upland Crest Health"
+      ],
+      "kind": "abbreviation"
+    },
+    {
+      "name": "Upland Crest",
+      "stands_for": [
+        "Upland Crest Health"
+      ],
+      "kind": "short_form"
+    },
+    {
+      "name": "Ashcombe",
+      "stands_for": [
+        "Ashcombe Health"
+      ],
+      "kind": "short_form"
+    },
+    {
+      "name": "Tarnwell",
+      "stands_for": [
+        "Tarnwell Health"
+      ],
+      "kind": "short_form"
+    },
+    {
+      "name": "Health Plan",
+      "stands_for": [
+        "Bramblecote Health Plan",
+        "Northfield Health Plan"
+      ],
+      "kind": "short_form"
+    }
+  ]
+}

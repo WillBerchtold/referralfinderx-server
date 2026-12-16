@@ -1,0 +1,124 @@
+[
+  {
+    "slug": "confirm-sign-up",
+    "dashboard_name": "Confirm sign up",
+    "subject": "ReferralFinderX: confirm your email address",
+    "variables": [
+      "Email",
+      "ConfirmationURL",
+      "Token"
+    ]
+  },
+  {
+    "slug": "invite-user",
+    "dashboard_name": "Invite user",
+    "subject": "ReferralFinderX: you're invited",
+    "variables": [
+      "Email",
+      "SiteURL",
+      "TokenHash"
+    ]
+  },
+  {
+    "slug": "magic-link-otp",
+    "dashboard_name": "Magic link or OTP",
+    "subject": "ReferralFinderX: your sign-in link",
+    "variables": [
+      "Email",
+      "ConfirmationURL",
+      "Token"
+    ]
+  },
+  {
+    "slug": "change-email-address",
+    "dashboard_name": "Change email address",
+    "subject": "ReferralFinderX: confirm your new email address",
+    "variables": [
+      "Email",
+      "NewEmail",
+      "ConfirmationURL",
+      "Token"
+    ]
+  },
+  {
+    "slug": "reset-password",
+    "dashboard_name": "Reset password",
+    "subject": "ReferralFinderX: reset your password",
+    "variables": [
+      "Email",
+      "SiteURL",
+      "TokenHash"
+    ]
+  },
+  {
+    "slug": "reauthentication",
+    "dashboard_name": "Reauthentication",
+    "subject": "ReferralFinderX: your verification code",
+    "variables": [
+      "Email",
+      "Token"
+    ]
+  },
+  {
+    "slug": "password-changed",
+    "dashboard_name": "Password changed",
+    "subject": "ReferralFinderX: your password was changed",
+    "variables": [
+      "Email"
+    ]
+  },
+  {
+    "slug": "email-address-changed",
+    "dashboard_name": "Email address changed",
+    "subject": "ReferralFinderX: your email address was changed",
+    "variables": [
+      "Email",
+      "OldEmail"
+    ]
+  },
+  {
+    "slug": "phone-number-changed",
+    "dashboard_name": "Phone number changed",
+    "subject": "ReferralFinderX: your phone number was changed",
+    "variables": [
+      "Phone",
+      "OldPhone"
+    ]
+  },
+  {
+    "slug": "sign-in-method-linked",
+    "dashboard_name": "Sign-in method linked",
+    "subject": "ReferralFinderX: a sign-in method was linked",
+    "variables": [
+      "Email",
+      "Provider"
+    ]
+  },
+  {
+    "slug": "sign-in-method-removed",
+    "dashboard_name": "Sign-in method removed",
+    "subject": "ReferralFinderX: a sign-in method was removed",
+    "variables": [
+      "Email",
+      "Provider"
+    ]
+  },
+  {
+    "slug": "mfa-method-added",
+    "dashboard_name": "MFA method added",
+    "subject": "ReferralFinderX: a verification method was added",
+    "variables": [
+      "Email",
+      "FactorType"
+    ]
+  },
+  {
+    "slug": "mfa-method-removed",
+    "dashboard_name": "MFA method removed",
+    "subject": "ReferralFinderX: a verification method was removed",
+    "variables": [
+      "Email",
+      "FactorType"
+    ]
+  }
+]

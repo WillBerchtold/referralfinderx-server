@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirm it's you</title>
+</head>
+<body style="margin:0;padding:0;background-color:#ecede8;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ecede8;padding:32px 16px;">
+<tr><td align="center">
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<!-- the card shrinks to a narrow screen and stops at 600 px; Outlook for Windows ignores max-width, so it gets a fixed 600 px frame -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #c5c9c1;border-radius:6px;">
+<!-- masthead: the optional mark and the name as live text, a 2px green rule under it -->
+<tr><td style="padding:20px 40px 14px 40px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td style="font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:19px;font-weight:bold;color:#131513;white-space:nowrap;">ReferralFinderX</td>
+  </tr></table>
+</td></tr>
+<tr><td style="border-bottom:2px solid #11763c;font-size:0;line-height:0;">&nbsp;</td></tr>
+
+<!-- heading and lede -->
+<tr><td style="padding:32px 40px 0 40px;">
+  <h1 style="margin:0 0 16px 0;font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-weight:bold;font-size:22px;color:#131513;">Confirm it's you</h1>
+  <p style="margin:0 0 12px 0;font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:15px;line-height:1.6;color:#131513;">Hi,</p>
+  <p style="margin:0 0 24px 0;font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:15px;line-height:1.6;color:#131513;">Enter this code to confirm the action on your ReferralFinderX account.</p>
+</td></tr>
+
+<!-- facts: the label, then its value right after it -->
+<tr><td style="padding:0 40px 24px 40px;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="max-width:100%;margin-bottom:8px;"><tr>
+    <td valign="top" style="font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:13px;color:#545954;white-space:nowrap;padding-right:8px;">Account</td>
+    <td valign="top" style="font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:14px;color:#131513;word-break:break-all;">{{ .Email }}</td>
+  </tr></table>
+</td></tr>
+
+<!-- the code, the primary action here -->
+<tr><td style="padding:0 40px 24px 40px;">
+  <p style="margin:0;padding:16px 12px;background-color:#f5f6f2;border:1px solid #e2e4de;font-family:'Courier New', Courier, monospace;font-size:28px;letter-spacing:.2em;color:#131513;text-align:center;">{{ .Token }}</p>
+  <div style="margin-top:12px;">
+    <span style="display:inline-block;border:1px solid #131513;border-radius:4px;padding:2px 8px;font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:12px;line-height:16px;color:#131513;">
+      <span style="display:inline-block;width:4px;height:4px;border-radius:50%;background-color:#131513;margin-right:6px;vertical-align:middle;line-height:4px;font-size:4px;">&nbsp;</span>Verification code
+    </span>
+  </div>
+</td></tr>
+
+<!-- footer -->
+<tr><td style="border-top:1px solid #e2e4de;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:20px 40px 32px 40px;">
+  <p style="margin:0 0 8px 0;font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#545954;">If this code doesn't work, it may have expired. Start the action again to get a new code.</p>
+  <p style="margin:0 0 8px 0;font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#545954;">Didn't try to do this? You can ignore this email.</p>
+  <p style="margin:0 0 8px 0;font-family:'Familjen Grotesk', Arial, Helvetica, sans-serif;font-size:13px;line-height:1.6;color:#545954;">Questions? Write to <a href="mailto:hello@example.org" style="color:#11763c;text-decoration:underline;">hello@example.org</a>.</p>
+</td></tr>
+
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

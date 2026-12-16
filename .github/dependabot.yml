@@ -1,0 +1,33 @@
+# Weekly update pull requests into the default branch: patch and minor updates grouped into one pull request per
+# ecosystem, each major update on its own. Security updates stay on.
+# requirements.lock is generated from requirements.txt, with hashes: a pip update needs the lock regenerated (the
+# command is in its header) before it merges.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ['*']
+      python-security:
+        applies-to: security-updates
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        applies-to: version-updates
+        update-types: [minor, patch]
+        patterns: ['*']
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']

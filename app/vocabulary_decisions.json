@@ -1,0 +1,702 @@
+[
+  {
+    "id": "spelling-gi",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "GI is a spelling of Gastroenterology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "GI",
+      "target": "Gastroenterology",
+      "alias_kind": "abbreviation"
+    }
+  },
+  {
+    "id": "spelling-gastro",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Gastro is a spelling of Gastroenterology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Gastro",
+      "target": "Gastroenterology",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-ortho",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Ortho is a spelling of Orthopedics.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Ortho",
+      "target": "Orthopedics",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "joint-pt-ot",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "PT/OT is a joint name standing for Physical Therapy and Occupational Therapy, Physical Therapy main.",
+    "apply": {
+      "action": "joint",
+      "names": ["PT/OT"],
+      "stands_for": ["Physical Therapy", "Occupational Therapy"]
+    }
+  },
+  {
+    "id": "joint-ot-pt",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "OT/PT (new to the alias file) is a joint name standing for Occupational Therapy and Physical Therapy, Occupational Therapy main.",
+    "apply": {
+      "action": "joint",
+      "names": ["OT/PT"],
+      "stands_for": ["Occupational Therapy", "Physical Therapy"]
+    }
+  },
+  {
+    "id": "joint-pulmonary-sleep",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Pulmonary and Sleep Medicine is a joint name standing for Pulmonology and Sleep Medicine.",
+    "apply": {
+      "action": "joint",
+      "names": ["Pulmonary and Sleep Medicine"],
+      "stands_for": ["Pulmonology", "Sleep Medicine"]
+    }
+  },
+  {
+    "id": "joint-pulmonology-sleep",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Pulmonology/Sleep Medicine is a joint name standing for Pulmonology and Sleep Medicine.",
+    "apply": {
+      "action": "joint",
+      "names": ["Pulmonology/Sleep Medicine"],
+      "stands_for": ["Pulmonology", "Sleep Medicine"]
+    }
+  },
+  {
+    "id": "joint-pulmolonogy-sleep",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Pulmolonogy/Sleep Medicine, a misspelling seen on a clinic list, is a joint name standing for Pulmonology and Sleep Medicine.",
+    "apply": {
+      "action": "joint",
+      "names": ["Pulmolonogy/Sleep Medicine"],
+      "stands_for": ["Pulmonology", "Sleep Medicine"]
+    }
+  },
+  {
+    "id": "joint-hem-onc",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Hematology and Oncology is no longer one specialty for an office: it and Hematology/Oncology become a joint name standing for Hematology and Oncology (some providers are only oncologists, and others only hematologists).",
+    "apply": {
+      "action": "joint",
+      "names": ["Hematology and Oncology", "Hematology/Oncology"],
+      "stands_for": ["Hematology", "Oncology"]
+    }
+  },
+  {
+    "id": "parent-general-dentistry",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "General Dentistry is a service tag whose parent is Dentistry (was Oral Surgery).",
+    "apply": {
+      "action": "set_parent",
+      "name": "General Dentistry",
+      "kind": "service",
+      "parents": ["Dentistry"]
+    }
+  },
+  {
+    "id": "drop-heart-disease-in-women",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Heart Disease in Women (no offices) is dropped from the file.",
+    "apply": {
+      "action": "drop",
+      "name": "Heart Disease in Women",
+      "candidate_key": "e042"
+    }
+  },
+  {
+    "id": "note-allergy-family",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Allergy is the specialty. Allergy shots are the procedure Allergy Immunotherapy. Hay fever is the condition Seasonal Allergies; ENT offices treat it too.",
+    "apply": {
+      "action": "annotate_family",
+      "note": "Allergy is the specialty. Allergy shots are the procedure Allergy Immunotherapy. Hay fever is the condition Seasonal Allergies; ENT offices treat it too.",
+      "members": [
+        {"kind": "specialty", "name": "Allergy"},
+        {"kind": "service", "name": "Allergy"},
+        {"kind": "procedure", "name": "Allergy Immunotherapy"},
+        {"kind": "test", "name": "Allergy Skin Testing"},
+        {"kind": "test", "name": "Food Allergy Testing"},
+        {"kind": "condition", "name": "Seasonal Allergies"},
+        {"kind": "condition", "name": "Mast Cell Activation Syndrome"},
+        {"kind": "specialty", "name": "Otolaryngology (ENT)"}
+      ]
+    }
+  },
+  {
+    "id": "note-eating-disorders",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-02",
+    "text": "Name the specific eating disorder in the office’s notes, not as another condition.",
+    "apply": {
+      "action": "annotate",
+      "kind": "condition",
+      "name": "Eating Disorders",
+      "note": "Name the specific eating disorder in the office’s notes, not as another condition.",
+      "look_alikes": []
+    }
+  },
+  {
+    "id": "note-neurology",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-04",
+    "text": "Neurology is the specialty for the brain and nerves. Neurotology is a subspecialty of ear doctors, for complex hearing and balance problems.",
+    "apply": {
+      "action": "annotate_family",
+      "note": "Neurology is the specialty for the brain and nerves. Neurotology is a subspecialty of ear doctors, for complex hearing and balance problems.",
+      "members": [
+        {"kind": "specialty", "name": "Neurology"},
+        {"kind": "subspecialty", "name": "Neurotology"}
+      ]
+    }
+  },
+  {
+    "id": "parent-neuro-ophthalmology-parents",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-14",
+    "text": "Neuro Ophthalmology sits under both Neurology and Ophthalmology: neuro-ophthalmologists practice in eye institutes as well as neurology departments.",
+    "apply": {
+      "action": "set_parent",
+      "name": "Neuro Ophthalmology",
+      "kind": "subspecialty",
+      "parents": [
+        "Neurology",
+        "Ophthalmology"
+      ]
+    }
+  },
+  {
+    "id": "spelling-cardio",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "cardio is a spelling of Cardiology (a typed variant the vocabulary maps to the directory's name).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Cardio",
+      "target": "Cardiology",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-bh",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "BH is a spelling of Behavioral Health (a short form on clinic lists; without it those offices stay apart from the Behavioral Health ones).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "BH",
+      "target": "Behavioral Health",
+      "alias_kind": "abbreviation"
+    }
+  },
+  {
+    "id": "spelling-hemaonc",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "HemaOnc is a spelling of Hematology and Oncology, the directory's own name (an import kept it as typed).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "HemaOnc",
+      "target": "Hematology and Oncology",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-hospice-palliative",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Hospice/Palliative is a spelling of Hospice and Palliative Care, the directory's own name (an import kept it as typed).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Hospice/Palliative",
+      "target": "Hospice and Palliative Care",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-physiotherapy",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Physiotherapy is a spelling of Physical Therapy, the directory's own name (an import kept it as typed).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Physiotherapy",
+      "target": "Physical Therapy",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "joint-pulm-sleep",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Pulm/Sleep is a joint name standing for Pulmonology and Sleep Medicine, the directory's own names, split as the other Pulmonology and Sleep Medicine joint names are.",
+    "apply": {
+      "action": "joint",
+      "names": ["Pulm/Sleep"],
+      "stands_for": ["Pulmonology", "Sleep Medicine"]
+    }
+  },
+  {
+    "id": "spelling-sleep",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Sleep is a short form of the specialty Sleep Medicine. Sleep Medicine is the specialty; Dental Sleep Medicine stays apart (not_same).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Sleep",
+      "target": "Sleep Medicine",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-neuro",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Neuro is a short form of the specialty Neurology. Neurotology and Vascular Neurology stay apart; Neurosurg is its own form.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Neuro",
+      "target": "Neurology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-onc",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Onc is a short form of the specialty Oncology. Oncology is its own specialty.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Onc",
+      "target": "Oncology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-hem",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Hem is a short form of the specialty Hematology. Hematology is its own specialty.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Hem",
+      "target": "Hematology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-rheum",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Rheum is a short form of the specialty Rheumatology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Rheum",
+      "target": "Rheumatology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-uro",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Uro is a short form of the specialty Urology. Urogynecology stays its own specialty.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Uro",
+      "target": "Urology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-derm",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Derm is a short form of the specialty Dermatology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Derm",
+      "target": "Dermatology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-slp",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "SLP is a short form of the specialty Speech Therapy. Speech-language pathology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "SLP",
+      "target": "Speech Therapy",
+      "kind": "specialty",
+      "alias_kind": "abbreviation"
+    }
+  },
+  {
+    "id": "spelling-ot",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "OT is a short form of the specialty Occupational Therapy. The PT/OT joints exist (joint-pt-ot).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "OT",
+      "target": "Occupational Therapy",
+      "kind": "specialty",
+      "alias_kind": "abbreviation"
+    }
+  },
+  {
+    "id": "spelling-nephro",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Nephro is a short form of the specialty Nephrology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Nephro",
+      "target": "Nephrology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-neph",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Neph is a short form of the specialty Nephrology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Neph",
+      "target": "Nephrology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-ophtho",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Ophtho is a short form of the specialty Ophthalmology. Never Optometry.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Ophtho",
+      "target": "Ophthalmology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-optho",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Optho is a short form of the specialty Ophthalmology. Never Optometry.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Optho",
+      "target": "Ophthalmology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-neurosurg",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Neurosurg is a short form of the specialty Neurosurgery.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Neurosurg",
+      "target": "Neurosurgery",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-plastics",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Plastics is a short form of the specialty Plastic Surgery.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Plastics",
+      "target": "Plastic Surgery",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-gen-surg",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Gen Surg is a short form of the specialty General Surgery. Never Oral Surgery (not_same).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Gen Surg",
+      "target": "General Surgery",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-pm-r",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "PM&R is a short form of the specialty Physical Medicine and Rehabilitation.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "PM&R",
+      "target": "Physical Medicine and Rehabilitation",
+      "kind": "specialty",
+      "alias_kind": "abbreviation"
+    }
+  },
+  {
+    "id": "spelling-pmr",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "PMR is a short form of the specialty Physical Medicine and Rehabilitation.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "PMR",
+      "target": "Physical Medicine and Rehabilitation",
+      "kind": "specialty",
+      "alias_kind": "abbreviation"
+    }
+  },
+  {
+    "id": "spelling-physiatry",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Physiatry is a short form of the specialty Physical Medicine and Rehabilitation.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Physiatry",
+      "target": "Physical Medicine and Rehabilitation",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-pulmonary",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Pulmonary is a short form of the specialty Pulmonology. The close call Pulmonary Medicine stays undecided.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Pulmonary",
+      "target": "Pulmonology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-pain",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Pain is a short form of the specialty Pain Management. Pain Medication Management stays apart (not_same).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Pain",
+      "target": "Pain Management",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-ent",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Ear, Nose & Throat (ENT) is a plain variant of the specialty Otolaryngology (ENT). Without this spelling it resolves to nothing; it is never a search alias (it holds a comma).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Ear, Nose & Throat (ENT)",
+      "target": "Otolaryngology (ENT)",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-infectious-diseases",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Infectious Diseases is a plain variant of the specialty Infectious Disease.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Infectious Diseases",
+      "target": "Infectious Disease",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-maternal-fetal-medicine",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Maternal Fetal Medicine is a plain variant of the specialty Maternal-Fetal Medicine.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Maternal Fetal Medicine",
+      "target": "Maternal-Fetal Medicine",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-maternal-dash-fetal-medicine",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Maternal - Fetal Medicine is a plain variant of the specialty Maternal-Fetal Medicine.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Maternal - Fetal Medicine",
+      "target": "Maternal-Fetal Medicine",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-surgery-general",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Surgery - General is a plain variant of the specialty General Surgery.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Surgery - General",
+      "target": "General Surgery",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-gynecology-obstetrics",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Gynecology & Obstetrics is a plain variant of the specialty Obstetrics and Gynecology.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Gynecology & Obstetrics",
+      "target": "Obstetrics and Gynecology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-hematology-oncology",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Hematology Oncology is a plain variant of the specialty Hematology and Oncology. The Hematology and Oncology joint.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Hematology Oncology",
+      "target": "Hematology and Oncology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-infertility-and-reproductive-endocrinology",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Infertility and Reproductive Endocrinology is a plain variant of the specialty Reproductive Endocrinology and Infertility.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Infertility and Reproductive Endocrinology",
+      "target": "Reproductive Endocrinology and Infertility",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-endo",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Endo is the specialty Endocrinology. Not Endodontics or Endoscopy.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Endo",
+      "target": "Endocrinology",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-psych",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Psych is the specialty Behavioral Health. The specialty only; Psychiatry and Psychology stay subspecialties under it.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Psych",
+      "target": "Behavioral Health",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-id",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "ID is the specialty Infectious Disease. Specialty kind only.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "ID",
+      "target": "Infectious Disease",
+      "kind": "specialty",
+      "alias_kind": "abbreviation"
+    }
+  },
+  {
+    "id": "spelling-immunology",
+    "decided_by": "maintainers",
+    "decided_on": "2026-10-18",
+    "text": "Immunology is the specialty Allergy. The allergy family note applies (note-allergy-family).",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Immunology",
+      "target": "Allergy",
+      "kind": "specialty",
+      "alias_kind": "short_form"
+    }
+  },
+  {
+    "id": "spelling-special-care-specialty",
+    "decided_by": "maintainers",
+    "decided_on": "2026-11-01",
+    "text": "Special Care Dentistry is the same care as the service Special Needs Dentistry, but that entry is a service (a part of Dentistry), and a name can sit in only one list; as a printed specialty it files under the specialty Dentistry (kept, never General Dentistry). Specialty kind only.",
+    "apply": {
+      "action": "add_spelling",
+      "spelling": "Special Care Dentistry",
+      "target": "Dentistry",
+      "kind": "specialty",
+      "alias_kind": "other_name"
+    }
+  }
+]

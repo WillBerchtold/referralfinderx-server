@@ -1,0 +1,4 @@
+{
+  "_note": "Map regions: one entry per cut map extract, added by `tools/map_region.py register` with the fields id, name, bbox [west, south, east, north], file, bytes, sha256, source_build and cut_at. Empty in this repository; see docs/map.md.",
+  "regions": []
+}

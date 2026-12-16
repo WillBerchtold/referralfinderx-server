@@ -1,0 +1,17 @@
+{
+  "_contract": "The page patterns a ticket may record as its context_route, taken from the app's routes in src/App.tsx. Anything else is stored as ''. A copy of the API's file; a test checks that lib/ticketContextRoutes.ts matches it.",
+  "patterns": [
+    "/",
+    "/offices/:id",
+    "/requests",
+    "/settings",
+    "/docs",
+    "/docs/:id",
+    "/catalog",
+    "/history",
+    "/master",
+    "/master-dashboard",
+    "/tickets",
+    "/tickets/:id"
+  ]
+}

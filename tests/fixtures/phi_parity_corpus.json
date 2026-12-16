@@ -1,0 +1,2367 @@
+{
+ "_note": "Synthetic inputs and expected rule names in detection order.",
+ "known_divergences": [
+  {
+   "id": "v42",
+   "text": "SYNTHETIC DOB 📅📅📅📅📅📅📅 01/01/1900"
+  },
+  {
+   "id": "v48",
+   "text": "SYNTHETIC SSN 𜷰𜷰𜷰-𜷰𜷰-𜷰𜷰𜷰𜷰"
+  },
+  {
+   "id": "v49",
+   "text": "SYNTHETIC SSN 000𐵮00𐵮0000"
+  },
+  {
+   "id": "v50",
+   "text": "SYNTHETIC SSN 𜳖𜳗𜳘-𜳰𜳱-𜳲𜳳𜳴𜳵"
+  }
+ ],
+ "cases": [
+  {
+   "id": "h01",
+   "text": "Mon–Fri 8–5",
+   "expected": [],
+   "note": "Word/web en dash hours"
+  },
+  {
+   "id": "h02",
+   "text": "Mon-Fri 8:00-4:30",
+   "expected": [],
+   "note": "ASCII hours"
+  },
+  {
+   "id": "h03",
+   "text": "Mon – Fri, 8:00 AM – 4:30 PM",
+   "expected": [],
+   "note": "Word autoformat spaced en dash"
+  },
+  {
+   "id": "h04",
+   "text": "Hours: 8:00 AM–4:30 PM Mon–Thu; Fri 8–12",
+   "expected": [],
+   "note": "ICU/macOS time format (NNBSP)"
+  },
+  {
+   "id": "h05",
+   "text": "Open Sat 9–1 (walk‑ins welcome)",
+   "expected": [],
+   "note": "web NB hyphen"
+  },
+  {
+   "id": "h06",
+   "text": "Closed 12/24–12/26 and 12/31–1/2",
+   "expected": [],
+   "note": "date ranges"
+  },
+  {
+   "id": "h07",
+   "text": "Lunch 12–1, phones off",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "h08",
+   "text": "Evening hours Tue & Thu until 7 p.m.",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "h09",
+   "text": "Summer hours 6/1–8/31: closes at 3",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "h10",
+   "text": "Hours changed 09/22/2026 — now open Mondays",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "h11",
+   "text": "Open 7:30–4:00; last appt 3:15",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "h12",
+   "text": "Holiday closures: 11/26–11/27, 12/25, 1/1",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "h13",
+   "text": "M–F 8–5 / Sat 9–12",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "h14",
+   "text": "Hours vary by provider — call first",
+   "expected": [],
+   "note": "NBSP words"
+  },
+  {
+   "id": "h15",
+   "text": "Mon–Wed 8–4:30 • Thu 10–7 • Fri 8–12",
+   "expected": [],
+   "note": "bullets"
+  },
+  {
+   "id": "p01",
+   "text": "Call 401–555–0199 to book",
+   "expected": [],
+   "note": "en dash phone"
+  },
+  {
+   "id": "p02",
+   "text": "Fax: 401‑555‑0198",
+   "expected": [],
+   "note": "web NB hyphen phone"
+  },
+  {
+   "id": "p03",
+   "text": "Main line (262) 555‑0100, option 2",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p04",
+   "text": "Phone 401 555 0199",
+   "expected": [],
+   "note": "NBSP phone"
+  },
+  {
+   "id": "p05",
+   "text": "Fax 262.555.0198 — attn: referrals",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p06",
+   "text": "Tel. +1 401 555 0199",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p07",
+   "text": "Referral fax 262-555-0198 (secure)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p08",
+   "text": "Call 1‑800‑555‑0199 for scheduling",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p09",
+   "text": "Office # 262-555-0199",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p10",
+   "text": "Insurance # 262-555-0199",
+   "expected": [],
+   "note": "an office phone after an insurance marker passes"
+  },
+  {
+   "id": "p11",
+   "text": "Insurance number 1-800-555-0199",
+   "expected": [],
+   "note": "an office phone after an insurance marker passes"
+  },
+  {
+   "id": "p12",
+   "text": "Insurance # 401‑555‑0199",
+   "expected": [],
+   "note": "office-phone exception, web NB hyphens"
+  },
+  {
+   "id": "p13",
+   "text": "Insurance number 800–555–0199",
+   "expected": [],
+   "note": "office-phone exception, en dashes"
+  },
+  {
+   "id": "p14",
+   "text": "Insurance # 262 555 0199",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p15",
+   "text": "Insurance phone: 262-555-0199",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p16",
+   "text": "Billing: 401‐555‐0197 (ext. 12)",
+   "expected": [],
+   "note": "typeset U+2010"
+  },
+  {
+   "id": "p17",
+   "text": "Scheduling ☎ 262-555-0199 / fax 262-555-0198",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p18",
+   "text": "Call​262-555-0199",
+   "expected": [],
+   "note": "ZWSP from web paste"
+  },
+  {
+   "id": "p19",
+   "text": "Fax 401 555 0198",
+   "expected": [],
+   "note": "thin spaces"
+  },
+  {
+   "id": "p20",
+   "text": "Ph: ‭262-555-0199‬",
+   "expected": [],
+   "note": "bidi override from phone app"
+  },
+  {
+   "id": "p21",
+   "text": "Provider back line 401‒555‒0196 (do not give out)",
+   "expected": [],
+   "note": "figure dash"
+  },
+  {
+   "id": "p22",
+   "text": "Insurance verification line: 1‑800‑555‑0142",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p23",
+   "text": "Member services 1–800–555–0142",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p24",
+   "text": "Policy # 1‑800‑555‑0142 for pre‑cert",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p25",
+   "text": "Insurance #401‑555‑0199x12",
+   "expected": [
+    "member-id"
+   ],
+   "note": "phone + glued extension"
+  },
+  {
+   "id": "p26",
+   "text": "Pharmacy fax 262-555-0195; phone 262-555-0194",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "p27",
+   "text": "Answering service after 5: 401–555–0193",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d01",
+   "text": "RSV shots for infants born 10/1–3/31; call to book",
+   "expected": [],
+   "note": "an office string with a date"
+  },
+  {
+   "id": "d02",
+   "text": "Re-verify 03/2026",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d03",
+   "text": "Effective 10/01/2026 through 09/30/2027",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d04",
+   "text": "Closed on 09‑22‑2026 for training",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d05",
+   "text": "Flu clinic 10/5–10/9",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d06",
+   "text": "Updated 9/22/26 by front desk",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d07",
+   "text": "Nirsevimab for babies born Oct 1–Mar 31",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d08",
+   "text": "Date of birth required at check‑in",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d09",
+   "text": "Bring DOB and insurance card",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d10",
+   "text": "Ages 0–18; adults 18+ see adult clinic",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d11",
+   "text": "Birth–21 years",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d12",
+   "text": "Wait list ~2–3 wks",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d13",
+   "text": "Booking out 6–8 weeks as of 9/2026",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d14",
+   "text": "Last updated 2026‑09‑22",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d15",
+   "text": "Closed 12/24 – 12/26",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d16",
+   "text": "Born 2023–2024: RSV catch‑up",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d17",
+   "text": "Catch‑up for kids born 1/1–6/30 at the main site",
+   "expected": [],
+   "note": "range after born"
+  },
+  {
+   "id": "d18",
+   "text": "DOB not needed for referrals",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d19",
+   "text": "Born on 10/1–3/31? Ask for the RSV dose",
+   "expected": [],
+   "note": "range after born on"
+  },
+  {
+   "id": "d20",
+   "text": "Infants born 10/1–3/31 get priority slots",
+   "expected": [],
+   "note": "range after born"
+  },
+  {
+   "id": "d21",
+   "text": "Seen: kids born 2010–2020",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d22",
+   "text": "Re‑verified 9/22/2026 — no changes",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d23",
+   "text": "Next available 10/14 at 8:00 AM",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d24",
+   "text": "Updated‎9/‎22/‎2026",
+   "expected": [],
+   "note": "Windows copy with LRM"
+  },
+  {
+   "id": "d25",
+   "text": "Pediatric flu shots for kids born before 9/1/2024 only",
+   "expected": [
+    "dob"
+   ],
+   "note": "a broad dob match, kept as a control"
+  },
+  {
+   "id": "d26",
+   "text": "Closes 11/26‑11/27",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "d27",
+   "text": "Babies born 10/1‐3/31 get RSV shots",
+   "expected": [
+    "dob"
+   ],
+   "note": "range with U+2010 (PDF extraction)"
+  },
+  {
+   "id": "d28",
+   "text": "Born 10/1-3/31: RSV shot at birth",
+   "expected": [
+    "dob"
+   ],
+   "note": "ASCII range, a broad dob match, kept as a control"
+  },
+  {
+   "id": "d29",
+   "text": "Babies born 10/1—3/31 get RSV shots",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a01",
+   "text": "Suite 200–A, 2nd floor",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a02",
+   "text": "Suite 3B, 100 Main St., Synthetic City, WI 53186‑1234",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a03",
+   "text": "Bldg. 2, Rm. 101–103",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a04",
+   "text": "Entrance on the east side — ramp access",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a05",
+   "text": "Park in lot B; elevator to 3ʳᵈ floor",
+   "expected": [],
+   "note": "modifier letters"
+  },
+  {
+   "id": "a06",
+   "text": "Unit #4, rear entrance",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a07",
+   "text": "PO Box 1234, Synthetic City WI 53186",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a08",
+   "text": "Suite 210, 2ⁿᵈ floor",
+   "expected": [],
+   "note": "superscript letters"
+  },
+  {
+   "id": "a09",
+   "text": "100 Main St., Ste. 3‐B",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a10",
+   "text": "Suite ２０１",
+   "expected": [],
+   "note": "fullwidth digits (IME)"
+  },
+  {
+   "id": "a11",
+   "text": "Room 12 – 14",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "a12",
+   "text": "1st floor, left of the elevator",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i01",
+   "text": "Accepts: Medicaid, Medicare, BHP, UHC, Tarnwell Health, NFP",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i02",
+   "text": "Insurance – most major plans; no Medicaid HMO",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i03",
+   "text": "Insurance—call to verify",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i04",
+   "text": "Member ID—see back of card",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i05",
+   "text": "Member ID – see back of card",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i06",
+   "text": "Chart number—not required for referrals",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i07",
+   "text": "MRN—not needed",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i08",
+   "text": "Policy #—ask front desk",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i09",
+   "text": "Insurance #—N/A for self‑pay",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i10",
+   "text": "Subscriber # on card; copy both sides",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i11",
+   "text": "Bring member ID card",
+   "expected": [
+    "member-id"
+   ],
+   "note": "a marker phrase with no number, flagged"
+  },
+  {
+   "id": "i12",
+   "text": "Policy number required at check‑in",
+   "expected": [
+    "member-id"
+   ],
+   "note": "a marker phrase with no number, flagged"
+  },
+  {
+   "id": "i13",
+   "text": "Chart number required",
+   "expected": [
+    "mrn"
+   ],
+   "note": "a marker phrase with no number, flagged"
+  },
+  {
+   "id": "i14",
+   "text": "medical record info",
+   "expected": [
+    "mrn"
+   ],
+   "note": "a marker phrase with no number, flagged"
+  },
+  {
+   "id": "i15",
+   "text": "Medical records: fax requests to 262-555-0198",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i16",
+   "text": "Insurance: Medicaid, BHP WI, Upland Crest Health®, Ashcombe Health™",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i17",
+   "text": "Self‑pay rate $150; sliding fee available",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i18",
+   "text": "Accepts NFHP (Medicaid) — no commercial HMO",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i19",
+   "text": "Member ID—not required for self‑pay",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i20",
+   "text": "Insurance #—see card",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i21",
+   "text": "Chart #—use EHR",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i22",
+   "text": "MRN—per EHR only",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i23",
+   "text": "Subscriber #—the card holder",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i24",
+   "text": "Policy number—ask the front desk",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i25",
+   "text": "Member ID: n/a (self‑pay)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i26",
+   "text": "Insurance: “Most plans” — call to confirm",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i27",
+   "text": "Medicare Advantage – in network w/ most",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i28",
+   "text": "Medicaid ID not required",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i29",
+   "text": "Member ID card required",
+   "expected": [
+    "member-id"
+   ],
+   "note": "NBSP form of a marker phrase with no number"
+  },
+  {
+   "id": "i30",
+   "text": "Chart number required",
+   "expected": [
+    "mrn"
+   ],
+   "note": "NBSP form of a marker phrase with no number"
+  },
+  {
+   "id": "i31",
+   "text": "Member ID – n/a",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "i32",
+   "text": "Member ID–see card",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r01",
+   "text": "Referrals: fax notes + last 2 visits to 262-555-0198",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r02",
+   "text": "Send referral with “reason for visit” and insurance info",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r03",
+   "text": "Please include the patient’s insurance card (front & back)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r04",
+   "text": "Pt. must call to schedule after referral is received",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r05",
+   "text": "pt. Referrals go to Dr. Synthetic’s team",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r06",
+   "text": "New patient Paperwork on website",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "a broad patient-name match, kept as a control"
+  },
+  {
+   "id": "r07",
+   "text": "Pedi pt. Only",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r08",
+   "text": "Accepting new patients…",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r09",
+   "text": "Referral form: https://example.org/referral‑form",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r10",
+   "text": "No walk‑ins; referrals only",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r11",
+   "text": "Dr. Synthetic ~ peds ENT; sees ages 2+",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r12",
+   "text": "Prior auth required for MRI — submit via portal",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r13",
+   "text": "Call client Services at 262-555-0199",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r14",
+   "text": "Fax referral + office notes; we call the patient within 3 days",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r15",
+   "text": "Referral must include ICD‑10 code and reason",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r16",
+   "text": "Urgent: call 262-555-0199, don’t fax",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r17",
+   "text": "Send records ℅ Referral Coordinator",
+   "expected": [],
+   "note": "care-of sign"
+  },
+  {
+   "id": "r18",
+   "text": "Pre‑auth needed for PT/OT — 7–10 business days",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r19",
+   "text": "The patient Portal is at portal.example.org",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r20",
+   "text": "patient Portal link on website",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r21",
+   "text": "Ask for the new‑patient Intake coordinator",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r22",
+   "text": "Oﬃce closed for staﬀ training",
+   "expected": [],
+   "note": "PDF ligatures"
+  },
+  {
+   "id": "r23",
+   "text": "Referral ﬂow: fax → review → call back",
+   "expected": [],
+   "note": "PDF ligature"
+  },
+  {
+   "id": "r24",
+   "text": "Soft­hyphen­ated web text: call to con­firm",
+   "expected": [],
+   "note": "soft hyphens"
+  },
+  {
+   "id": "r25",
+   "text": "Pre‐authorization: re‐verify each year",
+   "expected": [],
+   "note": "typeset U+2010"
+  },
+  {
+   "id": "r26",
+   "text": "Chart number: ﬁle with front desk",
+   "expected": [
+    "mrn"
+   ],
+   "note": "PDF ligature after a marker"
+  },
+  {
+   "id": "r27",
+   "text": "Medical record requests: fax 401‐555‐0198",
+   "expected": [
+    "mrn"
+   ],
+   "note": "a broad mrn match, kept as a control"
+  },
+  {
+   "id": "r28",
+   "text": "“Urgent” referrals: call first — don’t fax",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r29",
+   "text": "Dr. Synthetic’s office • 2nd floor • Suite 210",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r30",
+   "text": "Notes: see ‘Referral Guidelines’ (rev. 2026)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r31",
+   "text": "Staff: J. Doe, RN – intake; J. Roe, MA – scheduling",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r32",
+   "text": "Copay ½ price for students",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r33",
+   "text": "Vaccine fridge 2°C–8°C; freezer −50°C to −15°C",
+   "expected": [],
+   "note": "minus signs"
+  },
+  {
+   "id": "r34",
+   "text": "CPT 99213‑25 not billed here",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r35",
+   "text": "Room temp ≤ 25 °C",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r36",
+   "text": "Parking: 1st hour free; validation at desk",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r37",
+   "text": "Fax cover sheet must say “ATTN: Referrals”",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r38",
+   "text": "Interpreter available (Español, Português, Kreyòl)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r39",
+   "text": "Se habla español — llame al 401‑555‑0199",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r40",
+   "text": "Call us ☎️ 262-555-0199",
+   "expected": [],
+   "note": "emoji + VS16"
+  },
+  {
+   "id": "r41",
+   "text": "Team 👩‍⚕️ referrals desk",
+   "expected": [],
+   "note": "emoji ZWJ sequence"
+  },
+  {
+   "id": "r42",
+   "text": "﻿Pasted from file: hours M–F",
+   "expected": [],
+   "note": "leading BOM"
+  },
+  {
+   "id": "r43",
+   "text": "Tue Thu evening clinic",
+   "expected": [],
+   "note": "line separator"
+  },
+  {
+   "id": "r44",
+   "text": "Ｆａｘ ４０１-５５５-０１９８",
+   "expected": [],
+   "note": "fullwidth fax (IME)"
+  },
+  {
+   "id": "r45",
+   "text": "Hours：９：００～１７：００",
+   "expected": [],
+   "note": "fullwidth hours (IME)"
+  },
+  {
+   "id": "r46",
+   "text": "Call‪+1 (262) 555-0199‬",
+   "expected": [],
+   "note": "bidi embedding from phone app"
+  },
+  {
+   "id": "r47",
+   "text": "Appt times vary",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r48",
+   "text": "Please ask for Dr. Synthetic’s nurse",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r49",
+   "text": "Sees pts 18–65 only",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r50",
+   "text": "Pt’s may self‑refer",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c01",
+   "text": "Change phone to 262-555-0199 per office on 9/22",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c02",
+   "text": "Update fax: 401–555–0198 (was 401–555–0197)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c03",
+   "text": "Close office — moved to Suite 300",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c04",
+   "text": "Add Medicaid to accepted insurance per call 9/22/2026",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c05",
+   "text": "Correct name to Synthetic Clinic ENT",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c06",
+   "text": "Website changed to https://example.org/ent",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c07",
+   "text": "Reason: duplicate of existing row #412",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c08",
+   "text": "Reject: already listed under Synthetic Health",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c09",
+   "text": "Remove after‑hours line; now voicemail only",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c10",
+   "text": "Booking delay ~3–4 weeks as of 09/2026",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c11",
+   "text": "Per front desk (9/22): new fax 401‑555‑0190",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c12",
+   "text": "Merged with Synthetic Clinic – same address",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c13",
+   "text": "Rejected — office confirmed hours unchanged",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c14",
+   "text": "Policy change: no longer accepts new Medicaid pts",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c15",
+   "text": "Insurance #s updated per office",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "c16",
+   "text": "Update: Member ID required at check‑in",
+   "expected": [
+    "member-id"
+   ],
+   "note": "a marker phrase with no number, flagged (control)"
+  },
+  {
+   "id": "c17",
+   "text": "Change reason: phone disconnected (tested 9/22 – 3 tries)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t01",
+   "text": "Can’t upload referral form – error 413",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t02",
+   "text": "Search shows wrong hours for Synthetic Clinic",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t03",
+   "text": "Login loop after password reset (Chrome 128)",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t04",
+   "text": "Notes field won’t save — says “looks like patient information”",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t05",
+   "text": "Is ‘Chart number’ allowed in notes?",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t06",
+   "text": "Member portal link is broken",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t07",
+   "text": "Please add NPI 1234567890 to the office",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t08",
+   "text": "Tax ID 12‑3456789",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t09",
+   "text": "Claim #12345—resubmitted",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t10",
+   "text": "The subscriber ID field should be optional",
+   "expected": [
+    "member-id"
+   ],
+   "note": "a broad member-id match, kept as a control"
+  },
+  {
+   "id": "t11",
+   "text": "Export to CSV drops the ‘Suite’ column",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t12",
+   "text": "Toast says “Saved” but the note is gone",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t13",
+   "text": "Map pin is off by a block — 100 Main St.",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t14",
+   "text": "Can we get a “prior auth” filter?",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t15",
+   "text": "Dark mode: the –/— buttons are hard to see",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t16",
+   "text": "Error 500 when saving office notes",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t17",
+   "text": "Page 1 of 3 shows 0 results",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t18",
+   "text": "Version 2.3.1‑beta crashes on Safari 17",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t19",
+   "text": "Member ID—TBD until card arrives",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "t20",
+   "text": "Member ID: ﹍﹍﹍﹍ (blank on the PDF form)",
+   "expected": [
+    "member-id"
+   ],
+   "note": "PDF form blank, low-line forms"
+  },
+  {
+   "id": "v01",
+   "text": "SYNTHETIC SSN 000‒00‒0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "figure dash"
+  },
+  {
+   "id": "v02",
+   "text": "SYNTHETIC SSN 000‑00‑0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "NB hyphen"
+  },
+  {
+   "id": "v03",
+   "text": "SYNTHETIC SSN 000﹣00﹣0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "small hyphen-minus"
+  },
+  {
+   "id": "v04",
+   "text": "SYNTHETIC SSN 000－00－0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "fullwidth hyphen-minus"
+  },
+  {
+   "id": "v05",
+   "text": "SYNTHETIC SSN 000⁻00⁻0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "superscript minus"
+  },
+  {
+   "id": "v06",
+   "text": "SYNTHETIC SSN 000—00—0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v07",
+   "text": "SYNTHETIC SSN 000―00―0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v08",
+   "text": "SYNTHETIC SSN 𝟎𝟎𝟎-𝟎𝟎-𝟎𝟎𝟎𝟎",
+   "expected": [
+    "ssn"
+   ],
+   "note": "math bold digits"
+  },
+  {
+   "id": "v09",
+   "text": "SYNTHETIC SSN ٠٠٠-٠٠-٠٠٠٠",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v10",
+   "text": "SYNTHETIC SSN 000‎-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "LRM"
+  },
+  {
+   "id": "v11",
+   "text": "SYNTHETIC SSN 000⁠-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "word joiner"
+  },
+  {
+   "id": "v12",
+   "text": "SYNTHETIC SSN 000󠀠-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "tag character (astral Cf)"
+  },
+  {
+   "id": "v13",
+   "text": "SYNTHETIC SSN 000͏-00-0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v14",
+   "text": "SYNTHETIC SSN 000️-00-0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v15",
+   "text": "SYNTHETIC SSN 000ㅤ-00-0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v16",
+   "text": "SYNTHETIC SSN 000᠎-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "Mongolian vowel separator (Cf)"
+  },
+  {
+   "id": "v17",
+   "text": "SYNTHETIC SSN 000 00 0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "Ogham space mark (Zs)"
+  },
+  {
+   "id": "v18",
+   "text": "SYNTHETIC SSN 000 00 0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "line separator (Zl)"
+  },
+  {
+   "id": "v19",
+   "text": "SYNTHETIC DOB 01／01／1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "fullwidth solidus"
+  },
+  {
+   "id": "v20",
+   "text": "SYNTHETIC member ID：TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "fullwidth colon"
+  },
+  {
+   "id": "v21",
+   "text": "SYNTHETIC chart ＃ TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "fullwidth number sign"
+  },
+  {
+   "id": "v22",
+   "text": "SYNTHETIC mem­ber ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "soft hyphen in marker"
+  },
+  {
+   "id": "v23",
+   "text": "SYNTHETIC pa​tient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "ZWSP in marker"
+  },
+  {
+   "id": "v24",
+   "text": "SYNTHETIC SSN ⁰⁰⁰-⁰⁰-⁰⁰⁰⁰",
+   "expected": [
+    "ssn"
+   ],
+   "note": "superscript digits"
+  },
+  {
+   "id": "v25",
+   "text": "SYNTHETIC SSN ⓪⓪⓪-⓪⓪-⓪⓪⓪⓪",
+   "expected": [
+    "ssn"
+   ],
+   "note": "circled zero"
+  },
+  {
+   "id": "v26",
+   "text": "SYNTHETIC SSN 000˗00˗0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v27",
+   "text": "SYNTHETIC DOB 01–01–1900",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v28",
+   "text": "SYNTHETIC DOB 01‐01‐1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "U+2010 date"
+  },
+  {
+   "id": "v29",
+   "text": "SYNTHETIC date of birth 01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "NBSP inside the marker phrase"
+  },
+  {
+   "id": "v30",
+   "text": "SYNTHETIC chart number TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "NBSP inside the marker phrase"
+  },
+  {
+   "id": "v31",
+   "text": "SYNTHETIC medical record TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "NBSP inside the marker phrase"
+  },
+  {
+   "id": "v32",
+   "text": "SYNTHETIC born on 01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "control: optional ' on'"
+  },
+  {
+   "id": "v33",
+   "text": "SYNTHETIC medical record # TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "NNBSP before #"
+  },
+  {
+   "id": "v34",
+   "text": "SYNTHETIC SSN 000-​00-​0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "ZWSP after hyphens"
+  },
+  {
+   "id": "v35",
+   "text": "SYNTHETIC DOB ⁦01/01/1900⁩",
+   "expected": [
+    "dob"
+   ],
+   "note": "control: bidi isolate"
+  },
+  {
+   "id": "v36",
+   "text": "SYNTHETIC member　ID　TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "ideographic spaces"
+  },
+  {
+   "id": "v37",
+   "text": "SYNTHETIC ｐａｔｉｅｎｔ Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "fullwidth marker"
+  },
+  {
+   "id": "v38",
+   "text": "SYNTHETIC 𝑀𝑅𝑁 TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "math italic MRN"
+  },
+  {
+   "id": "v39",
+   "text": "SYNTHETIC member ID–TEST0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v40",
+   "text": "SYNTHETIC member ID—TEST0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v41",
+   "text": "SYNTHETIC SSN 000𐺭00𐺭0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "Yezidi hyphen (astral Pd)"
+  },
+  {
+   "id": "v43",
+   "text": "SYNTHETIC SSN 000﻿00﻿0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "BOM separators (as probe bom_ssn)"
+  },
+  {
+   "id": "v44",
+   "text": "SYNTHETIC member﻿ID﻿TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "BOM separators in marker"
+  },
+  {
+   "id": "v45",
+   "text": "SYNTHETIC SSN 000‍00‍0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "v46",
+   "text": "SYNTHETIC patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "NBSP name"
+  },
+  {
+   "id": "v47",
+   "text": "SYNTHETIC DOB 01−01−1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "minus-sign date"
+  },
+  {
+   "id": "s01",
+   "text": "SYNTHETIC SSN 000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s02",
+   "text": "SYNTHETIC SSN 000 00 0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s03",
+   "text": "SYNTHETIC DOB 01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s04",
+   "text": "SYNTHETIC d.o.b. 1-1-00",
+   "expected": [
+    "dob"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s05",
+   "text": "SYNTHETIC MRN TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s06",
+   "text": "SYNTHETIC chart # A0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s07",
+   "text": "SYNTHETIC member ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s08",
+   "text": "SYNTHETIC subscriber #: XZ0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s09",
+   "text": "SYNTHETIC patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s10",
+   "text": "SYNTHETIC pt. Z. Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s11",
+   "text": "SYNTHETIC member ID 000-000-0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "s12",
+   "text": "SYNTHETIC member ID 1-000-000-0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "s13",
+   "text": "SYNTHETIC member ID 000-000-00000",
+   "expected": [
+    "member-id"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s14",
+   "text": "SYNTHETIC member ID 262-555-01999",
+   "expected": [
+    "member-id"
+   ],
+   "note": "one digit too many for a phone: still matches"
+  },
+  {
+   "id": "s15",
+   "text": "SYNTHETIC policy number 000‑000‑0000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "s16",
+   "text": "SYNTHETIC Medicaid ID 0000000000",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "s17",
+   "text": "SYNTHETIC member ID XZ0000-00",
+   "expected": [
+    "member-id"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s18",
+   "text": "SYNTHETIC date of birth 1/1/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s19",
+   "text": "SYNTHETIC born 01-01-1900",
+   "expected": [
+    "dob"
+   ],
+   "note": ""
+  },
+  {
+   "id": "s20",
+   "text": "SYNTHETIC medical record # TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": ""
+  },
+  {
+   "id": "probe:ascii_ssn",
+   "text": "SYNTHETIC SSN 000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:nbsp_ssn",
+   "text": "SYNTHETIC SSN 000 00 0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:narrow_nbsp_ssn",
+   "text": "SYNTHETIC SSN 000 00 0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:thin_space_ssn",
+   "text": "SYNTHETIC SSN 000 00 0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:ideographic_space_ssn",
+   "text": "SYNTHETIC SSN 000　00　0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:bom_ssn",
+   "text": "SYNTHETIC SSN 000﻿00﻿0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:nbsp_member_id",
+   "text": "SYNTHETIC member ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:nbsp_mrn",
+   "text": "SYNTHETIC MRN TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:nbsp_patient_name",
+   "text": "SYNTHETIC patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:zero_width_ssn",
+   "text": "SYNTHETIC SSN 000​-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:zero_width_joiner_member",
+   "text": "SYNTHETIC mem‍ber ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:soft_hyphen_ssn",
+   "text": "SYNTHETIC SSN 000­-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:fullwidth_digits_ssn",
+   "text": "SYNTHETIC SSN ０００-００-００００",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:en_dash_ssn",
+   "text": "SYNTHETIC SSN 000–00–0000",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:unicode_hyphen_ssn",
+   "text": "SYNTHETIC SSN 000‐00‐0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:minus_sign_ssn",
+   "text": "SYNTHETIC SSN 000−00−0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:html_entity_ssn",
+   "text": "SYNTHETIC SSN &#48;00-00-0000",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:html_entity_dash_ssn",
+   "text": "SYNTHETIC SSN 000&#45;00&#45;0000",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:newline_inside_ssn",
+   "text": "SYNTHETIC SSN 000-\n00-0000",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:newline_between_dob_word_and_date",
+   "text": "SYNTHETIC DOB\n01/01/1900",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:cyrillic_o_in_dob",
+   "text": "SYNTHETIC DОB 01/01/1900",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:fullwidth_letters_mrn",
+   "text": "SYNTHETIC ＭＲＮ TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:dotted_dob",
+   "text": "SYNTHETIC DOB 01.01.1900",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "probe:clean",
+   "text": "SYNTHETIC clean note: call the front desk, re-verify 03/2026, fax 262-555-0199",
+   "expected": [],
+   "note": "adversarial probe"
+  },
+  {
+   "id": "glue_zwsp_ssn",
+   "text": "SYNTHETIC SSN​000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "ZWSP (U+200B) glue as the only separator before the ssn marker"
+  },
+  {
+   "id": "glue_zwsp_dob",
+   "text": "SYNTHETIC DOB​01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "ZWSP (U+200B) glue as the only separator before the dob marker"
+  },
+  {
+   "id": "glue_zwsp_mrn",
+   "text": "SYNTHETIC​MRN TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "ZWSP (U+200B) glue as the only separator before the mrn marker"
+  },
+  {
+   "id": "glue_zwsp_member",
+   "text": "SYNTHETIC​member ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "ZWSP (U+200B) glue as the only separator before the member marker"
+  },
+  {
+   "id": "glue_zwsp_name",
+   "text": "SYNTHETIC​patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "ZWSP (U+200B) glue as the only separator before the name marker"
+  },
+  {
+   "id": "glue_wj_ssn",
+   "text": "SYNTHETIC SSN⁠000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "WORD JOINER (U+2060) glue as the only separator before the ssn marker"
+  },
+  {
+   "id": "glue_wj_dob",
+   "text": "SYNTHETIC DOB⁠01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "WORD JOINER (U+2060) glue as the only separator before the dob marker"
+  },
+  {
+   "id": "glue_wj_mrn",
+   "text": "SYNTHETIC⁠MRN TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "WORD JOINER (U+2060) glue as the only separator before the mrn marker"
+  },
+  {
+   "id": "glue_wj_member",
+   "text": "SYNTHETIC⁠member ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "WORD JOINER (U+2060) glue as the only separator before the member marker"
+  },
+  {
+   "id": "glue_wj_name",
+   "text": "SYNTHETIC⁠patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "WORD JOINER (U+2060) glue as the only separator before the name marker"
+  },
+  {
+   "id": "glue_shy_ssn",
+   "text": "SYNTHETIC SSN­000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "SOFT HYPHEN (U+00AD) glue as the only separator before the ssn marker"
+  },
+  {
+   "id": "glue_shy_dob",
+   "text": "SYNTHETIC DOB­01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "SOFT HYPHEN (U+00AD) glue as the only separator before the dob marker"
+  },
+  {
+   "id": "glue_shy_mrn",
+   "text": "SYNTHETIC­MRN TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "SOFT HYPHEN (U+00AD) glue as the only separator before the mrn marker"
+  },
+  {
+   "id": "glue_shy_member",
+   "text": "SYNTHETIC­member ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "SOFT HYPHEN (U+00AD) glue as the only separator before the member marker"
+  },
+  {
+   "id": "glue_shy_name",
+   "text": "SYNTHETIC­patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "SOFT HYPHEN (U+00AD) glue as the only separator before the name marker"
+  },
+  {
+   "id": "glue_lrm_ssn",
+   "text": "SYNTHETIC SSN‎000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "LRM (U+200E) glue as the only separator before the ssn marker"
+  },
+  {
+   "id": "glue_lrm_dob",
+   "text": "SYNTHETIC DOB‎01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "LRM (U+200E) glue as the only separator before the dob marker"
+  },
+  {
+   "id": "glue_lrm_mrn",
+   "text": "SYNTHETIC‎MRN TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "LRM (U+200E) glue as the only separator before the mrn marker"
+  },
+  {
+   "id": "glue_lrm_member",
+   "text": "SYNTHETIC‎member ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "LRM (U+200E) glue as the only separator before the member marker"
+  },
+  {
+   "id": "glue_lrm_name",
+   "text": "SYNTHETIC‎patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "LRM (U+200E) glue as the only separator before the name marker"
+  },
+  {
+   "id": "glue_zwnj_ssn",
+   "text": "SYNTHETIC SSN‌000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "ZWNJ (U+200C) glue as the only separator before the ssn marker"
+  },
+  {
+   "id": "glue_zwnj_dob",
+   "text": "SYNTHETIC DOB‌01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "ZWNJ (U+200C) glue as the only separator before the dob marker"
+  },
+  {
+   "id": "glue_zwnj_mrn",
+   "text": "SYNTHETIC‌MRN TEST0000",
+   "expected": [
+    "mrn"
+   ],
+   "note": "ZWNJ (U+200C) glue as the only separator before the mrn marker"
+  },
+  {
+   "id": "glue_zwnj_member",
+   "text": "SYNTHETIC‌member ID TEST0000",
+   "expected": [
+    "member-id"
+   ],
+   "note": "ZWNJ (U+200C) glue as the only separator before the member marker"
+  },
+  {
+   "id": "glue_zwnj_name",
+   "text": "SYNTHETIC‌patient Zzsynthetic",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "ZWNJ (U+200C) glue as the only separator before the name marker"
+  },
+  {
+   "id": "nfd_name",
+   "text": "SYNTHETIC patient Zoë",
+   "expected": [
+    "patient-name"
+   ],
+   "note": "NFD-decomposed name, combining diaeresis"
+  },
+  {
+   "id": "comb_dob",
+   "text": "SYNTHETIC DOḂ 01/01/1900",
+   "expected": [
+    "dob"
+   ],
+   "note": "combining dot after the DOB marker"
+  },
+  {
+   "id": "o103",
+   "text": "PDF paste: mem­ber ID re­quired at check‑in",
+   "expected": [
+    "member-id"
+   ],
+   "note": "a soft hyphen (U+00AD, dropped by the pre-pass) inside the marker word itself, plus a non-breaking hyphen (U+2011) elsewhere in the string -- a PDF-paste artifact. The pre-pass reunites \"mem\"+\"ber\" into \"member\" before the rule ever runs."
+  },
+  {
+   "id": "o122",
+   "text": "Chart # assigned at first visit",
+   "expected": [
+    "mrn"
+   ],
+   "note": "a non-breaking space (U+00A0) standing in for the literal spaces around \"chart #\" -- the pre-pass maps Zs to a plain space before the rule runs."
+  },
+  {
+   "id": "o123",
+   "text": "medical record requests: fax only",
+   "expected": [
+    "mrn"
+   ],
+   "note": "a non-breaking space (U+00A0) between \"medical\" and \"record\" -- the pre-pass maps Zs to a plain space before the rule runs."
+  },
+  {
+   "id": "r6_glue_expand",
+   "text": "123ﷺ45ﷺ6789",
+   "expected": [
+    "ssn"
+   ],
+   "note": "U+FDFA (an NFKC-expanding character, folds to 18 characters) used as the SSN rule's digit-group separator. The pre-pass reads it as a plain separator before the bulk NFKC call, so it satisfies the ssn rule's [-WS] class the same way a real space would -- all three engines must agree."
+  },
+  {
+   "id": "r6_glue_astral_len3",
+   "text": "123𝅘𝅥𝅮45𝅘𝅥𝅮6789",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "r6_mark_run",
+   "text": "Mon-Frí̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́ 8-5, fax on file",
+   "expected": [],
+   "note": "80 combining marks (alternating acute/grave, ccc 230/220) glued into ordinary office hours text -- more than the mark-run limit (30) in a row, so the pre-pass reads the run past the 30th as one plain space rather than handing all 80 to the bulk NFKC call, whose canonical reordering is quadratic over a long run of marks (on 100 KB of the same pair, cutting runs at 30 took the time from about 1.2 s to about 3 ms). The collapse never manufactures a match: this pins that the run stays unflagged, in all three engines, while proving the bound does not hang."
+  },
+  {
+   "id": "r6_at_ceiling",
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaSYNTHETIC SSN 000-00-0000",
+   "expected": [
+    "ssn"
+   ],
+   "note": "exactly MAX_INPUT_CODEPOINTS (20,000) code points, a synthetic SSN at the very end. At the ceiling, not over it, so every engine still scans the text in full and finds it -- pins that the hard ceiling refuses only text *longer* than the limit, never text *at* it."
+  },
+  {
+   "id": "r6_over_ceiling",
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaSYNTHETIC SSN 000-00-0000",
+   "expected": [
+    "too_long"
+   ],
+   "note": "one code point over MAX_INPUT_CODEPOINTS (20,001 total), with the same synthetic SSN at the end that r6_at_ceiling finds. Over the ceiling, the text is not scanned at all, and it reads as a finding of kind too_long, not as clean, in every engine. An empty result here would let every caller read over-long text as safe to save."
+  },
+  {
+   "id": "n01",
+   "text": "Patient Jane Doe called back",
+   "expected": [],
+   "note": "a capital marker at the start of a sentence; not caught: the name rule reads a lower-case marker only (known gap)"
+  },
+  {
+   "id": "n02",
+   "text": "Patient: Jane Doe",
+   "expected": [],
+   "note": "a colon after a capital marker; not caught: the name rule reads a lower-case marker only (known gap)"
+  },
+  {
+   "id": "n03",
+   "text": "Client: Jane Doe",
+   "expected": [],
+   "note": "a colon after a capital client marker; not caught: the name rule reads a lower-case marker only (known gap)"
+  },
+  {
+   "id": "n04",
+   "text": "Pt. Jane Doe",
+   "expected": [],
+   "note": "a capital abbreviated marker; not caught: the name rule reads a lower-case marker only (known gap)"
+  },
+  {
+   "id": "n05",
+   "text": "patient: Jane Doe",
+   "expected": [],
+   "note": "a colon between a lower-case marker and the name is not read as a name"
+  },
+  {
+   "id": "n06",
+   "text": "Patient:Jane Doe",
+   "expected": [],
+   "note": "a colon with no space after a capital marker; not caught: the name rule reads a lower-case marker only (known gap)"
+  },
+  {
+   "id": "n07",
+   "text": "Patient Portal is down until Monday",
+   "expected": [],
+   "note": "a department name after a capital marker"
+  },
+  {
+   "id": "n08",
+   "text": "Patient First Care Center referrals: 1 week",
+   "expected": [],
+   "note": "an office name after a capital marker"
+  },
+  {
+   "id": "n09",
+   "text": "Call Patient Financial Services before booking",
+   "expected": [],
+   "note": "a department name after a capital marker"
+  },
+  {
+   "id": "n10",
+   "text": "Client Services, then the Patient Scheduling Line",
+   "expected": [],
+   "note": "department names after capital markers"
+  },
+  {
+   "id": "n11",
+   "text": "Patient Care Partners accepts walk-ins",
+   "expected": [],
+   "note": "a department name after a capital marker"
+  },
+  {
+   "id": "n12",
+   "text": "Pt. Sablemoor Family Medicine",
+   "expected": [],
+   "note": "a place name after a capital abbreviated marker"
+  },
+  {
+   "id": "n13",
+   "text": "Patient Jane Doe",
+   "expected": [],
+   "note": "not caught: the name rule reads a lower-case marker only (known gap)"
+  },
+  {
+   "id": "n14",
+   "text": "Patient First Urgent Care",
+   "expected": [],
+   "note": ""
+  },
+  {
+   "id": "n15",
+   "text": "New Patient Appointments 3 weeks",
+   "expected": [],
+   "note": "a department after a capital marker"
+  },
+  {
+   "id": "n16",
+   "text": "Patient Hotline 262-555-0100",
+   "expected": [],
+   "note": "a department after a capital marker"
+  },
+  {
+   "id": "n17",
+   "text": "Ask for the Pt Coordinator",
+   "expected": [],
+   "note": "a department after a capital marker"
+  },
+  {
+   "id": "n18",
+   "text": "Patient Liaison Office, 2nd floor",
+   "expected": [],
+   "note": "a department after a capital marker"
+  },
+  {
+   "id": "n19",
+   "text": "SYNTHETIC note. Patient Zzsynthetic called",
+   "expected": [],
+   "note": "a surname after a capital marker; not caught: the name rule reads a lower-case marker only (known gap)"
+  },
+  {
+   "id": "n20",
+   "text": "New patient: Next available in 3 weeks",
+   "expected": [],
+   "note": "a booking wait after a marker and a colon"
+  },
+  {
+   "id": "n21",
+   "text": "Established patient: Same week",
+   "expected": [],
+   "note": "a booking wait after a marker and a colon"
+  },
+  {
+   "id": "n22",
+   "text": "Pt. Alder Rd, Suite 2",
+   "expected": [],
+   "note": "a street named for a point"
+  },
+  {
+   "id": "n23",
+   "text": "Pt. Alder Family Medicine",
+   "expected": [],
+   "note": "an office named for a point"
+  },
+  {
+   "id": "n24",
+   "text": "Patient Must call first",
+   "expected": [],
+   "note": "an instruction after a capital marker"
+  },
+  {
+   "id": "n25",
+   "text": "New Patient: Please call 262-555-0100 to schedule",
+   "expected": [],
+   "note": "an instruction after a capital marker and a colon"
+  }
+ ]
+}

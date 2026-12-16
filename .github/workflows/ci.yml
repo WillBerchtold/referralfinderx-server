@@ -1,0 +1,108 @@
+name: Checks
+
+# On every pull request into main and every push to main: the tests on SQLite, the tests on Postgres 17, the
+# route audit, the lock check and a secret scan. Actions are pinned to full commits; the gitleaks binary is pinned
+# and its sha256 is checked before unpacking.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: checks-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite:
+    name: Tests on SQLite, route audit, lock check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: Install
+        run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install -r requirements-dev.txt
+
+      - name: Lock check
+        run: python tools/check_lock_hashes.py requirements.lock --require-hashes
+
+      - name: Route audit
+        run: python route_audit.py --check
+
+      - name: Tests
+        run: python -m pytest -q -n 4 -p no:cacheprovider
+
+  postgres:
+    name: Tests on Postgres 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # A throwaway database that lives only inside this job, so it accepts local sign-in
+          # without a credential.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - "127.0.0.1:5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RFX_TEST_PG_URL: postgresql://postgres@127.0.0.1:5432/rfx_test
+      RFX_TEST_PG_DSN: postgresql://postgres@127.0.0.1:5432/rfx_test
+      RFX_TEST_PG_MASTER_SHAPE_URL: postgresql://postgres@127.0.0.1:5432/rfx_test_schema
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+
+      - name: Install
+        run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install -r requirements-dev.txt
+
+      - name: Make the test databases
+        run: |
+          createdb -h 127.0.0.1 -U postgres rfx_test
+          createdb -h 127.0.0.1 -U postgres rfx_test_schema
+          DATABASE_URL="$RFX_TEST_PG_MASTER_SHAPE_URL" python -m app.admin db upgrade
+
+      - name: Tests
+        run: python -m pytest -q -n 4 -p no:cacheprovider
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: gitleaks
+        run: |
+          v=8.30.1
+          curl -sSLo gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v$v/gitleaks_${v}_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum -c -
+          tar -xzf gitleaks.tgz gitleaks
+          ./gitleaks git --redact --no-banner -v .

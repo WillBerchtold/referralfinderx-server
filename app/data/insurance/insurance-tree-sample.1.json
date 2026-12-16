@@ -1,0 +1,282 @@
+{
+ "about": "Invented insurance tree for the sample directory: five made-up insurers plus Medicare and Medicaid. Levels insurer > line > network > product; a line node's name is the option's display name (the key office answers use); id = a stable slug, never reused; states = where the insurer sells, [] = national; official_ids = public catalog ids for the node (none here).",
+ "version": "sample.1",
+ "nodes": [
+  {
+   "id": "ashcombe-health",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Ashcombe Health",
+   "insurer": "Ashcombe Health",
+   "line": null,
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "ashcombe-health.commercial",
+   "parent_id": "ashcombe-health",
+   "level": "line",
+   "name": "Ashcombe Health — Commercial",
+   "insurer": "Ashcombe Health",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "ashcombe-health.medicaid",
+   "parent_id": "ashcombe-health",
+   "level": "line",
+   "name": "Ashcombe Health — Medicaid",
+   "insurer": "Ashcombe Health",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "ashcombe-health.medicare",
+   "parent_id": "ashcombe-health",
+   "level": "line",
+   "name": "Ashcombe Health — Medicare",
+   "insurer": "Ashcombe Health",
+   "line": "Medicare",
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "bramblecote-health-plan",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Bramblecote Health Plan",
+   "insurer": "Bramblecote Health Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "bramblecote-health-plan.commercial",
+   "parent_id": "bramblecote-health-plan",
+   "level": "line",
+   "name": "Bramblecote Health Plan — Commercial",
+   "insurer": "Bramblecote Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "bramblecote-health-plan.medicare",
+   "parent_id": "bramblecote-health-plan",
+   "level": "line",
+   "name": "Bramblecote Health Plan — Medicare",
+   "insurer": "Bramblecote Health Plan",
+   "line": "Medicare",
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "medicaid.insurer",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Medicaid",
+   "insurer": "Medicaid",
+   "line": null,
+   "kind": "program",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "medicaid",
+   "parent_id": "medicaid.insurer",
+   "level": "line",
+   "name": "Medicaid",
+   "insurer": "Medicaid",
+   "line": null,
+   "kind": "program",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "medicare.insurer",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Medicare",
+   "insurer": "Medicare",
+   "line": null,
+   "kind": "program",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "medicare",
+   "parent_id": "medicare.insurer",
+   "level": "line",
+   "name": "Medicare",
+   "insurer": "Medicare",
+   "line": null,
+   "kind": "program",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "northfield-health-plan",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Northfield Health Plan",
+   "insurer": "Northfield Health Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "northfield-health-plan.commercial",
+   "parent_id": "northfield-health-plan",
+   "level": "line",
+   "name": "Northfield Health Plan — Commercial",
+   "insurer": "Northfield Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "northfield-health-plan.medicaid",
+   "parent_id": "northfield-health-plan",
+   "level": "line",
+   "name": "Northfield Health Plan — Medicaid",
+   "insurer": "Northfield Health Plan",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "northfield-health-plan.duals",
+   "parent_id": "northfield-health-plan",
+   "level": "line",
+   "name": "Northfield Health Plan — Duals",
+   "insurer": "Northfield Health Plan",
+   "line": "Duals",
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "tarnwell-health",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Tarnwell Health",
+   "insurer": "Tarnwell Health",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "OR",
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "tarnwell-health.commercial",
+   "parent_id": "tarnwell-health",
+   "level": "line",
+   "name": "Tarnwell Health — Commercial",
+   "insurer": "Tarnwell Health",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "OR",
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "tarnwell-health.medicare",
+   "parent_id": "tarnwell-health",
+   "level": "line",
+   "name": "Tarnwell Health — Medicare",
+   "insurer": "Tarnwell Health",
+   "line": "Medicare",
+   "kind": "carrier",
+   "states": [
+    "OR",
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "upland-crest-health",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Upland Crest Health",
+   "insurer": "Upland Crest Health",
+   "line": null,
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "upland-crest-health.commercial",
+   "parent_id": "upland-crest-health",
+   "level": "line",
+   "name": "Upland Crest Health — Commercial",
+   "insurer": "Upland Crest Health",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "upland-crest-health.medicaid",
+   "parent_id": "upland-crest-health",
+   "level": "line",
+   "name": "Upland Crest Health — Medicaid",
+   "insurer": "Upland Crest Health",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "upland-crest-health.medicare",
+   "parent_id": "upland-crest-health",
+   "level": "line",
+   "name": "Upland Crest Health — Medicare",
+   "insurer": "Upland Crest Health",
+   "line": "Medicare",
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  },
+  {
+   "id": "upland-crest-health.duals",
+   "parent_id": "upland-crest-health",
+   "level": "line",
+   "name": "Upland Crest Health — Duals",
+   "insurer": "Upland Crest Health",
+   "line": "Duals",
+   "kind": "carrier",
+   "states": [],
+   "official_ids": {}
+  }
+ ]
+}

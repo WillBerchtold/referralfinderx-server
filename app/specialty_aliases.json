@@ -1,0 +1,737 @@
+{
+  "entries": [
+    {
+      "kind": "abbreviation",
+      "name": "PT",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Physical Therapy"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Speech",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Speech Therapy"
+      ]
+    },
+    {
+      "kind": "other_spelling",
+      "name": "OT/Occupational Therapy",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Occupational Therapy"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "PT/OT",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Physical Therapy",
+        "Occupational Therapy"
+      ]
+    },
+    {
+      "kind": "other_name",
+      "name": "Physiotherapy",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Physical Therapy"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "Hematology/Oncology",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Hematology",
+        "Oncology"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "Pulmonary and Sleep Medicine",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Pulmonology",
+        "Sleep Medicine"
+      ]
+    },
+    {
+      "kind": "other_spelling",
+      "name": "Obstetrics & Gynecology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "OBGYN",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ]
+    },
+    {
+      "kind": "other_spelling",
+      "name": "Orthopaedics",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Orthopedics"
+      ]
+    },
+    {
+      "kind": "other_name",
+      "name": "Allergy and Immunology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Allergy"
+      ]
+    },
+    {
+      "kind": "other_name",
+      "name": "Otolaryngology-Head and Neck Surgery",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Otolaryngology (ENT)"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Otolaryngology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Otolaryngology (ENT)"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Pulm",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Pulmonology"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "ENT",
+      "read_by": "plain abbreviations",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Otolaryngology (ENT)"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "OB/GYN",
+      "read_by": "plain abbreviations",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "OB-GYN",
+      "read_by": "plain abbreviations",
+      "decided": "2026-09-25",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ]
+    },
+    {
+      "kind": "other_name",
+      "name": "Massage Therapy",
+      "read_by": "exception list",
+      "decided": "2026-09-26",
+      "stands_for": [
+        "Massage"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "GI",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Gastroenterology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Gastro",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Gastroenterology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Ortho",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Orthopedics"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "OT/PT",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Occupational Therapy",
+        "Physical Therapy"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "Pulmonology/Sleep Medicine",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Pulmonology",
+        "Sleep Medicine"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "Pulmolonogy/Sleep Medicine",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Pulmonology",
+        "Sleep Medicine"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "Hematology and Oncology",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Hematology",
+        "Oncology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Cardio",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Cardiology"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "BH",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Behavioral Health"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "HemaOnc",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Hematology",
+        "Oncology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Hospice/Palliative",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Hospice and Palliative Care"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "Pulm/Sleep",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-02",
+      "stands_for": [
+        "Pulmonology",
+        "Sleep Medicine"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Sleep",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Sleep Medicine"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Neuro",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Neurology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Onc",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Oncology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Hem",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Hematology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Rheum",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Rheumatology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Uro",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Urology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Derm",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Dermatology"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "SLP",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Speech Therapy"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "OT",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Occupational Therapy"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Nephro",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Nephrology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Neph",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Nephrology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Ophtho",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Ophthalmology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Optho",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Ophthalmology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Neurosurg",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Neurosurgery"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Plastics",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Plastic Surgery"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Gen Surg",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "General Surgery"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "PM&R",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Physical Medicine and Rehabilitation"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "PMR",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Physical Medicine and Rehabilitation"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Physiatry",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Physical Medicine and Rehabilitation"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Pulmonary",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Pulmonology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Pain",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Pain Management"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Infectious Diseases",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Infectious Disease"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Maternal Fetal Medicine",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Maternal-Fetal Medicine"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Maternal - Fetal Medicine",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Maternal-Fetal Medicine"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Surgery - General",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "General Surgery"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Gynecology & Obstetrics",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ]
+    },
+    {
+      "kind": "joint_name",
+      "name": "Hematology Oncology",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Hematology",
+        "Oncology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Infertility and Reproductive Endocrinology",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Reproductive Endocrinology and Infertility"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Endo",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Endocrinology"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Psych",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Behavioral Health"
+      ]
+    },
+    {
+      "kind": "abbreviation",
+      "name": "ID",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Infectious Disease"
+      ]
+    },
+    {
+      "kind": "short_form",
+      "name": "Immunology",
+      "read_by": "vocabulary build",
+      "decided": "2026-10-18",
+      "stands_for": [
+        "Allergy"
+      ]
+    },
+    {
+      "kind": "other_name",
+      "name": "Special Care Dentistry",
+      "read_by": "vocabulary build",
+      "decided": "2026-11-01",
+      "stands_for": [
+        "Dentistry"
+      ]
+    }
+  ],
+  "not_same": [
+    {
+      "name": "Allergy Immunotherapy",
+      "near": "Allergy",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a treatment given in allergy care, not the specialty"
+    },
+    {
+      "name": "Allergy Skin Testing",
+      "near": "Allergy",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a test done in allergy care, not the specialty"
+    },
+    {
+      "name": "Food Allergy Testing",
+      "near": "Allergy",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a test done in allergy care, not the specialty"
+    },
+    {
+      "name": "Audiology",
+      "near": "Cardiology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a different specialty (hearing, not the heart); the spellings only look alike"
+    },
+    {
+      "name": "Consultative Cardiology",
+      "near": "Cardiology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "one kind of cardiology practice (a subspecialty), not the whole specialty"
+    },
+    {
+      "name": "Dental Sleep Medicine",
+      "near": "Sleep Medicine",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a related dental service (mouth appliances for sleep problems), not sleep medicine"
+    },
+    {
+      "name": "General Dentistry",
+      "near": "Dentistry",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "one branch of dental care, filed as a service under Oral Surgery"
+    },
+    {
+      "name": "Gynecology",
+      "near": "Obstetrics and Gynecology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "one half of the specialty (no pregnancy care), a part"
+    },
+    {
+      "name": "Urogynecology",
+      "near": "Gynecology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a separate specialty (pelvic floor and bladder care in women); the spellings only look alike"
+    },
+    {
+      "name": "Home-Based Behavioral Health",
+      "near": "Behavioral Health",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a program that brings care to the home, not the specialty"
+    },
+    {
+      "name": "Neurotology",
+      "near": "Neurology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a part of ear, nose and throat care (the inner ear), not neurology; the spellings only look alike"
+    },
+    {
+      "name": "Oral Surgery",
+      "near": "General Surgery",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a different specialty (the mouth and jaw); the spellings only look alike"
+    },
+    {
+      "name": "Colorectal Surgery",
+      "near": "Oral Surgery",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a different specialty (the colon and rectum); the spellings only look alike"
+    },
+    {
+      "name": "Orthotics",
+      "near": "Orthopedics",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a related service (braces and shoe inserts), not the specialty"
+    },
+    {
+      "name": "Orthotics",
+      "near": "Orthotics and Prosthetics",
+      "read_by": "exception list",
+      "decided": "2026-09-26",
+      "why": "one part of that specialty, as Allergy Immunotherapy is to Allergy"
+    },
+    {
+      "name": "Pain Medication Management",
+      "near": "Pain Management",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "one service within pain care, not the specialty"
+    },
+    {
+      "name": "Sedation Dentistry",
+      "near": "Dentistry",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "one service within dental care, not the specialty"
+    },
+    {
+      "name": "Size-Inclusive Nutrition",
+      "near": "Nutrition",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "one approach within nutrition care, not the specialty"
+    },
+    {
+      "name": "Special Needs Dentistry",
+      "near": "Dentistry",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "dental care for one group of patients, a part"
+    },
+    {
+      "name": "Vascular Neurology",
+      "near": "Neurology",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25",
+      "why": "a subspecialty of neurology (stroke and blood vessels), a part"
+    },
+    {
+      "name": "Male Infertility",
+      "near": "Infertility",
+      "read_by": "exception list",
+      "decided": "2026-09-26",
+      "why": "a narrower kind of infertility care"
+    },
+    {
+      "name": "Home Behavioral Health",
+      "near": "Behavioral Health",
+      "read_by": "exception list",
+      "decided": "2026-09-26",
+      "why": "behavioral health delivered at home, a narrower service"
+    }
+  ]
+}

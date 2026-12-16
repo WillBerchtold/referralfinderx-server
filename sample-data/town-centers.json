@@ -1,0 +1,155 @@
+{
+ "_about": "Where the sample map measures a town from: the internal point of the town's Census place (U.S. Census Bureau TIGER/Line Shapefiles 2026, public domain). A town with no Census place is left out.",
+ "towns": {
+  "Albuquerque, NM": {
+   "geoid": "3502000",
+   "lat": 35.10478,
+   "lon": -106.646809
+  },
+  "Austin, TX": {
+   "geoid": "4805000",
+   "lat": 30.298622,
+   "lon": -97.754134
+  },
+  "Brookfield": {
+   "geoid": "5510025",
+   "lat": 43.06432,
+   "lon": -88.117794
+  },
+  "Caledonia": {
+   "geoid": "5511950",
+   "lat": 42.797411,
+   "lon": -87.877405
+  },
+  "Cedar Grove": {
+   "geoid": "5513475",
+   "lat": 43.568247,
+   "lon": -87.822969
+  },
+  "Columbus, OH": {
+   "geoid": "3918000",
+   "lat": 39.987367,
+   "lon": -82.98518
+  },
+  "Denver, CO": {
+   "geoid": "0820000",
+   "lat": 39.76185,
+   "lon": -104.881105
+  },
+  "Eugene": {
+   "geoid": "4123850",
+   "lat": 44.056848,
+   "lon": -123.119019
+  },
+  "Fort Atkinson": {
+   "geoid": "5526675",
+   "lat": 42.913981,
+   "lon": -88.85509
+  },
+  "Jefferson": {
+   "geoid": "5537900",
+   "lat": 43.003955,
+   "lon": -88.808473
+  },
+  "Jefferson, OR": {
+   "geoid": "4137250",
+   "lat": 44.716554,
+   "lon": -123.005968
+  },
+  "Madras, OR": {
+   "geoid": "4145250",
+   "lat": 44.663897,
+   "lon": -121.160438
+  },
+  "Menomonee Falls": {
+   "geoid": "5551000",
+   "lat": 43.159411,
+   "lon": -88.121548
+  },
+  "Milwaukee, WI": {
+   "geoid": "5553000",
+   "lat": 43.063348,
+   "lon": -87.966695
+  },
+  "Minneapolis, MN": {
+   "geoid": "2743000",
+   "lat": 44.963324,
+   "lon": -93.26832
+  },
+  "New Berlin": {
+   "geoid": "5556375",
+   "lat": 42.972,
+   "lon": -88.129168
+  },
+  "Oconomowoc": {
+   "geoid": "5559250",
+   "lat": 43.101015,
+   "lon": -88.495115
+  },
+  "Omaha, NE": {
+   "geoid": "3137000",
+   "lat": 41.264013,
+   "lon": -96.056496
+  },
+  "Paddock Lake": {
+   "geoid": "5560975",
+   "lat": 42.570528,
+   "lon": -88.106783
+  },
+  "Portland, OR": {
+   "geoid": "4159000",
+   "lat": 45.536951,
+   "lon": -122.649971
+  },
+  "Raleigh, NC": {
+   "geoid": "3755000",
+   "lat": 35.831456,
+   "lon": -78.639559
+  },
+  "Richmond, VA": {
+   "geoid": "5167000",
+   "lat": 37.531399,
+   "lon": -77.476009
+  },
+  "Sacramento, CA": {
+   "geoid": "0664000",
+   "lat": 38.567694,
+   "lon": -121.46816
+  },
+  "Salem Lakes": {
+   "geoid": "5571163",
+   "lat": 42.536496,
+   "lon": -88.133169
+  },
+  "Sheboygan": {
+   "geoid": "5572975",
+   "lat": 43.738713,
+   "lon": -87.731531
+  },
+  "Tucson, AZ": {
+   "geoid": "0477000",
+   "lat": 32.152831,
+   "lon": -110.87075
+  },
+  "Twin Lakes": {
+   "geoid": "5581250",
+   "lat": 42.515576,
+   "lon": -88.250369
+  },
+  "Union Grove": {
+   "geoid": "5581775",
+   "lat": 42.686384,
+   "lon": -88.049509
+  },
+  "Waukesha": {
+   "geoid": "5584250",
+   "lat": 43.009084,
+   "lon": -88.245062
+  },
+  "Wind Point": {
+   "geoid": "5587700",
+   "lat": 42.780399,
+   "lon": -87.771505
+  }
+ }
+}

@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+.pytest_cache/
+.env
+# Other connection files (.env.<name>) carry passwords too.
+.env.*
+# The template with placeholders only is committed.
+!.env.example
+
+# Database dumps. These are full copies of a database and must never reach a
+# repository, public or private.
+backups/
+*.dump
+*.db.bak-*
+
+# Schemathesis run cache (tools/api_fuzz_run.sh)
+.schemathesis/

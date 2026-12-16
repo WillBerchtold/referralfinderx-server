@@ -1,0 +1,35 @@
+ReferralFinderX API
+Copyright 2026 Will Berchtold
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The name "ReferralFinderX" and its logo are not licensed under the Apache
+License. See TRADEMARKS.md.
+
+This product includes the following third-party material:
+
+Geography
+
+The geography reference (app/data/geo/) is derived from U.S. Census Bureau
+files: TIGER/Line Shapefiles, the Census Gazetteer files, the ZCTA
+relationship files and the block assignment files. Works of the U.S.
+government are in the public domain. Its ZIP locale names come from the USPS
+ZIP Locale Detail file, a public file of the United States Postal Service.
+The reference's own "sources" list names every input file it was built from.
+
+The sample directory's street names and map points (sample-data/) are
+derived from U.S. Census Bureau TIGER/Line Shapefiles 2026 (public domain).
+The house numbers are invented and outside every TIGER address range for
+their street, so no sample address is a real one. The town centers
+(sample-data/town-centers.json) are the internal points of Census places from
+the same TIGER/Line files; the admin command can also load them from a Census
+Gazetteer places file.
+
+Every office, person, phone number, website, email address and insurer in
+sample-data/ is invented. The towns, counties, ZIP codes and street names are
+real places.
+
+Python packages
+
+The API installs its Python dependencies from PyPI (requirements.lock). They
+are not part of this repository, and each is under its own license.

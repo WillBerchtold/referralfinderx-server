@@ -1,0 +1,178 @@
+"""The vendored insurance tree, read once and checksum verified.
+
+    app/data/insurance/insurance-tree-sample.1.json   (+ insurance-tree-sample.1.sha256)
+
+The shipped tree is invented: five made-up insurers (Ashcombe Health, Bramblecote Health Plan, Northfield Health
+Plan, Tarnwell Health, Upland Crest Health) plus the Medicare and Medicaid programs, the insurers the sample
+directory (`sample-data/`) answers for. A deployment replaces it with its own tree of the same shape.
+
+Nodes {id, parent_id, level, name, insurer, line|null, kind, states[], official_ids}, parents first: `level` insurer |
+line | network | product; an insurer node has no parent, any other node's parent is a level above it, and a line
+node's parent is an insurer node. `id` is a stable slug, never reused. A LINE node is a clinic option: `line` one of
+LINES or null for a single-line program, `name` the display name a clinic's plan carries exactly (office answers
+stay keyed by plan name), `kind` carrier | program. The shipped file holds 7 insurer nodes and 16 line nodes; it
+has no network or product nodes.
+
+The file is refused (ChecksumMismatch) when its sha256 is not the first word of its .sha256 side file, when it has no
+side file, when its inner "version" is not the version in its name, when it is the pinned version and its sha256 is
+not PINNED_SHA256, or when a node is outside the contract (an unknown level, line or kind, an id twice, a name twice
+on one level, a parent missing, later in the file or not a level above): a rebuilt file cannot stand in for the
+reviewed one without a code change here.
+
+`python -m app.admin db load-reference` loads these rows into `insurance_nodes` (+ `insurer_reference`); the routes
+read that table, never this file.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+INSURANCE_DIR = Path(__file__).resolve().parent / "data" / "insurance"
+PINNED_VERSION = "sample.1"
+PINNED_SHA256 = "3107e39f82e466603ff05915e42f35640058eb9c9b34744e97d9905aed863bab"
+FILE_PREFIX = "insurance-tree-"
+REFERENCE_FILE = INSURANCE_DIR / f"{FILE_PREFIX}{PINNED_VERSION}.json"
+
+FIELDS = ("id", "parent_id", "level", "name", "insurer", "line", "kind", "states", "official_ids")
+LEVELS = ("insurer", "line", "network", "product")
+LINES = ("Commercial", "Medicaid", "Medicare", "Duals")
+KINDS = ("carrier", "program")
+_LINE_ORDER = {line: i for i, line in enumerate(LINES)}
+
+
+class ChecksumMismatch(Exception):
+    """The reference file is not the file its .sha256 names (or its name, the pin, or the contract): refused."""
+
+
+def side_file(path: Path) -> Path | None:
+    """The checksum beside `path`: `insurance-tree-<version>.sha256`, else `<name>.json.sha256`."""
+    for side in (path.with_suffix(".sha256"), Path(str(path) + ".sha256")):
+        if side.exists():
+            return side
+    return None
+
+
+def _version_of(path: Path) -> str:
+    name = path.name
+    if name.startswith(FILE_PREFIX) and name.endswith(".json"):
+        return name[len(FILE_PREFIX):-len(".json")]
+    return ""
+
+
+@dataclass(frozen=True)
+class Reference:
+    path: str
+    version: str
+    sha256: str
+    nodes: dict     # id -> node, in the file's order (parents first)
+
+    @property
+    def entries(self) -> dict:
+        """The line nodes (a clinic's options), id -> node."""
+        return {k: n for k, n in self.nodes.items() if n["level"] == "line"}
+
+    def rows(self) -> list[dict]:
+        """Every node as a table row, parents first (the file's order)."""
+        return [dict(n, states=list(n["states"]), official_ids=dict(n["official_ids"])) for n in self.nodes.values()]
+
+
+def _nodes_of(doc) -> list:
+    if isinstance(doc, dict) and isinstance(doc.get("nodes"), list):
+        return doc["nodes"]
+    raise ChecksumMismatch("no nodes list in the reference")
+
+
+def _entry(raw, name: str) -> dict:
+    if not isinstance(raw, dict):
+        raise ChecksumMismatch(f"{name}: an entry is not an object")
+    try:
+        row = {k: raw[k] for k in FIELDS}
+    except KeyError as missing:
+        raise ChecksumMismatch(f"{name}: an entry lacks {missing}") from None
+    states = row["states"]
+    if (not isinstance(row["id"], str) or not row["id"] or not isinstance(row["insurer"], str)
+            or not isinstance(row["name"], str) or not row["name"]
+            or not (row["parent_id"] is None or isinstance(row["parent_id"], str))
+            or not isinstance(row["official_ids"], dict)
+            or not isinstance(states, list) or not all(isinstance(s, str) for s in states)):
+        raise ChecksumMismatch(f"{name}: entry {row.get('id')!r} has a field of the wrong type")
+    if row["level"] not in LEVELS:
+        raise ChecksumMismatch(f"{name}: entry {row['id']!r} has a level outside {', '.join(LEVELS)}")
+    if row["line"] is not None and row["line"] not in LINES:
+        raise ChecksumMismatch(f"{name}: entry {row['id']!r} names a line outside {', '.join(LINES)}")
+    if row["kind"] not in KINDS:
+        raise ChecksumMismatch(f"{name}: entry {row['id']!r} has a kind outside {', '.join(KINDS)}")
+    row["states"] = list(states)
+    row["official_ids"] = dict(row["official_ids"])
+    return row
+
+
+def _check_parent(row: dict, held: dict, name: str) -> None:
+    if row["level"] == "insurer":
+        if row["parent_id"] is not None:
+            raise ChecksumMismatch(f"{name}: insurer node {row['id']!r} has a parent")
+        return
+    parent = held.get(row["parent_id"])
+    if parent is None:
+        raise ChecksumMismatch(f"{name}: node {row['id']!r} names a parent that is not an earlier node")
+    if LEVELS.index(parent["level"]) >= LEVELS.index(row["level"]):
+        raise ChecksumMismatch(f"{name}: node {row['id']!r} is not below its parent")
+    if row["level"] == "line" and parent["level"] != "insurer":
+        raise ChecksumMismatch(f"{name}: line node {row['id']!r} does not hang under an insurer node")
+
+
+def load(path: str | Path | None = None) -> Reference:
+    """Read and verify a reference file (the vendored one by default). Not cached: see reference()."""
+    p = Path(path) if path else REFERENCE_FILE
+    data = p.read_bytes()
+    side = side_file(p)
+    if side is None:
+        raise ChecksumMismatch(f"{p.name}: no {p.with_suffix('.sha256').name} beside it")
+    want = side.read_text(encoding="utf-8").split()
+    got = hashlib.sha256(data).hexdigest()
+    if not want or want[0] != got:
+        raise ChecksumMismatch(f"{p.name}: checksum {got} is not the one in {side.name}")
+    doc = json.loads(data.decode("utf-8"))
+    version = doc.get("version") if isinstance(doc, dict) else None
+    if version is None:
+        version = _version_of(p)
+    if version != _version_of(p):
+        raise ChecksumMismatch(f"{p.name}: inner version {version!r} is not the version in its name")
+    if version == PINNED_VERSION and got != PINNED_SHA256:
+        raise ChecksumMismatch(f"{p.name}: checksum {got} is not the pinned {PINNED_SHA256 or '(none yet)'}")
+    nodes: dict = {}
+    names: set = set()
+    for raw in _nodes_of(doc):
+        row = _entry(raw, p.name)
+        if row["id"] in nodes:
+            raise ChecksumMismatch(f"{p.name}: the id {row['id']!r} appears twice")
+        if (row["level"], row["name"]) in names:
+            raise ChecksumMismatch(f"{p.name}: two {row['level']} nodes share one name (entry {row['id']!r})")
+        _check_parent(row, nodes, p.name)
+        nodes[row["id"]] = row
+        names.add((row["level"], row["name"]))
+    return Reference(path=str(p), version=version, sha256=got, nodes=nodes)
+
+
+@lru_cache(maxsize=1)
+def reference() -> Reference:
+    """The vendored reference, loaded and verified once per process."""
+    return load()
+
+
+def in_state_first(rows, states) -> list:
+    """`rows` ({insurer, line, states, ...}) ordered for a clinic whose offices are in `states`: insurers selling in
+    one of those states first (a line with no states is national: in every state), then the rest; each part by
+    insurer (case-blind), each insurer's lines in LINES order with a single-line program (null) last."""
+    states = {s.upper() for s in (states or ())}
+    local = {r["insurer"] for r in rows
+             if not r.get("states") or states & {s.upper() for s in r["states"]}}
+
+    def key(r):
+        return (0 if r["insurer"] in local else 1, r["insurer"].casefold(),
+                _LINE_ORDER.get(r.get("line"), len(LINES)), r.get("name", ""))
+
+    return sorted(rows, key=key)

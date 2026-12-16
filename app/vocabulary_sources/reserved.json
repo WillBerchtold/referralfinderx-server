@@ -1,0 +1,339 @@
+{
+  "about": "Reserved switch file, versioned. Reserved categories stay in the shared data but are kept out of the app until switched on. To switch a category on, flip its entry; the copy runs, keyed by core_source_id, bring it in with no duplicates. Version 2 adds pharmacy, anesthesiology, hospitalist, research and printed primary care. Version 3 adds Critical Care Medicine. Version 4: procedure and inpatient units, whole hospitals, military clinics, optical shops and general dentistry are hidden office kinds (kept in the shared data with a reason); infusion stays shown; oral surgery and the dental specialties stay shown. `office_kind_patterns` match the office's own name (and printed specialty) before any specialty remap. Version 5: the dental referral treatments move into this file (`dental_referral_services`), so every reader uses one list. Version 6: special-care dental clinics (dentistry for patients with special needs or disabilities) and the other specialty dental clinics that take referrals (oral pathology, oral radiology, dental anesthesiology) are never general dentistry; general dentistry stays hidden. Version 7: Occupational Medicine (employer and work-injury care) is a reserved specialty: kept in the shared data, hidden from the directory like urgent care. Version 8: Home Health is a standard specialty; the home_health office kind stays reserved, lifted only for an office whose specialty is Home Health (`office_kind_lifts`); every other use of the kind (the phone check on an office of another specialty, a name that says home health) stays as is.",
+  "version": 8,
+  "decided_on": "2026-10-02",
+  "entries": [
+    {
+      "kind": "specialty",
+      "name": "Family Medicine",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "primary care; reserved with its subspecialties"
+    },
+    {
+      "kind": "specialty",
+      "name": "Internal Medicine",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "primary care; reserved with its subspecialties"
+    },
+    {
+      "kind": "specialty",
+      "name": "Pediatrics",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "primary care; reserved with its subspecialties"
+    },
+    {
+      "kind": "specialty",
+      "name": "Geriatric Medicine",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "primary care"
+    },
+    {
+      "kind": "specialty",
+      "name": "Radiology",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "includes Diagnostic Imaging and General Imaging; reserved with its subspecialties"
+    },
+    {
+      "kind": "specialty",
+      "name": "Nuclear Medicine",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "an imaging service; reserved like Radiology"
+    },
+    {
+      "kind": "specialty",
+      "name": "Pharmacy",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "reserved once the vocabulary maps it"
+    },
+    {
+      "kind": "specialty",
+      "name": "Anesthesiology",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "reserved once the vocabulary maps it"
+    },
+    {
+      "kind": "specialty",
+      "name": "Hospitalist",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "reserved once the vocabulary maps it"
+    },
+    {
+      "kind": "specialty",
+      "name": "Research",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "reserved once the vocabulary maps it"
+    },
+    {
+      "kind": "specialty",
+      "name": "Primary Care",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "printed primary care is the reserved primary-care kind"
+    },
+    {
+      "kind": "specialty",
+      "name": "Critical Care Medicine",
+      "reserved": true,
+      "decided_on": "2026-10-09",
+      "note": "a hospital-only service nobody refers to from a clinic; its offices stay under their other specialty (Pulmonology, Neurology)"
+    },
+    {
+      "kind": "specialty",
+      "name": "Occupational Medicine",
+      "reserved": true,
+      "decided_on": "2026-11-05",
+      "note": "employer and work-injury care is not a referral destination; kept, hidden, like urgent care"
+    },
+    {
+      "kind": "office_kind",
+      "name": "urgent_care",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "urgent care; includes walk-in \"Express Care\""
+    },
+    {
+      "kind": "office_kind",
+      "name": "lab",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "labs"
+    },
+    {
+      "kind": "office_kind",
+      "name": "snf",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "skilled nursing facilities"
+    },
+    {
+      "kind": "office_kind",
+      "name": "imaging_center",
+      "reserved": true,
+      "decided_on": "2026-10-02",
+      "note": "imaging centers"
+    },
+    {
+      "kind": "office_kind",
+      "name": "home_health",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "home health and hospice are not a referral office. Lifted for an office whose specialty is Home Health (an agency whose main business is care at home; office_kind_lifts); hospice stays under Hospice and Palliative Care; every other use of the kind stays reserved"
+    },
+    {
+      "kind": "office_kind",
+      "name": "occupational_health",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "occupational / employee health is not a referral office"
+    },
+    {
+      "kind": "office_kind",
+      "name": "partial_hosp",
+      "reserved": true,
+      "decided_on": "2026-10-08",
+      "note": "partial hospitalization / inpatient programs are internal, not a referral office"
+    },
+    {
+      "kind": "office_kind",
+      "name": "ambulatory_surgery",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "procedure unit: ambulatory surgery center"
+    },
+    {
+      "kind": "office_kind",
+      "name": "endoscopy_suite",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "procedure unit: endoscopy center or suite"
+    },
+    {
+      "kind": "office_kind",
+      "name": "neuromodulation_unit",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "procedure unit: electroconvulsive therapy / transcranial magnetic stimulation"
+    },
+    {
+      "kind": "office_kind",
+      "name": "day_hospital",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "inpatient-type unit: day hospital"
+    },
+    {
+      "kind": "office_kind",
+      "name": "birth_center",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "inpatient unit: birth center / labor and delivery / neonatal care"
+    },
+    {
+      "kind": "office_kind",
+      "name": "clinical_trials",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "clinical-trials center (research)"
+    },
+    {
+      "kind": "office_kind",
+      "name": "recovery_center",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "inpatient-type unit: recovery / detox center; offices kept shown by name are listed as data, not here"
+    },
+    {
+      "kind": "office_kind",
+      "name": "whole_hospital",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "a whole hospital listed as an office; its departments are the offices"
+    },
+    {
+      "kind": "office_kind",
+      "name": "military",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "military clinic serving beneficiaries only"
+    },
+    {
+      "kind": "office_kind",
+      "name": "optical",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "optical shop / eyewear"
+    },
+    {
+      "kind": "office_kind",
+      "name": "general_dentistry",
+      "reserved": true,
+      "decided_on": "2026-10-14",
+      "note": "general dentistry (oral surgery and the dental specialties stay shown)"
+    }
+  ],
+  "office_kind_spellings_about": "Printed spellings of an office kind -> its contract key. Classification only, not entries.",
+  "office_kind_spellings": {
+    "Urgent Care": "urgent_care",
+    "Express Care": "urgent_care",
+    "Walk-In": "urgent_care",
+    "Walk-In Care": "urgent_care",
+    "Imaging Center": "imaging_center",
+    "Imaging Centre": "imaging_center",
+    "Blood Draw": "lab",
+    "Imaging center": "imaging_center"
+  },
+  "office_kind_patterns": {
+    "ambulatory_surgery": [
+      "\\bambulatory surg",
+      "\\boutpatient surgery cent(?:er|re)\\b",
+      "\\bday surgery\\b",
+      "\\bsurgi-?cent(?:er|re)\\b",
+      "^surgery cent(?:er|re)$"
+    ],
+    "endoscopy_suite": [
+      "\\bendoscopy (?:cent(?:er|re)|suite|unit|lab)\\b",
+      "^endoscopy$"
+    ],
+    "neuromodulation_unit": [
+      "\\belectroconvulsive\\b",
+      "\\btranscranial magnetic\\b",
+      "\\b(?:ECT|TMS)\\b(?:\\s+(?:service|center|centre|program|clinic))?$"
+    ],
+    "day_hospital": [
+      "\\bday hospital\\b",
+      "\\bpartial hospitali[sz]ation\\b"
+    ],
+    "birth_center": [
+      "\\bbirth(?:ing)? cent(?:er|re)\\b",
+      "\\blabou?r and delivery\\b",
+      "\\bneonatal (?:care|intensive)\\b"
+    ],
+    "clinical_trials": [
+      "\\bclinical trials?\\b",
+      "\\btherapeutic innovation\\b"
+    ],
+    "recovery_center": [
+      "^recovery cent(?:er|re)$",
+      "\\bdetox(?:ification)? (?:center|centre|unit)\\b"
+    ],
+    "whole_hospital": [
+      "^(?:the )?[A-Z][\\w.'\u2019&-]*(?: [A-Z][\\w.'\u2019&-]*){0,4} Hospital$"
+    ],
+    "military": [
+      "\\bnaval\\b",
+      "\\bnavy\\b",
+      "\\barmy\\b",
+      "\\bair force\\b",
+      "\\bmilitary\\b",
+      "\\bmarine corps\\b"
+    ],
+    "optical": [
+      "\\beyewear\\b",
+      "\\boptical\\b",
+      "\\bopticians?\\b"
+    ],
+    "general_dentistry": [
+      "\\bfamily dentistry\\b",
+      "\\bgeneral dentistry\\b",
+      "\\baspen dental\\b",
+      "\\bdental (?:associates|group|care|center|centre|practice|office|clinic)\\b",
+      "^dentistry\\b",
+      "\\bdentistry\\b(?! .*\\b(?:oral|orthodont|periodont|endodont|prosthodont)\\w*)"
+    ]
+  },
+  "office_kind_keep": [
+    "\\boral (?:and maxillofacial )?surg",
+    "\\borthodont",
+    "\\bperiodont",
+    "\\bendodont",
+    "\\bprosthodont",
+    "\\bpediatric dent",
+    "\\binfusion\\b",
+    "\\boral medicine\\b",
+    "\\bspecial[- ]?(?:care|needs) dent",
+    "\\boral (?:and maxillofacial )?(?:pathology|radiology)\\b",
+    "\\bdental anesthesi"
+  ],
+  "office_kind_specialties": {
+    "Dentistry": "general_dentistry",
+    "General Dentistry": "general_dentistry"
+  },
+  "office_kind_lifts_about": "An office kind that stays reserved except for an office whose specialty (its main, its text or a live link) is one of the named specialties: the kind is lifted for that office only. Every reader uses one helper (app/reserved_lifts.py).",
+  "office_kind_lifts": {
+    "home_health": {
+      "specialties": [
+        "Home Health"
+      ],
+      "decided_by": "vocabulary maintainers"
+    }
+  },
+  "office_kind_keep_about": "Never a hidden kind: infusion, oral surgery and the dental specialties, including special-care (special-needs) dental clinics and the other specialty dental clinics that take referrals. Offices kept shown by name are listed as data, never as a pattern here.",
+  "dental_referral_services_about": "Dental offices that offer a referral treatment: a dental office whose own page offers one of these is not hidden as general dentistry. Kept tight on purpose: each phrase names a condition a physician or coordinator sends a patient to a dentist for. Extractions, implants, bone grafts and \"oral surgery\" on a general dentist's menu are left out (most general dentists list them, so they would undo the general-dentistry rule; a true oral surgeon is already kept by its name or specialty), and so is cosmetic Botox. `pattern` is a case-insensitive Python regular expression over the page text; the first entry that matches wins.",
+  "dental_referral_services": [
+    {
+      "key": "tmj_tmd",
+      "pattern": "\\bTMJ\\b|\\bTMDs?\\b|\\btemporomandibular\\b",
+      "why": "jaw-joint disorders (including Botox for TMJ): physicians, ENTs and neurologists refer jaw pain and TMJ-related headaches to a dentist who treats them"
+    },
+    {
+      "key": "orofacial_pain",
+      "pattern": "\\borofacial pain\\b",
+      "why": "a recognized dental specialty that takes referrals for facial and jaw pain"
+    },
+    {
+      "key": "sleep_apnea_appliance",
+      "pattern": "\\boral appliance therap|\\bmandibular advancement\\b|\\bsleep apnea\\W+(?:\\w+\\W+){0,3}?(?:appliances?|treatment|therapy|devices?|oral)\\b|\\b(?:treat(?:s|ing|ment)?|therapy)\\s+(?:of\\s+|for\\s+)?(?:obstructive\\s+)?sleep apnea\\b",
+      "why": "sleep physicians refer patients with sleep apnea to a dentist for an oral appliance; a page that only says snoring or mentions sleep apnea in passing does not count"
+    }
+  ]
+}

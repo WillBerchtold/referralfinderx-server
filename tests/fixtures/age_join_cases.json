@@ -1,0 +1,25 @@
+{
+  "about": "The age editor's join, one case list shared with the API, which keeps a matching copy. Each range is [min_age_months, under_age_months, tag_id]; null under is no upper end, null tag is the office-wide set. 'out' is the joined list in the order returned; 'strict_after_join' is what the strict check (validateRanges) says of 'out': ok or its sentence. 'refuses' is the sentence the join itself raises. Edit both copies together.",
+  "cases": [
+    {"name": "Children under 18 and Adults 18 and over touch at 18: All ages", "in": [[0, 216, null], [216, null, null]], "out": [[0, null, null]], "strict_after_join": "ok"},
+    {"name": "A stored Birth through 18 and Adults 18 and over (an overlap stored by an older editor): All ages", "in": [[0, 228, null], [216, null, null]], "out": [[0, null, null]], "strict_after_join": "ok"},
+    {"name": "Order does not matter", "in": [[216, null, null], [0, 216, null]], "out": [[0, null, null]], "strict_after_join": "ok"},
+    {"name": "A gap stays two ranges (age 18 is in neither)", "in": [[0, 216, null], [228, null, null]], "out": [[0, 216, null], [228, null, null]], "strict_after_join": "ok"},
+    {"name": "All ages absorbs the rest of its set", "in": [[0, null, null], [36, 72, null], [780, null, null]], "out": [[0, null, null]], "strict_after_join": "ok"},
+    {"name": "All ages given second absorbs the ranges before and after it", "in": [[216, 780, null], [0, null, null], [780, null, null]], "out": [[0, null, null]], "strict_after_join": "ok"},
+    {"name": "Birth through 21 and Adults 18 and over: All ages", "in": [[0, 264, null], [216, null, null]], "out": [[0, null, null]], "strict_after_join": "ok"},
+    {"name": "An overlap with closed ends keeps the greater end", "in": [[0, 120, null], [60, 216, null]], "out": [[0, 216, null]], "strict_after_join": "ok"},
+    {"name": "A range inside another disappears into it", "in": [[0, 216, null], [60, 120, null]], "out": [[0, 216, null]], "strict_after_join": "ok"},
+    {"name": "The same range twice is one range", "in": [[0, 216, null], [0, 216, null]], "out": [[0, 216, null]], "strict_after_join": "ok"},
+    {"name": "A program never joins the office-wide set", "in": [[0, 216, null], [216, null, 7]], "out": [[0, 216, null], [216, null, 7]], "strict_after_join": "ok"},
+    {"name": "Inside one program the same join applies", "in": [[0, 216, 7], [216, null, 7]], "out": [[0, null, 7]], "strict_after_join": "ok"},
+    {"name": "Two programs never join each other", "in": [[0, 216, 7], [216, null, 8]], "out": [[0, 216, 7], [216, null, 8]], "strict_after_join": "ok"},
+    {"name": "Sets keep the order of their first range; each set comes back sorted by start", "in": [[216, null, 7], [0, 216, null], [0, 216, 7]], "out": [[0, null, 7], [0, 216, null]], "strict_after_join": "ok"},
+    {"name": "Five ranges that join to four pass the maximum", "in": [[0, 36, null], [36, 72, null], [144, 216, null], [228, 600, null], [780, null, null]], "out": [[0, 72, null], [144, 216, null], [228, 600, null], [780, null, null]], "strict_after_join": "ok"},
+    {"name": "Five touching ranges join to one", "in": [[0, 36, null], [36, 72, null], [72, 144, null], [144, 216, null], [216, null, null]], "out": [[0, null, null]], "strict_after_join": "ok"},
+    {"name": "Five ranges with gaps stay five and the maximum still refuses", "in": [[0, 36, null], [48, 72, null], [144, 216, null], [228, 600, null], [780, null, null]], "out": [[0, 36, null], [48, 72, null], [144, 216, null], [228, 600, null], [780, null, null]], "strict_after_join": "At most 4 ranges are allowed."},
+    {"name": "A month count from age 2 up is refused before any join", "in": [[0, 37, null], [216, null, null]], "refuses": "Use years from age 2 up."},
+    {"name": "An end at or before the start is refused before any join", "in": [[60, 60, null]], "refuses": "The ending age must be after the starting age."},
+    {"name": "A negative start is refused before any join", "in": [[-1, null, null]], "refuses": "The starting age is out of range."}
+  ]
+}

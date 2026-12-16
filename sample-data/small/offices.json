@@ -1,0 +1,332 @@
+{
+ "_about": "A small invented sample directory: eight made-up offices in two towns, taken from the web app's generated sample (same refs). Every name, house number, phone, website and insurer is invented; the street names are real ones from the U.S. Census TIGER/Line files (see NOTICE). Format: docs/directory-source.md.",
+ "towns": [
+  {
+   "town": "Columbus",
+   "state": "OH",
+   "county": "Franklin County",
+   "county_fips": "39049",
+   "geoid": "3904918000",
+   "area": "614"
+  },
+  {
+   "town": "Denver",
+   "state": "CO",
+   "county": "Denver County",
+   "county_fips": "08031",
+   "geoid": "0803120000",
+   "area": "303"
+  }
+ ],
+ "insurers": [
+  {
+   "name": "Ashcombe Health",
+   "line": "Commercial"
+  },
+  {
+   "name": "Bramblecote Health Plan",
+   "line": "Commercial"
+  },
+  {
+   "name": "Northfield Health Plan",
+   "line": "Medicaid"
+  },
+  {
+   "name": "Tarnwell Health",
+   "line": "Commercial"
+  },
+  {
+   "name": "Upland Crest Health",
+   "line": "Commercial"
+  },
+  {
+   "name": "Medicare",
+   "line": "Medicare"
+  },
+  {
+   "name": "Medicaid",
+   "line": "Medicaid"
+  }
+ ],
+ "offices": [
+  {
+   "ref": "columbus-01",
+   "name": "Sorrelby Institute",
+   "specialty": "Physical Therapy",
+   "subspecialty": "Sports Medicine",
+   "town": "Columbus",
+   "state": "OH",
+   "county": "Franklin County",
+   "zip": "43211",
+   "street": "1641 Harold Place, Building C, Suite 400",
+   "lat": 40.016008,
+   "lon": -82.961863,
+   "phone": "(614) 555-0188",
+   "fax": "(614) 555-0167",
+   "website": "https://www.sorrelby-institute.example",
+   "email": "sorrelby-institute@example.org",
+   "new_patients": "accepted",
+   "pedi": "accepted",
+   "spanish": "accepted",
+   "languages": [
+    "Portuguese"
+   ],
+   "booking_delay": "3+ months",
+   "insurance": {
+    "Ashcombe Health": "unknown",
+    "Bramblecote Health Plan": "accepted",
+    "Northfield Health Plan": "accepted",
+    "Tarnwell Health": "accepted",
+    "Upland Crest Health": "accepted",
+    "Medicare": "accepted",
+    "Medicaid": "accepted"
+   },
+   "ages": null,
+   "notes": "Interpreter available on request; call a day ahead.",
+   "verify": null
+  },
+  {
+   "ref": "columbus-02",
+   "name": "Bellwyn Cardiology Care Center",
+   "specialty": "Cardiology",
+   "subspecialty": "Interventional Cardiology",
+   "town": "Columbus",
+   "state": "OH",
+   "county": "Franklin County",
+   "zip": "43215",
+   "street": "317 Starling Street",
+   "lat": 39.956598,
+   "lon": -83.008387,
+   "phone": "(614) 555-0114",
+   "fax": "(614) 555-0150",
+   "website": "https://www.bellwyn-cardiology-care-center.example",
+   "email": "bellwyn-cardiology-care-center@example.org",
+   "new_patients": "unknown",
+   "pedi": "accepted",
+   "spanish": "accepted",
+   "languages": [],
+   "booking_delay": "1-2 months",
+   "insurance": {
+    "Ashcombe Health": "declined",
+    "Bramblecote Health Plan": "declined",
+    "Northfield Health Plan": "unknown",
+    "Tarnwell Health": "declined",
+    "Upland Crest Health": "unknown",
+    "Medicare": "unknown",
+    "Medicaid": "accepted"
+   },
+   "ages": null,
+   "notes": "",
+   "verify": null
+  },
+  {
+   "ref": "columbus-03",
+   "name": "Pebblemere Dermatology Physicians",
+   "specialty": "Dermatology",
+   "subspecialty": "Pediatric Dermatology",
+   "town": "Columbus",
+   "state": "OH",
+   "county": "Franklin County",
+   "zip": "43211",
+   "street": "2168 Bremen Street, Suite 100",
+   "lat": 40.012303,
+   "lon": -82.969853,
+   "phone": "(614) 555-0131",
+   "fax": "(614) 555-0110",
+   "website": "https://www.pebblemere-dermatology-physicians.example",
+   "email": "",
+   "new_patients": "accepted",
+   "pedi": "accepted",
+   "spanish": "declined",
+   "languages": [],
+   "booking_delay": "2-4 weeks",
+   "insurance": {
+    "Ashcombe Health": "accepted",
+    "Bramblecote Health Plan": "unknown",
+    "Northfield Health Plan": "unknown",
+    "Tarnwell Health": "accepted",
+    "Upland Crest Health": "accepted",
+    "Medicare": "accepted",
+    "Medicaid": "unknown"
+   },
+   "ages": null,
+   "notes": "Referrals need a recent visit note and the reason for referral.",
+   "verify": null
+  },
+  {
+   "ref": "columbus-04",
+   "name": "Vesperfield Neurology Care Center",
+   "specialty": "Neurology",
+   "subspecialty": "Headache Medicine",
+   "town": "Columbus",
+   "state": "OH",
+   "county": "Franklin County",
+   "zip": "43201",
+   "street": "779 Dupont Avenue, Floor 2",
+   "lat": 39.980999,
+   "lon": -82.980027,
+   "phone": "(614) 555-0168",
+   "fax": "(614) 555-0198",
+   "website": "https://www.vesperfield-neurology-care-center.example",
+   "email": "vesperfield-neurology-care-center@example.org",
+   "new_patients": "declined",
+   "pedi": "declined",
+   "spanish": "unknown",
+   "languages": [
+    "Portuguese"
+   ],
+   "booking_delay": "",
+   "insurance": {
+    "Ashcombe Health": "unknown",
+    "Bramblecote Health Plan": "declined",
+    "Northfield Health Plan": "accepted",
+    "Tarnwell Health": "declined",
+    "Upland Crest Health": "accepted",
+    "Medicare": "declined",
+    "Medicaid": "accepted"
+   },
+   "ages": null,
+   "notes": "Fax referrals with the last two office notes. Front desk answers Monday mornings.",
+   "verify": null
+  },
+  {
+   "ref": "denver-01",
+   "name": "Juniperwyn Acupuncture Group",
+   "specialty": "Acupuncture",
+   "subspecialty": "Pain Management",
+   "town": "Denver",
+   "state": "CO",
+   "county": "Denver County",
+   "zip": "80220",
+   "street": "1135 Valentia Street",
+   "lat": 39.735714,
+   "lon": -104.891714,
+   "phone": "(303) 555-0113",
+   "fax": "(303) 555-0105",
+   "website": "",
+   "email": "",
+   "new_patients": "accepted",
+   "pedi": "accepted",
+   "spanish": "declined",
+   "languages": [],
+   "booking_delay": "2-4 weeks",
+   "insurance": {
+    "Ashcombe Health": "accepted",
+    "Bramblecote Health Plan": "accepted",
+    "Northfield Health Plan": "declined",
+    "Tarnwell Health": "unknown",
+    "Upland Crest Health": "accepted",
+    "Medicare": "unknown",
+    "Medicaid": "accepted"
+   },
+   "ages": null,
+   "notes": "Parking behind the building on Valentia Street.",
+   "verify": null
+  },
+  {
+   "ref": "denver-02",
+   "name": "Elmscourt Family Medicine Physicians",
+   "specialty": "Family Medicine",
+   "subspecialty": "General Practice",
+   "town": "Denver",
+   "state": "CO",
+   "county": "Denver County",
+   "zip": "80204",
+   "street": "2081 Morrison Road, Floor 2",
+   "lat": 39.739115,
+   "lon": -105.021487,
+   "phone": "(303) 555-0131",
+   "fax": "(303) 555-0134",
+   "website": "https://www.elmscourt-family-medicine-physicians.example",
+   "email": "elmscourt-family-medicine-physicians@example.org",
+   "new_patients": "declined",
+   "pedi": "accepted",
+   "spanish": "declined",
+   "languages": [],
+   "booking_delay": "Same week",
+   "insurance": {
+    "Ashcombe Health": "declined",
+    "Bramblecote Health Plan": "unknown",
+    "Northfield Health Plan": "accepted",
+    "Tarnwell Health": "accepted",
+    "Upland Crest Health": "accepted",
+    "Medicare": "accepted",
+    "Medicaid": "declined"
+   },
+   "ages": null,
+   "notes": "New patients are booked by phone only.",
+   "verify": "person"
+  },
+  {
+   "ref": "denver-03",
+   "name": "Northwyn & Kittering Pediatrics",
+   "specialty": "Pediatrics",
+   "subspecialty": "General Pediatrics",
+   "town": "Denver",
+   "state": "CO",
+   "county": "Denver County",
+   "zip": "80206",
+   "street": "185 Columbine Street, Suite 3B",
+   "lat": 39.719491,
+   "lon": -104.957062,
+   "phone": "(303) 555-0161",
+   "fax": "(303) 555-0137",
+   "website": "https://www.northwyn-and-kittering-pediatrics.example",
+   "email": "",
+   "new_patients": "unknown",
+   "pedi": "unknown",
+   "spanish": "unknown",
+   "languages": [
+    "Somali",
+    "Mandarin"
+   ],
+   "booking_delay": "3+ months",
+   "insurance": {
+    "Ashcombe Health": "unknown",
+    "Bramblecote Health Plan": "accepted",
+    "Northfield Health Plan": "accepted",
+    "Tarnwell Health": "accepted",
+    "Upland Crest Health": "accepted",
+    "Medicare": "accepted",
+    "Medicaid": "unknown"
+   },
+   "ages": null,
+   "notes": "Referrals need a recent visit note and the reason for referral.",
+   "verify": null
+  },
+  {
+   "ref": "denver-04",
+   "name": "Marrowfield Medical Group",
+   "specialty": "Gastroenterology",
+   "subspecialty": "Hepatology",
+   "town": "Denver",
+   "state": "CO",
+   "county": "Denver County",
+   "zip": "80204",
+   "street": "1185 Pecos Street",
+   "lat": 39.735376,
+   "lon": -105.006549,
+   "phone": "(303) 555-0188",
+   "fax": "(303) 555-0166",
+   "website": "",
+   "email": "",
+   "new_patients": "accepted",
+   "pedi": "accepted",
+   "spanish": "accepted",
+   "languages": [],
+   "booking_delay": "1-2 months",
+   "insurance": {
+    "Ashcombe Health": "accepted",
+    "Bramblecote Health Plan": "accepted",
+    "Northfield Health Plan": "accepted",
+    "Tarnwell Health": "accepted",
+    "Upland Crest Health": "accepted",
+    "Medicare": "accepted",
+    "Medicaid": "accepted"
+   },
+   "ages": null,
+   "notes": "New patients are booked by phone only.",
+   "verify": null
+  }
+ ]
+}

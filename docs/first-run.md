@@ -1,0 +1,99 @@
+# First run: a new installation
+
+This sets up an empty database, the first clinic and its first Master. Every
+step runs from a shell on the server, with the server's own settings. None of
+it is reachable over HTTP.
+
+## What you need
+
+- Python 3.13. It is the version the tests run on (3.13.15) and the one
+  `requirements.lock` is resolved for; `.python-version` pins it. Other
+  versions are not tested.
+- `DATABASE_URL`: an empty Postgres database (or, on your own machine, a
+  SQLite file path such as `sqlite:///./local.db`).
+- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`: the Supabase project that
+  signs people in. The key stays on the server; the command never prints it.
+- `AUTH_PROVIDER` (optional): `supabase`, chosen anyway when `SUPABASE_URL`
+  is set. See `docs/auth-providers.md`.
+- `FRONTEND_URL` (optional): where the invite link sends the person. Add it to
+  the Supabase project's allowed redirect addresses. It is also allowed as a
+  browser origin (CORS).
+- `APP_ENV=production` on a production server. It keeps the development
+  sign-in from starting, makes Cloudflare's Turnstile test secrets go to
+  Cloudflare like any other secret, and drops the local dev server's origin
+  from the CORS list. Unset (or `development`, `dev`, `local`, `test`) means a
+  developer's machine; any other value counts as production.
+- `CORS_ORIGINS` (optional): more browser origins allowed to call the API,
+  comma-separated, each a bare origin such as `https://www.example.org` (no
+  path, no wildcard). Unset, only `FRONTEND_URL` and, off production, the
+  local dev server (`http://localhost:5173`) are allowed.
+
+`docs/configuration.md` lists every setting; `docs/hosting.md` covers the rest
+of a production server.
+
+## Steps
+
+1. Build the schema.
+
+   ```
+   python -m app.admin db upgrade
+   ```
+
+   It prints `Applied: 0001_baseline`. Running it again prints `Nothing to
+   do`. `python -m app.admin db status` tells you where the database stands at
+   any time and changes nothing.
+
+2. Load the shared reference data (the insurance list and the geography).
+
+   ```
+   python -m app.admin db load-reference
+   ```
+
+   It loads each set once and skips a set that is already there.
+
+3. Create the clinic and its Master. First without `--apply`, to see what will
+   happen:
+
+   ```
+   python -m app.admin bootstrap --org eastside-health --org-name "Eastside Community Health" \
+       --username pat.master --email pat@example.org
+   ```
+
+   Then the same line with `--apply`. Supabase mails the invite to that
+   address; the link in it lets the person set their own password. Nobody
+   else ever sees or sets it.
+
+4. Start the API. It refuses to start, and says why, if the database is not
+   at the current revision.
+
+After this, the Master adds everyone else in the app. `bootstrap` refuses a
+clinic that already has a Master.
+
+## Specialty links
+
+A new clinic starts with specialty links off: an office save writes no
+specialty links, and search matches the narrow specialty names.
+With them on, an office save also links the office to each specialty it
+names, and search matches the wider set of names those links bring in. No
+route changes this setting. Turn it on or off for one clinic from the server:
+
+```
+python -m app.admin org specialty-links --org <slug> on            # dry run: says what would change
+python -m app.admin org specialty-links --org <slug> on --apply    # turns it on
+```
+
+An applied change records an `organization.specialty_links_switched` row in
+the clinic's Logs. The map has a switch of its own (`docs/map.md`).
+
+## On your own machine
+
+With `AUTH_DEV_MODE=1`, `APP_ENV=development` and a SQLite `DATABASE_URL`, the command uses the
+development sign-in instead of Supabase: no invite is sent, and the API lets
+you act as that person with the `X-Dev-User-Email` header. The command refuses
+`AUTH_DEV_MODE=1` with any other database.
+
+## What gets recorded
+
+Each applied command writes a row in `admin_actions` (what was asked, by
+which command, and whether it finished) and a `user.created` row in the
+clinic's Logs. Neither ever holds a password, a token or a link.

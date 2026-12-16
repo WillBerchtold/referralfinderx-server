@@ -1,0 +1,324 @@
+{
+  "entries": [
+    {
+      "name": "PT",
+      "stands_for": [
+        "Physical Therapy"
+      ],
+      "kind": "abbreviation",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Speech",
+      "stands_for": [
+        "Speech Therapy"
+      ],
+      "kind": "short_form",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "OT/Occupational Therapy",
+      "stands_for": [
+        "Occupational Therapy"
+      ],
+      "kind": "other_spelling",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "PT/OT",
+      "stands_for": [
+        "Physical Therapy",
+        "Occupational Therapy"
+      ],
+      "kind": "joint_name",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Physiotherapy",
+      "stands_for": [
+        "Physical Therapy"
+      ],
+      "kind": "other_name",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Hematology/Oncology",
+      "stands_for": [
+        "Hematology and Oncology"
+      ],
+      "kind": "other_spelling",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Pulmonary and Sleep Medicine",
+      "stands_for": [
+        "Pulmonology",
+        "Sleep Medicine"
+      ],
+      "kind": "joint_name",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Obstetrics & Gynecology",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ],
+      "kind": "other_spelling",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "OBGYN",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ],
+      "kind": "abbreviation",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Orthopaedics",
+      "stands_for": [
+        "Orthopedics"
+      ],
+      "kind": "other_spelling",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Allergy and Immunology",
+      "stands_for": [
+        "Allergy"
+      ],
+      "kind": "other_name",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Otolaryngology-Head and Neck Surgery",
+      "stands_for": [
+        "Otolaryngology (ENT)"
+      ],
+      "kind": "other_name",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Otolaryngology",
+      "stands_for": [
+        "Otolaryngology (ENT)"
+      ],
+      "kind": "short_form",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Pulm",
+      "stands_for": [
+        "Pulmonology"
+      ],
+      "kind": "short_form",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "ENT",
+      "stands_for": [
+        "Otolaryngology (ENT)"
+      ],
+      "kind": "abbreviation",
+      "read_by": "plain abbreviations",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "OB/GYN",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ],
+      "kind": "abbreviation",
+      "read_by": "plain abbreviations",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "OB-GYN",
+      "stands_for": [
+        "Obstetrics and Gynecology"
+      ],
+      "kind": "abbreviation",
+      "read_by": "plain abbreviations",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Massage Therapy",
+      "stands_for": [
+        "Massage"
+      ],
+      "kind": "other_name",
+      "read_by": "exception list",
+      "decided": "2026-09-26"
+    }
+  ],
+  "not_same": [
+    {
+      "name": "Allergy Immunotherapy",
+      "near": "Allergy",
+      "why": "a treatment given in allergy care, not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Allergy Skin Testing",
+      "near": "Allergy",
+      "why": "a test done in allergy care, not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Food Allergy Testing",
+      "near": "Allergy",
+      "why": "a test done in allergy care, not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Audiology",
+      "near": "Cardiology",
+      "why": "a different specialty (hearing, not the heart); the spellings only look alike",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Consultative Cardiology",
+      "near": "Cardiology",
+      "why": "one kind of cardiology practice (a subspecialty), not the whole specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Dental Sleep Medicine",
+      "near": "Sleep Medicine",
+      "why": "a related dental service (mouth appliances for sleep problems), not sleep medicine",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "General Dentistry",
+      "near": "Dentistry",
+      "why": "one branch of dental care, filed as a service under Oral Surgery",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Gynecology",
+      "near": "Obstetrics and Gynecology",
+      "why": "one half of the specialty (no pregnancy care), a part",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Urogynecology",
+      "near": "Gynecology",
+      "why": "a separate specialty (pelvic floor and bladder care in women); the spellings only look alike",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Home-Based Behavioral Health",
+      "near": "Behavioral Health",
+      "why": "a program that brings care to the home, not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Neurotology",
+      "near": "Neurology",
+      "why": "a part of ear, nose and throat care (the inner ear), not neurology; the spellings only look alike",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Oral Surgery",
+      "near": "General Surgery",
+      "why": "a different specialty (the mouth and jaw); the spellings only look alike",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Colorectal Surgery",
+      "near": "Oral Surgery",
+      "why": "a different specialty (the colon and rectum); the spellings only look alike",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Orthotics",
+      "near": "Orthopedics",
+      "why": "a related service (braces and shoe inserts), not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Orthotics",
+      "near": "Orthotics and Prosthetics",
+      "why": "one part of that specialty, as Allergy Immunotherapy is to Allergy",
+      "read_by": "exception list",
+      "decided": "2026-09-26"
+    },
+    {
+      "name": "Pain Medication Management",
+      "near": "Pain Management",
+      "why": "one service within pain care, not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Sedation Dentistry",
+      "near": "Dentistry",
+      "why": "one service within dental care, not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Size-Inclusive Nutrition",
+      "near": "Nutrition",
+      "why": "one approach within nutrition care, not the specialty",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Special Needs Dentistry",
+      "near": "Dentistry",
+      "why": "dental care for one group of patients, a part",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Vascular Neurology",
+      "near": "Neurology",
+      "why": "a subspecialty of neurology (stroke and blood vessels), a part",
+      "read_by": "reviewed name list",
+      "decided": "2026-09-25"
+    },
+    {
+      "name": "Male Infertility",
+      "near": "Infertility",
+      "why": "a narrower kind of infertility care",
+      "read_by": "exception list",
+      "decided": "2026-09-26"
+    },
+    {
+      "name": "Home Behavioral Health",
+      "near": "Behavioral Health",
+      "why": "behavioral health delivered at home, a narrower service",
+      "read_by": "exception list",
+      "decided": "2026-09-26"
+    }
+  ]
+}
