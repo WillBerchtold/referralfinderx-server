@@ -40,7 +40,7 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   - *own*: anything else is kept as typed, as the clinic's own town or specialty, and works in search and filters.
 - **Tags** (services, procedures, conditions, tests) come from one column of names separated by ; or , and from
   yes/no columns whose heading is a known tag (the app turns those into the same column: the heading, for each
-  row marked yes). Each tag is read on its own, with the three outcomes above, and the office keeps its tags as the
+  row marked yes; `GET /list-import` lists the standard tag names it compares headings with). Each tag is read on its own, with the three outcomes above, and the office keeps its tags as the
   office editor does: one text with the subspecialty cell ("Sleep Medicine, Sleep Study"), each name once. Where
   the clinic's saves link names to its catalog, a known tag is linked as the editor links it; a tag of the clinic's
   own is kept in the office's text, as the editor keeps one.

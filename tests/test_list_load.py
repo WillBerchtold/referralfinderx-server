@@ -634,3 +634,10 @@ def test_with_linked_saves_the_tags_are_linked_as_the_office_editor_links_them(c
     assert "Sleep Study" in tags
     # The clinic's own tag stays in the office's text, as the editor keeps it; nothing is made for it.
     assert "Night owl clinic" not in subs | tags
+
+
+def test_the_screen_read_names_the_standard_tags_so_a_yes_no_column_can_be_one(client, seeded):
+    tags = client.get("/list-import", headers=OWNER).json()["tags"]
+    assert {"Sleep Study", "Mohs Surgery", "Acupuncture", "Sleep Medicine"} <= set(tags)
+    assert "Cardiology" not in tags  # a specialty is not a tag
+    assert tags == sorted(set(tags), key=str.casefold)

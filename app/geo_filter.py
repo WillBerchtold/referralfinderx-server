@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from sqlalchemy import String, and_, cast, distinct, func, literal, or_, select, union_all
+from sqlalchemy import String, and_, cast, distinct, exists, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session, aliased
 from sqlalchemy.sql.selectable import Subquery
 
@@ -104,15 +104,20 @@ def _key_selects(org_id: str, typed: dict | None = None, scope=None) -> list:
                 s = s.where(g.geoid.in_(picked("town")))
             out.append(s)
         # An office whose town row has no geoid (not placed yet), by its own text or its town row's name, when the
-        # town row's state is blank or the town's.
+        # town row's state is blank or the town's, and only when that text names one Census town of that state: a
+        # name two towns share (kept as typed because it fits both) is the clinic's own town alone, never both.
         t_state = func.upper(func.trim(func.coalesce(t.state, "")))
+        g2 = aliased(GeoTown, name="geo_g2")
         for column in (g.name, g.label):
+            twin = getattr(g2, column.key)
             for text_col in (o.location, t.name):
+                shared = exists().where(g2.state == g.state, g2.geoid != g.geoid,
+                                        func.lower(twin) == func.lower(column))
                 s = (select(o.id.label("office_id"), (literal("town:") + g.geoid).label("key"))
                      .select_from(o)
                      .join(t, and_(t.org_id == org_id, t.id == o.town_id))
                      .join(g, func.lower(text_col) == func.lower(column))
-                     .where(*where, t.geoid.is_(None), or_(t_state == "", t_state == g.state)))
+                     .where(*where, t.geoid.is_(None), or_(t_state == "", t_state == g.state), ~shared))
                 if typed is not None:
                     s = s.where(g.geoid.in_(picked("town")))
                 out.append(s)

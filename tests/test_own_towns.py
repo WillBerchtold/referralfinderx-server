@@ -136,3 +136,27 @@ def test_the_option_counts_use_the_one_key_relation(db_session, wyoming):
     counts = geo_filter.option_counts(db_session, wyoming["org_id"],
                                       geo_filter.select(Office.id).where(Office.org_id == wyoming["org_id"]))
     assert counts[f"own:{wyoming['cheyenne'].id}"] == 2 and counts[f"own:{wyoming['laramie'].id}"] == 1
+
+
+def test_a_name_two_census_towns_share_kept_as_typed_lands_in_neither(client, db_session, seeded):
+    """Kept as typed because the name fits two towns: it is the clinic's own town only, never counted under both."""
+    from app.models import GeoCounty, GeoTown
+
+    db_session.add_all([GeoCounty(id="23017", state="ME", name="Oxford County"),
+                        GeoCounty(id="23019", state="ME", name="Penobscot County")])
+    db_session.flush()
+    for geoid, county in (("2301739422", "23017"), ("2301939475", "23019")):
+        db_session.add(GeoTown(geoid=geoid, state="ME", name="Lincoln", display="Lincoln",
+                               label=f"Lincoln, {'Oxford' if county == '23017' else 'Penobscot'} County",
+                               kind="town", county_id=county))
+    db_session.commit()
+    res = client.post("/list-import/apply", json={"columns": ["name", "town", "county", "state"], "rows": [
+        ["Pine Heart Example", "Lincoln", "", "ME"], ["Pine Lung Example", "Lincoln", "Penobscot", "ME"],
+        ["Pine Skin Example", "Lincoln", "Oxford", "ME"]]}, headers=OWNER)
+    assert res.json()["added"] == 3
+    counts = {o["id"]: o["count"] for o in client.get("/catalog/places", headers=STAFF).json()["options"]}
+    own = [k for k in counts if k.startswith("own:")]
+    assert len(own) == 1 and counts[own[0]] == 1
+    assert counts["town:2301739422"] == 1 and counts["town:2301939475"] == 1
+    found = client.get("/offices", params={"locations": ["town:2301939475"]}, headers=STAFF).json()
+    assert {o["provider_name"] for o in found} == {"Pine Lung Example"}

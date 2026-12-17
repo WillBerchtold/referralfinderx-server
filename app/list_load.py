@@ -51,7 +51,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
-from . import audit, list_import, list_import_add, list_names, snapshots
+from . import audit, list_import, list_import_add, list_names, snapshots, vocabulary
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
 from .models import (GeoCounty, GeoPlace, GeoTown, InsuranceNode, InsurancePlan, Office, OfficeInsuranceStatus, Organization,
@@ -700,11 +700,19 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
 
 def directory_state(db: Session, user: User) -> dict:
     """What the screen needs before a file is chosen: how many open offices the clinic has, whether it can take a
-    spreadsheet, whether the town list is loaded, and the states of its towns (the likely answer when a list has no
-    state column)."""
+    spreadsheet, whether the town list is loaded, the states of its towns (the likely answer when a list has no
+    state column), and the standard tag names (services, procedures, conditions, tests, subspecialties), so a yes/no
+    column headed by one is read as that tag rather than as an insurance plan."""
     org = db.get(Organization, user.org_id)
     offices = db.query(Office.id).filter(Office.org_id == user.org_id, Office.is_closed.is_(False)).count()
     states = sorted({(s or "").upper() for (s,) in db.query(Town.state).filter(Town.org_id == user.org_id)
                      if (s or "").upper() in STATE_NAMES})
     return {"offices": offices, "can_load": org is not None and org.kind == "tenant",
-            "towns_loaded": db.query(GeoTown.geoid).first() is not None, "states": states}
+            "towns_loaded": db.query(GeoTown.geoid).first() is not None, "states": states,
+            "tags": _standard_tags()}
+
+
+def _standard_tags() -> list[str]:
+    names = {e.canonical for e in vocabulary.load().entries
+             if e.kind in vocabulary.TOKEN_KINDS and not e.reserved and e.rule not in ("joint", "search_only")}
+    return sorted(names, key=str.casefold)
