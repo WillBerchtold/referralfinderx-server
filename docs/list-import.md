@@ -146,6 +146,21 @@ Lists of plans in one cell:
 A column that names a doctor on some rows and a facility on others ("Dr. / Facility") is read row by row: a doctor
 loads under the doctor, with the doctor listed; a facility as an office.
 
+## Offices in more than one state
+
+An insurance heading is read in the states of the rows that use it, never in one state for the whole list.
+
+- A name whose standard meaning depends on the state ("Medicaid", "BCBS", "Blue Cross") is changed by itself only
+  when every row that uses it is in one state. Otherwise it starts as written (the clinic's own plan "Medicaid")
+  and the review asks once: "Your offices are in 3 states. Which Medicaid is this?", with Keep "Medicaid" as
+  written (the default), the most common state's plan for all ("New York Medicaid for all"), or Each office's own
+  state.
+- Each office's own state stores, row by row, that state's line of the list ("Rhode Island Medicaid" in RI); where
+  the name means an insurer but no line ("BCBS" is Florida Blue in Florida), that insurer as a plan of the clinic's
+  own; where the state has neither, the name as written.
+- A name that says its state ("Florida Medicaid") or means the same everywhere ("Medicare", "Aetna") is read as
+  before. An insurer's lines are marked as not sold only when none of the states of its rows has them.
+
 ## Lists kept by doctor
 
 A `doctor` cell names one or more people (separated by ; or a line break), written any common way: "Ames, Rita

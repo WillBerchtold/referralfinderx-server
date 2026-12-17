@@ -11,7 +11,10 @@ One function, `suggest`, for towns, specialties, subspecialties, tags and insura
 * `own`: nothing close. The value is kept as typed, as the clinic's own.
 
 A town is answered with the row's state, ZIP and county; the clinic's own towns come first (list_load._Towns). An
-insurance heading is answered against the insurance list the database holds, in the clinic's state.
+insurance heading is answered against the insurance list the database holds, in the states of the rows that use it
+(`insurance_in_states`). A name whose standard meaning depends on the state ("Medicaid", "BCBS") is changed by
+itself only when every row that uses it is in one state; otherwise it starts as written and the review asks once:
+keep it as written, the most common state's plan for all, or each office's own state (`EACH`).
 """
 from __future__ import annotations
 
@@ -22,6 +25,10 @@ from typing import Optional
 from . import standard_names
 
 KINDS = ("town", "specialty", "subspecialty", "tag", "insurance")
+# The answer "each office's own state" for an insurance heading whose meaning depends on the state.
+EACH = "each"
+# The answer "this state's plan for every office": STATE + the state code ("state:NY").
+STATE = "state:"
 
 
 @dataclass
@@ -41,6 +48,12 @@ class NameAnswer:
     subspecialty: Optional[str] = None
     # A heading written as a question ("Takes Medicaid?"): what was read ("Medicaid").
     read_as: Optional[str] = None
+    # An insurance heading whose suggestions are all lines of one insurer: that insurer.
+    insurer: Optional[str] = None
+    # An insurance heading whose standard meaning differs between the states of the rows that use it: {state:
+    # {"node": the line it is there} | {"insurer": the insurer it is there, its line not said} | None}, most rows
+    # first. The heading starts as written and is asked.
+    by_state: Optional[dict] = None
 
 
 def _vocabulary_answer(kind: str, typed: str) -> NameAnswer:
@@ -111,8 +124,57 @@ def _insurance_answer(typed: str, state: str, index) -> NameAnswer:
                 node = index.full.get(standard_names.fold(s["name"])) or {}
                 option["in_state"] = not state or not node.get("states") or state in node["states"]
             options.append(option)
-        return NameAnswer("suggest", None, options, ask_lines=ask)
+        # Every suggestion a line of one insurer ("BCBS" in Florida is Florida Blue): that insurer.
+        insurer = None
+        if len({s["insurer"] for s in got.suggestions}) == 1:
+            insurer = got.suggestions[0]["insurer"]
+        return NameAnswer("suggest", None, options, ask_lines=ask, insurer=insurer)
     return NameAnswer("own")
+
+
+def _same(a: NameAnswer, b: NameAnswer) -> bool:
+    return ((a.outcome, a.standard, a.ask_lines, frozenset(o["value"] for o in a.suggestions))
+            == (b.outcome, b.standard, b.ask_lines, frozenset(o["value"] for o in b.suggestions)))
+
+
+def insurance_in_states(typed: str, states, index, fallback: str = "") -> NameAnswer:
+    """An insurance heading read in the states of the rows that use it (`states`: a Counter of state codes).
+
+    One state (or none: `fallback`, the clinic's state): the heading's answer there. Several, and the answer is the
+    same in each: that answer, with an insurer's lines marked `in_state` when any of those states has them. Several,
+    and the answer differs ("Medicaid" is New York Medicaid in NY and MassHealth in MA): the heading is the clinic's
+    own as written, `by_state` says what it is in each state, and its suggestions are the most common state's plan
+    for all (when that state has one) and `EACH`, each office's own state."""
+    ordered = [s for s, _ in states.most_common() if s]
+    if len(ordered) <= 1:
+        return _insurance_answer(typed, ordered[0] if ordered else fallback, index)
+    each = {s: _insurance_answer(typed, s, index) for s in ordered}
+    first = each[ordered[0]]
+    if all(_same(first, a) for a in each.values()):
+        if first.ask_lines and index is not None:
+            for option in first.suggestions:
+                node = index.full.get(standard_names.fold(option["label"])) or {}
+                option["in_state"] = not node.get("states") or any(s in node["states"] for s in ordered)
+        return first
+    by_state = {s: _meaning(a) for s, a in each.items()}
+    if not any(by_state.values()):
+        # No state has a plan of that name: nothing to choose, kept as written.
+        return NameAnswer("own", read_as=first.read_as)
+    options = []
+    top = next(s for s in ordered if by_state[s])
+    meant = by_state[top]
+    options.append({"value": f"{STATE}{top}", "label": f"{meant['node']['name'] if 'node' in meant else meant['insurer']} for all"})
+    options.append({"value": EACH, "label": "Each office's own state"})
+    return NameAnswer("own", None, options, read_as=first.read_as, by_state=by_state)
+
+
+def _meaning(got: NameAnswer) -> Optional[dict]:
+    """What a heading is in one state: a line of the list, or an insurer whose line it does not say; else None."""
+    if got.outcome == "standard" and got.node:
+        return {"node": got.node}
+    if got.insurer:
+        return {"insurer": got.insurer}
+    return None
 
 
 def suggest(kind: str, typed: str, *, state: str = "", zip5: str = "", county: str = "", towns=None,
