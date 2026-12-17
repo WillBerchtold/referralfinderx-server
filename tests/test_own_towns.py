@@ -138,8 +138,10 @@ def test_the_option_counts_use_the_one_key_relation(db_session, wyoming):
     assert counts[f"own:{wyoming['cheyenne'].id}"] == 2 and counts[f"own:{wyoming['laramie'].id}"] == 1
 
 
-def test_a_name_two_census_towns_share_kept_as_typed_lands_in_neither(client, db_session, seeded):
-    """Kept as typed because the name fits two towns: it is the clinic's own town only, never counted under both."""
+def test_a_town_row_a_census_town_names_is_not_placed_yet_not_an_own_town(client, db_session, seeded):
+    """A row kept as typed under a name Census towns carry ("Lincoln", two Maine towns, no ZIP or county to settle
+    it) is a town not placed yet: found under each town of that name, as such rows always were, and never a second
+    option of its own."""
     from app.models import GeoCounty, GeoTown
 
     db_session.add_all([GeoCounty(id="23017", state="ME", name="Oxford County"),
@@ -155,8 +157,7 @@ def test_a_name_two_census_towns_share_kept_as_typed_lands_in_neither(client, db
         ["Pine Skin Example", "Lincoln", "Oxford", "ME"]]}, headers=OWNER)
     assert res.json()["added"] == 3
     counts = {o["id"]: o["count"] for o in client.get("/catalog/places", headers=STAFF).json()["options"]}
-    own = [k for k in counts if k.startswith("own:")]
-    assert len(own) == 1 and counts[own[0]] == 1
-    assert counts["town:2301739422"] == 1 and counts["town:2301939475"] == 1
-    found = client.get("/offices", params={"locations": ["town:2301939475"]}, headers=STAFF).json()
-    assert {o["provider_name"] for o in found} == {"Pine Lung Example"}
+    assert not [k for k in counts if k.startswith("own:")]
+    assert counts["town:2301739422"] == 2 and counts["town:2301939475"] == 2
+    heart = db_session.query(Office).filter_by(provider_name="Pine Heart Example").one()
+    assert client.get(f"/offices/{heart.id}", headers=STAFF).json()["town"] is None

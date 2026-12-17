@@ -259,10 +259,16 @@ def _typed_filing(office: Office) -> dict:
     (`selectinload(Office.town)` in the office routes)."""
     from .geo_ids import format_own, format_place, format_town
 
+    from sqlalchemy.orm import object_session
+
+    from .geo_filter import is_own_town
+
     row = office.town if office.town_id is not None else None
     geoid = getattr(row, "geoid", None)
-    if row is not None and not geoid and getattr(row, "id", None) is not None:
-        # A town the clinic keeps as typed: its own row.
+    db = object_session(office)
+    if row is not None and not geoid and getattr(row, "id", None) is not None and db is not None \
+            and is_own_town(db, row):
+        # A town the clinic keeps as typed (no Census town carries its name): its own row.
         return {"town": format_own(row.id), "place": None}
     if not geoid:
         return {"town": None, "place": None}

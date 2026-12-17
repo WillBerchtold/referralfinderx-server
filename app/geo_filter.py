@@ -14,7 +14,8 @@ A `locations` value is a typed id (app/geo_ids.py) or LEGACY text. Typed ids mat
     county:<fips>        the office's town row lies in that county (geo_towns.county_id)
     area:<region id>     the office's town row is one of the area's region_towns
     own:<town row id>    the office's town row is that row: a town the clinic keeps as typed (no geoid), so it has
-                         an option, a count and a link of its own like any other town
+                         an option, a count and a link of its own like any other town. Only a row no Census town of
+                         its state names (`own_town`); a row a Census town names is found under that town instead
 
 The filter (`location_clause`) is "the office has a pair whose key is one of the picked ids"; the counts
 (`option_counts`) are the distinct offices per key over the same pairs, restricted to the offices the page's other
@@ -66,6 +67,27 @@ def parse_locations(values) -> tuple[dict, list[str]]:
     return typed, legacy
 
 
+def own_town(t):
+    """The SQL test for a town row that is the clinic's own: no geoid, and no Census town of its state (any state,
+    when the row's state is blank) carries its name or label. A row whose name a Census town carries is a town not
+    placed yet, found under that town (the `town:` rule above), never a second option of its own."""
+    g = aliased(GeoTown, name="geo_named")
+    t_state = func.upper(func.trim(func.coalesce(t.state, "")))
+    named = exists().where(or_(func.lower(g.name) == func.lower(t.name), func.lower(g.label) == func.lower(t.name)),
+                           or_(t_state == "", g.state == t_state))
+    return and_(t.geoid.is_(None), ~named)
+
+
+def is_own_town(db: Session, row) -> bool:
+    """`own_town` for one loaded row, read once per session and row."""
+    if row is None or row.geoid:
+        return False
+    seen = db.info.setdefault("rfx_own_towns", {})
+    if row.id not in seen:
+        seen[row.id] = db.execute(select(Town.id).where(Town.id == row.id, own_town(Town))).first() is not None
+    return seen[row.id]
+
+
 def _key_selects(org_id: str, typed: dict | None = None, scope=None) -> list:
     """SELECT (office_id, key) per rule. `typed` narrows each rule to the picked ids (None = every key, for
     counting); `scope` (a SELECT of office ids) narrows the offices."""
@@ -104,27 +126,22 @@ def _key_selects(org_id: str, typed: dict | None = None, scope=None) -> list:
                 s = s.where(g.geoid.in_(picked("town")))
             out.append(s)
         # An office whose town row has no geoid (not placed yet), by its own text or its town row's name, when the
-        # town row's state is blank or the town's, and only when that text names one Census town of that state: a
-        # name two towns share (kept as typed because it fits both) is the clinic's own town alone, never both.
+        # town row's state is blank or the town's.
         t_state = func.upper(func.trim(func.coalesce(t.state, "")))
-        g2 = aliased(GeoTown, name="geo_g2")
         for column in (g.name, g.label):
-            twin = getattr(g2, column.key)
             for text_col in (o.location, t.name):
-                shared = exists().where(g2.state == g.state, g2.geoid != g.geoid,
-                                        func.lower(twin) == func.lower(column))
                 s = (select(o.id.label("office_id"), (literal("town:") + g.geoid).label("key"))
                      .select_from(o)
                      .join(t, and_(t.org_id == org_id, t.id == o.town_id))
                      .join(g, func.lower(text_col) == func.lower(column))
-                     .where(*where, t.geoid.is_(None), or_(t_state == "", t_state == g.state), ~shared))
+                     .where(*where, t.geoid.is_(None), or_(t_state == "", t_state == g.state)))
                 if typed is not None:
                     s = s.where(g.geoid.in_(picked("town")))
                 out.append(s)
     if wanted("own"):
         s = (select(o.id.label("office_id"), (literal("own:") + cast(t.id, String)).label("key"))
              .select_from(o).join(t, and_(t.org_id == org_id, t.id == o.town_id))
-             .where(*where, t.geoid.is_(None)))
+             .where(*where, own_town(t)))
         if typed is not None:
             s = s.where(t.id.in_(picked("own")))
         out.append(s)
@@ -253,7 +270,7 @@ def reference_options(db: Session, org_id: str) -> list[dict]:
     the org already carries are listed too, whatever their kind. No areas."""
     states = clinic_states(db, org_id)
     own = db.execute(select(Town.id, Town.name, Town.state)
-                     .where(Town.org_id == org_id, Town.geoid.is_(None), Town.is_active.is_(True))).all()
+                     .where(Town.org_id == org_id, own_town(Town), Town.is_active.is_(True))).all()
     if not states and not own:
         return []
     from . import filter_counts
@@ -315,7 +332,7 @@ def place_options(db: Session, org_id: str) -> list[dict]:
             options.append(option(f"county:{fips}", "county", name, state))
     # The clinic's own towns (kept as typed, no Census town): listed as towns, keyed by their row.
     for town_id, name, state in db.execute(
-            select(Town.id, Town.name, Town.state).where(Town.org_id == org_id, Town.geoid.is_(None))).all():
+            select(Town.id, Town.name, Town.state).where(Town.org_id == org_id, own_town(Town))).all():
         if counts.get(f"own:{town_id}", 0) > 0:
             options.append(option(f"own:{town_id}", "town", name, state, town_id=town_id))
     carried = (select(Office.place_alias_id)
