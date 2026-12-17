@@ -1,7 +1,6 @@
-"""Reserved categories hidden at read time, including offices a clinic added itself.
-
-The marker is the switch file `app/vocabulary_sources/reserved.json`; the
-rule is that every specialty an office names is reserved -> hidden.
+"""The hidden-categories mechanism, with a filled list (tests/fixtures/reserved-categories.json named in
+RESERVED_CATEGORIES_FILE): every specialty an office names is hidden -> the office is hidden, including offices a
+clinic added itself. The shipped list is empty (tests/test_hidden_categories_default.py).
 """
 from __future__ import annotations
 
@@ -15,6 +14,8 @@ from app.models import ChangeRequest, Office, OfficeSpecialty, Specialty, Status
 from app.routers.offices import OfficeQuery  # noqa: F401  (import check: the shared filter lives here)
 
 from .conftest import auth_headers
+
+pytestmark = pytest.mark.usefixtures("filled_reserved_list")
 
 STEWARD = auth_headers("steward@example.org")
 STAFF = auth_headers("staff@example.org")
@@ -56,14 +57,14 @@ def _ids(rows) -> set:
     return {r["id"] for r in rows}
 
 
-def test_the_marker_is_the_switch_file():
+def test_the_marker_is_the_list_the_setting_names():
     names = reserved_read.reserved_names()
     assert {"primary care", "family medicine", "radiology", "dentistry", "general dentistry"} <= names
     assert "cardiology" not in names
 
 
-def test_switching_a_category_on_in_the_file_shows_it(tmp_path):
-    doc = json.loads(reserved_read.RESERVED_FILE.read_text(encoding="utf-8"))
+def test_switching_a_category_on_in_the_file_shows_it(tmp_path, filled_reserved_list):
+    doc = json.loads(filled_reserved_list.read_text(encoding="utf-8"))
     for e in doc["entries"]:
         if e["name"] in ("Primary Care", "general_dentistry"):
             e["reserved"] = False

@@ -84,6 +84,34 @@ See `docs/directory-source.md`.
 | `DIRECTORY_SOURCE` | `none` | `none` (no source) or `file` (a folder of JSON files). Any other value is refused. |
 | `DIRECTORY_SOURCE_PATH` | unset | With `DIRECTORY_SOURCE=file`: the folder that holds `offices.json`. |
 
+## Hidden categories
+
+By default nothing is hidden: every office a clinic loads or adds shows in every list, count, filter, the map and
+search, and every standard specialty can be picked.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `RESERVED_CATEGORIES_FILE` | unset (the shipped empty list, `app/vocabulary_sources/reserved.json`) | A JSON file naming categories to keep out of every directory read. An office is hidden when every specialty it names (its text, its main specialty, its links) is on the list, unless a keep pattern matches its name or subspecialty; a hidden specialty is never offered as a pick. Read again when the file changes; restart the API after changing the setting itself. A named file that is missing hides nothing and is logged. |
+
+The file's shape (see `tests/fixtures/reserved-categories.json` for a filled example):
+
+```json
+{
+  "entries": [
+    {"kind": "specialty", "name": "Occupational Medicine", "reserved": true},
+    {"kind": "office_kind", "name": "general_dentistry", "reserved": true}
+  ],
+  "office_kind_specialties": {"Dentistry": "general_dentistry"},
+  "office_kind_keep": ["\\borthodont"],
+  "office_kind_lifts": {}
+}
+```
+
+`office_kind_specialties` maps a printed specialty to a hidden kind of office; `office_kind_keep` holds Python
+regular expressions that keep an office shown (its own name, its printed subspecialty or a live subspecialty);
+`office_kind_lifts` lifts a hidden kind for offices whose specialty is named
+(`{"home_health": {"specialties": ["Home Health"]}}`).
+
 ## Background work
 
 | Setting | Default | Meaning |

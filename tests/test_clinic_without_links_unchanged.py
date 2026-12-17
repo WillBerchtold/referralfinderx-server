@@ -15,6 +15,8 @@ organization's links never reach a clinic's screens.
 """
 from __future__ import annotations
 
+import pytest
+
 import json
 from pathlib import Path
 
@@ -23,6 +25,11 @@ from sqlalchemy import text
 from app.models import Office, OfficeAlias, OfficeSpecialty, Organization, Specialty
 
 from . import clinic_golden
+
+# The golden capture was made when Family Medicine and Pediatrics were hidden categories. The proof here is that
+# other features leave the clinic's reads unchanged, so it runs with that list filled
+# (tests/fixtures/reserved-categories.json); the shipped list is empty (tests/test_hidden_categories_default.py).
+pytestmark = pytest.mark.usefixtures("filled_reserved_list")
 
 GOLDEN = Path(__file__).resolve().parent / "fixtures" / "clinic_golden.json"
 

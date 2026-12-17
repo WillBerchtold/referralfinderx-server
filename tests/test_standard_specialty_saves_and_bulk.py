@@ -250,6 +250,7 @@ def test_bulk_specialty_for_20_offices_makes_one_row(api, db_session, r1_big_cli
 # --- reserved text --------------------------------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_reserved_text_is_no_filter_option_but_the_office_keeps_it(api, db_session, a4_clinic):
     """A reserved name typed in the tag cell is no filter option; the office keeps its text."""
     reserved = _reserved(vocabulary.TOKEN_KINDS)
@@ -265,6 +266,7 @@ def test_reserved_text_is_no_filter_option_but_the_office_keeps_it(api, db_sessi
         assert db_session.get(Office, a4_clinic["office_id"]).subspecialty == entry.canonical
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_reserved_specialty_text_in_the_tag_cell_is_no_filter_option(api, db_session, a4_clinic):
     """A reserved SPECIALTY spelling in the tag cell is hidden too. The API refuses it on save
     (unknown_subspecialty), so it can only be old data: put it in the cell directly."""
@@ -280,6 +282,7 @@ def test_reserved_specialty_text_in_the_tag_cell_is_no_filter_option(api, db_ses
     assert got.status_code == 200, got.text
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_other_option_counts_do_not_change(api, db_session, a4_clinic):
     """A non-reserved typed token and a keyed tag keep their counts beside a reserved one."""
     reserved = _reserved(vocabulary.TOKEN_KINDS)[0].canonical

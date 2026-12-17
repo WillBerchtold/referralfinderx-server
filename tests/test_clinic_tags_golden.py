@@ -12,6 +12,8 @@ Fictional fixture data only (the golden clinic itself is synthetic).
 """
 from __future__ import annotations
 
+import pytest
+
 import json
 from pathlib import Path
 
@@ -22,6 +24,11 @@ from app.db import get_db
 from app.main import app
 from app.models import OfficeTag, Organization, Tag
 from tests import clinic_golden
+
+# The golden capture was made when Family Medicine and Pediatrics were hidden categories. The proof here is that
+# other features leave the clinic's reads unchanged, so it runs with that list filled
+# (tests/fixtures/reserved-categories.json); the shipped list is empty (tests/test_hidden_categories_default.py).
+pytestmark = pytest.mark.usefixtures("filled_reserved_list")
 
 GOLDEN = Path(__file__).resolve().parent / "fixtures" / "clinic_golden.json"
 

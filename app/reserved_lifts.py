@@ -1,20 +1,20 @@
-"""Office-kind lifts in the reserved switch file.
+"""Office-kind lifts in the hidden-categories list.
 
-`app/vocabulary_sources/reserved.json` (byte copy of the engine's `vocab/reserved.json`) keeps the
-`home_health` office kind reserved, and records in `office_kind_lifts` the specialties for which a kind is
-lifted: an office whose specialty is Home Health is not reserved by that kind. Every other use of the kind
-stays as it is.
+A hidden office kind can be lifted for offices whose specialty is one of those the list's `office_kind_lifts`
+names (for example a home_health kind hidden except for an office whose specialty is Home Health). The shipped list
+is empty, so nothing is hidden and nothing needs lifting; see app/reserved_read.py.
 
-The one helper every API reader of a reserved office kind uses (`app/reserved_read.py`). Standard library
-only.
+The one helper every reader of a hidden office kind uses. Standard library only.
 """
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Iterable, Mapping
 
 RESERVED_FILE = Path(__file__).resolve().parent / "vocabulary_sources" / "reserved.json"
+SETTING = "RESERVED_CATEGORIES_FILE"
 
 
 def _norm(name) -> str:
@@ -26,8 +26,8 @@ def _kind_key(kind) -> str:
 
 
 def kind_lifts(doc) -> dict[str, frozenset]:
-    """A reserved.json document -> {office kind key: normalized specialty names that lift it}.
-    A document without `office_kind_lifts` (an older file) lifts nothing."""
+    """A hidden-categories document -> {office kind key: normalized specialty names that lift it}.
+    A document without `office_kind_lifts` lifts nothing."""
     raw = doc.get("office_kind_lifts") if isinstance(doc, Mapping) else None
     if not isinstance(raw, Mapping):
         return {}
@@ -40,7 +40,11 @@ def kind_lifts(doc) -> dict[str, frozenset]:
     return out
 
 
-def load_lifts(path: Path | str = RESERVED_FILE) -> dict[str, frozenset]:
+def load_lifts(path: Path | str | None = None) -> dict[str, frozenset]:
+    """The lifts of `path`, else of the list in use (RESERVED_CATEGORIES_FILE, else the shipped empty list)."""
+    if path is None:
+        raw = os.environ.get(SETTING, "").strip()
+        path = raw or RESERVED_FILE
     return kind_lifts(json.loads(Path(path).read_text(encoding="utf-8")))
 
 

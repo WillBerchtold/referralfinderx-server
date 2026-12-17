@@ -228,6 +228,21 @@ def _s0t_password_change_is_proven(request, monkeypatch):
     monkeypatch.setattr(password_changed, "prove_recent_change", lambda *_a, **_k: password_changed.PROVEN)
 
 
+RESERVED_EXAMPLE = Path(__file__).resolve().parent / "fixtures" / "reserved-categories.json"
+
+
+@pytest.fixture()
+def filled_reserved_list(monkeypatch):
+    """The hidden-categories mechanism with a filled list (the shipped list is empty): the setting points at
+    tests/fixtures/reserved-categories.json for this test only."""
+    from app import vocabulary
+    monkeypatch.setenv("RESERVED_CATEGORIES_FILE", str(RESERVED_EXAMPLE))
+    vocabulary.reset_cache_for_tests()
+    yield RESERVED_EXAMPLE
+    monkeypatch.delenv("RESERVED_CATEGORIES_FILE", raising=False)
+    vocabulary.reset_cache_for_tests()
+
+
 def auth_headers(email: str) -> dict:
     return {"X-Dev-User-Email": email}
 

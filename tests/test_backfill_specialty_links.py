@@ -279,6 +279,7 @@ def test_unknown_name_gets_its_own_row_text_unchanged(db_session):
     assert any("Mystery Specialty" in ln for ln in lines)
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_reserved_name_never_created_stays_unlinked(db_session):
     db = db_session
     org = _org(db, "Fixture Reserved Clinic", "fixture-reserved-clinic")

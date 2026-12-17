@@ -2265,7 +2265,7 @@
       "note": "",
       "parents": [],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -2356,7 +2356,7 @@
       "replaces": [
         "Family Practice"
       ],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -2448,7 +2448,7 @@
         "Aging and Geriatrics",
         "Geriatrics"
       ],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -2565,7 +2565,7 @@
         "Ambulatory Medicine",
         "Dept. of Medicine"
       ],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -2737,7 +2737,7 @@
       "note": "",
       "parents": [],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -2810,7 +2810,7 @@
       "note": "",
       "parents": [],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -3031,7 +3031,7 @@
       "note": "",
       "parents": [],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -3185,7 +3185,7 @@
         "Diagnostic Imaging",
         "General Imaging"
       ],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -3976,7 +3976,7 @@
         "specialty:radiology"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -4019,7 +4019,7 @@
         "specialty:radiology"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -4162,7 +4162,7 @@
         "specialty:radiology"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -4226,7 +4226,7 @@
         "specialty:internal-medicine"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -4352,7 +4352,7 @@
         "specialty:pediatrics"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -4473,7 +4473,7 @@
         "specialty:pediatrics"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -4796,7 +4796,7 @@
         "specialty:radiology"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -5262,7 +5262,7 @@
         "specialty:radiology"
       ],
       "replaces": [],
-      "reserved": true,
+      "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
@@ -5620,7 +5620,7 @@
     },
     "reserved": {
       "path": "app/vocabulary_sources/reserved.json",
-      "sha256": "75c5d517c43f76de37e01806b368b04c9c78887f3d96dcfd309a0718428fd480"
+      "sha256": "2e0ce771038ea08d75ea33fac8b0c8c6fccbd81579047a97c854edec6c276342"
     },
     "vocabulary_decisions": {
       "path": "app/vocabulary_decisions.json",

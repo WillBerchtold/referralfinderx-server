@@ -240,6 +240,7 @@ def test_a_known_tag_name_matches_on_the_tag_kinds(client, db_session, c):
     _nothing_written(db_session)
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_reserved_names_are_not_matched_and_go_as_requests(client, db_session, c):
     vocab = vocabulary.load()
     reserved = [(e.canonical, "specialty" if e.kind == "specialty" else "subspecialty")

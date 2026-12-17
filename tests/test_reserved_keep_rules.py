@@ -1,7 +1,7 @@
-"""The read-time hide applies the engine's keep rules.
+"""The hidden-categories mechanism applies its keep rules (with a filled list: tests/fixtures/reserved-categories.json).
 
 `app/reserved_read.py` hides an office when every specialty it names is
-reserved (Dentistry -> general_dentistry). The switch file's
+hidden (Dentistry -> general_dentistry). The list's
 `office_kind_keep` patterns (infusion, oral surgery and the dental
 specialties, special-care dentistry) are never a hidden kind: an office whose
 own name, or one of its live subspecialty names, matches one stays shown.
@@ -20,7 +20,9 @@ from sqlalchemy.dialects import postgresql, sqlite
 from app import reserved_read
 from app.models import Office, OfficeSubspecialty, Subspecialty
 
-from .conftest import auth_headers
+from .conftest import RESERVED_EXAMPLE, auth_headers
+
+pytestmark = pytest.mark.usefixtures("filled_reserved_list")
 
 STAFF = auth_headers("staff@example.org")
 TOWN = "New Berlin"  # a mapped town; the seeded Rivenmoor Cardio is there too
@@ -57,7 +59,7 @@ STILL_HIDDEN = {
 
 
 def _keep_patterns_in_file() -> list[str]:
-    doc = json.loads(reserved_read.RESERVED_FILE.read_text(encoding="utf-8"))
+    doc = json.loads(RESERVED_EXAMPLE.read_text(encoding="utf-8"))
     return list(doc["office_kind_keep"])
 
 

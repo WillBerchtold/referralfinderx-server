@@ -33,11 +33,12 @@ def test_new_patients_taking_counts_accepted_only(db_session, worlds, which, sho
 
 
 def test_the_number_and_the_route(client, db_session, worlds):  # noqa: F811
-    """By hand in the held clinic (accepted among the shown, open offices), and in the route answer."""
+    """By hand in the held clinic (accepted among the open offices, the Primary Care one included: nothing is
+    hidden by default), and in the route answer."""
     from .conftest import auth_headers
     w = worlds["held"]
     got = fc.filter_counts(db_session, w["org"].id)
-    assert got["new_patients"] == 3 and got["new_patients_taking"] == 1
-    assert fc.filter_counts(db_session, w["org"].id, include_closed=True)["new_patients_taking"] == 2
+    assert got["new_patients"] == 4 and got["new_patients_taking"] == 2
+    assert fc.filter_counts(db_session, w["org"].id, include_closed=True)["new_patients_taking"] == 3
     body = client.get("/directory/filter-counts", headers=auth_headers("fc-held-lite@example.org")).json()
-    assert body["new_patients_taking"] == 1 and "new_patients" in body
+    assert body["new_patients_taking"] == 2 and "new_patients" in body

@@ -177,8 +177,7 @@ def test_route_answers_reason_similarity_and_street(client, seeded, db_session):
     from app.models import Office
 
     org_id = seeded["org"].id
-    # Orthodontics, a dental specialty that stays shown: general dentistry is
-    # a reserved office kind, hidden at read time.
+    # Two dental offices on the same street: both are named (nothing is hidden by default).
     db_session.add(Office(
         org_id=org_id, provider_name="Hartlemere Dental", location="Waukesha",
         specialty="Orthodontics", address_line="123 Example St",
@@ -201,7 +200,7 @@ def test_route_answers_reason_similarity_and_street(client, seeded, db_session):
     by_name = {h["provider_name"]: h for h in hits}
     assert by_name["Hartlemere Dental"]["reason"] == "same_address"
     assert by_name["Hartlemere Dental"]["address_line"] == "123 Example St"
-    assert "Harbor Family Dentistry" not in by_name  # reserved: hidden, never named
+    assert by_name["Harbor Family Dentistry"]["reason"] == "same_address"
 
 
 # --- `%` and `_` are ordinary characters --------

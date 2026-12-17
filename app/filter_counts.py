@@ -51,7 +51,7 @@ from sqlalchemy import and_, case, distinct, func, literal, or_, select, true, u
 from sqlalchemy.orm import Session
 
 from . import directory_search, geo_filter, specialty_links
-from . import reserved_read  # reserved categories hidden
+from . import reserved_read  # a deployment's hidden categories (none by default)
 from .directory_search import _untouched
 from .models import (
     InsurancePlan,

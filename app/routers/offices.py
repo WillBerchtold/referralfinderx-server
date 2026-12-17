@@ -208,9 +208,8 @@ def _apply_filters(
     name="", search_field=DEFAULT_SEARCH_FIELD, name_exact=False,
     tags=None,
 ):
-    # Reserved categories are hidden at read time, clinic-added offices
-    # included -- here, the one filter every directory read is built on
-    # (app/reserved_read.py).
+    # A deployment's hidden categories (none by default) apply here, the one
+    # filter every directory read is built on (app/reserved_read.py).
     from .. import reserved_read
     q = q.filter(reserved_read.shown(org_id))
     if not include_closed:

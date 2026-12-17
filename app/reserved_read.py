@@ -1,43 +1,32 @@
-r"""Reserved categories, hidden at read time, including any office a clinic added itself.
+r"""Hidden categories: an optional list of categories kept out of every directory read.
 
-The marker is the switch file the copy tools already apply,
-`app/vocabulary_sources/reserved.json` (the engine's `vocab/reserved.json`,
-byte-copied): its reserved `specialty` entries, plus the printed specialties
-its `office_kind_specialties` maps to a reserved office kind (Dentistry ->
-general_dentistry). Switching a category on in that file shows it again; no
-list is written here.
+Shipped empty. `app/vocabulary_sources/reserved.json` holds no entry, so every office a clinic loads or adds
+shows in every list, count, filter, the map and search. A deployment that wants some categories kept out writes
+its own file of the same shape and names it in the `RESERVED_CATEGORIES_FILE` setting (docs/configuration.md);
+the file is read again whenever it changes. Its parts:
 
-The rule is the copy tools' own (`_reserved_filter`): an office is hidden when
-it names at least one specialty -- its text `specialty`, its `specialty_id`'s
-name, or a live `office_specialties` link -- and every one it names is
-reserved. An office with one shown specialty stays shown.
+- `entries`: `{"kind": "specialty", "name": ..., "reserved": true}` hides that specialty;
+  `{"kind": "office_kind", "name": ..., "reserved": true}` names a hidden kind of office.
+- `office_kind_specialties`: printed specialty -> office kind (Dentistry -> general_dentistry), so a specialty
+  that names a hidden kind is hidden too.
+- `office_kind_lifts`: a hidden kind lifted for an office whose specialty is one of those named
+  (`app/reserved_lifts.py`).
+- `office_kind_keep`: Python regexes on an office's own name, its printed subspecialty or a live subspecialty
+  name; an office matching one always stays shown.
 
-`shown(org_id)` is the one SQL predicate; `routers.offices._apply_filters`
-applies it, so every directory read built on `apply_office_filters` /
-`directory_search.apply_directory_filters` (the office list and groups, the
-directory search tree and its context rows, the filter counts, the onboarding
-baseline) carries it. The reads that do not go through that helper call
-`shown` or `is_hidden` themselves.
+The rule: an office is hidden when it names at least one specialty -- its text `specialty`, its `specialty_id`'s
+name, or a live `office_specialties` link -- and every one it names is hidden, unless a keep pattern matches. An
+office with one shown specialty stays shown. The vocabulary reads the same list, so a hidden specialty is never
+offered as a pick either (`app/vocabulary.py`).
 
-The keep rule: the
-switch file's `office_kind_keep` patterns (infusion, oral surgery and the
-dental specialties, special-care dentistry) are never a hidden kind. An office
-whose own name, its printed subspecialty text, or one of its live
-subspecialty names (`office_subspecialties` -> an active `subspecialties` row)
-matches one stays shown, whatever specialties it names. The patterns are
-Python regexes; `translate_keep_pattern` turns each, once per file change,
-into the same rule for both databases (Postgres `~*` with `\y` for `\b`;
-SQLite through SQLAlchemy's `regexp` function with `(?i)`). A space in a
-pattern matches any run of whitespace, so "Pediatric  Dentistry" counts. A
-pattern the translator cannot convert safely is logged once and left out of
-the SQL (tests/test_reserved_keep_rules.py fails on it).
+`shown(org_id)` is the one SQL predicate; `routers.offices._apply_filters` applies it, so every directory read
+built on `apply_office_filters` / `directory_search.apply_directory_filters` (the office list and groups, the
+directory search tree and its context rows, the filter counts, the onboarding baseline) carries it. The reads that
+do not go through that helper call `shown` or `is_hidden` themselves. With an empty list `shown` is always true.
 
-What it cannot see: the switch file's `office_kind_patterns` (the engine's
-hide patterns on an office's own name, applied when it files a row). A
-clinic-added office carries no stored kind; an office hidden only by its name
-pattern is not hidden here. Names alone never hide; they only keep.
-
-The master, the engine routes and the copy tools never call this module.
+Keep patterns are translated once per file change into the same rule for both databases (Postgres `~*` with `\y`
+for `\b`; SQLite through SQLAlchemy's `regexp` function with `(?i)`). A space in a pattern matches any run of
+whitespace. A pattern the translator cannot convert safely is logged once and left out of the SQL.
 """
 from __future__ import annotations
 
@@ -58,13 +47,21 @@ from .models import Office, OfficeSpecialty, OfficeSubspecialty, Specialty, Subs
 
 logger = logging.getLogger(__name__)
 
+# The shipped list (empty), used when RESERVED_CATEGORIES_FILE is unset.
 RESERVED_FILE = Path(__file__).resolve().parent / "vocabulary_sources" / "reserved.json"
+SETTING = "RESERVED_CATEGORIES_FILE"
 
 _lock = threading.Lock()
 
 
+def configured_file() -> Path:
+    """The hidden-categories file in use: RESERVED_CATEGORIES_FILE when set, else the shipped empty list."""
+    raw = os.environ.get(SETTING, "").strip()
+    return Path(raw) if raw else RESERVED_FILE
+
+
 class KeepRule(NamedTuple):
-    """The switch file's keep patterns, ready for SQL: `py` (SQLite, Python
+    """The list's keep patterns, ready for SQL: `py` (SQLite, Python
     `re`) and `pg` (Postgres ARE) are one alternation each; `skipped` are the
     patterns that could not be translated safely (left out, logged once)."""
     patterns: tuple
@@ -74,7 +71,7 @@ class KeepRule(NamedTuple):
 
 
 _NO_KEEP = KeepRule((), "", "", ())
-_cache: dict = {"stamp": None, "names": frozenset(), "keep": _NO_KEEP}
+_cache: dict = {"stamp": None, "names": frozenset(), "keep": _NO_KEEP, "lifts": {}}
 
 
 def _norm(name) -> str:
@@ -106,7 +103,7 @@ _CLASS_ESCAPES = set("wsd")
 
 def translate_keep_pattern(pattern: str) -> Optional[tuple]:
     r"""(python_form, postgres_form) for one keep pattern, or None when it uses
-    anything the two engines might read differently. Allowed: literals,
+    anything the two databases might read differently. Allowed: literals,
     `.`, `^`, `$`, `|`, groups `( )` `(?: )` `(?= )` `(?! )`, classes
     `[...]`, greedy `? * + {m,n}`, `\b` (Postgres `\y`), `\w \s \d` (and
     their capitals outside a class) and escaped punctuation. A space becomes
@@ -219,7 +216,7 @@ def _build_keep(patterns) -> KeepRule:
         pair = translate_keep_pattern(p)
         if pair is None:
             skipped.append(p)
-            logger.warning("reserved.json keep pattern %r cannot be run in SQL; it is left out of the read-time "
+            logger.warning("hidden-categories keep pattern %r cannot be run in SQL; it is left out of the "
                            "keep rule", p)
             continue
         kept.append(p)
@@ -230,42 +227,52 @@ def _build_keep(patterns) -> KeepRule:
     return KeepRule(tuple(kept), "(?i)" + "|".join(py), "|".join(pg), tuple(skipped))
 
 
-def _load(path: Path) -> dict:
-    """Re-read the switch file when it changes; a file that will not parse
-    keeps the last good reserved names and keep rule (logged once)."""
+def _load(path: Optional[Path] = None) -> dict:
+    """Re-read the list when it (or the setting naming it) changes. A file that will not parse keeps the last good
+    list of the same file (logged once); a named file that is missing hides nothing (logged once)."""
+    path = Path(path) if path is not None else configured_file()
     try:
         st = os.stat(path)
-        stamp = (st.st_mtime_ns, st.st_size)
+        stamp = (str(path), st.st_mtime_ns, st.st_size)
     except OSError:
-        return _cache
+        stamp = (str(path), None, None)
     with _lock:
         if _cache["stamp"] != stamp:
-            try:
-                doc = json.loads(path.read_text(encoding="utf-8"))
-                names = _parse(doc)
-                keep = _build_keep(doc.get("office_kind_keep") or [])
-                _cache["names"], _cache["keep"] = names, keep
-            except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                logger.error("reserved.json could not be read; the last good reserved list stays in use")
+            same_file = _cache["stamp"] is not None and _cache["stamp"][0] == str(path)
+            if not same_file:
+                _cache["names"], _cache["keep"], _cache["lifts"] = frozenset(), _NO_KEEP, {}
+            if stamp[1] is None:
+                logger.error("the hidden-categories file named in %s is missing; nothing is hidden", SETTING)
+            else:
+                try:
+                    doc = json.loads(path.read_text(encoding="utf-8"))
+                    names = _parse(doc)
+                    keep = _build_keep(doc.get("office_kind_keep") or [])
+                    _cache["names"], _cache["keep"] = names, keep
+                    _cache["lifts"] = reserved_lifts.kind_lifts(doc)
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    logger.error("the hidden-categories file could not be read; the last good list stays in use")
             _cache["stamp"] = stamp
         return _cache
 
 
-def reserved_names(path: Path = RESERVED_FILE) -> frozenset:
-    """The reserved specialty names, lower-cased. Re-read when the file
-    changes; a file that will not parse keeps the last good set (logged once)."""
+def reserved_names(path: Optional[Path] = None) -> frozenset:
+    """The hidden specialty names, lower-cased (empty unless a deployment names a list)."""
     return _load(path)["names"]
 
 
-def keep_rule(path: Path = RESERVED_FILE) -> KeepRule:
-    """The switch file's `office_kind_keep` patterns, translated for SQL
-    (same file, same reload as `reserved_names`)."""
+def keep_rule(path: Optional[Path] = None) -> KeepRule:
+    """The list's `office_kind_keep` patterns, translated for SQL (same file, same reload as `reserved_names`)."""
     return _load(path)["keep"]
 
 
+def list_stamp() -> tuple:
+    """Changes whenever the list in use changes (the vocabulary keys its cache on it)."""
+    return _load()["stamp"]
+
+
 def is_reserved_name(name) -> bool:
-    """A specialty name the switch file reserves:
-    never offered as a pick, never counted."""
+    """A specialty name the list hides: never offered as a pick, never counted."""
     return _norm(name) in reserved_names()
 
 
@@ -284,7 +291,7 @@ def shown(org_id: str):
 
 def shown_parts():
     """(by_specialty, kept): the two halves of `shown`, each SQL correlated to
-    Office, or None when the file holds no reserved name / no usable keep
+    Office, or None when the list holds no hidden name / no usable keep
     pattern. `by_specialty` is the specialty rule alone; both are compiled for
     Postgres as they are, so a count
     is this predicate, not a copy of it."""

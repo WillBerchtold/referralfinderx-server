@@ -238,7 +238,7 @@ def _specialty_option_counts(db: Session, org_id: str) -> list[dict]:
     """
     office_rows = (
         db.query(Office.id, Office.specialty, Office.practice_id)
-        .filter(Office.org_id == org_id, reserved_read.shown(org_id))  # reserved categories hidden
+        .filter(Office.org_id == org_id, reserved_read.shown(org_id))  # hidden categories (none by default)
         .all()
     )
 
@@ -377,8 +377,8 @@ def list_specialties(
     include_reserved: bool = False,
     db: Session = Depends(get_db), user: User = Depends(require_role(Role.lite)),
 ):
-    """The specialty options, each with its count. A reserved category (the
-    switch file) is never one. `include_reserved` (Advanced and up, catalog
+    """The specialty options, each with its count. A hidden category (the
+    deployment's list, empty by default) is never one. `include_reserved` (Advanced and up, catalog
     upkeep only) adds the reserved names this clinic keeps in its catalog or
     office text, each `count: 0` and `reserved: true`, so they can still be
     found and removed; the default answer is unchanged in shape."""
@@ -1527,7 +1527,7 @@ def _near_duplicates(values: list[str], cutoff: float = 0.86,
 
 @router.get("/quality-report")
 def quality_report(db: Session = Depends(get_db), user: User = Depends(require_role(Role.steward))):
-    shown = reserved_read.shown(user.org_id)  # reserved categories hidden
+    shown = reserved_read.shown(user.org_id)  # hidden categories (none by default)
     specialty_values = sorted({
         v for (v,) in db.query(Office.specialty).filter(Office.org_id == user.org_id, Office.specialty != "",
                                                          shown).all()
@@ -1704,7 +1704,7 @@ def quality_worklists(
     tenant = age_filter.is_tenant(db, user.org_id)
     if not tenant and section == AGES_SECTION:
         raise HTTPException(409, touch.CORE_WRITE_REFUSAL)
-    shown = reserved_read.shown(user.org_id)  # reserved categories hidden
+    shown = reserved_read.shown(user.org_id)  # hidden categories (none by default)
     # The two town lists split /quality-report's "Offices without a town" (open, town_id NULL) by
     # whether the office has location text: blank -> no_town, text only -> town_unmatched. Their totals add up to
     # that report's count; an office filed under a town is in neither, whatever its text.

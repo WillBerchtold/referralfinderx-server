@@ -39,6 +39,11 @@ from app.routers.specialties import _specialty_option_counts
 from ._specialty_links import turn_on_specialty_links
 from .conftest import auth_headers
 
+# These worlds hold one office in a hidden category, to prove a count is the search with the hidden-categories
+# list filled (tests/fixtures/reserved-categories.json). The shipped list is empty: the last test here counts the
+# same office in, as every deployment does by default.
+pytestmark = pytest.mark.usefixtures("filled_reserved_list")
+
 PATH = "/directory/filter-counts"
 TOUCHED = {"location": "2026-10-01T12:00:00+00:00"}
 TOGGLES = list(itertools.product((False, True), (True, False), (False, True)))  # np, su, ic
@@ -553,3 +558,15 @@ def test_every_typed_place_count_equals_its_one_criterion_search(db_session, see
     for opt in geo_filter.place_options(db_session, org.id):
         if opt["id"] not in got:
             assert not _reference(db_session, org.id, **mods, locations=[opt["id"]]), opt["id"]
+
+
+def test_with_the_shipped_list_the_office_in_a_former_hidden_category_counts(db_session, worlds, monkeypatch):
+    """The shipped list hides nothing: the Primary Care office is an option and a count like any other."""
+    from app import vocabulary
+    monkeypatch.delenv("RESERVED_CATEGORIES_FILE", raising=False)
+    vocabulary.reset_cache_for_tests()
+    got = fc.filter_counts(db_session, worlds["held"]["org"].id)
+    assert {r["value"]: r["count"] for r in got["specialties"]} == {"Cardiology": 4, "Primary Care": 1}
+    assert got["new_patients"] == 4  # the Primary Care office takes new patients
+    assert {r["value"]: r["count"] for r in got["insurances"]} == {
+        "Kestrel Zeta Health": 4, "Kestrel Alpha Care": 4, "Kestrel Unused Plan": 5}

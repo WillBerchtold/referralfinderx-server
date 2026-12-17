@@ -1,0 +1,187 @@
+{
+  "about": "An example of a filled hidden-categories list, used by the tests of the mechanism. A deployment that wants categories kept out of its directory writes a file of this shape and names it in RESERVED_CATEGORIES_FILE (docs/configuration.md).",
+  "version": 1,
+  "entries": [
+    {
+      "kind": "specialty",
+      "name": "Family Medicine",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Internal Medicine",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Pediatrics",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Geriatric Medicine",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Radiology",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Nuclear Medicine",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Pharmacy",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Anesthesiology",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Hospitalist",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Research",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Primary Care",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Critical Care Medicine",
+      "reserved": true
+    },
+    {
+      "kind": "specialty",
+      "name": "Occupational Medicine",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "urgent_care",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "lab",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "snf",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "imaging_center",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "home_health",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "occupational_health",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "partial_hosp",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "ambulatory_surgery",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "endoscopy_suite",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "neuromodulation_unit",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "day_hospital",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "birth_center",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "clinical_trials",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "recovery_center",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "whole_hospital",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "military",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "optical",
+      "reserved": true
+    },
+    {
+      "kind": "office_kind",
+      "name": "general_dentistry",
+      "reserved": true
+    }
+  ],
+  "office_kind_specialties": {
+    "Dentistry": "general_dentistry",
+    "General Dentistry": "general_dentistry"
+  },
+  "office_kind_keep_about": "Patterns on an office's own name or subspecialty that keep it shown, whatever specialties it names.",
+  "office_kind_keep": [
+    "\\boral (?:and maxillofacial )?surg",
+    "\\borthodont",
+    "\\bperiodont",
+    "\\bendodont",
+    "\\bprosthodont",
+    "\\bpediatric dent",
+    "\\binfusion\\b",
+    "\\boral medicine\\b",
+    "\\bspecial[- ]?(?:care|needs) dent",
+    "\\boral (?:and maxillofacial )?(?:pathology|radiology)\\b",
+    "\\bdental anesthesi"
+  ],
+  "office_kind_lifts_about": "An office kind hidden except for an office whose specialty is one of those named.",
+  "office_kind_lifts": {
+    "home_health": {
+      "specialties": [
+        "Home Health"
+      ]
+    }
+  }
+}

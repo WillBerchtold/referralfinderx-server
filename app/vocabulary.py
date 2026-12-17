@@ -6,13 +6,17 @@ file's modification time or size changes, so a replaced file reaches the
 next lookup with no restart. A file that fails to parse at run time is
 logged once and the last good vocabulary stays in use (empty at start-up,
 before any file has ever parsed).
+
+An entry is `reserved` (never offered, never a standard pick) only when the hidden-categories list in use names it,
+or names a parent of a subspecialty (app/reserved_read.py). That list ships empty, so no entry is reserved unless a
+deployment names one; the cache is keyed on the list too.
 """
 from __future__ import annotations
 
 import json
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Optional
 
@@ -63,9 +67,15 @@ def _entry_from(raw: dict) -> Entry:
 class Vocabulary:
     """One parsed vocabulary.json with its lookup indexes."""
 
-    def __init__(self, raw_entries=(), sort_orders=None):
-        self.entries: tuple[Entry, ...] = tuple(
-            _entry_from(r) for r in raw_entries)
+    def __init__(self, raw_entries=(), sort_orders=None, hidden_names=frozenset()):
+        entries = [_entry_from(r) for r in raw_entries]
+        if hidden_names:
+            canon = {e.key: normalise(e.canonical) for e in entries}
+            entries = [e if e.reserved or not (
+                normalise(e.canonical) in hidden_names
+                or (e.kind == "subspecialty" and any(canon.get(p) in hidden_names for p in e.parents)))
+                else replace(e, reserved=True) for e in entries]
+        self.entries: tuple[Entry, ...] = tuple(entries)
         self._by_key = {e.key: e for e in self.entries}
         self._sort = dict(sort_orders or {})
         self._index: dict[tuple[str, str], str] = {}
@@ -262,14 +272,17 @@ class _Loader:
             if self._path != path:
                 self._path, self._stat_key, self._cached = path, None, _EMPTY
             return self._cached
-        stat_key = (st.st_mtime_ns, st.st_size)
+        from . import reserved_read
+        hidden = reserved_read.reserved_names()
+        stat_key = (st.st_mtime_ns, st.st_size, reserved_read.list_stamp())
         if self._path == path and self._stat_key == stat_key:
             return self._cached
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
             parsed = Vocabulary(data.get("entries", ()),
                                 {e["key"]: e.get("sort_order", 0)
-                                 for e in data.get("entries", ())})
+                                 for e in data.get("entries", ())},
+                                hidden_names=hidden)
         except Exception as exc:  # noqa: BLE001 -- a bad file must never break a lookup
             if self._path == path:
                 logger.warning(

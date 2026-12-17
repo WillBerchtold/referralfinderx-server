@@ -1,22 +1,30 @@
-"""The reserved home_health office kind is lifted only for an office
-whose specialty is Home Health; every other use of the kind stays. One helper (app/reserved_lifts.py), read by
+"""A hidden office kind lifted only for an office whose specialty is named (a filled example list: home_health,
+lifted for Home Health); every other use of the kind stays. One helper (app/reserved_lifts.py), read by
 app/reserved_read.py. Fixture data only."""
 from __future__ import annotations
 
 import json
-from pathlib import Path
+
+import pytest
 
 from app import reserved_lifts, reserved_read
 
-RESERVED = Path(reserved_lifts.RESERVED_FILE)
+from .conftest import RESERVED_EXAMPLE as RESERVED
+
+pytestmark = pytest.mark.usefixtures("filled_reserved_list")
 
 
-def test_the_switch_file_records_the_lift_and_keeps_the_kind_reserved():
+def test_the_list_records_the_lift_and_keeps_the_kind_hidden():
     doc = json.loads(RESERVED.read_text(encoding="utf-8"))
     entry = next(e for e in doc["entries"] if e["name"] == "home_health")
-    assert entry["reserved"] is True and "Lifted for an office whose specialty is Home Health" in entry["note"]
-    assert set(entry) == {"kind", "name", "reserved", "decided_on", "note"}
+    assert entry["reserved"] is True
+    assert set(entry) == {"kind", "name", "reserved"}
     assert reserved_lifts.load_lifts() == {"home_health": frozenset({"home health"})}
+
+
+def test_the_shipped_list_lifts_nothing(monkeypatch):
+    monkeypatch.delenv("RESERVED_CATEGORIES_FILE", raising=False)
+    assert reserved_lifts.load_lifts() == {}
 
 
 def test_the_helper_lifts_only_for_home_health():

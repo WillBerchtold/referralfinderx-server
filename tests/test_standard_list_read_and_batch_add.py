@@ -167,6 +167,7 @@ def test_kind_filters_and_a_bad_kind_is_400(api, clinic):
         assert _library(api, clinic["advanced"], kind=bad).status_code == 400, bad
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_never_a_reserved_or_joint_entry(api, clinic):
     """Loop every reserved and every joint entry, whole read and per kind."""
     banned = [e for e in _vocab().entries if e.reserved or e.rule in ("joint", "search_only")]
@@ -305,6 +306,7 @@ def _bad_keys():
     return {"reserved": reserved, "joint": joint, "unknown": "service:zzyzx-made-up-name"}
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 @pytest.mark.parametrize("bad", ["reserved", "joint", "unknown"])
 def test_one_bad_key_refuses_the_whole_batch_with_no_text(api, db_session, clinic, bad):
     """One reserved, joint or unknown key beside good ones: 400, a code only, nothing written."""
@@ -441,6 +443,7 @@ def any_clinic(request, api, db_session):
     return _make_clinic(db_session, request.param)
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_plain_subspecialties_hides_reserved_typed_text(api, db_session, any_clinic):
     """Plain `GET /subspecialties` lists no reserved typed token; other counts unchanged."""
     reserved = [e for e in _vocab().entries if e.reserved and e.kind in vocabulary.TOKEN_KINDS]

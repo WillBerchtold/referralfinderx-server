@@ -1,3 +1,4 @@
+import pytest
 """GET /vocabulary/suggest.
 
 Answers from the shared vocabulary file only: no table, no org, no id. Bad
@@ -100,6 +101,7 @@ def test_joint_returns_both_stands_for_in_order(client, seeded):
     ]
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_radiology_never_appears(client, seeded):
     for q in ["radiology", "imaging"]:
         resp = _get(client, _staff(client), kind="specialty", q=q)

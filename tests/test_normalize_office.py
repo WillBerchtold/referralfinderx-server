@@ -152,6 +152,7 @@ def test_normalize_unknown_is_kept_typed_and_never_created(db_session, orgs):
         Specialty.org_id == org.id, Specialty.name == "Zanadu Care").first() is None
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_normalize_reserved_is_kept_typed_never_created_or_linked(db_session, orgs):
     normalize = pytest.importorskip("app.normalize_office")
     org = orgs["a"]
@@ -210,6 +211,7 @@ def test_create_unknown_kept_typed_no_row_no_link(client, db_session, orgs):
         Specialty.org_id == org.id, Specialty.name == "Zanadu Care").first() is None
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_create_reserved_kept_typed_no_row_no_link(client, db_session, orgs):
     org = orgs["a"]
     db_session.add(Specialty(org_id=org.id, name="Radiology"))
@@ -713,6 +715,7 @@ def test_unrelated_sourceless_tag_survives_a_save(client, db_session, orgs, monk
     assert _sub_links(db_session, out["id"]) == []
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_reserved_subspecialty_token_kept_as_typed(client, db_session, orgs):
     """A reserved subspecialty spelling is kept as typed -- never
     rewritten to its canonical, never linked."""
@@ -819,6 +822,7 @@ def test_first_name_unknown_create_update_approve(client, db_session, orgs):
     _assert_unresolved_first(client, db_session, org, target["id"], "Zanadu Care")
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_first_name_reserved_create_and_update(client, db_session, orgs):
     """`["Radiology", "Cardiology"]` (Radiology reserved) keeps
     the typed text with no main link; Cardiology follows as non-main."""

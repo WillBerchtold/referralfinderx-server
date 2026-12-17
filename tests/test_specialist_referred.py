@@ -206,6 +206,7 @@ def test_every_specialty_option_carries_the_field(client, db_session, seeded):
     assert by_value["Cardiology"]["specialist_referred"] is None
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_the_upkeep_list_with_reserved_names_carries_it_too(client, db_session, seeded):
     _catalog(db_session, seeded["org"].id, ("Neuro-Ophthalmology", None), ("Radiology", None))
     body = client.get("/specialties", params={"include_reserved": "true"}, headers=STEWARD).json()

@@ -165,6 +165,7 @@ def test_basic_request_waits_then_advanced_approval_applies(api, db_session, cli
 # --- reserved names ------------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_reserved_names_get_no_row_no_tag_no_option(api, db_session, clinic):
     """Every reserved tag-kind name sent in an office save is kept as typed and makes nothing keyed."""
     reserved = _reserved_tag_entries()
@@ -205,6 +206,7 @@ def test_suggest_pt_and_tmj(api, clinic):
     assert TMJ in [m["canonical"] for m in _suggest(api, clinic["advanced"], "TMJ")]
 
 
+@pytest.mark.usefixtures("filled_reserved_list")
 def test_suggest_never_returns_a_reserved_entry(api, clinic):
     """Looping the reserved entries' names, kind=tag never returns one (by key or by name)."""
     reserved = _reserved_tag_entries()
