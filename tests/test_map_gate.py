@@ -3,7 +3,9 @@
 1. With the switch off, GET /offices/points is a 404 for every role, a Master included, even when the clinic's
    offices have points and its towns have centers.
 2. No other route carries an office's point or its town's center, but one office's own place read
-   (GET /offices/{id}/place, map-gated the same way: tests/test_map_places_person.py): every read route of the walk
+   (GET /offices/{id}/place, map-gated the same way: tests/test_map_places_person.py). GET /offices/home, the box
+   the search map opens on, is map-gated the same way and carries a box with a margin, never a point. Every read
+   route of the walk
    (tests/test_tenant_isolation.py's tables) is called with the map ON, and no answer holds a `lat`, `lon` or
    `townCenter` key, or the points' own numbers, anywhere in its body (the Logs export included).
 3. Only the admin command and a Master's own switch in Master settings (`PUT /map/switch`, app/map_places.py,
@@ -34,6 +36,8 @@ APP = Path(__file__).resolve().parent.parent / "app"
 POINTS = "/offices/points"
 # One office's own place, for its page and the map a person places it on: 404 while the switch is off.
 PLACE = "/offices/{office_id}/place"
+# Where the search map opens (a box around the clinic's offices, never a point): 404 while the switch is off.
+HOME = "/offices/home"
 # Made-up numbers no other value of the fixture holds, so finding one in a body can only be a leaked point.
 OFFICE_LAT, OFFICE_LON = 12.345678, -98.765432
 CENTER_LAT, CENTER_LON = 23.456789, -87.654321
@@ -140,7 +144,18 @@ def test_the_walk_covers_every_read_route_but_the_points_route():
     walked = set(READ_OBJECT_ROUTES) | set(READ_LIST_ROUTES) | set(READ_VALUE_ROUTES) | set(READ_OTHER_ROUTES)
     # The hosting check and the account itself (`/me`: its `map_view` is the switch, never a point) are read in
     # the tests above; a new read route fails this test until it is walked.
-    assert served - walked == {"/health", "/me", POINTS, PLACE}, sorted(served - walked)
+    assert served - walked == {"/health", "/me", POINTS, PLACE, HOME}, sorted(served - walked)
+
+
+@pytest.mark.parametrize("role", ["lite", "staff", "steward", "owner"])
+def test_the_opening_area_is_404_with_the_switch_off_and_a_box_never_a_point_with_it_on(client, db_session, placed,
+                                                                                       role):
+    b_email = f"{role}@second-tenant.example.org"
+    resp = client.get(HOME, headers=auth_headers(b_email))
+    assert (resp.status_code, resp.json()) == (404, {"detail": "Not Found"})
+    resp = client.get(HOME, headers=auth_headers(f"{role}@example.org"))
+    assert resp.status_code == 200 and resp.json()["bounds"] is not None
+    _assert_no_point(resp, "GET /offices/home")
 
 
 @pytest.mark.parametrize("path", sorted(READ_OTHER_ROUTES))

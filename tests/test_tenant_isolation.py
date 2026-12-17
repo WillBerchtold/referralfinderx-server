@@ -444,6 +444,11 @@ ALLOW_LISTED = {
         "map switch is off, as it is for both tenants here. "
         "tests/test_map_places_person.py::test_another_clinics_office_cannot_be_placed covers another clinic with "
         "both maps on.",
+    ("GET", "/offices/home"):
+        "Where the search map opens: the box of the caller's own placed offices, from GET /offices' own query "
+        "(org_id = the caller's, app/routers/offices.py _directory_query), answered as one box of numbers, and 404 "
+        "while the organization's map switch is off, as it is for both tenants here. Accepts no identifier. "
+        "tests/test_map_home.py::test_each_clinic_opens_on_its_own_offices covers another clinic.",
     ("GET", "/offices/points"):
         "The map's pins: GET /offices' own query (org_id = the caller's, app/routers/offices.py "
         "_directory_query) answered as integer ids and points only, so this walk's marker and uuid scan "

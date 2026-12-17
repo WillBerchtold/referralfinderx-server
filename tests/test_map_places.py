@@ -8,6 +8,7 @@ public buildings (a capitol or city hall in each state and DC, `capitols.csv`), 
 from __future__ import annotations
 
 import csv
+import json
 import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -15,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from app import map_places
+from app.street_line import street_of
 from app.models import MapLookup, Office, OfficePoint, Organization, Town, UsageEvent
 
 from .conftest import auth_headers
@@ -137,6 +139,125 @@ def test_the_town_is_sent_as_the_office_shows_it_not_the_census_places_own_name(
 def test_a_typed_town_with_its_state_tail_is_read():
     a = map_places.address_of("1 Elm St", "Key West, FL", "33040-1234", None, None)
     assert (a.town, a.state, a.zip) == ("Key West", "FL", "33040")
+
+
+# Only what reads as an address is sent (app/street_line.py): built from recognized parts, so a name typed into the
+# street or town field never goes out.
+@pytest.mark.parametrize("typed,sent", [
+    ("593 Eddy St (Dr. Jane Roe)", "593 Eddy St"),
+    ("Attn Dr. Jane Roe 593 Eddy St", "593 Eddy St"),
+    ("593 Eddy St c/o Jane Roe Pediatrics", "593 Eddy St"),
+    ("593 Eddy St Attn: Jane Roe", "593 Eddy St"),
+    ("Jane Roe Pediatrics, 593 Eddy St, Suite 2", "593 Eddy St"),
+    ("593 Eddy St", "593 Eddy St"),
+    ("100 Main St NW Suite 3", "100 Main St NW"),
+    ("100 E St NW", "100 E St NW"),
+    ("100 St Paul St", "100 St Paul St"),
+    ("100 Lake Shore Dr", "100 Lake Shore Dr"),
+    ("100 Main St Ext", "100 Main St Ext"),
+    ("75 Rev Dr Martin Luther King Jr Blvd", "75 Rev Dr Martin Luther King Jr Blvd"),
+    ("664 West 13 1/2 Street", "664 West 13 1/2 Street"),
+    ("11145 Five and 1/2 Mile Road", "11145 Five and 1/2 Mile Road"),
+    ("W204N11509 Goldendale Rd", "W204N11509 Goldendale Rd"),
+    ("100-102 Main St", "100-102 Main St"),
+    # Numbered routes and highways.
+    ("1234 US-1 N", "1234 US-1 N"),
+    ("1234 US Hwy 1", "1234 US Hwy 1"),
+    ("100 State Route 9", "100 State Route 9"),
+    ("100 Route 9A (Jane Roe)", "100 Route 9A"),
+    ("100 County Road 12", "100 County Road 12"),
+    ("100 I-95", "100 I-95"),
+    ("100 NY-25", "100 NY-25"),
+    # A street with no type: the whole line, one word, nothing that could be a name.
+    ("1600 Broadway", "1600 Broadway"),
+    ("1600 Broadway Jane", ""),
+    ("1600 Broadway (Dr. Roe)", ""),
+    ("1600 Broadway, Suite 2", ""),
+    # A street whose type comes first: the whole line but for a suite, nothing that could be a name.
+    ("1860 Ave Cielito Northeast, Floor 2", "1860 Ave Cielito Northeast"),
+    ("919 Calle del Corte NE", "919 Calle del Corte NE"),
+    ("1748 Boulevard West, Building C, Suite 400", "1748 Boulevard West"),
+    ("100 Calle Sol, Jane Roe", ""),
+    ("100 Calle Sol (Dr Roe)", ""),
+    # Nothing that reads as a street.
+    ("Jane Roe Pediatrics", ""),
+    ("Dr. Jane Roe", ""),
+    ("PO Box 12", ""),
+    ("", ""),
+])
+def test_only_what_reads_as_a_street_is_sent(typed, sent):
+    assert street_of(typed) == sent
+    assert map_places.address_of(typed, "Madison", "53703", None, "WI").street == sent
+
+
+def test_the_town_is_sent_only_when_it_is_a_known_town_of_the_state():
+    assert map_places.address_of("593 Eddy St", "Providence", "02903", None, "RI").town == "Providence"
+    named = map_places.address_of("593 Eddy St", "Providence - Jane Roe Pediatrics", "02903", None, "RI")
+    assert (named.street, named.town, named.zip, named.problem()) == ("593 Eddy St", "", "02903", "")
+    # No known town and no ZIP: nothing places it, and nothing is sent.
+    assert map_places.address_of("593 Eddy St", "Jane Roe Pediatrics", "", None, "RI").problem() == "no_town"
+    # A known town typed another way is still a known town.
+    assert map_places.address_of("1 Main St", "ST LOUIS", "", None, "MO").town == "ST LOUIS"
+
+
+@pytest.mark.parametrize("street,problem", [
+    ("Jane Roe Pediatrics", "unreadable"),
+    ("Dr. Jane Roe", "unreadable"),
+    ("PO Box 12", "po_box"),
+    ("", "no_street"),
+])
+def test_a_street_line_that_cannot_be_read_says_why(street, problem):
+    assert map_places.address_of(street, "Madison", "53703", None, "WI").problem() == problem
+
+
+def test_names_typed_into_the_address_are_never_sent_and_the_address_is_kept(client, db_session, seeded,
+                                                                            lookups_allowed):
+    org = seeded["org"]
+    typed = ["593 Eddy St (Dr. Jane Roe)", "Attn Dr. Jane Roe 593 Eddy St", "593 Eddy St c/o Jane Roe Pediatrics"]
+    offices = [_office(db_session, org, f"Office {n}", street, town="Providence", state="RI", zip5="02903")
+               for n, street in enumerate(typed)]
+    in_town = _office(db_session, org, "Office town", "593 Eddy St", town="Providence - Jane Roe Pediatrics",
+                      state="RI", zip5="02903")
+    unread = _office(db_session, org, "Office unread", "Jane Roe Pediatrics", town="Providence", state="RI",
+                     zip5="02903")
+    _turn_on(client)
+    fake = Fake()
+    map_places.run_pass(db_session, transport=fake, now=T0)
+    sent = [r for f in fake.files for r in f]
+    assert sorted(r[1:] for r in sent) == sorted([["593 Eddy St", "Providence", "RI", "02903"]] * 3
+                                                 + [["593 Eddy St", "", "RI", "02903"]])
+    for word in ("Jane", "Roe", "Attn", "c/o", "Dr", "Pediatrics", "("):
+        assert word not in repr(fake.files)
+    # The stored address is never changed.
+    db_session.expire_all()
+    assert [db_session.get(Office, o.id).address_line for o in offices] == typed
+    assert db_session.get(Office, in_town.id).location == "Providence - Jane Roe Pediatrics"
+    # What cannot be read is listed with its reason; a person may place it.
+    assert (_row(db_session, unread.id).status, _row(db_session, unread.id).reason) == ("unplaced", "unreadable")
+    group = next(g for g in client.get("/map/places", headers=MASTER).json()["reasons"] if g["reason"] == "unreadable")
+    assert group["label"] == "We could not read this as a street address"
+    assert [o["id"] for o in group["offices"]] == [unread.id]
+    assert client.get(f"/offices/{unread.id}/place", headers=MASTER).json()["can_place"] is True
+
+
+def test_every_address_of_the_saved_lists_reads_as_it_did():
+    """No address placed before is lost: every street of the saved public buildings and of the invented sample
+    directory reads as a street, and the same street as before (but for a name or note, which these do not hold)."""
+    streets = [r["street"] for r in csv.DictReader((DATA / "capitols.csv").open(encoding="utf-8"))]
+    sample = Path(__file__).resolve().parents[1] / "sample-data"
+    for f in (sample / "offices.json", sample / "small" / "offices.json"):
+        streets += [o["street"] for o in json.loads(f.read_text(encoding="utf-8"))["offices"]]
+    assert len(streets) > 550
+    lost = [s for s in streets if not street_of(s)]
+    assert lost == []
+    differs = [(s, street_of(s), map_places.street_without_unit(s)) for s in streets
+               if street_of(s) != map_places.street_without_unit(s)
+               and street_of(s) != map_places.street_without_unit(s).split(",")[0]]
+    assert differs == []
+    capitols = list(csv.DictReader((DATA / "capitols.csv").open(encoding="utf-8")))
+    unknown = [(c["town"], c["state"]) for c in capitols
+               if not map_places.address_of(c["street"], c["town"], c["zip"], None, c["state"]).town]
+    assert unknown == []
 
 
 def test_the_file_holds_only_a_row_number_street_town_state_and_zip(client, db_session, seeded, lookups_allowed):
@@ -585,4 +706,70 @@ def test_the_page_lists_an_office_removed_by_an_undo_no_more(client, db_session,
     db_session.delete(db_session.get(Office, office.id))
     db_session.commit()
     assert db_session.query(OfficePoint).filter_by(office_id=office.id).count() == 0
+
+
+# ── An undo applies only at the address it was made at ─────────────────────────────────────────────────────────
+
+
+def test_an_undo_after_the_address_changed_puts_nothing_back(client, db_session, seeded, lookups_allowed):
+    """A person placed an office in Los Angeles by hand and took it off the map; the office then moved to Madison
+    and the Census Bureau placed it there. Undo must not put the Los Angeles pin back as certain."""
+    steward = auth_headers("steward@example.org")
+    office = _office(db_session, seeded["org"], "Moving Example", "630 W 5th St", town="Los Angeles", state="CA",
+                     zip5="90071")
+    _turn_on(client)
+    map_places.run_pass(db_session, transport=Fake(lambda rows: (200, {}, "\n".join(
+        Fake.line(r, status="No_Match") for r in rows))), now=T0)
+    assert client.put(f"/offices/{office.id}/place", json={"lat": 34.05, "lon": -118.25},
+                      headers=steward).status_code == 200
+    assert client.delete(f"/offices/{office.id}/place", headers=steward).status_code == 200
+    assert client.get(f"/offices/{office.id}/place", headers=steward).json()["can_undo"] is True
+    moved = db_session.get(Office, office.id)
+    moved.address_line, moved.postal_code, moved.location = "100 State St", "53703", "Madison"
+    moved.town_id = _town(db_session, seeded["org"]).id
+    db_session.commit()
+    map_places.run_pass(db_session, transport=Fake(), now=T0 + timedelta(minutes=5))
+    placed = _point(db_session, office.id)
+    assert placed[0] == pytest.approx(43.07) and _row(db_session, office.id).source == "census"
+
+    # On the screen: no Undo.
+    assert client.get(f"/offices/{office.id}/place", headers=steward).json()["can_undo"] is False
+    # On the server: nothing to undo, and nothing moves.
+    resp = client.post(f"/offices/{office.id}/place/undo", headers=steward)
+    assert resp.status_code == 409
+    assert resp.json()["detail"] == "There is no change to this office's place to undo."
+    assert _point(db_session, office.id) == placed
+    row = _row(db_session, office.id)
+    assert (row.status, row.source, row.check_place, row.undo_state) == ("placed", "census", False, None)
+    map_places.run_pass(db_session, transport=Fake(), now=T0 + timedelta(minutes=10))
+    assert _point(db_session, office.id) == placed
+
+
+def test_an_undo_at_the_same_address_still_works(client, db_session, seeded, lookups_allowed):
+    steward = auth_headers("steward@example.org")
+    office = _office(db_session, seeded["org"], "Staying Example", "100 Main St")
+    _turn_on(client)
+    map_places.run_pass(db_session, transport=Fake(), now=T0)
+    before = _point(db_session, office.id)
+    assert client.delete(f"/offices/{office.id}/place", headers=steward).status_code == 200
+    assert client.post(f"/offices/{office.id}/place/undo", headers=steward).status_code == 200
+    assert _point(db_session, office.id) == before
+
+
+def test_an_undo_kept_from_another_address_is_refused(client, db_session, seeded, lookups_allowed):
+    """Even an undo still stored from before (a row written by an older server) is refused once the address
+    differs from the one it was made at."""
+    steward = auth_headers("steward@example.org")
+    office = _office(db_session, seeded["org"], "Old Undo Example", "100 Main St")
+    _turn_on(client)
+    map_places.run_pass(db_session, transport=Fake(), now=T0)
+    assert client.delete(f"/offices/{office.id}/place", headers=steward).status_code == 200
+    row = _row(db_session, office.id)
+    row.undo_state = {**row.undo_state, "address_key": "another address"}
+    db_session.commit()
+    assert client.get(f"/offices/{office.id}/place", headers=steward).json()["can_undo"] is False
+    resp = client.post(f"/offices/{office.id}/place/undo", headers=steward)
+    assert (resp.status_code, resp.json()["detail"]) == (
+        409, "This office's address changed since, so there is nothing to undo.")
+    assert _point(db_session, office.id) == (None, None) and _row(db_session, office.id).undo_state is None
 
