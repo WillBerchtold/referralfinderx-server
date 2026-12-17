@@ -127,7 +127,7 @@ SAME_BRAND = {"kaiser foundation": "kaiser permanente", "kaiser": "kaiser perman
               "united healthcare": "unitedhealthcare", "unitedhealth": "unitedhealthcare"}  # applied to a key's start
 DISPLAY = {"kaiser permanente": "Kaiser Permanente", "unitedhealthcare": "UnitedHealthcare", "cigna": "Cigna",
            "molina": "Molina Healthcare", "ambetter": "Ambetter", "oscar": "Oscar Health",
-           "health care service": "Health Care Service Corporation", "anthem": "Anthem"}
+           "health care service": "Health Care Service Corporation", "anthem": "Anthem", "medica": "Medica"}
 # Multi-state brands whose longer names ("Aetna Better Health", "Humana Healthy Horizons", "UnitedHealthcare of the
 # Midlands") are one insurer with them. No other name is folded into a shorter one.
 FOLD_INTO = {"aetna", "anthem", "anthem blue cross and blue shield", "unitedhealthcare", "wellcare", "humana",

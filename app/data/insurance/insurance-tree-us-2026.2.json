@@ -14348,8 +14348,8 @@
    "id": "medica",
    "parent_id": null,
    "level": "insurer",
-   "name": "Medica Insurance Company",
-   "insurer": "Medica Insurance Company",
+   "name": "Medica",
+   "insurer": "Medica",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -14386,8 +14386,8 @@
    "id": "medica.commercial",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica Insurance Company — Commercial",
-   "insurer": "Medica Insurance Company",
+   "name": "Medica — Commercial",
+   "insurer": "Medica",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -14407,8 +14407,8 @@
    "id": "medica.medicaid",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica Insurance Company — Medicaid",
-   "insurer": "Medica Insurance Company",
+   "name": "Medica — Medicaid",
+   "insurer": "Medica",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
@@ -14420,8 +14420,8 @@
    "id": "medica.medicare",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica Insurance Company — Medicare",
-   "insurer": "Medica Insurance Company",
+   "name": "Medica — Medicare",
+   "insurer": "Medica",
    "line": "Medicare",
    "kind": "carrier",
    "states": [
@@ -14437,8 +14437,8 @@
    "id": "medica.duals",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica Insurance Company — Duals",
-   "insurer": "Medica Insurance Company",
+   "name": "Medica — Duals",
+   "insurer": "Medica",
    "line": "Duals",
    "kind": "carrier",
    "states": [
@@ -24589,7 +24589,7 @@
   {
    "name": "Medica",
    "stands_for": [
-    "Medica Insurance Company"
+    "Medica"
    ],
    "kind": "short_form"
   },

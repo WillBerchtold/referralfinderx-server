@@ -46,7 +46,7 @@ REFERENCE_FILE = INSURANCE_DIR / f"{FILE_PREFIX}{PINNED_VERSION}.json"
 # (list_of says which list a loaded version belongs to).
 LISTS = {
     "sample": (PINNED_VERSION, PINNED_SHA256),
-    "us": ("us-2026.2", "21d0b1caf063f8594db03bbeaf9e7b640db980843272556bf673e113e7b4f603"),
+    "us": ("us-2026.2", "ba8e7f3d9475783133038b0bebb4b7fff007b9a3d461d53de7b805640cf7ea0c"),
 }
 
 

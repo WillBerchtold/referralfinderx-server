@@ -59,6 +59,7 @@
     {"kind": "test", "canonical": "Mammography", "replaces": ["Mammogram", "Mammo", "Screening Mammogram", "Diagnostic Mammogram"], "source": "cms:45"},
     {"kind": "test", "canonical": "Bone Density Scan", "replaces": ["Bone Density", "DEXA", "DEXA Scan", "DXA"], "source": "cms:47"},
     {"kind": "test", "canonical": "PET Scan", "replaces": ["PET", "PET/CT", "PET CT"], "source": "cms:95"},
+    {"kind": "service", "canonical": "Wound Care", "replaces": ["Wound Care Clinic", "Wound Healing", "Wound Center"], "source": "desk:referral"},
     {"kind": "test", "canonical": "EKG", "replaces": ["ECG", "Electrocardiogram"], "source": "desk:testing"}
   ],
   "spellings": [

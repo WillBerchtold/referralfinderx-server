@@ -113,6 +113,7 @@ UNHIDDEN_CASES = [
     ("tag", "Partial Hospitalization", "Partial Hospitalization"), ("tag", "IOP", "Intensive Outpatient Program"),
     ("tag", "TMS", "Transcranial Magnetic Stimulation"), ("tag", "Detox", "Detox"),
     ("tag", "General Dentistry", "General Dentistry"), ("specialty", "Wound Care", "Wound Care"),
+    ("tag", "Wound Care", "Wound Care"),
 ]
 
 # Real words that only look like a standard name: no suggestion, or not the wrong one.

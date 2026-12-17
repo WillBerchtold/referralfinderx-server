@@ -2491,6 +2491,28 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Wound Care",
+      "key": "service:wound-care",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Wound Care Clinic",
+        "Wound Center",
+        "Wound Healing"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Allergy",
       "key": "specialty:allergy",
       "kind": "specialty",
@@ -7057,7 +7079,7 @@
     },
     "standard_names": {
       "path": "app/vocabulary_sources/standard-names.json",
-      "sha256": "aef99ec1e6209a1b1b8f8701e4bda2ec50262d3959548ae2065581b2d9211e6d"
+      "sha256": "bf8c72f084b0d9cdc50ea342dde06f99f4f858744f451732c256574bbf49d85e"
     },
     "vocabulary_decisions": {
       "path": "app/vocabulary_decisions.json",
