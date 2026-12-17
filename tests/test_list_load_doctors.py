@@ -95,6 +95,16 @@ def test_a_doctor_at_three_offices_is_one_person(client, db_session, seeded, tow
     assert db_session.query(OfficeProvider).filter_by(org_id=org, provider_id=kim.id).count() == 3
 
 
+def test_each_joined_row_keeps_its_own_tags(client, db_session, seeded, towns):
+    rows = [["Harbor Heart Example", "Ames, Rita MD", "Cardiology", "Warwick", "RI", "401-555-0300", "Echocardiogram", ""],
+            ["Harbor Heart Example", "Bowen, Sam DO", "Cardiology", "Warwick", "RI", "401-555-0300", "Stress Test", ""],
+            ["Harbor Heart Example", "Cole, Pat NP", "Cardiology", "Warwick", "RI", "401-555-0300", "Holter Monitor; echocardiogram", ""]]
+    res = _apply(client, GROUP, rows)
+    assert res["added"] == 1
+    office = _offices(db_session, seeded["org"].id)["Harbor Heart Example"]
+    assert office.subspecialty == "Echocardiogram, Stress Test, Holter Monitoring"
+
+
 # ── Doctor only ──────────────────────────────────────────────────────────────────────────────────────────────
 
 DOCTOR = ["doctor", "specialty", "town", "state", "phone"]

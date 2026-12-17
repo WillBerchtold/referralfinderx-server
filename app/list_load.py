@@ -1023,16 +1023,16 @@ def _join(first: LoadLead, other: LoadLead, keys: dict, chosen: dict, report: Lo
     had = {d.key for d in first.doctors}
     new = [d for d in other.doctors if d.key not in had]
     first.doctors = first.doctors + new
-    if other.tags:
-        tags = split_tags(first.tags or "")
-        folded = {_fold(t) for t in tags}
-        room = list_import.MAX_TAGS_CELL - len(first.subspecialty or "") - 2
-        for tag in split_tags(other.tags):
-            # Joined only while the office's one tags text stays inside the editor's cap.
-            if _fold(tag) not in folded and len("; ".join(tags + [tag])) <= room:
+    if other.subspecialty:
+        # The stored tags text of each row is already built (its tags read and named); the other row's names are
+        # added to the office's, each once, while the text stays inside the editor's cap.
+        kept = split_tags(first.subspecialty or "")
+        folded = {_fold(t) for t in kept}
+        for tag in split_tags(other.subspecialty):
+            if _fold(tag) not in folded and len(", ".join(kept + [tag])) <= MAX_SUBSPECIALTY:
                 folded.add(_fold(tag))
-                tags.append(tag)
-        first.tags = "; ".join(tags)
+                kept.append(tag)
+        first.subspecialty = ", ".join(kept)
     for column, mark in (other.insurers or {}).items():
         had_mark = (first.insurers or {}).get(column, "")
         if mark not in ("Y", "N"):
