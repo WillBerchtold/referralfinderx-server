@@ -101,6 +101,20 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   unknown. A ZIP or website that cannot be read is left blank and said.
 - **Patient information** refuses the whole spreadsheet, naming the row (or the insurance column), never the value.
 
+## A heading or a cell that says no
+
+- A heading that says not ("Ins NOT accepted", "Not taking new patients", "No kids", "out of network") is read the
+  other way round: a plan it names is not taken, a Y is a no. The columns step says so in plain words and asks;
+  such a column is never folded among the matched ones. The server refuses an insurer column still named that
+  way, so it can never load the opposite answer.
+- In a list of plans, "No Medicaid", "not Medicaid", "All except Medicaid", "Aetna - out of network" and
+  "Medicaid: no" record the plan as not taken; "BCBS (no HMO)" leaves BCBS unknown, with a note. A plan taken in
+  one column and not in another is unknown on that row, and listed.
+- A new patients, children or Spanish cell that says no in words ("N - full until Feb", "not now", "not at this
+  time", "no longer") is a no.
+- A column that names a doctor on some rows and a facility on others ("Dr. / Facility") is read row by row: a
+  doctor loads under the doctor, with the doctor listed; a facility as an office.
+
 ## Lists kept by doctor
 
 A `doctor` cell names one or more people (separated by ; or a line break), written any common way: "Ames, Rita
