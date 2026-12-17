@@ -50,6 +50,10 @@ services:
     image: ${RFX_IMAGE_PREFIX}-api:${RFX_VERSION}
     env_file:
       - ${RFX_SITE}/secrets.env
+      # Optional settings of your own for the API, such as mail (docs/set-up-your-clinic.md, "Mail").
+      # The settings below win over anything in it.
+      - path: ${RFX_SITE}/api.env
+        required: false
     environment: &api-env
       APP_ENV: production
       APP_NAME: ${RFX_APP_NAME:-ReferralFinderX}
@@ -80,6 +84,8 @@ services:
     image: ${RFX_IMAGE_PREFIX}-api:${RFX_VERSION}
     env_file:
       - ${RFX_SITE}/secrets.env
+      - path: ${RFX_SITE}/api.env
+        required: false
     environment: *api-env
     # Clears stored text that looks like patient information, once a day (docs/patient-information.md).
     command: ["sh", "-c", "while :; do python phi_sweep.py --apply; sleep 86400; done"]
