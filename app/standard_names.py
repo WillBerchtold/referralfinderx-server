@@ -208,6 +208,9 @@ class InsuranceIndex:
     names: dict = field(default_factory=dict)        # fold(insurer name or other name) -> [insurer names]
     full: dict = field(default_factory=dict)         # fold(line node name) -> node
     medicaid: set = field(default_factory=set)       # the state Medicaid programs (insurer names)
+    by_state: dict = field(default_factory=dict)     # (fold(name), state) -> [insurer names]: "BCBS" in Florida
+    state_lines: dict = field(default_factory=dict)  # (fold(name), state) -> [line nodes]: "Passport" in Kentucky
+    former: dict = field(default_factory=dict)       # (fold(name), state or None) -> [insurer names]: "Optima"
 
     @classmethod
     def from_rows(cls, rows, other_names=()) -> "InsuranceIndex":
@@ -223,6 +226,22 @@ class InsuranceIndex:
                     ix.programs[fold(r["name"])] = r
         for o in other_names:
             held = [n for n in o["stands_for"] if n in ix.lines]
+            if held and o.get("former"):
+                # A retired name ("Optima" is now Sentara Health Plans): only ever a suggestion.
+                bucket = ix.former.setdefault((fold(o["name"]), o.get("state")), [])
+                bucket.extend(n for n in held if n not in bucket)
+                continue
+            if held and o.get("state") and o.get("line"):
+                # One line of an insurer in one state ("Passport" in Kentucky is Molina's Medicaid plan).
+                bucket = ix.state_lines.setdefault((fold(o["name"]), o["state"]), [])
+                bucket.extend(ix.lines[n][o["line"]] for n in held
+                              if o["line"] in ix.lines[n] and ix.lines[n][o["line"]] not in bucket)
+                continue
+            if held and o.get("state"):
+                # A name that means a state's own insurer ("BCBS" in Florida is Florida Blue).
+                bucket = ix.by_state.setdefault((fold(o["name"]), o["state"]), [])
+                bucket.extend(n for n in held if n not in bucket)
+                continue
             if held and o.get("line"):
                 # A name for one line of an insurer ("Aetna Better Health": Aetna's Medicaid plans).
                 nodes = [ix.lines[n][o["line"]] for n in held if o["line"] in ix.lines[n]]
@@ -288,7 +307,47 @@ def _insurance_answer(value: str, ix: InsuranceIndex | None, state: str | None) 
                       suggestions=tuple(_node(ix.lines[i][None]) for i in sorted(pool)[:MAX_SUGGESTIONS]),
                       reason="That name fits more than one program; a state settles it.")
     head, line = _split_line(probe)
-    found = ix.names.get(head, [])
+    # A name that means one line of an insurer in the clinic's state ("Passport" in Kentucky), with any other insurer
+    # in the state that carries the name.
+    for key, ln in ((probe, None), (head, line)):
+        nodes = ix.state_lines.get((key, state), []) if state else []
+        if ln is not None:
+            nodes = [n for n in nodes if n.get("line") == ln]
+        if nodes:
+            others = [n for i in ix.names.get(key, []) if ix.sells_in(i, state) and i not in {m["insurer"] for m in nodes}
+                      for l_, n in sorted(ix.lines.get(i, {}).items(), key=_line_order)
+                      if (ln is None or l_ == ln) and _in_state(n, state)]
+            held = {m["insurer"] for m in nodes} | {n["insurer"] for n in others}
+            others += [n for n in _options(ix, [i for i in _near_insurer(key, ix, state) if i not in held], ln, state)
+                       if _in_state(n, state)]
+            if len(nodes) == 1 and not others:
+                return Answer(value, kind, STANDARD, _node(nodes[0]), changed=value.strip() != nodes[0]["name"])
+            return Answer(value, kind, SUGGESTION, suggestions=tuple(_node(n) for n in (nodes + others)[:MAX_SUGGESTIONS]),
+                          reason="That name fits more than one plan in this state.")
+    # A retired name ("Optima", "AllWays"): the insurer that took its place, as a suggestion only.
+    for key, ln in ((probe, None), (head, line)):
+        gone = (ix.former.get((key, state), []) if state else []) or (
+            ix.former.get((key, None), []) if not any(ix.sells_in(i, state) for i in ix.names.get(key, [])) else [])
+        if gone:
+            return _former_answer(value, ix, gone, ln, state)
+    found = ix.by_state.get((head, state), []) if state else []
+    found = found or ix.names.get(head, [])
+    if not found and line is not None and probe in ix.names:
+        # A name with a line word inside it ("VillageCareMAX Total Advantage", "Medicare Platino") is one insurer.
+        head, line, found = probe, None, ix.names[probe]
+    if found and state and not any(ix.sells_in(i, state) for i in found):
+        # The name is an insurer that does not sell in the clinic's state: an insurer close to it that does comes
+        # first; the other one is offered only with the reason said.
+        near = _near_insurer(head, ix, state)
+        options = _options(ix, near, line, state)
+        if options:
+            return Answer(value, kind, SUGGESTION, suggestions=tuple(_node(n) for n in options[:MAX_SUGGESTIONS]),
+                          reason="Close to an insurer in this state; it is not changed without you.")
+        options = _options(ix, found, line, None)
+        if options:
+            names = ", ".join(sorted(set(found)))
+            return Answer(value, kind, SUGGESTION, suggestions=tuple(_node(n) for n in options[:MAX_SUGGESTIONS]),
+                          reason=f"{names} is on the list, but not in {state}; it is not changed without you.")
     if found:
         local = [i for i in found if ix.sells_in(i, state)] or found
         if line is None:
@@ -322,6 +381,26 @@ def _insurance_answer(value: str, ix: InsuranceIndex | None, state: str | None) 
             return Answer(value, kind, SUGGESTION, suggestions=tuple(_node(n) for n in options[:MAX_SUGGESTIONS]),
                           reason="Close to an insurer on the list; it is not changed without you.")
     return Answer(value, kind, NONE, reason="No insurer on the list is close; it is kept as typed.")
+
+
+def _options(ix: InsuranceIndex, insurers, line: str | None, state: str | None) -> list:
+    """The line nodes to offer for some insurers: the line typed, or all their lines, those in the state first."""
+    every = []
+    for i in insurers:
+        lines = ix.lines.get(i, {})
+        if line is not None:
+            every.extend([lines[line]] if line in lines else [])
+        else:
+            every.extend(n for _, n in sorted(lines.items(), key=_line_order))
+    return [n for n in every if _in_state(n, state)] + [n for n in every if not _in_state(n, state)]
+
+
+def _former_answer(value: str, ix: InsuranceIndex, insurers, line: str | None, state: str | None) -> Answer:
+    options = _options(ix, insurers, line, state) or _options(ix, insurers, None, state)
+    names = ", ".join(sorted(set(insurers)))
+    where = "" if not state or any(ix.sells_in(i, state) for i in insurers) else f" (not in {state})"
+    return Answer(value, "insurance", SUGGESTION, suggestions=tuple(_node(n) for n in options[:MAX_SUGGESTIONS]),
+                  reason=f"That is a former name; the plan is now {names}{where}. It is not changed without you.")
 
 
 def _line_order(item) -> tuple:

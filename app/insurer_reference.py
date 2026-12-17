@@ -1,6 +1,6 @@
 """The vendored insurance lists, read once and checksum verified. There are two, and a database holds one:
 
-    app/data/insurance/insurance-tree-us-2026.3.json  (+ .sha256)  the "us" list, for a real clinic
+    app/data/insurance/insurance-tree-us-2026.5.json  (+ .sha256)  the "us" list, for a real clinic
     app/data/insurance/insurance-tree-sample.1.json   (+ .sha256)  the "sample" list, for the sample directory
 
 The "us" list is built from public CMS and Medicaid.gov files by tools/build_insurers.py (its sources and
@@ -49,12 +49,12 @@ REFERENCE_FILE = INSURANCE_DIR / f"{FILE_PREFIX}{PINNED_VERSION}.json"
 # (list_of says which list a loaded version belongs to).
 LISTS = {
     "sample": (PINNED_VERSION, PINNED_SHA256),
-    "us": ("us-2026.3", "b7d41d49161dcb89b79ab8ac389f139de47ee837fcaf50ea8126efda5e40d463"),
+    "us": ("us-2026.5", "2d4867c08eedc0d5dd93296a61d9872847ba6f042e9d7ca74e39c3d7e6299c1e"),
 }
 
 
 def list_of(version: str) -> str:
-    """The list a version belongs to: "us-2026.3" -> "us"; any other version ("sample.1", or a deployment's own
+    """The list a version belongs to: "us-2026.5" -> "us"; any other version ("sample.1", or a deployment's own
     tree of the sample's shape) -> "sample"."""
     return "us" if (version or "").startswith("us-") else "sample"
 
@@ -97,7 +97,8 @@ class Reference:
     version: str
     sha256: str
     nodes: dict     # id -> node, in the file's order (parents first)
-    other_names: tuple = ()  # {name, stands_for[], kind} (the "us" list; the sample's are in vocabulary_sources)
+    other_names: tuple = ()  # {name, stands_for[], kind, state?, line?} (the "us" list; the sample's are in
+    #                          vocabulary_sources); "state": the name means these insurers in that state only
     successors: dict = None  # {id an earlier version had: the id of this one that took its place}
 
     def __post_init__(self):
@@ -199,7 +200,11 @@ def load(path: str | Path | None = None) -> Reference:
             raise ChecksumMismatch(f"{p.name}: an other name is not {{name, stands_for[], kind}}")
         if not set(o["stands_for"]) <= insurers:
             raise ChecksumMismatch(f"{p.name}: the other name {o['name']!r} stands for an insurer the list lacks")
-        others.append({"name": o["name"], "stands_for": list(o["stands_for"]), "kind": o.get("kind", "")})
+        if not isinstance(o.get("state", ""), str) or not isinstance(o.get("line", ""), str):
+            raise ChecksumMismatch(f"{p.name}: the other name {o['name']!r} has a state or line that is not text")
+        row = {"name": o["name"], "stands_for": list(o["stands_for"]), "kind": o.get("kind", "")}
+        row.update({k: o[k] for k in ("state", "line") if o.get(k)})
+        others.append(row)
     successors = (doc.get("successors") or {}) if isinstance(doc, dict) else {}
     if not isinstance(successors, dict) or not all(
             isinstance(k, str) and isinstance(v, str) and k not in nodes and v in nodes for k, v in successors.items()):

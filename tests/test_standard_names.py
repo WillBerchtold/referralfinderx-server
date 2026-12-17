@@ -8,6 +8,7 @@ check: 60 specialties and tags, 60 insurance headings. A wrong silent change is 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -370,7 +371,7 @@ LARGEST_INSURERS = {
     "Wellcare": {"Medicare", "Duals"},
     "Molina Healthcare": {"Commercial", "Medicaid", "Medicare", "Duals"},
     "Kaiser Permanente": {"Commercial", "Medicaid", "Medicare"},
-    "Health Care Service Corporation": {"Commercial"},
+    "Blue Cross Blue Shield of Illinois": {"Commercial", "Medicare"},
     "Blue Cross and Blue Shield of Texas": {"Commercial", "Medicaid", "Medicare"},
     "Highmark": {"Commercial", "Medicaid", "Medicare"},
     "Florida Blue": {"Commercial", "Medicare"},
@@ -420,9 +421,9 @@ def test_every_added_insurer_name_stands_for_an_insurer_the_us_list_holds_and_na
 
 @pytest.mark.parametrize("typed,state,want", [
     ("Aetna Better Health", "KY", "Aetna — Medicaid"),
-    ("BlueCare", "TN", "Volunteer State Health Plan — Medicaid"),
+    ("BlueCare", "TN", "BlueCare Tennessee — Medicaid"),
     ("NHPRI Medicaid", "RI", "Neighborhood Health Plan of Rhode Island — Medicaid"),
-    ("BCBST Medicare", "TN", "BlueCross BlueShield — Medicare"),
+    ("BCBST Medicare", "TN", "BlueCross BlueShield of Tennessee — Medicare"),
     ("UnitedHealthcare Community Plan", "TN", "UnitedHealthcare — Medicaid"),
 ])
 def test_names_people_write_for_an_insurer_are_found(typed, state, want):
@@ -447,3 +448,159 @@ def test_an_insurer_alone_offers_its_lines_sold_in_the_state_first():
     assert got.outcome == sn.SUGGESTION
     in_tn = ["TN" in ix.full[sn.fold(s["name"])]["states"] for s in got.suggestions]
     assert in_tn[0] and in_tn == sorted(in_tn, reverse=True) and len(got.suggestions) == 4
+
+
+FRONT_DESK = json.loads((Path(__file__).parent / "data" / "front-desk-insurers.json").read_text(encoding="utf-8"))
+
+
+def _gives(got, insurer, line):
+    """The answer is the insurer's line, or asks only which of the insurer's lines it is."""
+    if got.outcome == sn.STANDARD:
+        return got.standard["insurer"] == insurer and got.standard["line"] == line
+    return (got.outcome == sn.SUGGESTION and all(s["insurer"] == insurer for s in got.suggestions)
+            and any(s["line"] == line for s in got.suggestions))
+
+
+def test_the_insurers_a_front_desk_names_in_every_state_are_known_by_their_everyday_names():
+    """For every state, DC and Puerto Rico (tests/data/front-desk-insurers.json): the five largest Commercial insurers,
+    every Medicaid managed care plan and the five largest Medicare Advantage insurers, typed as people name them,
+    give the insurer and line, or ask only which line; with the line typed too, they give that line."""
+    ix = _us_index()
+    assert set(FRONT_DESK["states"]) == set(geo_states := sn.geo_names.STATE_NAMES) - {"AS", "GU", "MP", "VI", "UM"} \
+        or len(FRONT_DESK["states"]) == 52, sorted(geo_states)
+    failed = []
+    for st, rows in FRONT_DESK["states"].items():
+        assert len([r for r in rows if r[2] == "Commercial"]) >= (2 if st == "PR" else 5) or st in ("AK", "WY", "VT"), st
+        for typed, insurer, line in rows:
+            if not _gives(sn.answer(typed, "insurance", st, insurance=ix), insurer, line):
+                failed.append((st, typed, insurer, line, "alone"))
+            spelled = typed if typed.endswith(line) else f"{typed} {line}"
+            with_line = sn.answer(spelled, "insurance", st, insurance=ix)
+            if not (with_line.outcome == sn.STANDARD and with_line.standard["insurer"] == insurer
+                    and with_line.standard["line"] == line):
+                failed.append((st, typed, insurer, line, "with its line"))
+    assert not failed, failed
+
+
+TYPED_SHORTHAND = json.loads((Path(__file__).parent / "data" / "typed-shorthand-insurers.json").read_text(
+    encoding="utf-8"))
+
+
+def test_the_shorthand_a_front_desk_types_gets_the_answer_written_down_for_it():
+    """225 names typed from outside the list (tests/data/typed-shorthand-insurers.json), each with the answer the list
+    must give in the clinic's state: the line it settles on, the insurers it offers, or none (kept as typed)."""
+    ix = _us_index()
+    rows = TYPED_SHORTHAND["rows"]
+    assert len(rows) == 225 and len({(st, typed) for st, typed, *_ in rows}) == 225
+    failed = []
+    for st, typed, outcome, want in rows:
+        got = sn.answer(typed, "insurance", st, insurance=ix)
+        if outcome == "standard":
+            ok = got.outcome == sn.STANDARD and got.standard["name"] == want
+        elif outcome == "suggestion":
+            ok = got.outcome == sn.SUGGESTION and list(dict.fromkeys(q["insurer"] for q in got.suggestions)) == want
+        else:
+            ok = got.outcome == sn.NONE
+        if not ok:
+            failed.append((st, typed, outcome, want, got.outcome, got.standard, got.suggestions[:3]))
+    assert not failed, failed
+
+
+@pytest.mark.parametrize("typed,state,insurer,says", [
+    ("BCBSM", "MI", "Blue Cross Blue Shield of Michigan", None),       # in Minnesota, the Blue plan's legal name
+    ("BCBSM", "MN", "Blue Cross and Blue Shield of Minnesota", None),
+    ("Select Health", "SC", "Select Health of South Carolina", "in this state"),   # Utah's Select Health is not here
+    ("HealthPartners", "PA", "HealthPartners", "not in PA"),           # Minnesota's, offered with the reason said
+    ("Kaiser", "TX", "Kaiser Permanente", "not in TX"),
+    ("Health Choice", "UT", "Health Choice", None),
+    ("Coordinated Care", "WA", "Coordinated Care of Washington", None),
+])
+def test_an_insurer_in_the_clinics_state_beats_one_elsewhere_and_one_elsewhere_says_so(typed, state, insurer, says):
+    got = sn.answer(typed, "insurance", state, insurance=_us_index())
+    assert got.outcome in (sn.STANDARD, sn.SUGGESTION)
+    offered = [got.standard] if got.outcome == sn.STANDARD else list(got.suggestions)
+    assert {n["insurer"] for n in offered} == {insurer}, offered
+    if says:
+        assert says in got.reason
+
+
+@pytest.mark.parametrize("typed,state,insurer,line", [
+    ("Optima", "VA", "Sentara Health Plans", None),
+    ("Virginia Premier Medicaid", "VA", "Sentara Health Plans", "Medicaid"),
+    ("AllWays", "MA", "Mass General Brigham Health Plan", None),
+    ("BMC HealthNet", "MA", "WellSense Health Plan", None),
+    ("Empire BCBS", "NY", "Anthem", None),
+    ("Health Partners", "PA", "Jefferson Health Plans", None),
+    ("Allwell", "TX", "Wellcare", None),
+])
+def test_a_retired_name_offers_the_plan_that_took_its_place_and_never_changes_it(typed, state, insurer, line):
+    got = sn.answer(typed, "insurance", state, insurance=_us_index())
+    assert got.outcome == sn.SUGGESTION and "former name" in got.reason
+    assert {n["insurer"] for n in got.suggestions} == {insurer}
+    if line:
+        assert [n["line"] for n in got.suggestions] == [line]
+
+
+def test_a_retired_name_elsewhere_says_the_plan_is_not_in_the_clinics_state():
+    got = sn.answer("Optima", "insurance", "NY", insurance=_us_index())
+    assert got.outcome == sn.SUGGESTION and "(not in NY)" in got.reason
+
+
+def test_a_name_for_one_line_in_one_state_settles_there_and_offers_the_others():
+    ix = _us_index()
+    got = sn.answer("Passport Medicaid", "insurance", "KY", insurance=ix)
+    assert got.outcome == sn.STANDARD and got.standard["name"] == "Molina Healthcare — Medicaid"
+    got = sn.answer("Passport", "insurance", "KY", insurance=ix)      # Passport Advantage also sells there
+    assert got.outcome == sn.SUGGESTION and got.suggestions[0]["name"] == "Molina Healthcare — Medicaid"
+    got = sn.answer("Health Choice", "insurance", "AZ", insurance=ix)
+    assert got.outcome == sn.STANDARD and got.standard["name"] == "Blue Cross Blue Shield of Arizona — Medicaid"
+
+
+@pytest.mark.parametrize("typed,state,want", [
+    ("Anthem", "OH", "Anthem — Commercial"),                           # filed as Community Insurance Company
+    ("Sunshine Health", "FL", "Sunshine Health — Medicaid"),           # Sunshine State Health Plan
+    ("Med Mutual", "OH", "Medical Mutual — Commercial"),
+    ("Ambetter", "TN", "Ambetter — Commercial"),                       # filed as Celtic Insurance Company
+    ("BCBS", "FL", "Florida Blue — Commercial"),
+    ("Blue Cross and Blue Shield of Florida", "FL", "Florida Blue — Commercial"),
+    ("BCBS", "TX", "Blue Cross and Blue Shield of Texas — Commercial"),
+    ("BCBS Medicare", "IL", "Blue Cross Blue Shield of Illinois — Medicare"),
+    ("BCBS", "OH", "Anthem — Commercial"),
+    ("Fidelis Care", "NJ", "Fidelis Care — Medicaid"),
+])
+def test_everyday_names_and_plain_bcbs_reach_the_insurer_people_mean(typed, state, want):
+    insurer, line = want.split(" — ")
+    assert _gives(sn.answer(typed, "insurance", state, insurance=_us_index()), insurer, line)
+
+
+@pytest.mark.parametrize("state,plans", [
+    ("CA", {"Anthem", "Blue Shield of California"}),
+    ("WA", {"Premera Blue Cross", "Regence"}),
+    ("NY", {"Anthem", "Highmark", "Excellus BlueCross BlueShield"}),
+    ("PA", {"Capital Blue Cross", "Highmark", "Independence Blue Cross"}),
+    ("MO", {"Anthem", "Blue Cross and Blue Shield of Kansas City"}),
+    ("KS", {"Blue Cross and Blue Shield of Kansas", "Blue Cross and Blue Shield of Kansas City"}),
+    ("ID", {"Blue Cross of Idaho", "Regence"}),
+])
+def test_plain_bcbs_in_a_state_with_two_blue_plans_suggests_both(state, plans):
+    got = sn.answer("BCBS Commercial", "insurance", state, insurance=_us_index())
+    assert got.outcome == sn.SUGGESTION and {s["insurer"] for s in got.suggestions} == plans
+
+
+def test_one_insurer_per_brand_and_no_blue_name_for_several_states():
+    ref = insurer_reference.reference("us")
+    names = {n["name"] for n in ref.nodes.values() if n["level"] == "insurer"}
+    for gone in ("Celtic Insurance Company", "Community Insurance Company", "Health Care Service Corporation",
+                 "Blue Cross and Blue Shield of Florida", "Health Options", "Sunshine State Health Plan",
+                 "Golden Rule Insurance Company", "Regence BlueShield", "Group Hospitalization and Medical Services"):
+        assert gone not in names, gone
+    assert not [n for n in names if re.search(r"\bBlue\b.*\bof [A-Z]{2}, [A-Z]{2}", n)]
+    wellcare = ref.nodes["wellcare.medicaid"]["states"]
+    assert "NJ" not in wellcare and "NJ" in ref.nodes["fidelis.medicaid"]["states"]   # Wellcare became Fidelis Care
+    others = {o["name"]: o for o in ref.other_names if not o.get("state")}
+    assert others["Community Insurance Company"]["stands_for"] == ["Anthem"]          # legal names kept underneath
+    assert "Ambetter" in others["Celtic Insurance Company"]["stands_for"]
+    successors = ref.successors
+    assert successors["celtic.commercial"] == "ambetter.commercial"
+    assert successors["community-insurance"] == "anthem"
+    assert "health-care-service" not in successors                                    # split among five plans
