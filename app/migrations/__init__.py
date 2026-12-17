@@ -52,6 +52,7 @@ from sqlalchemy.engine import Connection, Engine
 REVISIONS: tuple[str, ...] = (
     "0001_baseline",
     "0002_sign_in_setup_links",
+    "0003_geo_town_name_lookup",
 )
 
 HEAD = REVISIONS[-1]

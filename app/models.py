@@ -1060,7 +1060,10 @@ class GeoTown(Base):
     label = Column(Text, nullable=False)
     kind = Column(Text, nullable=False)
     county_id = Column(Text, ForeignKey("geo_counties.id", name="fk_geo_towns_county_id"), nullable=False)
-    __table_args__ = (Index("ix_geo_towns_county_id", "county_id"),)
+    # "Which Census town carries this name": one indexed lookup (app/geo_filter.py).
+    __table_args__ = (Index("ix_geo_towns_county_id", "county_id"),
+                      Index("ix_geo_towns_lower_name", func.lower(text("name"))),
+                      Index("ix_geo_towns_lower_label", func.lower(text("label"))))
 
 
 class GeoPlace(Base):

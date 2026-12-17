@@ -43,7 +43,7 @@ uvicorn app.main:app --reload
 
 What each step does:
 
-1. `db upgrade` builds the schema in the empty file. It prints `Applied: 0001_baseline, 0002_sign_in_setup_links`.
+1. `db upgrade` builds the schema in the empty file. It prints `Applied: 0001_baseline, 0002_sign_in_setup_links, 0003_geo_town_name_lookup`.
 2. `db load-reference --insurance sample` loads the shared reference data: the insurance list, the geography and
    each town's center for the map. `--insurance sample` asks for the invented insurance list the sample directory
    uses; without it the command loads the U.S. list, which is what a real clinic uses (`docs/standard-names.md`).

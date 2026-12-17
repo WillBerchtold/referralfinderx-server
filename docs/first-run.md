@@ -44,7 +44,7 @@ of a production server.
    python -m app.admin db upgrade
    ```
 
-   It prints `Applied: 0001_baseline, 0002_sign_in_setup_links`. Running it again prints `Nothing to
+   It prints `Applied: 0001_baseline, 0002_sign_in_setup_links, 0003_geo_town_name_lookup`. Running it again prints `Nothing to
    do`. `python -m app.admin db status` tells you where the database stands at
    any time and changes nothing.
 

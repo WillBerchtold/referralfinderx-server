@@ -71,11 +71,15 @@ def own_town(t):
     """The SQL test for a town row that is the clinic's own: no geoid, and no Census town of its state (any state,
     when the row's state is blank) carries its name or label. A row whose name a Census town carries is a town not
     placed yet, found under that town (the `town:` rule above), never a second option of its own."""
-    g = aliased(GeoTown, name="geo_named")
     t_state = func.upper(func.trim(func.coalesce(t.state, "")))
-    named = exists().where(or_(func.lower(g.name) == func.lower(t.name), func.lower(g.label) == func.lower(t.name)),
-                           or_(t_state == "", g.state == t_state))
-    return and_(t.geoid.is_(None), ~named)
+    named = []
+    # One indexed lookup per spelling (ix_geo_towns_lower_name, ix_geo_towns_lower_label): the equality alone, so
+    # the database finds the few Census towns of that name before it compares their state.
+    for column in ("name", "label"):
+        g = aliased(GeoTown, name=f"geo_named_{column}")
+        named.append(exists().where(func.lower(getattr(g, column)) == func.lower(t.name),
+                                    or_(t_state == "", g.state == t_state)))
+    return and_(t.geoid.is_(None), ~named[0], ~named[1])
 
 
 def is_own_town(db: Session, row) -> bool:
