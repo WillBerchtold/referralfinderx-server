@@ -747,7 +747,7 @@ POINT_SOURCES = ("", "directory", "census", "person")
 POINT_STATUSES = ("placed", "waiting", "unplaced")
 # Why an office has no point (app/map_places.py `REASONS` says each in words).
 POINT_REASONS = ("", "no_street", "po_box", "no_state", "no_town", "no_match", "tie", "disagrees", "zip_differs",
-                 "removed")
+                 "removed", "unreadable")
 
 
 class OfficePoint(Base):

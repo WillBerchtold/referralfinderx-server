@@ -268,7 +268,7 @@ def test_another_clinics_office_cannot_be_placed(client, db_session, tenant_pair
 # ── The revision keeps every row ───────────────────────────────────────────────────────────────────────────────
 
 
-def test_revision_0005_keeps_every_office_point_row(tmp_path):
+def test_revisions_0005_and_0006_keep_every_office_point_row(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'm.db'}")
     upto = list(migrations.REVISIONS).index("0004_office_points")
     with engine.begin() as conn:
@@ -280,7 +280,10 @@ def test_revision_0005_keeps_every_office_point_row(tmp_path):
         # A bare engine leaves SQLite's foreign keys off: the row stands for an office without building one.
         conn.execute(text("INSERT INTO office_points (office_id, org_id, status, source, reason, address_key, "
                           "attempts) VALUES (7, 'o1', 'unplaced', '', 'disagrees', 'k', 0)"))
-    assert migrations.upgrade(engine) == ["0005_office_place_suggestions"]
-    with engine.connect() as conn:
+    assert migrations.upgrade(engine) == ["0005_office_place_suggestions", "0006_office_point_unreadable"]
+    with engine.begin() as conn:
         row = conn.execute(text("SELECT reason, suggest_address, suggest_lat, check_place FROM office_points")).one()
+        # The new reason is taken.
+        conn.execute(text("INSERT INTO office_points (office_id, org_id, status, source, reason, address_key, "
+                          "attempts) VALUES (8, 'o1', 'unplaced', '', 'unreadable', 'k', 0)"))
     assert tuple(row) == ("disagrees", "", None, 0)

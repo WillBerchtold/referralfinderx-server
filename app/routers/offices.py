@@ -710,6 +710,30 @@ def office_points(
              "townCenter": centers.get(r.town_id)} for r in rows]
 
 
+# Declared before /{office_id} (FastAPI matches in declaration order; see /groups below).
+@router.get("/home")
+def office_home(user: User = Depends(_map_on), db: Session = Depends(get_db)):
+    """Where the search map opens before any search: `{"bounds": [[west, south], [east, north]]}`, the area of the
+    caller's own placed offices (the list's own rows with no filter: the same organization, sign-in and
+    closed-office rule as GET /offices/points), far-off strays left out, with a little margin (app/map_home.py);
+    `{"bounds": null}` when none is placed. A box, never an office's point. 404 while the map is off, as the pins."""
+    from .. import map_home
+
+    everything = OfficeQuery(name="", search_field=DEFAULT_SEARCH_FIELD, name_exact=False, specialty="",
+                             insurances=[], subspecialties=[], tags=[], locations=[], adult_only=False,
+                             pedi_only=False, spanish=False, new_patients=False, show_unknown=True,
+                             include_closed=False, age_from_months=None, age_under_months=None)
+    q, _aq, _tier = _directory_query(db, user, everything)
+    rows = q.filter(Office.lat.isnot(None), Office.lon.isnot(None)).order_by(None) \
+        .with_entities(Office.lat, Office.lon).limit(HOME_POINTS).all()
+    box = map_home.home_box((r.lat, r.lon) for r in rows)
+    return {"bounds": [list(box[0]), list(box[1])] if box else None}
+
+
+# The most offices the opening area is worked out from: well above any clinic's directory.
+HOME_POINTS = 20_000
+
+
 # Declared before /{office_id}: FastAPI matches in declaration order, so with
 # the dynamic route first, a request for /offices/groups is parsed as an office
 # id and 422s.

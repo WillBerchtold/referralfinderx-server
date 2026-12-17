@@ -7,14 +7,17 @@ placed as offices are loaded, added and changed:
 1. `reconcile` gives every open office of the clinic one `office_points` row and keeps it in step with the office's
    address. An office that already has a point and no row got it from a directory source (`directory`). A changed
    address clears a Census point and asks again; a directory source's or a person's point stays. An address that
-   cannot be sent (no street, a PO box, no state, neither town nor ZIP) is not placed, with its reason.
+   cannot be sent (no street, a PO box, a street line that cannot be read as a street, no state, neither a known
+   town nor a ZIP) is not placed, with its reason.
 2. `claim` marks up to `batch_size()` waiting rows as this pass's own (`claim`, `claimed_until`), in a short
    transaction of its own, so two server processes never send the same row twice. A claim that outlives its time
    (the server stopped in the middle) is taken again by a later pass.
 3. `send` posts one CSV file to the geocoder, outside any transaction and any request a person waits on. Each line
-   holds ONLY a row number (1, 2, 3, ... in this file, never an office's id), the street with its suite or unit
-   taken off, the town, the state and the ZIP. Never an office's name, a doctor, a phone, the clinic's name or a
-   contact address.
+   holds ONLY a row number (1, 2, 3, ... in this file, never an office's id), the street as read by
+   app/street_line.py (house number through the street's type or route number: nothing before, nothing after), the
+   town only when it is a known town of the state, the state and the ZIP (`address_of`). Built only from parts
+   that are recognized, so an office's name, a doctor, a phone, the clinic's name or a note typed into the street or
+   town field is never sent.
 4. `judge` keeps a point only when it is believable: one match (`Match`, never `Tie`), in the same state, and the
    same ZIP or the same town; a near match (`Non_Exact`) only with the same ZIP. Anything else stays without a point, counted with its reason. Never a made-up point,
    never the town's center.
@@ -48,6 +51,7 @@ from sqlalchemy.orm import Session
 
 from . import audit
 from .list_import import US_STATE_CODES
+from .street_line import street_of
 from .models import ChangeRequest, MapLookup, Office, OfficePoint, Organization, Role, Town, User
 
 logger = logging.getLogger("app.map_places")
@@ -86,6 +90,7 @@ REASONS = {
     "disagrees": "The Census Bureau's closest match is in another town or state",
     "zip_differs": "The Census Bureau's closest match has a different ZIP code",
     "removed": "Taken off the map by hand",
+    "unreadable": "We could not read this as a street address",
 }
 # A person's point whose office's address changed since it was placed: listed once, apart from the reasons.
 CHECK_LABEL = "Address changed: check its place"
@@ -183,11 +188,13 @@ def street_without_unit(line: str) -> str:
 
 @dataclass(frozen=True)
 class Address:
-    """The four parts that are sent, and nothing else."""
+    """The four parts that are sent, and nothing else. `unsent` says why the street line as typed gave no street
+    ("po_box", "unreadable"; '' when it gave one or was blank); it is never sent."""
     street: str
     town: str
     state: str
     zip: str
+    unsent: str = field(default="", compare=False)
 
     def key(self) -> str:
         """A hash of the address as sent: it tells a changed address apart without keeping the address."""
@@ -197,9 +204,7 @@ class Address:
     def problem(self) -> str:
         """Why this address cannot be sent ('' when it can)."""
         if not self.street:
-            return "no_street"
-        if _PO_BOX.search(self.street):
-            return "po_box"
+            return self.unsent or "no_street"
         if self.state not in US_STATE_CODES:
             return "no_state"
         if not self.town and not self.zip:
@@ -207,22 +212,44 @@ class Address:
         return ""
 
 
+def _known_town(name: str, state: str) -> bool:
+    """Whether `name` is a town (or another name of a town) of `state` in the geography reference."""
+    from . import geo_names
+    return bool(name) and geo_names.resolve(name, state).status != "none"
+
+
 def address_of(street: str, location: str, postal_code: str, town_name: Optional[str],
                town_state: Optional[str]) -> Address:
-    """An office's address as it would be sent: its street without the unit, its town (as the office shows it,
-    without a ", ST" tail; else the linked town's name), its state (the linked town's, or that tail) and the
-    five-digit ZIP. The town as shown comes first: a linked Census town's own name can differ from the one the
-    post office uses ("Urban Honolulu", "Boise City", "Nashville-Davidson"), and the geocoder knows the latter."""
+    """An office's address as it would be sent: only what can be read as an address, built from parts that are
+    recognized, so a name typed into a field is never sent:
+
+    - the street, read by app/street_line.py: from the house number through the street's type, direction or route
+      number, nothing before or after (no names, notes, suites or floors); '' when nothing reads as a street;
+    - the town, only when it is a known town of the state (app/geo_names.py): as the office shows it, without a
+      ", ST" tail, else the linked town's name; otherwise none, and the ZIP alone places the street. The town as
+      shown comes first: a linked Census town's own name can differ from the one the post office uses ("Urban
+      Honolulu", "Boise City", "Nashville-Davidson"), and the geocoder knows the latter;
+    - the state (the linked town's, or that tail) and the five-digit ZIP.
+
+    The office's stored address is never changed."""
     typed = (location or "").strip()
     tail = _STATE_TAIL.search(typed)
     state = (town_state or "").strip().upper()
     if not state and tail and tail.group(1).upper() in US_STATE_CODES:
         state = tail.group(1).upper()
-    town = (_STATE_TAIL.sub("", typed).strip() if tail else typed) or (town_name or "").strip()
+    town = ""
+    for name in ((_STATE_TAIL.sub("", typed).strip() if tail else typed), (town_name or "").strip()):
+        name = _SPACES.sub(" ", name)
+        if name and state in US_STATE_CODES and _known_town(name, state):
+            town = name
+            break
     zip5 = (postal_code or "").strip()[:5]
     if not re.fullmatch(r"[0-9]{5}", zip5):
         zip5 = ""
-    return Address(street=street_without_unit(street), town=_SPACES.sub(" ", town), state=state, zip=zip5)
+    raw = (street or "").strip()
+    sent = street_of(raw)
+    unsent = "" if sent or not raw else ("po_box" if _PO_BOX.search(raw) else "unreadable")
+    return Address(street=sent, town=town, state=state, zip=zip5, unsent=unsent)
 
 
 def _office_addresses(db: Session, org_id: str, ids: Optional[list[int]] = None) -> dict[int, tuple[Address, bool]]:
@@ -270,6 +297,7 @@ def reconcile(db: Session, org_id: str, now: Optional[datetime] = None) -> dict:
             counts["changed"] += 1
             if row.source in ("directory", "person") and has_point:
                 row.address_key, row.updated_at = key, now  # a better point stays where it is
+                row.undo_state = None  # a change made at the old address is not undone at the new one
                 if row.source == "person":
                     row.check_place = True  # listed once: "Address changed: check its place"
                 continue
@@ -298,6 +326,7 @@ def reconcile(db: Session, org_id: str, now: Optional[datetime] = None) -> dict:
 def _ask_again(row: OfficePoint, key: str, problem: str, now: datetime) -> None:
     _clear_suggestion(row)
     row.check_place = False
+    row.undo_state = None  # a person's last change was to the old address: nothing to undo now
     row.address_key, row.source = key, ""
     row.status, row.reason = ("unplaced", problem) if problem else ("waiting", "")
     row.attempts, row.next_try_at = 0, None
@@ -826,10 +855,25 @@ def _row_for(db: Session, office: Office) -> OfficePoint:
     return row
 
 
-def _snapshot(row: OfficePoint, office: Office) -> dict:
+def _current_key(db: Session, office: Office) -> str:
+    """The key of the office's address as it stands now ('' for a closed office)."""
+    current = _office_addresses(db, office.org_id, [office.id]).get(office.id)
+    return current[0].key() if current else ""
+
+
+def _snapshot(db: Session, row: OfficePoint, office: Office) -> dict:
+    """The row as it is before a person's change, with the address it belongs to: an undo applies only while the
+    office's address is still that one."""
     return {"status": row.status, "source": row.source, "reason": row.reason, "lat": office.lat, "lon": office.lon,
             "suggest_address": row.suggest_address or "", "suggest_lat": row.suggest_lat,
-            "suggest_lon": row.suggest_lon, "check_place": bool(row.check_place)}
+            "suggest_lon": row.suggest_lon, "check_place": bool(row.check_place),
+            "address_key": _current_key(db, office)}
+
+
+def _undo_applies(db: Session, row: Optional[OfficePoint], office: Office) -> bool:
+    """Whether the row holds a change to undo that was made at the office's address as it stands now."""
+    was = row.undo_state if row is not None else None
+    return bool(was) and was.get("address_key") == _current_key(db, office)
 
 
 def _log(db: Session, user: User, office: Office, words: str) -> None:
@@ -864,7 +908,7 @@ def place_by_person(db: Session, user: User, office: Office, *, lat: Optional[fl
         if lat is None or lon is None or not _valid(lat, lon):
             raise PlaceRefused("That place is not on the map.")
         words = PLACE_WORDS["person"]
-    row.undo_state = _snapshot(row, office)
+    row.undo_state = _snapshot(db, row, office)
     _set_point(db, office.org_id, office.id, lat, lon)
     row.status, row.source, row.reason, row.check_place = "placed", "person", "", False
     _clear_suggestion(row)
@@ -881,7 +925,7 @@ def remove_by_person(db: Session, user: User, office: Office, now: Optional[date
     row = _row_for(db, office)
     if office.lat is None and row.status != "placed":
         raise PlaceRefused("This office is not on the map.")
-    row.undo_state = _snapshot(row, office)
+    row.undo_state = _snapshot(db, row, office)
     _set_point(db, office.org_id, office.id, None, None)
     row.status, row.source, row.reason, row.check_place = "unplaced", "", "removed", False
     _clear_suggestion(row)
@@ -896,6 +940,12 @@ def undo_by_person(db: Session, user: User, office: Office, now: Optional[dateti
     was = row.undo_state
     if not was:
         raise PlaceRefused("There is no change to this office's place to undo.")
+    if not _undo_applies(db, row, office):
+        # The address changed after the change: putting back a place found for the old address would show it as
+        # certain at the wrong place. Nothing to undo.
+        row.undo_state = None
+        db.commit()
+        raise PlaceRefused("This office's address changed since, so there is nothing to undo.")
     _set_point(db, office.org_id, office.id, was.get("lat"), was.get("lon"))
     row.status, row.source, row.reason = was.get("status", "waiting"), was.get("source", ""), was.get("reason", "")
     row.suggest_address = was.get("suggest_address") or ""
@@ -912,7 +962,7 @@ def keep_by_person(db: Session, user: User, office: Office, now: Optional[dateti
     row = _row_for(db, office)
     if not row.check_place:
         raise PlaceRefused("This office's place has nothing to check.")
-    row.undo_state = _snapshot(row, office)
+    row.undo_state = _snapshot(db, row, office)
     row.check_place = False
     _log(db, user, office, PLACE_WORDS["kept"])
     _done(db, row, now)
@@ -961,5 +1011,5 @@ def office_place(db: Session, user: User, office: Office) -> dict:
         "suggestion": near,
         "start": start,
         "can_place": can,
-        "can_undo": bool(can and row is not None and row.undo_state),
+        "can_undo": bool(can and _undo_applies(db, row, office)),
     }

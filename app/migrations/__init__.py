@@ -55,6 +55,7 @@ REVISIONS: tuple[str, ...] = (
     "0003_geo_town_name_lookup",
     "0004_office_points",
     "0005_office_place_suggestions",
+    "0006_office_point_unreadable",
 )
 
 HEAD = REVISIONS[-1]

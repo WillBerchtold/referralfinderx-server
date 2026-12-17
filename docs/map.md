@@ -78,6 +78,20 @@ Two headers come with it:
 A `bbox` narrows the pins but leaves both counts alone. The route follows the same sign-in, clinic and
 closed-office rules as the office list, so a pin never shows an office the list would hide.
 
+## Where the map opens
+
+Before any search, the search map opens on the area of the clinic's own offices: `GET /offices/home` (Lite and up,
+404 while the map is off, like the pins) answers `{"bounds": [[west, south], [east, north]]}`, the box that holds the
+caller's placed offices (the list's own rows, closed ones left out), with a margin of a tenth of its size on every
+side, or `{"bounds": null}` when none is placed, and the map then opens on the whole country as before. A few
+offices far from the rest are left out: the offices are grouped by touching squares of about 15 km, growing to
+16 degrees, and the first group that holds all but a tenth of them (from three offices on, all but one at least)
+is the area, with any office within the area's own size of it (at least half a degree) on each side, so a few
+offices in the next town stay in view; offices spread evenly over many states get a box around all of them
+(`app/map_home.py`). It is a box,
+never an office's point. A search fits the map to its own pins, and a view the person moved to stays where they
+left it (in the app, for as long as it is open: no view is stored).
+
 ## Where the points come from
 
 An office's point is its `lat` and `lon`. An office with no point is still listed; it just has no pin. A point
@@ -106,12 +120,32 @@ pages state no terms of use or rate limit; the pass sends one file at a time, at
 (`ADDRESS_LOOKUP_BATCH`), and backs off as below. See also the
 [Census Geocoder page](https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/census-geocoder.html).
 
-**What is sent.** Only a row number (1, 2, 3 within the file, never an office's id), the street, the town, the state
-and the five-digit ZIP. The suite, unit, room or floor is taken off the street first. The town is sent as the office
-shows it; the linked Census town's own name is used only when the office has none, since names such as "Urban
-Honolulu" or "Nashville-Davidson" are not what the post office uses. Never an office's name, a
-doctor, a phone or fax, a website, the clinic's name or anyone's address. The client names itself plainly in its
-User-Agent. Nothing the service answers is stored except the point, or the closest match it turned away (below).
+**What is sent.** Exactly five fields a line, and only what can be recognized as an address (`address_of` in
+`app/map_places.py`, `app/street_line.py`). The parts are built up from what is recognized, never by taking words
+out, so a name, note or title typed into the street or town field is not sent:
+
+- **A row number**: 1, 2, 3 within the file, never an office's id.
+- **The street**: from the house number ("100", "100A", "100-102", "W204N11509", with "1/2" if typed) through
+  the street's type, from the closed list of street types of the Postal Service and the Census Bureau ("St",
+  "Avenue", "Blvd", "Pkwy" ...), or through a numbered route or highway ("US-1", "US Hwy 1", "State Route 9",
+  "County Road 12", "I-95"), with its directions ("N", "NW"). Nothing before the house number and nothing after
+  that end: "593 Eddy St (Dr. Jane Roe)", "Attn Dr. Jane Roe 593 Eddy St" and "593 Eddy St c/o Jane Roe
+  Pediatrics" each send "593 Eddy St"; a suite, unit, room or floor is never sent. A name never crosses a comma, a
+  bracket, a colon, "attn" or "c/o". A street with no type ("1600 Broadway"), or whose type comes first ("919 Calle
+  del Corte NE", "1748 Boulevard West"), is sent only when it is the whole line (but for a suite after it), a
+  street with no type is a house number and one word, and the line holds no bracket, "attn", "c/o" or title such
+  as "Dr." or "MD" (and, for a street with no type, no comma).
+- **The town**: only when it is a known town of the state in the geography reference (`app/geo_names.py`, the
+  same spelling rules as the rest of the app): as the office shows it, without a ", ST" tail, else the linked
+  town's name, since names such as "Urban Honolulu" or "Nashville-Davidson" are not what the post office uses.
+  Otherwise the town field is left empty and the ZIP alone places the street: "Providence - Jane Roe Pediatrics"
+  is not sent.
+- **The state** (two letters) and **the five-digit ZIP**.
+
+A street line in which no street can be recognized is not sent at all; the office is listed with the reason "We
+could not read this as a street address", and a person may place it. The office's stored address is never changed.
+Never an office's name, a doctor, a phone or fax, a website, the clinic's name or anyone's address. The client
+names itself plainly in its User-Agent. Nothing the service answers is stored except the point, or the closest match it turned away (below).
 
 **What is believed.** A point is stored only when the answer is one match (never a tie), in the same state, and in
 the same ZIP or the same town; a near match ("Non_Exact") only in the same ZIP. In a test against the real service
@@ -124,7 +158,8 @@ with its reason:
 | `no_street` | No street address |
 | `po_box` | A PO box, not a street address |
 | `no_state` | No state |
-| `no_town` | No town or ZIP |
+| `no_town` | No town or ZIP (no known town of the state, and no ZIP) |
+| `unreadable` | We could not read this as a street address |
 | `no_match` | The Census Bureau did not find this address |
 | `tie` | The address matches more than one place |
 | `disagrees` | The Census Bureau's closest match is in another town or state |
@@ -182,7 +217,7 @@ is on (404 otherwise, for every role):
 | GET | `/offices/{id}/place` | Lite | Where it is and whose (`point`, `source`), why not (`reason`, `reason_label`), the closest match (`suggestion`: address, lat, lon), where a map to place it opens (`start`: the pin, else the match's street, else the town's center, with `near` "street" or "town"; null for the country), `check_place`, `can_place`, `can_undo`. |
 | PUT | `/offices/{id}/place` | Advanced | `{"lat", "lon"}` puts the pin there; `{"use_suggestion": true}` takes the closest match. |
 | DELETE | `/offices/{id}/place` | Advanced | Takes it off the map (`removed`); no later run puts it back unless its address changes. |
-| POST | `/offices/{id}/place/undo` | Advanced | Puts back the place as it was before the last change a person made (once). |
+| POST | `/offices/{id}/place/undo` | Advanced | Puts back the place as it was before the last change a person made (once), only while the office's address is the one that change was made at. |
 | POST | `/offices/{id}/place/keep` | Advanced | Keeps a place whose address changed since. |
 
 A point a person sets is theirs (`source` "person"): no later run moves it. Each change is an applied direct edit
@@ -190,6 +225,10 @@ in the office's history ("Place on the map": "Placed on the map by hand", "Place
 match", "Taken off the map", "Put back as it was", "Kept its place after an address change") and an
 `office.edited` row in the Logs with the field `place`. Neither carries the numbers. A refused change answers 409 in
 one sentence: a place off the map, a closest match that is gone, nothing to undo or to keep.
+
+An undo belongs to the address it was made at. Once the office's address changes there is nothing to undo, on the
+server and on the screen (`can_undo` is false, and the app shows no Undo): putting back a place found for the old
+address would show it as certain at the wrong place.
 
 In the app, "Place it myself" opens the app's own map at the street when the Census Bureau knows one, else at the
 town's center. The person clicks the map or drags the pin, or, with the map selected, moves it with the arrow keys
