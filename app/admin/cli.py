@@ -23,9 +23,14 @@ def _parser() -> argparse.ArgumentParser:
     up.add_argument("--dry-run", action="store_true", help="list what would be applied; change nothing")
     ref = dbsub.add_parser("load-reference", help="load the vendored insurance tree and geography")
     ref.add_argument("--dry-run", action="store_true", help="say what would be loaded; change nothing")
+    ref.add_argument("--insurance", choices=("sample", "us"), default="sample",
+                     help="the insurance list: us (U.S. insurers, for a real clinic) or sample (the invented one "
+                          "the sample directory uses; the default)")
     upr = dbsub.add_parser("upgrade-reference",
                            help="move a database holding an older insurance tree or geography to this version")
     upr.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
+    upr.add_argument("--insurance", choices=("sample", "us"),
+                     help="the list to load when the database holds none (it never switches a held list)")
     tc = dbsub.add_parser("load-town-centers", help="load where the map measures each town from (docs/map.md)")
     tc_from = tc.add_mutually_exclusive_group(required=True)
     tc_from.add_argument("--file", help="a town centers JSON file or a Census Gazetteer places file (docs/map.md)")
@@ -172,12 +177,12 @@ def _db(args, engine, out: TextIO) -> int:
     if args.db_command == "load-town-centers":
         return _town_centers(args, engine, out)
     if args.db_command == "upgrade-reference":
-        for line in reference.upgrade(engine, apply=args.apply):
+        for line in reference.upgrade(engine, apply=args.apply, insurance=args.insurance):
             _say(out, line)
         if not args.apply:
             _say(out, "Dry run: nothing changed. Add --apply to make this change.")
         return OK
-    for line in reference.load(engine, dry_run=args.dry_run):
+    for line in reference.load(engine, dry_run=args.dry_run, insurance=args.insurance):
         _say(out, line)
     if args.dry_run:
         _say(out, "Dry run: nothing changed. Run without --dry-run to load.")

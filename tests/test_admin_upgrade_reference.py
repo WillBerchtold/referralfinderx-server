@@ -119,3 +119,35 @@ def test_an_older_insurance_tree_moves_the_same_way(tmp_path):
         assert db.get(InsuranceNode, first).name == want[first]["name"]
         assert db.scalar(select(func.count()).select_from(Organization)) == 1
     engine.dispose()
+
+
+def test_a_real_clinic_loads_the_us_list_and_the_two_lists_never_mix(tmp_path):
+    us = insurer_reference.reference("us")
+    url = f"sqlite:///{tmp_path / 'real.db'}"
+    assert _run(url, "db", "upgrade")[0] == 0
+    code, out, err = _run(url, "db", "load-reference", "--insurance", "us")
+    assert code == 0, err
+    engine = create_engine(url)
+    with Session(engine) as db:
+        assert db.scalars(select(InsurerReference.version)).all() == [us.version]
+        assert db.scalar(select(func.count()).select_from(InsuranceNode)) == len(us.rows())
+        assert db.scalar(select(func.count()).select_from(InsuranceNode)
+                         .where(InsuranceNode.insurer == "Ashcombe Health")) == 0
+    # The sample list is not loaded over it, and the move never switches lists.
+    code, out, err = _run(url, "db", "load-reference")
+    assert code != 0 and "never mix" in out + err
+    code, out, err = _run(url, "db", "upgrade-reference", "--insurance", "sample", "--apply")
+    assert code != 0 and "never mix" in out + err
+    # The move keeps the list it holds: an older us version moves to this one.
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE insurer_reference SET version = 'us-2025.1', sha256 = 'old'"))
+    code, out, err = _run(url, "db", "upgrade-reference", "--apply")
+    assert code == 0, err
+    with Session(engine) as db:
+        assert db.scalars(select(InsurerReference.version)).all() == [us.version]
+    engine.dispose()
+    # A sample database refuses the us list the same way.
+    url2 = f"sqlite:///{tmp_path / 'sample.db'}"
+    assert _run(url2, "db", "upgrade")[0] == 0 and _run(url2, "db", "load-reference")[0] == 0
+    code, out, err = _run(url2, "db", "load-reference", "--insurance", "us")
+    assert code != 0 and "never mix" in out + err

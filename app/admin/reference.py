@@ -1,8 +1,11 @@
 """`python -m app.admin db load-reference`: the shared reference data the API
 reads, from the files vendored in `app/data/`:
 
-* the insurance tree (`app/data/insurance/`, `app/insurer_reference.py`) into
-  `insurance_nodes`, recorded in `insurer_reference`;
+* an insurance list (`app/data/insurance/`, `app/insurer_reference.py`) into
+  `insurance_nodes`, recorded in `insurer_reference`: `--insurance us` for a
+  real clinic (U.S. insurers from public federal files), `--insurance sample`
+  (the default) for the invented sample directory. A database holds one list;
+  the two never mix;
 * the geography (`app/data/geo/`, `app/geo_reference.py`) into
   `geo_counties`, `geo_towns` and `geo_places`, recorded in `geo_reference`.
 
@@ -19,7 +22,8 @@ database points at them (an office's town, a clinic's insurance plan). If any
 such row is still in use, nothing is changed and the command says how many. A
 clinic's own rows (offices, towns, plans) are never touched. A set that is
 absent is loaded; one at this version is left alone. Without --apply it is a
-dry run.
+dry run. It keeps the insurance list the database holds (sample or us) and
+moves it to this code's version of that list; it never switches lists.
 """
 from __future__ import annotations
 
@@ -43,12 +47,17 @@ class _Set:
     tables: tuple  # (model, rows) in insert order
 
 
-def _sets() -> tuple[list[_Set], dict]:
-    ins = insurer_reference.load()
+def _sets(insurance: str = "sample") -> tuple[list[_Set], dict]:
+    if insurance not in insurer_reference.LISTS:
+        raise Refused(f"There is no insurance list named {insurance!r}; there are: "
+                      + ", ".join(insurer_reference.LISTS) + ".")
+    ins = insurer_reference.load(insurer_reference.file_of(insurance))
     geo = geo_reference.load()
-    for name, ref, mod in (("insurance tree", ins, insurer_reference), ("geography", geo, geo_reference)):
-        if ref.version != mod.PINNED_VERSION or ref.sha256 != mod.PINNED_SHA256:
-            raise Refused(f"The vendored {name} file is not the pinned version {mod.PINNED_VERSION}.")
+    if (ins.version, ins.sha256) != insurer_reference.LISTS[insurance]:
+        raise Refused(f"The vendored {insurance} insurance list is not the pinned version "
+                      f"{insurer_reference.LISTS[insurance][0]}.")
+    if geo.version != geo_reference.PINNED_VERSION or geo.sha256 != geo_reference.PINNED_SHA256:
+        raise Refused(f"The vendored geography file is not the pinned version {geo_reference.PINNED_VERSION}.")
     return [
         _Set(f"insurance tree {ins.version}", InsurerReference, ((InsuranceNode, ins.rows()),)),
         _Set(f"geography {geo.version}", GeoReference,
@@ -68,12 +77,22 @@ def _state(db: Session, s: _Set, ref) -> str:
     return "partial"
 
 
-def load(engine: Engine, *, dry_run: bool = False) -> list[str]:
+def _held_list(db: Session) -> str | None:
+    """The insurance list the database holds ("sample", "us"), or None when it holds none."""
+    versions = db.scalars(select(InsurerReference.version)).all()
+    return insurer_reference.list_of(versions[0]) if versions else None
+
+
+def load(engine: Engine, *, dry_run: bool = False, insurance: str = "sample") -> list[str]:
     """Load what is absent; one plain line per set. Refuses (nothing changed)
-    on another version or a half-loaded set."""
-    sets, refs = _sets()
+    on another version or list, or a half-loaded set."""
+    sets, refs = _sets(insurance)
     lines: list[str] = []
     with Session(engine) as db, db.begin():
+        held = _held_list(db)
+        if held is not None and held != insurance:
+            raise Refused(f"The database holds the {held} insurance list; the {insurance} list is not loaded over "
+                          "it (the two never mix). Nothing was changed.")
         plan = []
         for s in sets:
             ref = refs["insurance tree" if s.version_table is InsurerReference else "geography"]
@@ -150,9 +169,16 @@ def _move(db: Session, s: _Set, plan: list[str], refused: list[str]) -> None:
             db.execute(delete(model.__table__).where(model.__table__.c[pk].in_(gone[start:start + BATCH])))
 
 
-def upgrade(engine: Engine, *, apply: bool = False) -> list[str]:
-    """Move each set to the version this code carries (see the module docstring). Lines in plain words."""
-    sets, refs = _sets()
+def upgrade(engine: Engine, *, apply: bool = False, insurance: str | None = None) -> list[str]:
+    """Move each set to the version this code carries (see the module docstring). Lines in plain words.
+    `insurance` names the list to load when the database holds none (default sample); a database that holds one
+    list is never moved to the other."""
+    with Session(engine) as db:
+        held = _held_list(db)
+    if held is not None and insurance is not None and held != insurance:
+        raise Refused(f"The database holds the {held} insurance list; it is not moved to the {insurance} list "
+                      "(the two never mix). Nothing was changed.")
+    sets, refs = _sets(held or insurance or "sample")
     lines: list[str] = []
     with Session(engine) as db:
         tx = db.begin()
