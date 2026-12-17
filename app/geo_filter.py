@@ -13,6 +13,8 @@ A `locations` value is a typed id (app/geo_ids.py) or LEGACY text. Typed ids mat
     place:<geoid>:<key>  the office's place_alias_id
     county:<fips>        the office's town row lies in that county (geo_towns.county_id)
     area:<region id>     the office's town row is one of the area's region_towns
+    own:<town row id>    the office's town row is that row: a town the clinic keeps as typed (no geoid), so it has
+                         an option, a count and a link of its own like any other town
 
 The filter (`location_clause`) is "the office has a pair whose key is one of the picked ids"; the counts
 (`option_counts`) are the distinct offices per key over the same pairs, restricted to the offices the page's other
@@ -43,6 +45,8 @@ MAX_LEGACY_LENGTH = 200
 BAD_LEGACY = "Too many old town names, or one too long, to look up at once."
 
 KIND_ORDER = ("town", "place", "county", "area")
+# Typed-id kinds the filter reads: an own town is listed as a town (KIND_ORDER) but keyed `own:`.
+ID_KINDS = KIND_ORDER + ("own",)
 
 
 def parse_locations(values) -> tuple[dict, list[str]]:
@@ -51,7 +55,7 @@ def parse_locations(values) -> tuple[dict, list[str]]:
     values = list(values or [])
     if len(values) > MAX_LOCATIONS:
         raise ValueError("too many locations")
-    typed: dict = {k: set() for k in KIND_ORDER}
+    typed: dict = {k: set() for k in ID_KINDS}
     legacy: list[str] = []
     for value in values:
         kind, parsed = parse_location_value(value)
@@ -112,6 +116,13 @@ def _key_selects(org_id: str, typed: dict | None = None, scope=None) -> list:
                 if typed is not None:
                     s = s.where(g.geoid.in_(picked("town")))
                 out.append(s)
+    if wanted("own"):
+        s = (select(o.id.label("office_id"), (literal("own:") + cast(t.id, String)).label("key"))
+             .select_from(o).join(t, and_(t.org_id == org_id, t.id == o.town_id))
+             .where(*where, t.geoid.is_(None)))
+        if typed is not None:
+            s = s.where(t.id.in_(picked("own")))
+        out.append(s)
     if wanted("place"):
         s = (select(o.id.label("office_id"), (literal("place:") + o.place_alias_id).label("key"))
              .where(*where, o.place_alias_id.isnot(None)))
@@ -236,7 +247,9 @@ def reference_options(db: Session, org_id: str) -> list[dict]:
     own (0 where it has no office), `town_id` the org's own towns.id when it has that town. Places an office of
     the org already carries are listed too, whatever their kind. No areas."""
     states = clinic_states(db, org_id)
-    if not states:
+    own = db.execute(select(Town.id, Town.name, Town.state)
+                     .where(Town.org_id == org_id, Town.geoid.is_(None), Town.is_active.is_(True))).all()
+    if not states and not own:
         return []
     from . import filter_counts
     base = filter_counts.matching_offices(db, org_id, filter_counts.empty_query(), Office.id).subquery()
@@ -249,6 +262,11 @@ def reference_options(db: Session, org_id: str) -> list[dict]:
             opt["town_id"] = town_ids.get(row["geoid"]) if row["geoid"] else None
             opt["count"] = counts.get(opt["id"], 0)
             options.append(opt)
+    # The clinic's own towns (kept as typed): a form can pick them like any other town.
+    for town_id, name, state in own:
+        options.append({"id": f"own:{town_id}", "kind": "town", "label": name, "state": state or None,
+                        "county_id": None, "parent": None, "town_id": town_id,
+                        "count": counts.get(f"own:{town_id}", 0)})
     listed = {o["id"] for o in options}
     carried = (select(Office.place_alias_id)
                .where(Office.org_id == org_id, Office.place_alias_id.isnot(None)).distinct().scalar_subquery())
@@ -290,6 +308,11 @@ def place_options(db: Session, org_id: str) -> list[dict]:
         for fips, name, state in db.execute(
                 select(GeoCounty.id, GeoCounty.name, GeoCounty.state).where(GeoCounty.id.in_(sorted(county_ids)))):
             options.append(option(f"county:{fips}", "county", name, state))
+    # The clinic's own towns (kept as typed, no Census town): listed as towns, keyed by their row.
+    for town_id, name, state in db.execute(
+            select(Town.id, Town.name, Town.state).where(Town.org_id == org_id, Town.geoid.is_(None))).all():
+        if counts.get(f"own:{town_id}", 0) > 0:
+            options.append(option(f"own:{town_id}", "town", name, state, town_id=town_id))
     carried = (select(Office.place_alias_id)
                .where(Office.org_id == org_id, Office.place_alias_id.isnot(None)).distinct().scalar_subquery())
     for pid, card, state, geoid in db.execute(

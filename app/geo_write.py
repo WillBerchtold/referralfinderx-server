@@ -3,6 +3,7 @@
 A writer (office form, bulk edit, review-queue remap, change-request approval) sends
 
     town:  'town:<geoid>'                 the town, as the reference names it
+           'own:<town row id>'            or a town the clinic keeps as typed (its own towns row, no geoid)
     place: 'place:<geoid>:<key>'          optional: the other name of that town the office is known by
 
 `parse_typed` checks both against the vendored reference (app/geo_reference.py) and answers a TypedTown, or raises
@@ -26,7 +27,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 from . import geo_reference, touch
-from .geo_ids import format_place, format_town, parse_location_value
+from .geo_ids import format_own, format_place, format_town, parse_location_value
 from .models import Office, Town
 from .unique_clash import insert_or_refind
 
@@ -47,34 +48,38 @@ class GeoValueError(ValueError):
 
 @dataclass(frozen=True)
 class TypedTown:
-    geoid: str
+    geoid: str | None
     place_id: str | None
     town: dict
     place: dict | None
+    own_id: int | None = None  # the clinic's own towns row (kept as typed), checked against the clinic on filing
 
     @property
     def location_text(self) -> str:
-        return self.place["card"] if self.place else self.town["display"]
+        # An own town's name is its row's, read when the office is filed (file_office).
+        return self.place["card"] if self.place else self.town.get("display", "")
 
     @property
     def wire(self) -> dict:
         """The typed values as a writer sends them (for a trace)."""
+        if self.own_id is not None:
+            return {TOWN_KEY: format_own(self.own_id)}
         out = {TOWN_KEY: format_town(self.geoid)}
         if self.place_id:
             out[PLACE_KEY] = format_place(self.place_id)
         return out
 
 
-def _parse(value, kind: str) -> str:
+def _parse(value, kind: str, also: tuple = ()):
     if not isinstance(value, str):
         raise GeoValueError(NOT_A_TOWN)
     try:
         got_kind, body = parse_location_value(value)
     except ValueError:
         raise GeoValueError(NOT_A_TOWN) from None
-    if got_kind != kind:
+    if got_kind != kind and got_kind not in also:
         raise GeoValueError(NOT_A_TOWN)
-    return body
+    return (got_kind, body) if also else body
 
 
 def parse_typed(town_value=None, place_value=None) -> TypedTown | None:
@@ -87,7 +92,12 @@ def parse_typed(town_value=None, place_value=None) -> TypedTown | None:
         if place is None:
             raise GeoValueError(NOT_ON_LIST)
     if town_value is not None:
-        geoid = _parse(town_value, "town")
+        got_kind, geoid = _parse(town_value, "town", also=("own",))
+        if got_kind == "own":
+            # A clinic's own town has no other names: a place never goes with it.
+            if place is not None:
+                raise GeoValueError(PLACE_NOT_IN_TOWN)
+            return TypedTown(geoid=None, place_id=None, town={}, place=None, own_id=geoid)
         if place is not None and place["geoid"] != geoid:
             raise GeoValueError(PLACE_NOT_IN_TOWN)
     else:
@@ -122,7 +132,16 @@ def find_or_make_town(db: Session, org_id: str, geoid: str) -> Town:
 
 
 def file_office(db: Session, org_id: str, office: Office, typed: TypedTown) -> None:
-    """office.town_id, office.place_alias_id and office.location from a typed town."""
+    """office.town_id, office.place_alias_id and office.location from a typed town. An own town must be one of this
+    clinic's own rows (400 in plain words otherwise, never the value)."""
+    if typed.own_id is not None:
+        row = db.query(Town).filter(Town.org_id == org_id, Town.id == typed.own_id, Town.geoid.is_(None)).first()
+        if row is None:
+            raise HTTPException(400, NOT_ON_LIST)
+        office.town_id = row.id
+        office.place_alias_id = None
+        office.location = row.name
+        return
     town = find_or_make_town(db, org_id, typed.geoid)
     office.town_id = town.id
     office.place_alias_id = typed.place_id

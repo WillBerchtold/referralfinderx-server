@@ -75,6 +75,9 @@ def _typed_geoids(values: list[str]) -> list[str]:
     out: list[str] = []
     for value in values:
         typed = geo_write.typed_or_400(value)
+        if typed.own_id is not None:
+            # An area is a group of Census towns; a clinic's own town is not one yet.
+            raise HTTPException(400, geo_write.NOT_ON_LIST)
         if typed.place_id is None and typed.geoid not in out:
             out.append(typed.geoid)
     return out

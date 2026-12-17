@@ -257,10 +257,13 @@ def _typed_filing(office: Office) -> dict:
     """The office's own `town`/`place` as typed ids (app/geo_ids.py), null when it is not filed
     under a placed town. The place travels with its town only. `office.town` is loaded with the page
     (`selectinload(Office.town)` in the office routes)."""
-    from .geo_ids import format_place, format_town
+    from .geo_ids import format_own, format_place, format_town
 
     row = office.town if office.town_id is not None else None
     geoid = getattr(row, "geoid", None)
+    if row is not None and not geoid and getattr(row, "id", None) is not None:
+        # A town the clinic keeps as typed: its own row.
+        return {"town": format_own(row.id), "place": None}
     if not geoid:
         return {"town": None, "place": None}
     return {"town": format_town(geoid),

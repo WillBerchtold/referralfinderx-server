@@ -86,4 +86,4 @@ def test_format_refuses_what_parse_would_refuse():
 
 
 def test_the_prefixes_are_the_four_kinds():
-    assert geo_ids.KINDS == ("town", "county", "place", "area")
+    assert geo_ids.KINDS == ("town", "county", "place", "area", "own")

@@ -39,7 +39,9 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   - *own*: anything else is kept as typed, as the clinic's own town or specialty, and works in search and filters.
 - **Towns** are linked to the geography loaded with `python -m app.admin db load-reference` when it names them
   (a town's name, the name it is shown by, "Name, County", or one of its other names such as a village). In a state
-  the geography does not cover, every town is the clinic's own, as typed. Two spellings that differ only in case,
+  the geography does not cover, every town is the clinic's own, as typed. A town of the clinic's own works like any
+  other: it is a "Town or county" option with its count, a saved search or link keeps it (`own:<id>`), and the
+  office editor can pick it. Its offices have no map point. Two spellings that differ only in case,
   spacing or "St"/"Saint" are one town. A row with no town is added without one; a row with a town but no state,
   or a state that cannot be read, needs a look.
 - **Insurance is insurer x line.** A column headed by an insurer alone ("Aetna") does not say its line, so the review

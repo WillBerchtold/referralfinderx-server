@@ -7,10 +7,12 @@ A location filter value is one of:
     county:<fips5>        5 digits (CT: the planning region id)
     place:<geoid>:<key>   an other name of that town; <key> is the reference key with spaces as '-'
     area:<region id>      the clinic's own area (regions.id), a positive integer
+    own:<town row id>     a town the clinic keeps as typed, with no Census town (towns.id, geoid NULL), a positive
+                          integer; read only inside the clinic that owns the row
 
 `parse_location_value` answers (kind, value): the id as text for town, county and place (a place's value is the
-whole place id '<geoid>:<key>', geo_places.id), an int for area, and ('legacy', text) for anything that does not start
-with one of the four prefixes -- old option text answered by today's predicate for this release only. A value that
+whole place id '<geoid>:<key>', geo_places.id), an int for area and own, and ('legacy', text) for anything that does
+not start with one of the five prefixes -- old option text answered by today's predicate for this release only. A value that
 starts with a known prefix (any case, any leading space) but is not the exact lower-case form raises ValueError, which
 the router turns into a 400. The message names the kind only, never the value (clinic text stays out of logs).
 """
@@ -18,7 +20,7 @@ from __future__ import annotations
 
 import re
 
-KINDS = ("town", "county", "place", "area")
+KINDS = ("town", "county", "place", "area", "own")
 
 _GEOID = r"(?:\d{10}|\d{7})"
 _SLUG = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -29,7 +31,7 @@ _TOWN = re.compile(rf"{_GEOID}")
 _COUNTY = re.compile(r"\d{5}")
 _PLACE = re.compile(rf"{_GEOID}:{_SLUG}")
 _AREA = re.compile(r"[1-9]\d{0,9}")
-_PREFIX = re.compile(r"\s*(town|county|place|area):", re.IGNORECASE)
+_PREFIX = re.compile(r"\s*(town|county|place|area|own):", re.IGNORECASE)
 
 
 def _bad(kind: str) -> ValueError:
@@ -46,6 +48,13 @@ def _check_area(value) -> int:
     text = str(value)
     if not _AREA.fullmatch(text) or int(text) > MAX_AREA_ID:
         raise _bad("area")
+    return int(text)
+
+
+def _check_own(value) -> int:
+    text = str(value)
+    if not _AREA.fullmatch(text) or int(text) > MAX_AREA_ID:
+        raise _bad("own town")
     return int(text)
 
 
@@ -70,6 +79,8 @@ def parse_location_value(value: str) -> tuple[str, str | int]:
         return (kind, body)
     if kind == "place":
         return (kind, _check_place(body))
+    if kind == "own":
+        return (kind, _check_own(body))
     return (kind, _check_area(body))
 
 
@@ -97,7 +108,14 @@ def format_area(region_id: int) -> str:
     return f"area:{_check_area(region_id)}"
 
 
-_FORMAT = {"town": format_town, "county": format_county, "place": format_place, "area": format_area}
+def format_own(town_row_id: int) -> str:
+    if isinstance(town_row_id, bool) or not isinstance(town_row_id, int):
+        raise _bad("own town")
+    return f"own:{_check_own(town_row_id)}"
+
+
+_FORMAT = {"town": format_town, "county": format_county, "place": format_place, "area": format_area,
+           "own": format_own}
 
 
 def format_value(kind: str, value) -> str:

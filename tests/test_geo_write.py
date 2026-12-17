@@ -202,7 +202,8 @@ def test_the_office_read_carries_its_typed_town_and_place(client, db_session, ge
     assert (town_only["town"], town_only["place"]) == (f"town:{WARWICK_RI}", None)
     listed = {o["id"]: o for o in client.get("/offices", params={"limit": 200}, headers=STAFF).json()}
     assert (listed[oid]["town"], listed[oid]["place"]) == (f"town:{SOUTH_KINGSTOWN_RI}", f"place:{WAKEFIELD_SK}")
-    # An office filed under no town (text only), or under a town row the engine has not placed yet: both null.
+    # An office filed under no town (text only): both null. One under a town row with no Census town (the clinic's
+    # own town, kept as typed): its own id.
     unplaced = Town(org_id=geo["org"].id, name="Synthetic Hamlet", state="RI")
     db_session.add(unplaced)
     db_session.flush()
@@ -211,6 +212,7 @@ def test_the_office_read_carries_its_typed_town_and_place(client, db_session, ge
                     town_id=unplaced.id)
     db_session.add_all([text_only, hamlet])
     db_session.commit()
-    for o in (text_only, hamlet):
-        body = client.get(f"/offices/{o.id}", headers=STAFF).json()
-        assert (body["town"], body["place"]) == (None, None)
+    body = client.get(f"/offices/{text_only.id}", headers=STAFF).json()
+    assert (body["town"], body["place"]) == (None, None)
+    body = client.get(f"/offices/{hamlet.id}", headers=STAFF).json()
+    assert (body["town"], body["place"]) == (f"own:{unplaced.id}", None)
