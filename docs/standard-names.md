@@ -49,7 +49,7 @@ and the spreadsheet load call the same function, `app/standard_names.py`.
 
 `app/data/insurance/` holds two lists, and a database holds exactly one:
 
-- `us` (`insurance-tree-us-2026.4.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
+- `us` (`insurance-tree-us-2026.5.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
   states where each sells the line, plus Medicare, each state's Medicaid program (MassHealth, Medi-Cal, TennCare and
   so on, or "<State> Medicaid"), TRICARE, VA health care and Self-pay, and the other names people type ("UHC",
   "BCBS RI", "STAR", an insurer's legal names). No individual plan products. `tools/build_insurers.py` builds it from public CMS and
@@ -108,6 +108,25 @@ the five largest Commercial insurers by covered lives, every Medicaid managed ca
 it), the five largest Medicare Advantage insurers, and plain "BCBS" where one Blue plan serves the state. Each must
 give its insurer, or ask only which line; with the line typed too, it must give that line.
 
+### Short names, the clinic's state, and retired names
+
+`app/vocabulary_sources/insurer-other-names-us.json` adds the short names people type that the federal files do not
+carry ("LA Care", "HPN", "MPC", "OHP", "HUSKY", "Railroad Medicare"), each with the public page read for it. An entry
+can be tied to one line ("UHC Community Plan" is UnitedHealthcare's Medicaid plan), to one state ("BCBSM" is Blue
+Cross Blue Shield of Michigan in Michigan, while in Minnesota the letters are that state's Blue plan; "HIP" is
+EmblemHealth in New York and the Healthy Indiana Plan in Indiana), or both ("Passport" in Kentucky is Molina's
+Medicaid plan). A retired name ("Optima", "AllWays", "BMC HealthNet", "Empire", "Allwell") is marked `former`: it
+only ever suggests the plan that took its place, and the reason says it is a former name.
+
+An insurer that sells in the clinic's state always comes before one that does not. When the name typed is an
+insurer the list holds only elsewhere, a close insurer in the state is suggested first ("Select Health" in South
+Carolina is Select Health of South Carolina, not Utah's Select Health); with none, the other insurer is suggested
+with the reason saying it is not in that state. Networks and administrators that are not insurers on the list
+(MultiPlan, PHCS, UMR, Optum, GEHA, a state employee plan, workers' compensation) are kept as the clinic typed them.
+
+`tests/data/typed-shorthand-insurers.json` holds 225 names typed from outside the list, each with the answer it must
+give in its state, including "none" where keeping the clinic's words is right.
+
 ### Refreshing the U.S. list
 
 1. Download the newest files into one empty folder: the three Medicare files for the latest month and the newest
@@ -121,7 +140,8 @@ give its insurer, or ask only which line; with the line typed too, it must give 
 3. Add to `SUCCESSORS` (`tools/build_insurers.py`) any dropped insurer that was renamed, and to `MERGED` any that
    became part of another (its lines move to the same lines of that insurer), with the source that says so. A new
    company of a known brand goes into `tools/sources/insurer-brands.json` with the page that says so. The build
-   stops when the table names a brand no source lists. Remake `tests/data/front-desk-insurers.json` and read it.
+   stops when the table names a brand no source lists. Remake `tests/data/front-desk-insurers.json` and
+   `tests/data/typed-shorthand-insurers.json` and read them.
 4. Raise `VERSION`, run `python3 tools/build_insurers.py --src <folder>`, and pin the new version and checksum in
    `LISTS` (`app/insurer_reference.py`). Running it twice gives the same file.
 

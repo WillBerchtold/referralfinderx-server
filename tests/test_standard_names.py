@@ -421,7 +421,7 @@ def test_every_added_insurer_name_stands_for_an_insurer_the_us_list_holds_and_na
 
 @pytest.mark.parametrize("typed,state,want", [
     ("Aetna Better Health", "KY", "Aetna — Medicaid"),
-    ("BlueCare", "TN", "Volunteer State Health Plan — Medicaid"),
+    ("BlueCare", "TN", "BlueCare Tennessee — Medicaid"),
     ("NHPRI Medicaid", "RI", "Neighborhood Health Plan of Rhode Island — Medicaid"),
     ("BCBST Medicare", "TN", "BlueCross BlueShield of Tennessee — Medicare"),
     ("UnitedHealthcare Community Plan", "TN", "UnitedHealthcare — Medicaid"),
@@ -480,6 +480,80 @@ def test_the_insurers_a_front_desk_names_in_every_state_are_known_by_their_every
                     and with_line.standard["line"] == line):
                 failed.append((st, typed, insurer, line, "with its line"))
     assert not failed, failed
+
+
+TYPED_SHORTHAND = json.loads((Path(__file__).parent / "data" / "typed-shorthand-insurers.json").read_text(
+    encoding="utf-8"))
+
+
+def test_the_shorthand_a_front_desk_types_gets_the_answer_written_down_for_it():
+    """225 names typed from outside the list (tests/data/typed-shorthand-insurers.json), each with the answer the list
+    must give in the clinic's state: the line it settles on, the insurers it offers, or none (kept as typed)."""
+    ix = _us_index()
+    rows = TYPED_SHORTHAND["rows"]
+    assert len(rows) == 225 and len({(st, typed) for st, typed, *_ in rows}) == 225
+    failed = []
+    for st, typed, outcome, want in rows:
+        got = sn.answer(typed, "insurance", st, insurance=ix)
+        if outcome == "standard":
+            ok = got.outcome == sn.STANDARD and got.standard["name"] == want
+        elif outcome == "suggestion":
+            ok = got.outcome == sn.SUGGESTION and list(dict.fromkeys(q["insurer"] for q in got.suggestions)) == want
+        else:
+            ok = got.outcome == sn.NONE
+        if not ok:
+            failed.append((st, typed, outcome, want, got.outcome, got.standard, got.suggestions[:3]))
+    assert not failed, failed
+
+
+@pytest.mark.parametrize("typed,state,insurer,says", [
+    ("BCBSM", "MI", "Blue Cross Blue Shield of Michigan", None),       # in Minnesota, the Blue plan's legal name
+    ("BCBSM", "MN", "Blue Cross and Blue Shield of Minnesota", None),
+    ("Select Health", "SC", "Select Health of South Carolina", "in this state"),   # Utah's Select Health is not here
+    ("HealthPartners", "PA", "HealthPartners", "not in PA"),           # Minnesota's, offered with the reason said
+    ("Kaiser", "TX", "Kaiser Permanente", "not in TX"),
+    ("Health Choice", "UT", "Health Choice", None),
+    ("Coordinated Care", "WA", "Coordinated Care of Washington", None),
+])
+def test_an_insurer_in_the_clinics_state_beats_one_elsewhere_and_one_elsewhere_says_so(typed, state, insurer, says):
+    got = sn.answer(typed, "insurance", state, insurance=_us_index())
+    assert got.outcome in (sn.STANDARD, sn.SUGGESTION)
+    offered = [got.standard] if got.outcome == sn.STANDARD else list(got.suggestions)
+    assert {n["insurer"] for n in offered} == {insurer}, offered
+    if says:
+        assert says in got.reason
+
+
+@pytest.mark.parametrize("typed,state,insurer,line", [
+    ("Optima", "VA", "Sentara Health Plans", None),
+    ("Virginia Premier Medicaid", "VA", "Sentara Health Plans", "Medicaid"),
+    ("AllWays", "MA", "Mass General Brigham Health Plan", None),
+    ("BMC HealthNet", "MA", "WellSense Health Plan", None),
+    ("Empire BCBS", "NY", "Anthem", None),
+    ("Health Partners", "PA", "Jefferson Health Plans", None),
+    ("Allwell", "TX", "Wellcare", None),
+])
+def test_a_retired_name_offers_the_plan_that_took_its_place_and_never_changes_it(typed, state, insurer, line):
+    got = sn.answer(typed, "insurance", state, insurance=_us_index())
+    assert got.outcome == sn.SUGGESTION and "former name" in got.reason
+    assert {n["insurer"] for n in got.suggestions} == {insurer}
+    if line:
+        assert [n["line"] for n in got.suggestions] == [line]
+
+
+def test_a_retired_name_elsewhere_says_the_plan_is_not_in_the_clinics_state():
+    got = sn.answer("Optima", "insurance", "NY", insurance=_us_index())
+    assert got.outcome == sn.SUGGESTION and "(not in NY)" in got.reason
+
+
+def test_a_name_for_one_line_in_one_state_settles_there_and_offers_the_others():
+    ix = _us_index()
+    got = sn.answer("Passport Medicaid", "insurance", "KY", insurance=ix)
+    assert got.outcome == sn.STANDARD and got.standard["name"] == "Molina Healthcare — Medicaid"
+    got = sn.answer("Passport", "insurance", "KY", insurance=ix)      # Passport Advantage also sells there
+    assert got.outcome == sn.SUGGESTION and got.suggestions[0]["name"] == "Molina Healthcare — Medicaid"
+    got = sn.answer("Health Choice", "insurance", "AZ", insurance=ix)
+    assert got.outcome == sn.STANDARD and got.standard["name"] == "Blue Cross Blue Shield of Arizona — Medicaid"
 
 
 @pytest.mark.parametrize("typed,state,want", [
