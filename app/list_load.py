@@ -393,7 +393,12 @@ class _Towns:
 # ---------------------------------------------------------------------------
 
 def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list, heading) -> dict:
-    """{insurer column name: ("plan", InsurancePlan) | ("lines", [InsuranceNode]) | ("own", [names])}.
+    """{insurer column name: ("plan", InsurancePlan) | ("lines", [InsuranceNode]) | ("own", [names])
+    | ("each", ({state: InsuranceNode or own plan name}, heading))}.
+
+    "each" is a heading whose meaning depends on the state, answered "each office's own state": a row is answered
+    for its state's line, its state's insurer as a plan of the clinic's own when the heading says no line, or the
+    heading as written where its state has neither. A state's answer ("state:NY") is that state's for every row.
 
     The person's choice for a column first: one of the clinic's plans, lines of the insurance list (`ref_ids`, or
     one `ref_id`: the lines a heading such as "Aetna" covers), "keep" (the clinic's own plan under the heading), or
@@ -421,6 +426,19 @@ def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list
             continue
         if not ref_ids and not item.get("keep") and not item.get("lines"):
             got = heading(name)
+            by_state = got.get("by_state") or {}
+            chosen_state = (got["chosen"] or "")[len(list_names.STATE):] if (got["chosen"] or "").startswith(
+                list_names.STATE) else None
+            if by_state and (got["chosen"] == list_names.EACH or chosen_state in by_state):
+                plain = list_names.plain_heading(name)
+                found = {st: _meant(db, m, plain) for st, m in by_state.items()}
+                if chosen_state:
+                    # One state's plan for every office.
+                    meant = found[chosen_state]
+                    out[name] = ("lines", [meant]) if isinstance(meant, InsuranceNode) else ("own", [meant])
+                else:
+                    out[name] = ("each", (found, plain))
+                continue
             if got["chosen"] and got["chosen"] != KEEP:
                 ref_ids = [got["chosen"]]
             elif got["chosen"] is None and got["outcome"] == "standard" and got.get("node"):
@@ -441,6 +459,18 @@ def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list
         plan_names = [f"{plain} {LINES[ln]}" for ln in lines] or [plain]
         out[name] = ("own", plan_names)
     return out
+
+
+def _meant(db: Session, meaning: Optional[dict], plain: str):
+    """What a heading is in one state, for the load: a line of the list (InsuranceNode), or the name of the clinic's
+    own plan (the state's insurer when its line is not said, else the heading as written)."""
+    if meaning and meaning.get("node"):
+        node = db.query(InsuranceNode).filter(InsuranceNode.level == "line", InsuranceNode.id == meaning["node"]).first()
+        if node is not None:
+            return node
+    if meaning and meaning.get("insurer"):
+        return meaning["insurer"]
+    return plain
 
 
 def _own_plan(db: Session, org: Organization, name: str, at: datetime, report: LoadReport) -> InsurancePlan:
@@ -468,23 +498,30 @@ def _plans_for(db: Session, org: Organization, chosen: dict, at: datetime, repor
 
     counter = SimpleNamespace(plans_added=0)
     out: dict = {}
+
+    def line_plan(node):
+        before = counter.plans_added
+        plan = _org_plan(db, org, node, at, counter)
+        if plan is None:
+            raise HTTPException(409, {"code": "plan_name_taken", "message": PLAN_NAME_TAKEN})
+        if counter.plans_added > before:
+            report.new_plans.append(plan.name)
+        return plan
+
     for name, (kind, row) in chosen.items():
         if kind == "own":
             out[name] = [_own_plan(db, org, plan_name, at, report) for plan_name in row]
+            continue
+        if kind == "each":
+            by_state, _ = row
+            out[name] = {st: [line_plan(m) if isinstance(m, InsuranceNode) else _own_plan(db, org, m, at, report)]
+                         for st, m in by_state.items()}
             continue
         if kind == "plan":
             row.hidden = False
             out[name] = [row]
             continue
-        out[name] = []
-        for node in row:
-            before = counter.plans_added
-            plan = _org_plan(db, org, node, at, counter)
-            if counter.plans_added > before:
-                report.new_plans.append(plan.name)
-            if plan is None:
-                raise HTTPException(409, {"code": "plan_name_taken", "message": PLAN_NAME_TAKEN})
-            out[name].append(plan)
+        out[name] = [line_plan(node) for node in row]
     report.plans_added += counter.plans_added
     return out
 
@@ -562,6 +599,56 @@ class _Names:
         self.entries: dict = {}
         self.counted: dict = {}
         self.unread: dict = {}
+        # Insurance headings are read once every row is placed, in the states of the rows that use them:
+        # {written: Counter of states}, in the order first seen.
+        self.insurance_rows: dict = {}
+
+    def note_insurance(self, typed: str, state: str) -> None:
+        """A row in `state` that answers the insurance column `typed`; read by `settle_insurance`."""
+        written = " ".join(typed.split())
+        self.insurance_rows.setdefault(written, Counter())[state or ""] += 1
+
+    def settle_insurance(self) -> None:
+        """Each insurance heading's entry, read in the states of the rows that use it
+        (`list_names.insurance_in_states`), with the person's answer for it."""
+        for written, states in self.insurance_rows.items():
+            key = ("insurance", "", written.casefold())
+            if key in self.entries:
+                self.entries[key]["offices"] += sum(states.values())
+                continue
+            if self.counted.get("insurance", 0) >= MAX_DISTINCT:
+                self.unread["insurance"] = self.unread.get("insurance", 0) + 1
+                got = list_names.NameAnswer("own")
+            else:
+                got = list_names.insurance_in_states(written, states, self.insurance,
+                                                     fallback=self.insurance_state)
+                self.counted["insurance"] = self.counted.get("insurance", 0) + 1
+            entry = self._entry(key, "insurance", written, "", got)
+            entry["offices"] = sum(states.values())
+            entry["states"] = sorted(s for s in states if s)
+            if got.by_state is not None:
+                entry["by_state"] = {s: ({"node": m["node"]["id"]} if m and "node" in m else m)
+                                     for s, m in got.by_state.items()}
+                entry["ask_state"] = len(got.by_state)
+            answer = self.answers.get(key)
+            if answer and answer in [o["value"] for o in entry["suggestions"]]:
+                entry["chosen"] = answer
+            elif answer == KEEP and entry["outcome"] != "own":
+                entry["chosen"] = KEEP
+
+    def _entry(self, key: tuple, kind: str, written: str, state: str, got) -> dict:
+        entry = self.entries[key] = {"kind": kind, "typed": written, "state": state, "offices": 0,
+                                     "outcome": got.outcome, "standard": got.standard,
+                                     "suggestions": got.suggestions, "chosen": None, "ref": json.dumps(list(key))}
+        if got.node is not None:
+            entry["node"] = got.node
+        if got.ask_lines:
+            entry["ask_lines"] = True
+        if got.subspecialty:
+            entry["subspecialty"] = got.subspecialty
+        if got.read_as and got.read_as != written:
+            entry["read_as"] = got.read_as
+        return entry
 
     def note(self, kind: str, typed: str, state: str = "", zip5: str = "", county: str = "") -> tuple[dict, Optional[str]]:
         """(the value's entry, the person's answer or None)."""
@@ -585,17 +672,7 @@ class _Names:
                 got = list_names.suggest(kind, written, state=state or self.insurance_state, towns=self.towns,
                                          insurance=self.insurance)
                 self.counted[kind] = self.counted.get(kind, 0) + 1
-            entry = self.entries[key] = {"kind": kind, "typed": written, "state": state, "offices": 0,
-                                         "outcome": got.outcome, "standard": got.standard,
-                                         "suggestions": got.suggestions, "chosen": None, "ref": json.dumps(list(key))}
-            if got.node is not None:
-                entry["node"] = got.node
-            if got.ask_lines:
-                entry["ask_lines"] = True
-            if got.subspecialty:
-                entry["subspecialty"] = got.subspecialty
-            if got.read_as and got.read_as != written:
-                entry["read_as"] = got.read_as
+            entry = self._entry(key, kind, written, state, got)
         entry["offices"] += 1
         answer = self.answers.get(key)
         if answer == KEEP and entry["outcome"] != "own":
@@ -669,7 +746,7 @@ def _place(lead: LoadLead, towns: _Towns, choice: str, names: _Names) -> Optiona
     lead.state = state
     for column, mark in (lead.insurers or {}).items():
         if mark in ("Y", "N"):
-            names.note("insurance", column)
+            names.note_insurance(column, state)
     extra: list[str] = []
     for kind in ("specialty", "subspecialty"):
         typed = (getattr(lead, kind) or "").strip()
@@ -816,16 +893,34 @@ def _directory_offices(db: Session, org_id: str) -> dict:
 
 def _plan_keys(chosen: dict) -> dict:
     """{insurer column: [plan key]}: the plan each column's answers go to, before any plan is added, keyed so two
-    columns that answer one plan share a key (a line of the list, a plan of the clinic, an own plan's name)."""
+    columns that answer one plan share a key (a line of the list, a plan of the clinic, an own plan's name). A
+    column answered "each office's own state" has {state: [plan key]} (`_keys_for` reads either)."""
     out: dict = {}
     for name, (kind, row) in chosen.items():
-        if kind == "plan":
+        if kind == "each":
+            by_state, _ = row
+            out[name] = {st: [("line", m.id) if isinstance(m, InsuranceNode) else ("name", m.casefold())]
+                         for st, m in by_state.items()}
+        elif kind == "plan":
             out[name] = [("name", row.name.casefold())]
         elif kind == "lines":
             out[name] = [("line", node.id) for node in row]
         else:
             out[name] = [("name", plan_name.casefold()) for plan_name in row]
     return out
+
+
+def _keys_for(keys: dict, column: str, state: str) -> list:
+    """The plan keys a row in `state` answers through `column`."""
+    got = keys.get(column, ())
+    return list(got.get(state, ())) if isinstance(got, dict) else list(got)
+
+
+def _every_key(column_keys) -> list:
+    """All the plan keys of one column, for every state."""
+    if isinstance(column_keys, dict):
+        return list(dict.fromkeys(k for ks in column_keys.values() for k in ks))
+    return list(column_keys)
 
 
 def _combined_answers(lead: LoadLead, keys: dict) -> tuple[dict, list]:
@@ -835,7 +930,7 @@ def _combined_answers(lead: LoadLead, keys: dict) -> tuple[dict, list]:
     for column, mark in (lead.insurers or {}).items():
         if mark not in ("Y", "N"):
             continue
-        for key in keys.get(column, ()):
+        for key in _keys_for(keys, column, lead.state):
             marks.setdefault(key, set()).add(mark)
     agreed = {k: next(iter(v)) for k, v in marks.items() if len(v) == 1}
     return agreed, [k for k, v in marks.items() if len(v) > 1]
@@ -843,6 +938,12 @@ def _combined_answers(lead: LoadLead, keys: dict) -> tuple[dict, list]:
 
 def _plan_label(key, chosen: dict) -> str:
     for kind, row in chosen.values():
+        if kind == "each":
+            for m in row[0].values():
+                if isinstance(m, InsuranceNode) and key == ("line", m.id):
+                    return m.name
+                if isinstance(m, str) and key == ("name", m.casefold()):
+                    return m
         if kind == "lines" and key[0] == "line":
             for node in row:
                 if node.id == key[1]:
@@ -865,6 +966,13 @@ def _plans_to_add(db: Session, org: Organization, chosen: dict) -> list[str]:
                                                               InsurancePlan.insurance_node_id.isnot(None))}
     out: list[str] = []
     for kind, row in chosen.values():
+        if kind == "each":
+            meant = list(dict.fromkeys(row[0].values()))
+            for own_name in (m for m in meant if isinstance(m, str)):
+                if own_name.casefold() not in names:
+                    names.add(own_name.casefold())
+                    out.append(own_name)
+            kind, row = "lines", [m for m in meant if isinstance(m, InsuranceNode)]
         if kind == "own":
             for plan_name in row:
                 if plan_name.casefold() not in names:
@@ -925,6 +1033,7 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
             found.append(lead)
             if not lead.typed_state and not list_import_add._tail_state(lead.location) and choice and lead.state == choice:
                 report.state_chosen.append(lead.row_no)
+    names.settle_insurance()
     report.names = names.shown()
     report.unread = [{"kind": k, "count": n} for k, n in sorted(names.unread.items())]
     chosen = _check_plans(db, org.id, parsed.insurer_names, plans or [], names.heading)
@@ -974,7 +1083,7 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
     report.already.sort(key=lambda r: r["row"])
     columns_of: dict = {}
     for column, column_keys in keys.items():
-        for k in column_keys:
+        for k in _every_key(column_keys):
             columns_of.setdefault(k, []).append(column)
     report.combined = [{"plan": _plan_label(k, chosen), "columns": cols}
                        for k, cols in columns_of.items() if len(cols) > 1]
@@ -1042,7 +1151,7 @@ def _join(first: LoadLead, other: LoadLead, keys: dict, chosen: dict, report: Lo
             first.insurers[column] = mark
         elif had_mark in ("Y", "N") and had_mark != mark:
             first.insurers[column] = "U"
-            for k in keys.get(column, ()):
+            for k in _keys_for(keys, column, other.state):
                 report.disagree.append({"row": other.row_no, "plan": _plan_label(k, chosen)})
     return new
 
@@ -1148,7 +1257,13 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
             keys = _plan_keys(chosen)
             plan_by_key: dict = {}
             for column, column_keys in keys.items():
-                for k, plan in zip(column_keys, plan_of.get(column, [])):
+                plans_of = plan_of.get(column, [])
+                if isinstance(column_keys, dict):
+                    for st, ks in column_keys.items():
+                        for k, plan in zip(ks, plans_of.get(st, [])):
+                            plan_by_key[k] = plan
+                    continue
+                for k, plan in zip(column_keys, plans_of):
                     plan_by_key[k] = plan
             for office, lead in zip(added.added, added.added_leads):
                 agreed, _ = _combined_answers(lead, keys)

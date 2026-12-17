@@ -1,0 +1,13 @@
+Practice,Type,Street Address,City,State,Zip,Phone,Fax,New Patients,Medicaid,Doctor
+Example Heart NY,Cardiology,476 5th Ave Suite 200,New York,NY,10018,212-555-0151,212-555-0152,Y,Y,"Ames, Rita MD"
+Example Heart NY,Cardiology,476 5th Ave Suite 200,New York,NY,10018,212-555-0151,212-555-0152,Y,Y,"Bowen, Sam DO"
+Example Skin Boston,Derm,700 Boylston St,Boston,MA,02116,617-555-0153,617-555-0154,N,Y,
+Example Eye LA,Eye doctor,630 W 5th St,Los Angeles,CA,90071,213-555-0155,213-555-0156,Y,N,
+Example Ortho Seattle,Ortho,1000 4th Ave,Seattle,WA,98104,206-555-0157,206-555-0158,Y,Y,
+Example GI Chicago,GI,400 S State St #5,Chicago,IL,60605,312-555-0159,312-555-0160,Yes - 2 month wait,Y,
+Example Neuro Houston,Neurology,500 McKinney St,Houston,TX,77002,713-555-0161,713-555-0162,Y,N,
+Example ENT Providence,ENT,150 Empire St,Providence,RI,02903,401-555-0163,401-555-0164,Y,Y,
+Example Peds Anchorage,Pediatrics,3600 Denali St,Anchorage,AK,99503,907-555-0165,907-555-0166,Y,Y,
+Example Foot Miami,Podiatry,101 W Flagler St,Miami,FL,33130,305-555-0167,305-555-0168,Y,Y,
+Example No Street,Allergy,,Denver,CO,80204,303-555-0169,303-555-0170,Y,Y,
+Example Box,Psychiatry,PO Box 12,Toledo,OH,43604,419-555-0171,419-555-0172,Y,Y,
