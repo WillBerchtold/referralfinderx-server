@@ -38,6 +38,12 @@ request from the sign-in service's identity record (never the token's own claims
 limit that applied.
 A time-limit or idle refusal also ends the live row with that reason, so the row shows it ended and a refresh
 of the session cannot bring it back.
+
+With the clinic's own identity system (AUTH_PROVIDER=oidc) a session is the token's `sid` and `auth_time` together
+(app/auth_provider/oidc.py), so an ended row stays ended for good: a renewal keeps both, and only a new sign-in at
+the identity system (a new `auth_time`; the web app asks for one with `prompt=login` after an ended answer) is a new
+session. Its 12 hours count from the row's start (when this API first saw it), never from `auth_time`, which single
+sign-on can carry for days; the caller passes no token time for it.
 """
 from __future__ import annotations
 

@@ -64,6 +64,8 @@ class Request:
     apply: bool = False
     show_link_once: bool = False
     redirect_to: str | None = None
+    # setup-link only: the person's work address, replacing the account's sign-in address first.
+    email: str | None = None
 
 
 def resolve_org(db: Session, slug: str) -> Organization:
@@ -152,16 +154,21 @@ def describe(req: Request, target: User, org: Organization, provider: Provider, 
     elif req.action == DISABLE:
         what = f"Turns off sign-in for {who} and signs them out everywhere"
     elif req.action == SETUP_LINK:
-        what = (f"Shows a single-use setup link for {who} here, once, which links the account to whoever opens it "
-                f"signed in with their organization's account at {target.auth_email}; signs them out everywhere")
+        address = req.email.strip().lower() if req.email else target.auth_email
+        changed = req.email and address != (target.auth_email or "").lower()
+        what = (f"Changes the sign-in address of {who} from {target.auth_email} to {address}, and shows a "
+                if changed else f"Shows a ")
+        what += (f"single-use setup link for {who if not changed else 'them'} here, once, which links the account "
+                 f"to whoever opens it signed in with their organization's account at {address}; signs them out "
+                 "everywhere")
     else:
         what = f"Makes {who} a Master"
     return f"{what}; {alerted_line(org, alerted)}."
 
 
-def _details(req: Request, target: User) -> dict:
+def _details(req: Request, target: User, **extra) -> dict:
     return {"action": ACTION_ATTR[req.action], "subject_id": target.id, "username": target.username,
-            "admin": req.actor, "reason": req.reason, "source": AUDIT_SOURCE}
+            "admin": req.actor, "reason": req.reason, "source": AUDIT_SOURCE, **extra}
 
 
 def _mark(db: Session, row_id: int, outcome: str, failure: str | None = None) -> None:
@@ -227,7 +234,14 @@ def apply(db: Session, req: Request, org: Organization, target: User, provider: 
 
     # 3. The user change, the audit row and the alert, in one transaction.
     try:
+        extra = {}
         if req.action == SETUP_LINK:
+            if req.email:
+                address, problem = sign_in_links.check_address(db, target, req.email)
+                if problem is not None:
+                    raise Refused(problem)
+                extra["address_changed"] = address != (target.auth_email or "").strip().lower()
+                target.auth_email = address
             link = sign_in_links.issue(db, target, issued_by=None, frontend_url=provider.settings.frontend_url,
                                        hours=provider.settings.setup_link_hours)
             target.sessions_valid_from = db_now(db)
@@ -242,7 +256,7 @@ def apply(db: Session, req: Request, org: Organization, target: User, provider: 
             target.role = Role.owner
         db.flush()
         recipients = alerts.recipients(db, target, EVENT)
-        audit.record(db, target, EVENT, **_details(req, target))
+        audit.record(db, target, EVENT, **_details(req, target, **extra))
         row = db.get(AdminAction, intent_id)
         row.outcome, row.finished_at = "completed", datetime.now(timezone.utc)
         db.commit()
@@ -305,8 +319,19 @@ def preview(db: Session, req: Request, org: Organization, target: User, provider
     if req.action == SETUP_LINK and not setup_links:
         raise Refused("setup-link is for an installation that signs in with its own identity system "
                       "(AUTH_PROVIDER=oidc). Use reset-password or reset-mfa.")
-    if req.action == SETUP_LINK and not target.auth_email:
-        raise Refused(f"{target.username!r} has no work address to link. Ask a Master to add one.")
+    if req.email and req.action != SETUP_LINK:
+        raise Refused("--email goes with setup-link only.")
+    if req.action == SETUP_LINK and req.email:
+        _address, problem = sign_in_links.check_address(db, target, req.email)
+        if problem is not None:
+            raise Refused(problem)
+    elif req.action == SETUP_LINK and not target.auth_email:
+        raise Refused(f"{target.username!r} has no work address to link. Run it again with --email and the "
+                      "person's work address.")
+    elif req.action == SETUP_LINK and sign_in_links.is_made_up(target.auth_email):
+        raise Refused(f"{target.username!r} signs in under a made-up address ({target.auth_email}), from when "
+                      "this installation signed in with usernames; nobody can sign in with it. Run it again with "
+                      "--email and the person's work address.")
     if setup_links and req.action in ("reset-password", "reset-mfa"):
         raise Refused("This installation signs in with its own identity system: there is no password or second "
                       "factor here to reset. Use setup-link to give the person a new setup link; the second step "

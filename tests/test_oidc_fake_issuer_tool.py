@@ -99,3 +99,88 @@ def test_the_tool_refuses_a_wrong_verifier_and_an_unregistered_redirect(running)
                                                      "code_verifier": "not-the-verifier", "client_id": "rfx-web",
                                                      "redirect_uri": REDIRECT})
     assert wrong.status_code == 400
+
+
+# --- a browser session, as Microsoft Entra keeps one ----------------------------------------------------------------
+
+def _query(verifier: str, **more) -> dict:
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+    return {"client_id": "rfx-web", "redirect_uri": REDIRECT, "response_type": "code",
+            "scope": "openid offline_access access_as_user", "code_challenge": challenge,
+            "code_challenge_method": "S256", **more}
+
+
+def _exchange(browser, issuer, answer, verifier) -> dict:
+    assert answer.status_code == 302
+    code = parse_qs(urlsplit(answer.headers["location"]).query)["code"][0]
+    tokens = browser.post(f"{issuer.url}/token", data={"grant_type": "authorization_code", "code": code,
+                                                      "code_verifier": verifier, "client_id": "rfx-web",
+                                                      "redirect_uri": REDIRECT}).json()
+    return tokens
+
+
+def _claims(issuer, token: str) -> dict:
+    return OidcProvider(_settings(issuer)).verify_token(token)
+
+
+def _sign_in_on_page(browser, issuer, address="pat.master@eastside.example.org", **more) -> dict:
+    verifier = secrets.token_urlsafe(48)
+    page = browser.get(f"{issuer.url}/authorize", params=_query(verifier, **more))
+    assert page.status_code == 200 and "Fake identity system" in page.text
+    return _exchange(browser, issuer, browser.post(f"{issuer.url}/authorize",
+                                                   data={**_query(verifier, **more), "person": f"{address}|1"}),
+                     verifier)
+
+
+def test_single_sign_on_keeps_the_sid_and_auth_time_until_the_sign_out_page(running, monkeypatch):
+    clock = [1_800_000_000.0]
+    monkeypatch.setattr(tool.time, "time", lambda: clock[0])
+    monkeypatch.setattr("app.auth_provider.oidc.time.time", lambda: clock[0])
+    monkeypatch.setattr("jwt.api_jwt.datetime", _FrozenDatetime(clock))
+    with httpx.Client() as browser:
+        first = _claims(running, _sign_in_on_page(browser, running)["access_token"])
+        # The next morning: straight through, no page, the same sid and auth_time.
+        clock[0] += 18 * 3600
+        verifier = secrets.token_urlsafe(48)
+        again = _exchange(browser, running, browser.get(f"{running.url}/authorize", params=_query(verifier)),
+                          verifier)
+        sso = _claims(running, again["access_token"])
+        assert (sso["sid"], sso["auth_time"]) == (first["sid"], first["auth_time"])
+        # A refresh keeps both.
+        clock[0] += 60
+        renewed = browser.post(f"{running.url}/token", data={"grant_type": "refresh_token", "client_id": "rfx-web",
+                                                            "refresh_token": again["refresh_token"]}).json()
+        kept = _claims(running, renewed["access_token"])
+        assert (kept["sid"], kept["auth_time"]) == (first["sid"], first["auth_time"]) and kept["iat"] > first["iat"]
+        # prompt=login shows the page again: the same sid, a new auth_time.
+        clock[0] += 60
+        fresh = _claims(running, _sign_in_on_page(browser, running, prompt="login")["access_token"])
+        assert fresh["sid"] == first["sid"] and fresh["auth_time"] == int(clock[0]) > first["auth_time"]
+        # The sign-out page ends the browser session: the page again, and a new sid.
+        browser.get(f"{running.url}/logout")
+        after = _claims(running, _sign_in_on_page(browser, running)["access_token"])
+        assert after["sid"] != first["sid"]
+
+
+def test_omit_auth_time_leaves_it_out_and_the_provider_refuses_with_its_code(running):
+    running.omit_auth_time = True
+    with httpx.Client() as browser:
+        token = _sign_in_on_page(browser, running)["access_token"]
+    with pytest.raises(HTTPException) as refused:
+        _claims(running, token)
+    assert (refused.value.status_code, refused.value.detail) == (403, "auth_time_missing")
+
+
+class _FrozenDatetime:
+    """PyJWT reads the time through datetime.now(timezone.utc); this one reads the test's clock."""
+
+    def __init__(self, clock):
+        self._clock = clock
+
+    def now(self, tz=None):
+        import datetime as real
+        return real.datetime.fromtimestamp(self._clock[0], tz)
+
+    def __getattr__(self, name):
+        import datetime as real
+        return getattr(real.datetime, name)

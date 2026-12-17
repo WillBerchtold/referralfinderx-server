@@ -42,7 +42,7 @@ python -m app.admin recover reset-password --org eastside-health --username pat.
 | `disable` | Turns off sign-in for the account and signs it out everywhere. Refused if it would leave the clinic with no enabled Master. |
 | `enable` | Turns sign-in back on. |
 | `promote-master` | Makes the account a Master. Use it when the only Master is gone: promote a trusted Advanced person. |
-| `setup-link` | With `AUTH_PROVIDER=oidc` only: prints a new single-use setup link on your terminal, once, and signs the account out everywhere. The person opens it and signs in with the clinic's identity system at the account's address; the account is then linked to that identity. Use it for a lost or changed identity, and when moving an installation from Supabase. |
+| `setup-link` | With `AUTH_PROVIDER=oidc` only: prints a new single-use setup link on your terminal, once, and signs the account out everywhere. The person opens it and signs in with the clinic's identity system at the account's address; the account is then linked to that identity. Use it for a lost or changed identity, and when moving an installation from Supabase. `--email <work address>` replaces the account's sign-in address first (needed for an account from a Supabase installation, whose made-up `…@users.referralfinderx.internal` address no identity system holds). |
 
 With `AUTH_PROVIDER=oidc` there are no passwords and the second step belongs to
 the clinic's identity system: `reset-password` and `reset-mfa` are refused and

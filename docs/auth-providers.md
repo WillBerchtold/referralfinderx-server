@@ -68,6 +68,16 @@ page has a shorter part for other OpenID Connect systems.
   account only. A matching address alone never opens an account. Only a new
   setup link from a Master (or `recover setup-link`) changes a link. Every
   link and every refusal is written to the clinic's Logs, without tokens.
+- A session is the token's `sid` with its `auth_time` (when the person last
+  signed in at the identity system), so a session ended here (signed out,
+  idle, 12 hours, signed in elsewhere) stays ended through renewals and single
+  sign-on; the web app's next sign-in asks for a fresh one (`prompt=login`).
+  A token without `auth_time` is refused. The 12 hours count from when the API
+  first saw the session, and "a recent sign-in" (before an email change) is
+  `auth_time`.
+- No setup link for a made-up sign-in address (`<username>@users.referralfinderx.internal`,
+  from a Supabase installation): a Master's new setup link, or `recover
+  setup-link --email`, replaces it with the person's work address first.
 - No password routes: forgot-password, password-changed and the clinic's own
   reset answer 409 `no_passwords`; a Master's "reset password" issues a new
   setup link instead. `bootstrap` and `recover setup-link` print a setup link

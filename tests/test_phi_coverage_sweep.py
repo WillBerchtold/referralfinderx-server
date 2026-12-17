@@ -117,6 +117,9 @@ EXEMPT: dict[tuple[str, str], str] = {
     ("SignInAddressIn", "identifier"): "lookup, never stored",
     # A setup link's single-use code: hashed and compared, never stored as sent.
     ("SignInLinkIn", "code"): "a setup link's code, hashed for lookup, never stored or echoed",
+    # A Master's new setup link with the person's work address: stored only when it is one plain address
+    # (app/mail_address.py `checked_address`, through app/sign_in_links.py `check_address`), else refused.
+    ("ResetPasswordIn", "email"): "one plain address or refused (sign_in_links.check_address)",
 }
 
 # A valid body for each model the `model` entries name, without the field under test.

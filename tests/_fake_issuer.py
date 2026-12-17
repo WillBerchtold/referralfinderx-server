@@ -53,6 +53,14 @@ class FakeIssuer:
         self.fetches = 0
         self.discovery_issuer = issuer
         self.current = self.add_key()
+        # One browser session's `auth_time`, by its `sid`: Entra keeps it for every token of that session (a
+        # refresh, a later single sign-on) until the person signs in again. `sign_in_again` moves it.
+        self.auth_times: dict[str, int] = {}
+
+    def sign_in_again(self, sid: str, at: int | None = None) -> int:
+        """The person proved who they are again (prompt=login): the same sid, a new auth_time."""
+        self.auth_times[sid] = at if at is not None else max(int(time.time()), self.auth_times.get(sid, 0) + 1)
+        return self.auth_times[sid]
 
     def add_key(self) -> str:
         kid = uuid.uuid4().hex[:16]
@@ -111,6 +119,8 @@ class FakeIssuer:
                 claims.pop(key, None)
             else:
                 claims[key] = value
+        if "auth_time" not in overrides:
+            claims["auth_time"] = self.auth_times.setdefault(str(claims.get("sid")), now - 5)
         return claims
 
     def sign(self, claims: dict, *, kid: str | None = None, alg: str = "RS256", headers: dict | None = None) -> str:

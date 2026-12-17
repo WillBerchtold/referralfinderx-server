@@ -17,12 +17,24 @@ The API accepts a token only when every one of these holds:
   (an app-only token) is refused;
 * the client (`azp`, or `client_id`) equal to `OIDC_CLIENT_ID`;
 * `exp`, `iat` present and in range, `nbf` respected (required for Entra);
+* `auth_time`, when the person last proved who they are at the identity
+  system, present and not in the future (Entra sends it only when it is added
+  as an optional claim to the API's access tokens; a token without it is
+  refused with a sentence naming that setup step);
 * not an ID token (no `nonce`, `at_hash` or `c_hash`);
 * for Entra: `ver` 2.0, `tid` equal to the tenant in the issuer, an `oid`,
   `idtyp` (when sent) `user`, and no guest unless `OIDC_ALLOW_GUESTS=1`;
 * the second step: `amr` naming multi-factor (`mfa`, or Entra's `ngcmfa`),
   unless `OIDC_SECOND_STEP=provider` says the identity system itself requires
   it for this app (Conditional Access in Entra).
+
+A session here is the token's `sid` and `auth_time` together. Entra keeps one
+`sid` for every token issued from one sign-in at the browser (refreshes and
+later single sign-ons included), so `sid` alone would let a session ended here
+(signed out, idle, 12 hours, signed in elsewhere) be refused for good. A new
+`auth_time` (the person signed in again, or the app asked with
+`prompt=login`) is a new session; a renewal keeps `auth_time`, so it never
+revives an ended one.
 
 Who a token is: the issuer's permanent identifier, never an address. For
 Entra, the tenant and the object id (`entra:<tid>:<oid>`); for another issuer,
@@ -89,6 +101,7 @@ INVALID_TOKEN = "Invalid or expired token"
 SECOND_STEP_REQUIRED = "second_step_required"
 GUEST_REFUSED = "guest_account_refused"
 UNREACHABLE = "sign_in_service_unreachable"
+AUTH_TIME_MISSING = "auth_time_missing"
 PASSWORDS_OFF = ("This installation signs in with your organization's account. There is no password here; "
                  "ask a Master for a new setup link.")
 SECOND_STEP_AT_ORGANIZATION = ("Two-step sign-in is managed by your organization's sign-in system, not here. "
@@ -163,9 +176,12 @@ class OidcSettings:
             if self.tenant == ENTRA_PERSONAL_TENANT:
                 raise ProviderConfigError("OIDC_ISSUER names the tenant of personal Microsoft accounts. Name your "
                                           "organization's own tenant id.")
-            if not path.endswith("/v2.0"):
+            if not path.endswith("/v2.0") or path.lower() != f"/{self.tenant}/v2.0":
                 raise ProviderConfigError("OIDC_ISSUER for Entra must be the v2.0 issuer "
                                           "(https://login.microsoftonline.com/<tenant id>/v2.0).")
+            # Entra writes the tenant id in small letters in every token and in its discovery document, and the
+            # issuer is compared character for character: a tenant id pasted in capitals is written the same way.
+            self.issuer = f"https://{urlsplit(self.issuer).hostname.lower()}/{self.tenant}/v2.0"
         self.client_id = _set(environ, "OIDC_CLIENT_ID")
         if not self.client_id:
             raise ProviderConfigError("AUTH_PROVIDER=oidc needs OIDC_CLIENT_ID: the web app's client id at your "
@@ -281,7 +297,13 @@ class OidcIdentity(Identity):
     """An identity from a verified access token. Everything the API's own
     rules read is fixed here: the subject is the link key, the assurance level
     is the second step (only tokens that passed it reach this point), the
-    session is the token's `sid`, and the sign-in time is its `iat`."""
+    session is the token's `sid` with its `auth_time`, and the sign-in time is
+    its `auth_time` (when the person last proved who they are; a renewal does
+    not move it)."""
+
+    # The 12 hours count from when this API first saw the session, not from the token's own time: under single
+    # sign-on `auth_time` can be days old on a session that starts now (app/user_sessions.py).
+    session_clock_from_token = False
 
     def __init__(self, *, subject: str, email: str | None, claims: dict):
         super().__init__(subject=subject, email=email, claims=claims, aal=AAL_MULTI_FACTOR)
@@ -299,18 +321,26 @@ class OidcIdentity(Identity):
     @property
     def session_id(self) -> str | None:
         sid = self.claims.get("sid")
-        return f"oidc:{sid}" if isinstance(sid, str) and sid else None
+        auth_time = _auth_time(self.claims)
+        if not (isinstance(sid, str) and sid) or auth_time is None:
+            return None
+        return f"oidc:{sid}:{auth_time}"
 
     @property
     def signed_in_at(self) -> datetime | None:
-        iat = self.claims.get("iat")
-        if isinstance(iat, bool) or not isinstance(iat, (int, float)):
-            return None
-        return datetime.fromtimestamp(iat, timezone.utc)
+        auth_time = _auth_time(self.claims)
+        return None if auth_time is None else datetime.fromtimestamp(auth_time, timezone.utc)
 
     @property
     def second_factor_at(self) -> datetime | None:
         return self.signed_in_at
+
+
+def _auth_time(claims: dict) -> int | None:
+    value = claims.get("auth_time")
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return int(value)
 
 
 def _scopes(claims: dict) -> set[str]:
@@ -408,6 +438,11 @@ class OidcProvider(AuthProvider):
             guest = (isinstance(idp, str) and idp != claims.get("iss")) or claims.get("acct") == 1
             if guest and not s.allow_guests:
                 raise _Guest()
+        auth_time = _auth_time(claims)
+        if auth_time is None:
+            raise _NoAuthTime()
+        if auth_time > time.time() + LEEWAY_SECONDS:
+            raise _Refused("auth_time in the future")
         if s.second_step == SECOND_STEP_IN_TOKEN:
             amr = claims.get("amr")
             methods = {m for m in amr if isinstance(m, str)} if isinstance(amr, list) else set()
@@ -430,6 +465,10 @@ class OidcProvider(AuthProvider):
             if log_refusal:
                 token_logger.warning("Refused a token: no second step in the token")
             raise HTTPException(status.HTTP_403_FORBIDDEN, SECOND_STEP_REQUIRED) from None
+        except _NoAuthTime:
+            if log_refusal:
+                token_logger.warning("Refused a token: no auth_time claim")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, AUTH_TIME_MISSING) from None
         except _Guest:
             if log_refusal:
                 token_logger.warning("Refused a token: a guest account")
@@ -517,4 +556,8 @@ class _NoSecondStep(Exception):
 
 
 class _Guest(Exception):
+    pass
+
+
+class _NoAuthTime(Exception):
     pass

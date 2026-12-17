@@ -264,6 +264,8 @@ def create_user(
             raise HTTPException(422, "Add the person's work address: they sign in with their organization's "
                                      "account at that address.")
         auth_email = body.email.strip().lower()
+        if sign_in_links.is_made_up(auth_email):
+            raise HTTPException(422, sign_in_links.MADE_UP_MESSAGE)
     elif SUPABASE_EMAIL_PROVISIONING:
         if not body.email:
             raise HTTPException(400, "A real email address is required while SUPABASE_EMAIL_PROVISIONING is enabled")
@@ -611,6 +613,8 @@ def reset_user_password(
     provider = auth_provider.current()
     if provider.uses_setup_links:
         return _new_setup_link(db, user, target, body, provider)
+    if body.email is not None:
+        raise HTTPException(422, "A new sign-in address goes with a setup link only (AUTH_PROVIDER=oidc).")
     if not target.auth_subject:
         raise HTTPException(
             400,
@@ -670,18 +674,38 @@ def _new_setup_link(db: Session, user: User, target: User, body: ResetPasswordIn
     reset. Whoever opens it, signed in at the identity system with the
     account's address, becomes the account's link (a different identity than
     before replaces the old one). Every session the account has ends now,
-    every older link with it, in the same commit as the audit row."""
+    every older link with it, in the same commit as the audit row.
+
+    `body.email`, when sent, is the person's work address: it replaces the
+    account's sign-in address first (an account from a Supabase installation
+    may hold a made-up one, which no link can be used with). The audit row
+    says the address changed, never the address."""
     if body.provisioning not in ("link", "email"):
         raise HTTPException(422, auth_provider.oidc.PASSWORDS_OFF)
     if body.provisioning == "email" and not target.email:
         raise HTTPException(400, "This user has no email on record. Add one on their row first, or use a setup "
                                  "link instead.")
+    address_changed = False
+    if body.email is not None and body.email.strip():
+        address, problem = sign_in_links.check_address(db, target, body.email)
+        if problem is not None:
+            raise HTTPException(409 if problem == sign_in_links.ADDRESS_IN_USE else 422, problem)
+        if address != (target.auth_email or "").strip().lower():
+            target.auth_email = address
+            address_changed = True
     link = sign_in_links.issue(db, target, issued_by=user, frontend_url=provider.settings.frontend_url,
                                hours=provider.settings.setup_link_hours)
     target.sessions_valid_from = datetime.now(timezone.utc)
     audit.record(db, user, "user.password_reset", subject_id=target.id, username=target.username,
-                 method="setup_link" if body.provisioning == "link" else "setup_link_email")
-    db.commit()
+                 method="setup_link" if body.provisioning == "link" else "setup_link_email",
+                 address_changed=address_changed)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if is_unique_violation(exc, ACCOUNT_KEYS):
+            raise HTTPException(409, sign_in_links.ADDRESS_IN_USE) from None
+        raise
     user_sessions.sign_out_everywhere(db, target)
     result = ResetPasswordOut(setup_link=link)
     if body.provisioning == "email":

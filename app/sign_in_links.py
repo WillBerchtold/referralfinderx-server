@@ -25,6 +25,12 @@ as `user.sign_in_link_refused` with a fixed reason code, whenever the link
 names an account. Neither row ever holds the code, the token, the address or
 the identifier.
 
+A setup link is never issued for a made-up address: an account created on a
+Supabase installation may sign in under `<username>@users.referralfinderx.internal`,
+which no identity system holds. A Master's new setup link (or `recover
+setup-link --email`) replaces it with the person's work address first
+(`check_address`).
+
 After that, the account is found by the identifier alone: a changed address
 at the identity system changes nothing here, and a matching address never
 links or opens an account. Only a Master's new setup link (or the server's
@@ -38,11 +44,12 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import update
+from sqlalchemy import func, or_, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import audit, engine_user, user_sessions
+from .mail_address import checked_address
 from .models import SignInSetupLink, User
 
 logger = logging.getLogger(__name__)
@@ -58,6 +65,34 @@ LINK_NOT_VALID_MESSAGE = ("This setup link has been used, has expired or was rep
 ADDRESS_MISMATCH = "link_address_mismatch"
 IDENTITY_HELD = "identity_already_linked"
 ACCOUNT_OFF = "account_not_available"
+MADE_UP_ADDRESS = "made_up_address"
+# The domain of the made-up sign-in addresses a Supabase installation gives accounts that sign in with a username.
+MADE_UP_DOMAIN = "users.referralfinderx.internal"
+MADE_UP_MESSAGE = ("This account's sign-in address is a made-up one (from when this installation signed in with "
+                   "usernames), and nobody can sign in with it. Enter the person's work address with the new setup "
+                   "link.")
+NOT_AN_ADDRESS = "Enter one plain work address, like name@example.org."
+ADDRESS_IN_USE = "That work address is already used by another account."
+
+
+def is_made_up(address: str | None) -> bool:
+    return (address or "").strip().lower().endswith(f"@{MADE_UP_DOMAIN}")
+
+
+def check_address(db: Session, target: User, address: str | None) -> tuple[str | None, str | None]:
+    """A new sign-in address for `target`: (the address, None) when it can be used, else (None, the sentence
+    why). Refused: not one plain address, a made-up one, or one any other account holds as its sign-in or contact
+    address (both columns are unique)."""
+    checked = checked_address(address)
+    if checked is None:
+        return None, NOT_AN_ADDRESS
+    if is_made_up(checked):
+        return None, MADE_UP_MESSAGE
+    clash = db.query(User.id).filter(or_(func.lower(User.auth_email) == checked, func.lower(User.email) == checked),
+                                     User.id != target.id).first()
+    if clash is not None:
+        return None, ADDRESS_IN_USE
+    return checked, None
 
 
 def _hash(code: str) -> str:
@@ -76,6 +111,8 @@ def issue(db: Session, target: User, *, issued_by: User | None, frontend_url: st
     row. The code is in the returned link only; the database keeps its hash."""
     if not target.auth_email:
         raise HTTPException(422, "This account has no work address to link. Add one first.")
+    if is_made_up(target.auth_email):
+        raise HTTPException(422, {"code": MADE_UP_ADDRESS, "message": MADE_UP_MESSAGE})
     now = datetime.now(timezone.utc)
     t = SignInSetupLink.__table__
     db.execute(update(t).where(t.c.user_id == target.id, t.c.used_at.is_(None), t.c.expires_at > now)
@@ -146,10 +183,9 @@ def redeem(db: Session, code: str, identity) -> User:
         raise _refuse(db, target, "used", 400, not_valid)
     previous = target.auth_subject
     relinked = previous is not None and previous != subject
+    # The old identity can no longer reach the account (it is found by this link alone), and its recorded sessions
+    # end below. No cut-off here: it would refuse the very sign-in that used the link.
     target.auth_subject = subject
-    if relinked:
-        # The old identity's sessions end with its link.
-        target.sessions_valid_from = now
     audit.record(db, target, "user.sign_in_link_added", subject_id=target.id, username=target.username,
                  provider=PROVIDER, relinked=relinked)
     try:

@@ -57,7 +57,8 @@ def test_a_well_formed_access_token_is_accepted_and_names_tenant_and_object_id(i
     identity = provider.identity_from_claims(claims)
     assert identity.subject == f"entra:{TENANT}:{OID}"
     assert identity.email == EMAIL
-    assert identity.aal == "aal2" and identity.session_id == f"oidc:sid-{OID}"
+    assert identity.aal == "aal2" and identity.session_id == f"oidc:sid-{OID}:{claims['auth_time']}"
+    assert identity.signed_in_at.timestamp() == claims["auth_time"]
     assert identity.methods == ()  # never read as an outside identity provider's sign-in
 
 

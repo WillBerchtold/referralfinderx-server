@@ -16,6 +16,15 @@ OIDC_CLIENT_ID=rfx-web, OIDC_AUDIENCE=rfx-api, OIDC_SCOPE=access_as_user,
 OIDC_SECOND_STEP=token and APP_ENV=development. The page lists invented
 people (`--people` adds more, as `address=Display Name`); each signs in with
 or without a second step, so both answers can be seen.
+
+It keeps a browser session the way Microsoft Entra does, in a cookie of its
+own: once someone has signed in, the next sign-in from that browser goes
+straight through (single sign-on) with the same `sid` and the same
+`auth_time`, until its sign-out page is opened. Only a real sign-in on its
+page, or a request with `prompt=login`, sets a new `auth_time`; the `sid`
+stays the same while the same person stays signed in. A refresh keeps both.
+`--omit-auth-time` leaves `auth_time` out, as an Entra registration without
+that optional claim does.
 """
 from __future__ import annotations
 
@@ -39,6 +48,7 @@ DEFAULT_PEOPLE = {
     "someone.else@eastside.example.org": "Someone Else",
 }
 CODE_SECONDS = 120
+COOKIE = "fake_idp_session"
 
 
 def _b64(n: int) -> str:
@@ -65,6 +75,9 @@ class Issuer:
             self.people[address.strip().lower()] = name.strip() or address
         self.codes: dict[str, dict] = {}
         self.refresh: dict[str, dict] = {}
+        # Browser sessions, by the cookie's value: who, with or without the second step, sid, auth_time.
+        self.sessions: dict[str, dict] = {}
+        self.omit_auth_time = bool(getattr(args, "omit_auth_time", False))
 
     def subject(self, address: str) -> str:
         return hashlib.sha256(f"{self.salt}:{address}".encode()).hexdigest()[:32]
@@ -97,6 +110,8 @@ class Issuer:
         id_token = {"iss": self.url, "aud": self.client_id, "sub": sub, "iat": now, "nbf": now,
                     "exp": now + self.lifetime, "sid": grant["sid"], "amr": amr, "email": address,
                     "email_verified": True, "name": self.people.get(address, address)}
+        if not self.omit_auth_time:
+            access["auth_time"] = id_token["auth_time"] = grant["auth_time"]
         if grant.get("nonce"):
             id_token["nonce"] = grant["nonce"]
         sign = lambda claims: jwt.encode(claims, self.key, algorithm="RS256",  # noqa: E731
@@ -108,9 +123,11 @@ class Issuer:
                 "scope": f"openid profile email {self.scope}"}
 
 
-def _page(issuer: Issuer, query: dict) -> str:
+def _page(issuer: Issuer, query: dict, session: dict | None) -> str:
     hidden = "".join(f'<input type="hidden" name="{html.escape(k)}" value="{html.escape(v)}">'
                      for k, v in query.items())
+    note = (f"<p>Signed in in this browser as {html.escape(session['address'])}. The app asked you to sign in "
+            "again.</p>" if session else "")
     rows = []
     for address, name in issuer.people.items():
         rows.append(
@@ -125,7 +142,7 @@ p{{color:#555;margin:0 0 20px}}ul{{list-style:none;padding:0;margin:0}}li{{displ
 padding:10px 0;border-top:1px solid #eee}}li span{{flex:1;display:flex;flex-direction:column}}small{{color:#666}}
 button{{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #0b5cad;background:#0b5cad;color:#fff;
 cursor:pointer}}button.quiet{{background:#fff;color:#0b5cad}}</style></head><body><main>
-<h1>Fake identity system</h1><p>Local testing only. Pick an invented person to sign in as.</p>
+<h1>Fake identity system</h1><p>Local testing only. Pick an invented person to sign in as.</p>{note}
 <form method="post" action="/authorize">{hidden}<ul>{''.join(rows)}</ul></form></main></body></html>"""
 
 
@@ -151,10 +168,31 @@ def handler_for(issuer: Issuer):
             self.end_headers()
             self.wfile.write(data)
 
-        def _redirect(self, location: str):
+        def _redirect(self, location: str, cookie: str | None = None):
             self.send_response(302)
             self.send_header("Location", location)
+            if cookie is not None:
+                self.send_header("Set-Cookie", f"{COOKIE}={cookie}; Path=/; HttpOnly; SameSite=Lax"
+                                 + ("; Max-Age=0" if cookie == "" else ""))
             self.end_headers()
+
+        def _session(self) -> tuple[str | None, dict | None]:
+            for part in (self.headers.get("Cookie") or "").split(";"):
+                name, _, value = part.strip().partition("=")
+                if name == COOKIE and value in issuer.sessions:
+                    return value, issuer.sessions[value]
+            return None, None
+
+        def _send_code(self, query: dict, session: dict, cookie: str | None = None):
+            code = secrets.token_urlsafe(24)
+            issuer.codes[code] = {"address": session["address"], "second_step": session["second_step"],
+                                  "challenge": query["code_challenge"], "redirect_uri": query["redirect_uri"],
+                                  "nonce": query.get("nonce"), "sid": session["sid"],
+                                  "auth_time": session["auth_time"], "at": time.time()}
+            back = {"code": code}
+            if query.get("state"):
+                back["state"] = query["state"]
+            return self._redirect(f"{query['redirect_uri']}?{urlencode(back)}", cookie)
 
         def _form(self) -> dict:
             length = int(self.headers.get("Content-Length") or 0)
@@ -176,16 +214,29 @@ def handler_for(issuer: Issuer):
                 problem = self._check_authorize(query)
                 if problem:
                     return self._json(400, {"error": "invalid_request", "error_description": problem})
-                data = _page(issuer, query).encode()
+                _cookie, session = self._session()
+                prompt = query.get("prompt", "")
+                if session is not None and prompt not in ("login", "select_account"):
+                    return self._send_code(query, session)  # single sign-on: the same sid and auth_time
+                if prompt == "none":
+                    back = {"error": "login_required", **({"state": query["state"]} if query.get("state") else {})}
+                    return self._redirect(f"{query['redirect_uri']}?{urlencode(back)}")
+                data = _page(issuer, query, session).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
                 return self.wfile.write(data)
             if parts.path == "/logout":
+                cookie, _session = self._session()
+                issuer.sessions.pop(cookie, None)
                 target = query.get("post_logout_redirect_uri")
                 if target in issuer.logout_redirects:
-                    return self._redirect(target + (f"?state={query['state']}" if query.get("state") else ""))
-                return self._json(200, {"signed_out": True})
+                    return self._redirect(target + (f"?state={query['state']}" if query.get("state") else ""), "")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Set-Cookie", f"{COOKIE}=; Path=/; Max-Age=0")
+                self.end_headers()
+                return self.wfile.write(b"Signed out of the fake identity system.")
             return self._json(404, {"error": "not_found"})
 
         def _check_authorize(self, q: dict) -> str | None:
@@ -209,15 +260,15 @@ def handler_for(issuer: Issuer):
                 address, _, second = person.rpartition("|")
                 if self._check_authorize(form) or address not in issuer.people:
                     return self._json(400, {"error": "invalid_request"})
-                code = secrets.token_urlsafe(24)
-                issuer.codes[code] = {"address": address, "second_step": second == "1",
-                                      "challenge": form["code_challenge"], "redirect_uri": form["redirect_uri"],
-                                      "nonce": form.get("nonce"), "sid": uuid.uuid4().hex,
-                                      "at": time.time()}
-                back = {"code": code}
-                if form.get("state"):
-                    back["state"] = form["state"]
-                return self._redirect(f"{form['redirect_uri']}?{urlencode(back)}")
+                # A real sign-in: a new auth_time. The same person in the same browser keeps the sid.
+                cookie, session = self._session()
+                if session is None or session["address"] != address:
+                    issuer.sessions.pop(cookie, None)
+                    cookie = secrets.token_urlsafe(24)
+                    session = {"address": address, "sid": uuid.uuid4().hex}
+                    issuer.sessions[cookie] = session
+                session.update(second_step=second == "1", auth_time=int(time.time()))
+                return self._send_code(form, session, cookie)
             if path == "/token":
                 return self._token(form)
             return self._json(404, {"error": "not_found"})
@@ -257,6 +308,8 @@ def main(argv=None) -> None:
     p.add_argument("--app-origin", action="append", default=[], help="the web app's origin, for CORS (repeat)")
     p.add_argument("--people", action="append", help="another invented person, as address=Display Name")
     p.add_argument("--token-minutes", type=int, default=60)
+    p.add_argument("--omit-auth-time", action="store_true",
+                   help="leave auth_time out of the tokens, as an Entra registration without the optional claim")
     p.add_argument("--subject-salt", default="fake",
                    help="change it to give every person a new permanent id, as if their accounts were made again")
     args = p.parse_args(argv)

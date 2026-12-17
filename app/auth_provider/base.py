@@ -153,6 +153,11 @@ class Identity:
         return tuple(e.get("method") for e in (self.claims.get("amr") or [])
                      if isinstance(e, dict) and isinstance(e.get("method"), str))
 
+    # Whether the session's 12 hours (app/user_sessions.py) may count from the token's own sign-in time. True here
+    # (Supabase's `amr` time, which a refresh carries forward); an OpenID Connect token's `auth_time` can be days
+    # old under single sign-on, so that provider counts from when this API first saw the session.
+    session_clock_from_token = True
+
     @property
     def session_id(self) -> str | None:
         return token_session_id(self.claims) if self.claims is not None else None

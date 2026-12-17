@@ -46,6 +46,8 @@ def _parser() -> argparse.ArgumentParser:
     rec.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
     rec.add_argument("--show-link-once", action="store_true",
                      help="reset-password: print a one-time recovery link here instead of having it mailed")
+    rec.add_argument("--email", help="setup-link: the person's work address, replacing the account's sign-in "
+                                     "address (for an account with a made-up one, or a changed address)")
 
     seed = sub.add_parser("seed", help="add a directory source's offices to a clinic's own directory")
     seed.add_argument("--org", required=True, help="the clinic's short name")
@@ -258,7 +260,7 @@ def _recover(args, db: Session, provider, redirect_to, out: TextIO, link_to_non_
             raise Refused("--show-link-once needs FRONTEND_URL: the link opens the app at that address.")
     req = recovery.Request(org=args.org, username=args.username, action=args.action, reason=args.reason,
                            actor=args.actor, apply=args.apply, show_link_once=args.show_link_once,
-                           redirect_to=redirect_to)
+                           redirect_to=redirect_to, email=args.email)
     org, target = recovery.prepare(db, req)
     _say(out, recovery.preview(db, req, org, target, provider))
     if not req.apply:

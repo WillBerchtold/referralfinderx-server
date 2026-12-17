@@ -1214,6 +1214,10 @@ class ForgotPasswordOut(BaseModel):
 
 class ResetPasswordIn(BaseModel):
     provisioning: Literal["password", "link", "email"] = "password"
+    # AUTH_PROVIDER=oidc only: the person's work address, replacing the account's sign-in address before the new
+    # setup link is issued (an account from a Supabase installation may hold a made-up one). Checked by
+    # app/sign_in_links.py `check_address`.
+    email: Optional[str] = Field(default=None, max_length=254)
 
 
 class ResetPasswordOut(BaseModel):

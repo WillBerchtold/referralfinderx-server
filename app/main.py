@@ -1825,11 +1825,17 @@ _CONTACT_EMAIL_SHAPE = re.compile(
     r"[^@\s<>()\[\],;:\\\"]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+")
 _EMAIL_NOT_USABLE = "That email address cannot be used for this account"
 _SIGN_IN_AGAIN_FOR_EMAIL = "Sign out and sign in again, then change your email address within 10 minutes"
+# AUTH_PROVIDER=oidc: the web app reads the code and signs the person in again at their identity system
+# (prompt=login), which gives the token a new `auth_time`.
+RECENT_SIGN_IN_REQUIRED = "recent_sign_in_required"
+_SIGN_IN_AGAIN_FOR_EMAIL_OIDC = ("Sign in again with your organization's account (Settings, Account, Sign in again), "
+                                 "then change your email address within 10 minutes")
 
 
 def _recent_sign_in(request: Request) -> bool:
     """The caller's password sign-in was within `auth_module.RECENT_SIGN_IN` (the development sign-in has no
-    token to judge)."""
+    token to judge). With the clinic's own identity system the time is the token's `auth_time`, when the person
+    last proved who they are there; a renewal never moves it."""
     signed_in_at = getattr(request.state, "signed_in_at", None)
     if signed_in_at is None:
         return auth_provider.current().is_development
@@ -1862,6 +1868,8 @@ def update_me(body: MeUpdate, request: Request, db: Session = Depends(get_db),
         # that is not freshly signed in cannot move it: the person signs in again first. This keeps a stolen or
         # left-open session from redirecting account mail.
         if not _recent_sign_in(request):
+            if auth_provider.current().uses_setup_links:
+                raise HTTPException(403, {"code": RECENT_SIGN_IN_REQUIRED, "message": _SIGN_IN_AGAIN_FOR_EMAIL_OIDC})
             raise HTTPException(403, _SIGN_IN_AGAIN_FOR_EMAIL)
     if body.display_name is not None and body.display_name != user.display_name:
         # A changed name is held to the name rule before anything is set; the

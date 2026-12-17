@@ -125,6 +125,10 @@ the person who filed a request may withdraw it.
 |---|---|---|
 | POST | `/auth/oidc/link` | None (a valid access token, no account yet) |
 
+In this mode `POST /users/{user_id}/reset-password` issues a new setup link instead (`provisioning` `link` or
+`email`), and takes an optional `email`: the person's work address, which replaces the account's sign-in address
+first. A made-up sign-in address (`…@users.referralfinderx.internal`) gets no link: 422 `made_up_address`.
+
 ### History
 
 | Method | Path | Least role |

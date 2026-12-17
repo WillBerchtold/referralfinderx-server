@@ -282,8 +282,13 @@ def get_current_user(
         # password), and the server's own limits -- Sign out, 12 hours from the
         # password sign-in, 60 minutes without a request (`CLINIC_SESSION_*`)
         # -- whatever the sign-in service is set to.
-        user_sessions.check(db, request, user, identity.session_id, identity.second_factor_at or signed_in_at,
-                            lambda: _full_sign_in(request, db, user), password_signed_in_at=signed_in_at)
+        # An OpenID Connect session's 12 hours and its order count from when this API first saw it: its token's
+        # `auth_time` can be days old under single sign-on (`session_clock_from_token`).
+        from_token = getattr(identity, "session_clock_from_token", True)
+        user_sessions.check(db, request, user, identity.session_id,
+                            (identity.second_factor_at or signed_in_at) if from_token else None,
+                            lambda: _full_sign_in(request, db, user),
+                            password_signed_in_at=signed_in_at if from_token else None)
         return _stamp_first_sign_in(db, user, request)
 
     user = _account(db, dev_email=identity.email)
