@@ -48,7 +48,7 @@ from sqlalchemy.orm import Session
 
 from . import audit
 from .list_import import US_STATE_CODES
-from .models import MapLookup, Office, OfficePoint, Organization, Town, User
+from .models import ChangeRequest, MapLookup, Office, OfficePoint, Organization, Role, Town, User
 
 logger = logging.getLogger("app.map_places")
 
@@ -83,8 +83,14 @@ REASONS = {
     "no_town": "No town or ZIP",
     "no_match": "The Census Bureau did not find this address",
     "tie": "The address matches more than one place",
-    "disagrees": "The Census Bureau's match is in another town or state",
+    "disagrees": "The Census Bureau's closest match is in another town or state",
+    "zip_differs": "The Census Bureau's closest match has a different ZIP code",
+    "removed": "Taken off the map by hand",
 }
+# A person's point whose office's address changed since it was placed: listed once, apart from the reasons.
+CHECK_LABEL = "Address changed: check its place"
+# Reasons a person may still place the office for (every one: a person can always put the pin where it belongs).
+# Only a Census answer in the same state is ever offered as a suggestion.
 # What went wrong with the last file, in the words the page shows.
 PROBLEMS = {
     "unreachable": "The U.S. Census Bureau's address service did not answer.",
@@ -264,6 +270,8 @@ def reconcile(db: Session, org_id: str, now: Optional[datetime] = None) -> dict:
             counts["changed"] += 1
             if row.source in ("directory", "person") and has_point:
                 row.address_key, row.updated_at = key, now  # a better point stays where it is
+                if row.source == "person":
+                    row.check_place = True  # listed once: "Address changed: check its place"
                 continue
             if row.source == "census" and has_point:
                 _set_point(db, org_id, office_id, None, None)
@@ -288,6 +296,8 @@ def reconcile(db: Session, org_id: str, now: Optional[datetime] = None) -> dict:
 
 
 def _ask_again(row: OfficePoint, key: str, problem: str, now: datetime) -> None:
+    _clear_suggestion(row)
+    row.check_place = False
     row.address_key, row.source = key, ""
     row.status, row.reason = ("unplaced", problem) if problem else ("waiting", "")
     row.attempts, row.next_try_at = 0, None
@@ -478,14 +488,50 @@ def judge(address: Address, answer: Answer) -> tuple[str, str]:
     if state != address.state:
         return "unplaced", "disagrees"
     same_zip = bool(address.zip) and zip5 == address.zip
+    # Turned away in the same state: the ZIP differs when the office has one, else the town does.
+    turned_away = ("unplaced", "zip_differs") if address.zip else ("unplaced", "disagrees")
     if not answer.exact:
         # A near match ("Non_Exact") may be another street of the same name elsewhere in the town (a test against
         # the real service put "24 Beacon St, Boston 02133" on a Beacon St 12 km away, in 02136): it is believed
         # only with the same ZIP.
-        return ("placed", "") if same_zip else ("unplaced", "disagrees")
+        return ("placed", "") if same_zip else turned_away
     if same_zip or (address.town and _fold_town(town) == _fold_town(address.town)):
         return "placed", ""
-    return "unplaced", "disagrees"
+    return turned_away
+
+
+_KEEP_UPPER = re.compile(r"^(?:[NSEW]|NE|NW|SE|SW)$")
+
+
+def _plain_case(words: str) -> str:
+    """'630 W 5TH ST' -> '630 W 5th St': the service's capitals in the case an address is written in."""
+    out = []
+    for word in words.split():
+        if _KEEP_UPPER.match(word):
+            out.append(word)
+        elif word[:1].isdigit():
+            out.append(word.lower())
+        else:
+            out.append(word[:1].upper() + word[1:].lower())
+    return " ".join(out)
+
+
+def suggestion(address: Address, answer: Answer) -> Optional[tuple[str, float, float]]:
+    """The Census Bureau's closest match as (address text, lat, lon) when it was turned away but lies in the
+    office's own state: kept for a person to take, never a pin. None otherwise."""
+    if answer.status != "Match" or answer.lat is None or answer.lon is None:
+        return None
+    parts = [p.strip() for p in answer.matched.split(",")]
+    if len(parts) < 4 or parts[-2].upper() != address.state:
+        return None
+    if judge(address, answer)[0] == "placed":
+        return None
+    street, town, state, zip5 = ", ".join(parts[:-3]), parts[-3], parts[-2].upper(), parts[-1][:5]
+    return f"{_plain_case(street)}, {_plain_case(town)}, {state} {zip5}".strip(), answer.lat, answer.lon
+
+
+def _clear_suggestion(row: OfficePoint) -> None:
+    row.suggest_address, row.suggest_lat, row.suggest_lon = "", None, None
 
 
 # ── 5. Record ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -527,8 +573,11 @@ def record(db: Session, c: Claim, answers: dict[int, Answer], now: Optional[date
             missing.append(office_id)
             continue
         status, reason = judge(address, answer)
+        near = suggestion(address, answer)
         values = {"status": status, "reason": reason, "source": "census" if status == "placed" else "",
-                  "claim": None, "claimed_until": None, "attempts": 0, "next_try_at": None, "updated_at": now}
+                  "claim": None, "claimed_until": None, "attempts": 0, "next_try_at": None, "updated_at": now,
+                  "suggest_address": near[0] if near else "", "suggest_lat": near[1] if near else None,
+                  "suggest_lon": near[2] if near else None}
         done = db.execute(update(OfficePoint).where(
             OfficePoint.office_id == office_id, OfficePoint.org_id == c.org_id, OfficePoint.claim == c.token,
             OfficePoint.address_key == key).values(**values))
@@ -652,8 +701,10 @@ async def run_forever(interval_seconds: float = INTERVAL_SECONDS, *,
 MAX_LISTED = 200
 
 
-def state(db: Session, org: Organization) -> dict:
-    """The Master settings map section: the switch, the counts and the offices that could not be placed."""
+def state(db: Session, org: Organization, user: Optional[User] = None) -> dict:
+    """The Master settings map section: the switch, the counts, the offices that could not be placed (each with
+    the Census Bureau's closest match as words, when it kept one) and the person-placed offices whose address
+    changed since. Never a point's numbers: those are read one office at a time (`office_place`)."""
     lookup = db.get(MapLookup, org.id)
     lookups_on = bool(lookup and lookup.lookups_on)
     open_offices = db.query(Office.id).filter(Office.org_id == org.id, Office.is_closed.is_(False))
@@ -668,19 +719,26 @@ def state(db: Session, org: Organization) -> dict:
                       .group_by(OfficePoint.source)):
         if source in sources:
             sources[source] = int(n)
-    unplaced_rows = (db.query(Office.id, Office.provider_name, Office.location, OfficePoint.reason)
+    unplaced_rows = (db.query(Office.id, Office.provider_name, Office.location, OfficePoint.reason,
+                              OfficePoint.suggest_address)
                      .join(OfficePoint, OfficePoint.office_id == Office.id)
                      .filter(Office.org_id == org.id, Office.is_closed.is_(False), Office.lat.is_(None),
                              OfficePoint.status == "unplaced")
                      .order_by(OfficePoint.reason, Office.provider_name, Office.id).all())
     reasons: dict[str, dict] = {}
-    for office_id, name, town, reason in unplaced_rows:
+    for office_id, name, town, reason, near in unplaced_rows:
         group = reasons.setdefault(reason, {"reason": reason, "label": REASONS.get(reason, reason), "count": 0,
                                             "offices": []})
         group["count"] += 1
         if len(group["offices"]) < MAX_LISTED:
-            group["offices"].append({"id": office_id, "name": name, "town": town or ""})
+            group["offices"].append({"id": office_id, "name": name, "town": town or "",
+                                     "suggestion": near or None})
     cannot = len(unplaced_rows)
+    check_rows = (db.query(Office.id, Office.provider_name, Office.location)
+                  .join(OfficePoint, OfficePoint.office_id == Office.id)
+                  .filter(Office.org_id == org.id, Office.is_closed.is_(False), Office.lat.isnot(None),
+                          OfficePoint.status == "placed", OfficePoint.check_place.is_(True))
+                  .order_by(Office.provider_name, Office.id).all())
     problem = None
     if lookups_on and lookup is not None and lookup.problem:
         retry = _aware(lookup.retry_at)
@@ -696,6 +754,10 @@ def state(db: Session, org: Organization) -> dict:
         "waiting": max(0, total - placed - cannot) if lookups_on and allowed() else 0,
         "cannot_place": cannot,
         "reasons": sorted(reasons.values(), key=lambda g: (-g["count"], g["reason"])),
+        "check": {"label": CHECK_LABEL, "count": len(check_rows),
+                  "offices": [{"id": i, "name": n, "town": t or "", "suggestion": None}
+                              for i, n, t in check_rows[:MAX_LISTED]]},
+        "can_place": user is not None and may_place(db, user),
         "problem": problem,
     }
 
@@ -717,3 +779,187 @@ def switch(db: Session, user: User, on: bool, now: Optional[datetime] = None) ->
         lookup.problem, lookup.retry_at = "", None
     audit.record(db, user, AUDIT_EVENT, map_view=on, was=was_map, lookups=on, source="app")
     db.commit()
+
+
+# ── A person places an office ───────────────────────────────────────────────────────────────────────────────────
+#
+# The people who may change an office's address directly (PATCH /offices/{id}: a steward and above) may place it
+# by hand, take the Census Bureau's closest match, take it off the map, undo their last change, or keep a place
+# whose address changed. Each change is an applied `direct_edit` in the office's history and an `office.edited`
+# row in the Logs (field `place`), like any other direct edit. The point is the person's (`source` "person"): no
+# later run moves it; when the address changes, the office is listed once as "Address changed: check its place".
+
+PLACE_WORDS = {
+    "person": "Placed on the map by hand",
+    "suggestion": "Placed at the Census Bureau's closest match",
+    "removed": "Taken off the map",
+    "undone": "Put back as it was",
+    "kept": "Kept its place after an address change",
+}
+
+
+class PlaceRefused(Exception):
+    """A place change that cannot be made, in one plain sentence (the route answers 409)."""
+
+
+def may_place(db: Session, user: User) -> bool:
+    """The acting role of PATCH /offices/{id}, through the one chokepoint (teams' ceilings included)."""
+    from . import teams_access
+    return teams_access.role_at_least(db, user, Role.steward)
+
+
+def _row_for(db: Session, office: Office) -> OfficePoint:
+    row = db.get(OfficePoint, office.id)
+    if row is not None and row.org_id == office.org_id:
+        return row
+    address = _office_addresses(db, office.org_id, [office.id]).get(office.id)
+    key, problem = (address[0].key(), address[0].problem()) if address else ("", "")
+    if office.lat is not None:
+        row = OfficePoint(office_id=office.id, org_id=office.org_id, status="placed", source="directory")
+    elif problem:
+        row = OfficePoint(office_id=office.id, org_id=office.org_id, status="unplaced", reason=problem)
+    else:
+        row = OfficePoint(office_id=office.id, org_id=office.org_id, status="waiting")
+    row.address_key, row.attempts, row.suggest_address, row.check_place = key, 0, "", False
+    db.add(row)
+    db.flush()
+    return row
+
+
+def _snapshot(row: OfficePoint, office: Office) -> dict:
+    return {"status": row.status, "source": row.source, "reason": row.reason, "lat": office.lat, "lon": office.lon,
+            "suggest_address": row.suggest_address or "", "suggest_lat": row.suggest_lat,
+            "suggest_lon": row.suggest_lon, "check_place": bool(row.check_place)}
+
+
+def _log(db: Session, user: User, office: Office, words: str) -> None:
+    db.add(ChangeRequest(org_id=office.org_id, submitted_by=user.id, change_type="direct_edit", office_id=office.id,
+                         payload={"place": words}, changes_summary="Edited directly", status="Applied",
+                         processed_by=user.id, processed_at=_now()))
+    audit.record(db, user, "office.edited", office_id=office.id, fields=["place"])
+
+
+def _done(db: Session, row: OfficePoint, now: datetime) -> None:
+    row.claim = row.claimed_until = None
+    row.attempts, row.next_try_at, row.updated_at = 0, None, now
+    db.commit()
+
+
+def _valid(lat: float, lon: float) -> bool:
+    import math
+    return all(math.isfinite(v) for v in (lat, lon)) and -90 <= lat <= 90 and -180 <= lon <= 180
+
+
+def place_by_person(db: Session, user: User, office: Office, *, lat: Optional[float] = None,
+                    lon: Optional[float] = None, use_suggestion: bool = False,
+                    now: Optional[datetime] = None) -> None:
+    """Put the office's pin where a person says, or at the Census Bureau's closest match. Commits."""
+    now = _now(now)
+    row = _row_for(db, office)
+    if use_suggestion:
+        if row.suggest_lat is None:
+            raise PlaceRefused("There is no closest match to use for this office any more.")
+        lat, lon, words = row.suggest_lat, row.suggest_lon, PLACE_WORDS["suggestion"]
+    else:
+        if lat is None or lon is None or not _valid(lat, lon):
+            raise PlaceRefused("That place is not on the map.")
+        words = PLACE_WORDS["person"]
+    row.undo_state = _snapshot(row, office)
+    _set_point(db, office.org_id, office.id, lat, lon)
+    row.status, row.source, row.reason, row.check_place = "placed", "person", "", False
+    _clear_suggestion(row)
+    current = _office_addresses(db, office.org_id, [office.id]).get(office.id)
+    if current:
+        row.address_key = current[0].key()
+    _log(db, user, office, words)
+    _done(db, row, now)
+
+
+def remove_by_person(db: Session, user: User, office: Office, now: Optional[datetime] = None) -> None:
+    """Take the office off the map. No later run puts it back unless its address changes. Commits."""
+    now = _now(now)
+    row = _row_for(db, office)
+    if office.lat is None and row.status != "placed":
+        raise PlaceRefused("This office is not on the map.")
+    row.undo_state = _snapshot(row, office)
+    _set_point(db, office.org_id, office.id, None, None)
+    row.status, row.source, row.reason, row.check_place = "unplaced", "", "removed", False
+    _clear_suggestion(row)
+    _log(db, user, office, PLACE_WORDS["removed"])
+    _done(db, row, now)
+
+
+def undo_by_person(db: Session, user: User, office: Office, now: Optional[datetime] = None) -> None:
+    """Put the office's place back as it was before the last change a person made. Once. Commits."""
+    now = _now(now)
+    row = _row_for(db, office)
+    was = row.undo_state
+    if not was:
+        raise PlaceRefused("There is no change to this office's place to undo.")
+    _set_point(db, office.org_id, office.id, was.get("lat"), was.get("lon"))
+    row.status, row.source, row.reason = was.get("status", "waiting"), was.get("source", ""), was.get("reason", "")
+    row.suggest_address = was.get("suggest_address") or ""
+    row.suggest_lat, row.suggest_lon = was.get("suggest_lat"), was.get("suggest_lon")
+    row.check_place = bool(was.get("check_place"))
+    row.undo_state = None
+    _log(db, user, office, PLACE_WORDS["undone"])
+    _done(db, row, now)
+
+
+def keep_by_person(db: Session, user: User, office: Office, now: Optional[datetime] = None) -> None:
+    """A person looked at a place whose address changed and keeps it. Commits."""
+    now = _now(now)
+    row = _row_for(db, office)
+    if not row.check_place:
+        raise PlaceRefused("This office's place has nothing to check.")
+    row.undo_state = _snapshot(row, office)
+    row.check_place = False
+    _log(db, user, office, PLACE_WORDS["kept"])
+    _done(db, row, now)
+
+
+def office_place(db: Session, user: User, office: Office) -> dict:
+    """One office's place for its page and the map to place it on: where it is (if anywhere) and whose, why not,
+    the Census Bureau's closest match, where a map should open (`start`: the pin, else the match, else the town's
+    center, each with `near` "street" or "town"; None for the whole country), and what the caller may do."""
+    from .routers.offices import _town_centers_of
+
+    row = db.get(OfficePoint, office.id)
+    if row is not None and row.org_id != office.org_id:
+        row = None
+    point = {"lat": office.lat, "lon": office.lon} if office.lat is not None else None
+    if row is None:
+        status, source, reason = ("placed", "directory", "") if point else ("waiting", "", "")
+        address = _office_addresses(db, office.org_id, [office.id]).get(office.id)
+        problem = address[0].problem() if address else ""
+        if not point and problem:
+            status, reason = "unplaced", problem
+    else:
+        status, source, reason = row.status, row.source, row.reason
+    near = None
+    if row is not None and row.suggest_lat is not None and not point:
+        near = {"address": row.suggest_address, "lat": row.suggest_lat, "lon": row.suggest_lon}
+    center = _town_centers_of(db, office.org_id, [office.town_id]).get(office.town_id) if office.town_id else None
+    if point:
+        start = {**point, "near": "street"}
+    elif near:
+        start = {"lat": near["lat"], "lon": near["lon"], "near": "street"}
+    elif center:
+        start = {**center, "near": "town"}
+    else:
+        start = None
+    can = may_place(db, user)
+    return {
+        "office_id": office.id,
+        "status": "placed" if point else status if status != "placed" else "waiting",
+        "source": source if point else "",
+        "reason": "" if point else reason,
+        "reason_label": "" if point else REASONS.get(reason, ""),
+        "check_place": bool(row and row.check_place and point),
+        "check_label": CHECK_LABEL,
+        "point": point,
+        "suggestion": near,
+        "start": start,
+        "can_place": can,
+        "can_undo": bool(can and row is not None and row.undo_state),
+    }

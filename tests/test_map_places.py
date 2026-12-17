@@ -267,7 +267,8 @@ def test_offices_are_placed_and_counted_with_the_rest_listed_by_reason(client, d
     assert state["offices"] == 5 and state["placed"] == 1 and state["cannot_place"] == 4 and state["waiting"] == 0
     assert state["sources"] == {"census": 1, "directory": 0, "person": 0}
     reasons = {g["reason"]: g for g in state["reasons"]}
-    assert reasons["po_box"]["offices"] == [{"id": pobox.id, "name": "Boxed Clinic", "town": "Madison"}]
+    assert reasons["po_box"]["offices"] == [{"id": pobox.id, "name": "Boxed Clinic", "town": "Madison",
+                                             "suggestion": None}]
     assert reasons["po_box"]["label"] == "A PO box, not a street address"
     assert reasons["no_street"]["count"] == 2
     # The page never carries a point.
@@ -350,10 +351,10 @@ A = map_places.Address(street="100 Main St", town="Madison", state="WI", zip="53
     (map_places.Answer("Match", "100 MAIN ST, MADISON, WI, 53703", True, 43.0, -89.0), ("placed", "")),
     (map_places.Answer("Match", "100 MAIN ST, MADISON, WI, 53704", True, 43.0, -89.0), ("placed", "")),
     (map_places.Answer("Match", "100 MAIN ST, MONONA, WI, 53703", True, 43.0, -89.0), ("placed", "")),
-    (map_places.Answer("Match", "100 MAIN ST, MONONA, WI, 53716", True, 43.0, -89.0), ("unplaced", "disagrees")),
+    (map_places.Answer("Match", "100 MAIN ST, MONONA, WI, 53716", True, 43.0, -89.0), ("unplaced", "zip_differs")),
     (map_places.Answer("Match", "100 MAIN ST, MADISON, IL, 53703", True, 43.0, -89.0), ("unplaced", "disagrees")),
     (map_places.Answer("Match", "100 MAIN ST, MADISON, WI, 53703", False, 43.0, -89.0), ("placed", "")),
-    (map_places.Answer("Match", "100 MAIN ST, MADISON, WI, 53711", False, 43.0, -89.0), ("unplaced", "disagrees")),
+    (map_places.Answer("Match", "100 MAIN ST, MADISON, WI, 53711", False, 43.0, -89.0), ("unplaced", "zip_differs")),
     (map_places.Answer("Match", "garbled", True, 43.0, -89.0), ("unplaced", "disagrees")),
     (map_places.Answer("Tie"), ("unplaced", "tie")),
     (map_places.Answer("No_Match"), ("unplaced", "no_match")),
@@ -393,9 +394,12 @@ def test_the_saved_answer_for_public_buildings_places_each_in_its_state_within_5
             assert _metres(float(b["lat"]), float(b["lon"]), answers[n].lat, answers[n].lon) <= 500, b["building"]
     assert placed == 41
     assert map_places.judge(map_places.Address("1007 E Grand Ave", "Des Moines", "IA", "50319"),
-                            answers[16]) == ("unplaced", "disagrees")
+                            answers[16]) == ("unplaced", "zip_differs")
     assert map_places.judge(map_places.Address("24 Beacon St", "Boston", "MA", "02133"),
-                            answers[22]) == ("unplaced", "disagrees")
+                            answers[22]) == ("unplaced", "zip_differs")
+    # Each is kept as a suggestion a person may take, in the words an address is written in; never a pin.
+    assert map_places.suggestion(map_places.Address("24 Beacon St", "Boston", "MA", "02133"),
+                                 answers[22])[0] == "24 Beacon St, Boston, MA 02136"
 
 
 # ── Failures: nothing is lost, nothing is made up, the wait grows ───────────────────────────────────────────────

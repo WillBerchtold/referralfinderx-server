@@ -928,6 +928,9 @@ FREE_TEXT_WRITES: frozenset[tuple[str, str]] = frozenset({
 NO_FREE_TEXT_WRITES: dict[tuple[str, str], str] = {
     ("patch", "/catalog/insurance-plans/{plan_id}"): "a plan name, read under the name rules (tests/test_phi_coverage_sweep.py)",
     ("put", "/map/switch"): "one yes or no: the map and its address lookups on or off",
+    ("put", "/offices/{office_id}/place"): "a point (two numbers) or use_suggestion, a yes or no",
+    ("post", "/offices/{office_id}/place/undo"): "no body; puts the office's place back as it was",
+    ("post", "/offices/{office_id}/place/keep"): "no body; keeps a place whose address changed",
     ("patch", "/me"): "display name and preferences, read under the name rules (tests/test_phi_coverage_sweep.py)",
     ("post", "/me/password-changed"): "no body; the caller's own session cut-off only",
     # Sign out ends the caller's own session on the server.

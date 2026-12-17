@@ -294,7 +294,8 @@ def _upgrade_keeps_rows_and_adds_the_links(engine) -> None:
         conn.execute(text("INSERT INTO users (id, org_id, username, role, auth_subject, analytics_excluded) "
                           "VALUES ('u1', 'o1', 'pat', 'owner', 'supabase-id', false)"))
     status = migrations.status(engine)
-    later = ["0002_sign_in_setup_links", "0003_geo_town_name_lookup", "0004_office_points"]
+    later = ["0002_sign_in_setup_links", "0003_geo_town_name_lookup", "0004_office_points",
+             "0005_office_place_suggestions"]
     assert not status.at_head and status.pending == later
     assert migrations.upgrade(engine) == later
     assert migrations.status(engine).at_head

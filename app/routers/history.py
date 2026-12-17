@@ -192,6 +192,8 @@ def _live_specialty_names(db: Session, org_id: str, office: Office) -> list[str]
 # insurance plans.
 # The specialty a clinic's list typed, kept in a list row's payload beside the matched name; never shown.
 TYPED_SPECIALTY_KEY = "typed_specialty"
+# A person's change to an office's map place: `{"place": "<fixed words>"}` (app/map_places.py PLACE_WORDS).
+PLACE_KEY = "place"
 # The load that added the office (its snapshot's id): what undoing that load removes (app/snapshots.py).
 LOAD_KEY = "load"
 CLINIC_LIST_HIDDEN_KEYS = frozenset({"state", "postal_code", TYPED_SPECIALTY_KEY, LOAD_KEY})
@@ -231,6 +233,11 @@ def _changes(
             continue  # "Clear all ages" rides beside the `age_ranges` row
         if key == AGES_KEY:
             out.append(_ages_change(value, office, ages_ctx or {}))
+            continue
+        if key == PLACE_KEY:
+            # A person's change to the office's map place (app/map_places.py): fixed words, never the numbers.
+            out.append({"field": key, "kind": "field", "after": _text(value), "current": None,
+                        "still_applies": None})
             continue
         if key == SPECIALTIES_KEY:
             # The list is a field, never an insurance

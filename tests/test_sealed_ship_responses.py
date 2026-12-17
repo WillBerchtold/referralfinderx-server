@@ -527,6 +527,7 @@ def _body(w: dict, method: str, path: str):
         ("POST", "/teams"): {"name": "Probe Team", "ceiling": "staff"},
         ("PUT", "/ticket-routes"): {"question": w["team"].id},
         ("PUT", "/map/switch"): {"on": True},
+        ("PUT", "/offices/{office_id}/place"): {"lat": 43.07, "lon": -89.4},
         ("POST", "/tickets"): {"category": "question", "subject": "probe", "body": "probe"},
         ("POST", "/tickets/{ticket_id}/messages"): {"body": "probe"},
         ("POST", "/tickets/{ticket_id}/assign"): {"user_id": w["users"]["staff"].id},
@@ -767,6 +768,11 @@ WRITE_NOT_2XX: dict[tuple[str, str, str], tuple[int, str]] = {
 # The Microsoft link start and finish answer 403 `microsoft_link_off` while MICROSOFT_LINK_ENABLED is off (its
 # default, and the walk's). Their success answers carry only a random nonce (start) and the linked address
 # (finish).
+# A place's keep answers 409 in the walk: its office has no place whose address changed
+# (tests/test_map_places_person.py walks it to success).
+_PLACE_KEEP = "The walk's office has no place whose address changed (409); its success is tested on its own."
+for _role in ("steward", "owner"):
+    WRITE_NOT_2XX[(_role, "POST", "/offices/{office_id}/place/keep")] = (409, _PLACE_KEEP)
 WRITE_ROLES = ("lite", "staff", "steward", "owner")
 
 

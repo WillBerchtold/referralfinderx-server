@@ -1600,6 +1600,7 @@ app.include_router(list_load_router.router)
 # The map's switch and its progress in Master settings (app/map_places.py).
 from .routers import map_places as map_places_router  # noqa: E402
 app.include_router(map_places_router.router)
+app.include_router(map_places_router.offices_router)
 # Self-service password reset: the one public route in its own
 # module, POST /auth/forgot-password. Allow-listed in route_audit.py.
 app.include_router(forgot_password_router.router)

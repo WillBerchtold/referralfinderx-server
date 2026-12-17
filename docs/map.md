@@ -21,9 +21,11 @@ Each change writes one entry to the clinic's Logs (`organization.map_switched`, 
 
 `GET /map/places` answers `map_on`, `lookups_on`, `lookups_allowed` (false when the server forbids outside
 lookups), `offices` (open offices), `placed`, `sources` (`census`, `directory`, `person`), `waiting`, `cannot_place`,
-`reasons` (one entry per reason, with its words, its count and up to 200 of its offices, each `{id, name, town}`)
-and `problem` (null, or `{kind, sentence, retry_at}` when the last file did not come back). It never carries a
-point.
+`reasons` (one entry per reason, with its words, its count and up to 200 of its offices, each
+`{id, name, town, suggestion}`, `suggestion` being the Census Bureau's closest match in words or null), `check`
+(`{label, count, offices}`: offices a person placed whose address changed since), `can_place` (whether the caller may
+place offices by hand) and `problem` (null, or `{kind, sentence, retry_at}` when the last file did not come back). It
+never carries a point.
 
 The admin command still turns the map itself on and off, from the server's shell. It never starts an address
 lookup: no address is sent until a Master has turned the switch on in the app.
@@ -85,8 +87,7 @@ one:
 - **A directory source** (`directory`): offices added from a directory source (`python -m app.admin seed`, see
   [directory-source.md](directory-source.md)) take the source's own `lat` and `lon`.
 - **The U.S. Census Bureau's geocoder** (`census`), once a Master has turned the map on (below).
-- **A person** (`person`). No screen places an office by hand yet; a point recorded so is kept like a directory
-  source's.
+- **A person** (`person`), on the office's page or from the list in Master settings (below, "Placed by a person").
 
 ### From street addresses
 
@@ -110,7 +111,7 @@ and the five-digit ZIP. The suite, unit, room or floor is taken off the street f
 shows it; the linked Census town's own name is used only when the office has none, since names such as "Urban
 Honolulu" or "Nashville-Davidson" are not what the post office uses. Never an office's name, a
 doctor, a phone or fax, a website, the clinic's name or anyone's address. The client names itself plainly in its
-User-Agent. Nothing the service answers is stored except the point.
+User-Agent. Nothing the service answers is stored except the point, or the closest match it turned away (below).
 
 **What is believed.** A point is stored only when the answer is one match (never a tie), in the same state, and in
 the same ZIP or the same town; a near match ("Non_Exact") only in the same ZIP. In a test against the real service
@@ -126,12 +127,20 @@ with its reason:
 | `no_town` | No town or ZIP |
 | `no_match` | The Census Bureau did not find this address |
 | `tie` | The address matches more than one place |
-| `disagrees` | The Census Bureau's match is in another town or state |
+| `disagrees` | The Census Bureau's closest match is in another town or state |
+| `zip_differs` | The Census Bureau's closest match has a different ZIP code |
+| `removed` | Taken off the map by hand |
 
 No point is ever made up, and the town's center is never stored as an office's point.
 
+**The closest match, kept as a suggestion.** When the answer was turned away but lies in the office's own state
+(`zip_differs`, or `disagrees` for an office with no ZIP), its matched address and point are kept on the office's row
+(`office_points.suggest_address`, `suggest_lat`, `suggest_lon`) for a person to take: "Closest match: 630 W 5th St,
+Los Angeles, CA 90013". It is never a pin. A match in another state is never kept. A changed address clears it.
+
 **Changes.** A changed address (street, town, state or ZIP) clears a Census point and asks again. A point from a
-directory source or a person stays. `office_points.address_key` is a hash of the address as sent, so a change is
+directory source or a person stays; a person's is then listed once, as "Address changed: check its place", until
+someone keeps it or places it again. `office_points.address_key` is a hash of the address as sent, so a change is
 seen without keeping the address.
 
 **When the service is slow, down or refuses.** A timeout, an error, a page of HTML, or a file with rows missing
@@ -160,6 +169,32 @@ no sample address is a real one. `sample-data/places.json` lists every office's 
 `sample-data/town-centers.json` the center of each of its towns. Two sample towns have no Census place of their
 own (Whiteaker, a neighborhood of Eugene, Oregon, and Trevor, a community in Salem Lakes, Wisconsin), so their
 offices have no town center and the map measures from the middle of the results.
+
+### Placed by a person
+
+The people who may change an office's address directly (`PATCH /offices/{id}`: Advanced and above, under their
+teams' ceilings) may place it by hand, for any reason it has no point, a PO box or a town alone included. Everyone
+who reads the office sees where it stands; the others get no action. These routes exist only while the clinic's map
+is on (404 otherwise, for every role):
+
+| Method | Path | Least role | What it does |
+|---|---|---|---|
+| GET | `/offices/{id}/place` | Lite | Where it is and whose (`point`, `source`), why not (`reason`, `reason_label`), the closest match (`suggestion`: address, lat, lon), where a map to place it opens (`start`: the pin, else the match's street, else the town's center, with `near` "street" or "town"; null for the country), `check_place`, `can_place`, `can_undo`. |
+| PUT | `/offices/{id}/place` | Advanced | `{"lat", "lon"}` puts the pin there; `{"use_suggestion": true}` takes the closest match. |
+| DELETE | `/offices/{id}/place` | Advanced | Takes it off the map (`removed`); no later run puts it back unless its address changes. |
+| POST | `/offices/{id}/place/undo` | Advanced | Puts back the place as it was before the last change a person made (once). |
+| POST | `/offices/{id}/place/keep` | Advanced | Keeps a place whose address changed since. |
+
+A point a person sets is theirs (`source` "person"): no later run moves it. Each change is an applied direct edit
+in the office's history ("Place on the map": "Placed on the map by hand", "Placed at the Census Bureau's closest
+match", "Taken off the map", "Put back as it was", "Kept its place after an address change") and an
+`office.edited` row in the Logs with the field `place`. Neither carries the numbers. A refused change answers 409 in
+one sentence: a place off the map, a closest match that is gone, nothing to undo or to keep.
+
+In the app, "Place it myself" opens the app's own map at the street when the Census Bureau knows one, else at the
+town's center. The person clicks the map or drags the pin, or, with the map selected, moves it with the arrow keys
+(Shift moves it further), then saves. With no street map set up (`VITE_MAP_TILES_URL` empty) it still works, on
+plain ground, and says so.
 
 ## Town centers
 

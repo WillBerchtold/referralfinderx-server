@@ -414,6 +414,36 @@ ALLOW_LISTED = {
         "A create: offices added to the caller's own directory (org_id from the account row). A plan named in the "
         "body is looked up in the caller's organization only. "
         "tests/test_list_load.py::test_a_load_reaches_only_the_masters_own_organization covers another clinic.",
+    ("GET", "/offices/{office_id}/place"):
+        "One office's map place (app/routers/map_places.py `_office`): the office is looked up in the caller's own "
+        "organization (org_id = the caller's) and shown to it, and every one answers 404 while the organization's "
+        "map switch is off, as it is for both tenants here. "
+        "tests/test_map_places_person.py::test_another_clinics_office_cannot_be_placed covers another clinic with "
+        "both maps on.",
+    ("PUT", "/offices/{office_id}/place"):
+        "One office's map place (app/routers/map_places.py `_office`): the office is looked up in the caller's own "
+        "organization (org_id = the caller's) and shown to it, and every one answers 404 while the organization's "
+        "map switch is off, as it is for both tenants here. "
+        "tests/test_map_places_person.py::test_another_clinics_office_cannot_be_placed covers another clinic with "
+        "both maps on.",
+    ("DELETE", "/offices/{office_id}/place"):
+        "One office's map place (app/routers/map_places.py `_office`): the office is looked up in the caller's own "
+        "organization (org_id = the caller's) and shown to it, and every one answers 404 while the organization's "
+        "map switch is off, as it is for both tenants here. "
+        "tests/test_map_places_person.py::test_another_clinics_office_cannot_be_placed covers another clinic with "
+        "both maps on.",
+    ("POST", "/offices/{office_id}/place/undo"):
+        "One office's map place (app/routers/map_places.py `_office`): the office is looked up in the caller's own "
+        "organization (org_id = the caller's) and shown to it, and every one answers 404 while the organization's "
+        "map switch is off, as it is for both tenants here. "
+        "tests/test_map_places_person.py::test_another_clinics_office_cannot_be_placed covers another clinic with "
+        "both maps on.",
+    ("POST", "/offices/{office_id}/place/keep"):
+        "One office's map place (app/routers/map_places.py `_office`): the office is looked up in the caller's own "
+        "organization (org_id = the caller's) and shown to it, and every one answers 404 while the organization's "
+        "map switch is off, as it is for both tenants here. "
+        "tests/test_map_places_person.py::test_another_clinics_office_cannot_be_placed covers another clinic with "
+        "both maps on.",
     ("GET", "/offices/points"):
         "The map's pins: GET /offices' own query (org_id = the caller's, app/routers/offices.py "
         "_directory_query) answered as integer ids and points only, so this walk's marker and uuid scan "

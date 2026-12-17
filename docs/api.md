@@ -172,7 +172,9 @@ nothing; the load is one transaction with an undo point first. See `docs/list-im
 | PUT | `/map/switch` | Master |
 
 A Master turns the map, and the lookup of the offices' street addresses, on or off, and sees how many offices are
-on it and why the rest are not. See `docs/map.md`.
+on it and why the rest are not. One office's place (`/offices/{office_id}/place`, under Offices) is read by anyone
+who reads the office and changed by those who change its address directly; those routes exist only while the
+clinic's map is on. See `docs/map.md`.
 
 ### Personal notes
 
@@ -206,6 +208,11 @@ on it and why the rest are not. See `docs/map.md`.
 | PATCH | `/offices/{office_id}` | Advanced |
 | DELETE | `/offices/{office_id}/scheduled-closure` | Advanced |
 | POST | `/offices/{office_id}/verify` | Basic |
+| GET | `/offices/{office_id}/place` | Lite |
+| PUT | `/offices/{office_id}/place` | Advanced |
+| DELETE | `/offices/{office_id}/place` | Advanced |
+| POST | `/offices/{office_id}/place/keep` | Advanced |
+| POST | `/offices/{office_id}/place/undo` | Advanced |
 
 ### Password changed
 
