@@ -56,7 +56,8 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
 
 The load takes the clinic's list lock and makes an undo point first, in one transaction. **Advanced settings > Undo
 history** lists it as "Added from a spreadsheet"; restoring it removes the offices that load added, except any
-office someone has changed, verified or used since. Towns and plans added for the load stay (they hold no office).
+office someone has changed, verified or used since. Plans the load added are hidden, never deleted; towns it
+added stay (they hold no office).
 
 ## What is recorded
 
