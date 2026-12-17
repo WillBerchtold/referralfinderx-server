@@ -15,10 +15,13 @@ What it checks:
 2. The issuer's discovery document answers, names exactly that issuer, and lists an authorization endpoint, a
    token endpoint and a key set over https.
 3. The key set answers with at least one public signing key.
-4. The authorization endpoint accepts the web app's id, its sign-in return address and the API's scope: a
-   sign-in started with them is shown a sign-in page, not an error. Microsoft Entra ID names a wrong value in an
-   AADSTS code, which is read here. Other systems may only show their error after a person signs in; the
-   first sign-in with the setup link is the last check.
+4. For Microsoft Entra ID: the tenant has an application with the web app's id. Microsoft says so before anyone
+   signs in only when asked to start a device sign-in (a code that nobody uses and that lapses after 15
+   minutes); it checks the API id, the scope and the return address only once a person signs in, so the first
+   sign-in with the setup link is the check for those, and this script says so.
+   For other systems: the authorization endpoint accepts the web app's id, its sign-in return address and the
+   API's scope: a sign-in started with them is shown a sign-in page, not an error. Some systems only show their
+   error after a person signs in; the first sign-in with the setup link is the last check.
 
 It sends no password and signs no one in.
 """
@@ -103,8 +106,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(_NoRedirect)
 
 
-def get(url: str, what: str) -> Answer:
-    req = urllib.request.Request(url, headers={"User-Agent": "ReferralFinderX-setup-check"})
+def get(url: str, what: str, form: dict | None = None) -> Answer:
+    data = urlencode(form).encode() if form is not None else None
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": "ReferralFinderX-setup-check"})
     try:
         with OPENER.open(req, timeout=TIMEOUT) as resp:
             return Answer(resp.status, resp.headers, resp.read(2_000_000))
@@ -124,6 +128,9 @@ def main() -> int:
         check_issuer(issuer)
         say("ok: the issuer has the right form")
         resp = get(f"{issuer}/.well-known/openid-configuration", "The identity system")
+        if resp.status_code != 200 and ENTRA.match(issuer):
+            raise Failed(f"Microsoft does not know this tenant id (it answered {resp.status_code}): copy it again from "
+                         "Entra ID > Overview > Tenant ID.")
         if resp.status_code != 200:
             raise Failed(f"The identity system has no discovery document at this issuer (it answered "
                          f"{resp.status_code}): check the issuer.")
@@ -146,6 +153,27 @@ def main() -> int:
         if keys.status_code != 200 or not usable:
             raise Failed("The identity system publishes no signing keys.")
         say(f"ok: it publishes {len(usable)} signing key{'s' if len(usable) != 1 else ''}")
+
+        entra = ENTRA.match(issuer)
+        if entra:
+            answer = get(f"https://login.microsoftonline.com/{entra.group(1)}/oauth2/v2.0/devicecode",
+                         "Microsoft's sign-in service", form={"client_id": client_id, "scope": "openid"})
+            try:
+                found = answer.json()
+            except ValueError:
+                found = {}
+            codes = [str(c) for c in found.get("error_codes", [])]
+            if "700016" in codes:
+                raise Failed("Microsoft has no application with this web app id in your tenant: copy the "
+                             "Application (client) ID from the web app's registration (part 4).")
+            known = next((c for c in codes if c in AADSTS), None)
+            if known:
+                raise Failed(AADSTS[known].format(redirect=redirect))
+            say("ok: Microsoft knows the web app id in this tenant")
+            say("note: Microsoft checks the API id, the scope and the return address only when someone signs in:")
+            say(f"      the first sign-in with the setup link checks them ({redirect} must be a")
+            say("      Single-page application redirect address on the web app's registration).")
+            return 0
 
         verifier = secrets.token_urlsafe(48)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
