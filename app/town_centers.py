@@ -9,7 +9,9 @@ file formats (`read_file`):
   {"geoid", "lat", "lon"}}}`. A key without ", ST" takes its state from the GEOID's first two digits;
 * a Census Gazetteer places file (tab-separated, with the columns `GEOID`, `NAME`, `INTPTLAT` and `INTPTLONG`,
   and `USPS` for the state). Its names carry the kind of place ("Columbus city", "Abbeville CDP"); the kind is
-  taken off, so the stored name is the town's own.
+  taken off, so the stored name is the town's own;
+* or, with `--reference`, the geography reference itself (`from_reference`): every town's internal point under
+  its own GEOID, a 7-digit place or a 10-digit county subdivision.
 
 `centers_for_towns` matches an organization's towns to the table, one town at a time:
 
@@ -236,6 +238,19 @@ class LoadReport:
                 f"{self.unchanged} already there; {self.offered} in the file.")
 
 
+def from_reference(ref) -> list[Center]:
+    """The centers the geography reference (app/geo_reference.py) carries: one per town, under the town's GEOID
+    (a 7-digit place or a 10-digit county subdivision) and its name."""
+    out = []
+    for geoid in sorted(ref.centers):
+        town = ref.towns.get(geoid)
+        if town is None:
+            continue
+        lat, lon = ref.centers[geoid]
+        out.append(Center(geoid=geoid, state=town["state"], name=town["name"], lat=float(lat), lon=float(lon)))
+    return out
+
+
 def load(db: Session, centers: list[Center], *, apply: bool) -> LoadReport:
     """Add the centers the table lacks and move the ones whose name or point changed (by GEOID). Rows the file
     does not name stay. Commits on `apply`, else rolls back."""
@@ -318,5 +333,5 @@ def centers_for_towns(db: Session, towns: Iterable[TownKey]) -> dict[int, tuple[
     return out
 
 
-__all__ = ["Center", "LoadReport", "STATE_BY_FIPS", "TownCentersError", "TownKey", "centers_for_towns", "load",
-           "read_file", "without_kind"]
+__all__ = ["Center", "LoadReport", "STATE_BY_FIPS", "TownCentersError", "TownKey", "centers_for_towns",
+           "from_reference", "load", "read_file", "without_kind"]

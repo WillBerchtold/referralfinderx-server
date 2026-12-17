@@ -483,6 +483,7 @@ def _query(w: dict, method: str, path: str) -> dict:
         ("GET", "/tickets"): {"view": "raised"},
         ("GET", "/directory/layer-matches"): {"specialty": b["specialty"].name},
         ("GET", "/vocabulary/suggest"): {"kind": "tag", "q": "card"},
+        ("GET", "/vocabulary/standard"): {"kind": "specialty", "value": "Cardio"},
         ("GET", "/teams/{team_id}/ceiling-preview"): {"ceiling": "lite"},
     }.get((method, path), {})
 

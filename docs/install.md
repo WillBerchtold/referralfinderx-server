@@ -34,7 +34,7 @@ exactly the tree the tests ran against and refuses any file whose hash does not 
 ```sh
 export DATABASE_URL=sqlite:///./local.db AUTH_DEV_MODE=1 APP_ENV=development
 python -m app.admin db upgrade
-python -m app.admin db load-reference
+python -m app.admin db load-reference --insurance sample
 python -m app.admin bootstrap --org eastside-health --org-name "Eastside Community Health" \
     --username pat.master --email pat@example.org --apply
 python -m app.admin seed --org eastside-health --source sample-data --apply
@@ -44,7 +44,9 @@ uvicorn app.main:app --reload
 What each step does:
 
 1. `db upgrade` builds the schema in the empty file. It prints `Applied: 0001_baseline, 0002_sign_in_setup_links`.
-2. `db load-reference` loads the shared reference data: the insurance tree and the geography.
+2. `db load-reference --insurance sample` loads the shared reference data: the insurance list, the geography and
+   each town's center for the map. `--insurance sample` asks for the invented insurance list the sample directory
+   uses; without it the command loads the U.S. list, which is what a real clinic uses (`docs/standard-names.md`).
 3. `bootstrap` makes the first clinic and its first Master. With `AUTH_DEV_MODE=1`, `APP_ENV=development` and
    SQLite it uses the development sign-in, so no mail is sent. Without `--apply` it only says what it would do
    (`docs/first-run.md`).
@@ -102,8 +104,9 @@ Everything that sets up or repairs an installation runs from a shell on the serv
 |---|---|
 | `python -m app.admin db status` | Where the schema stands. Changes nothing. |
 | `python -m app.admin db upgrade` | Applies every pending schema revision, in one transaction. |
-| `python -m app.admin db load-reference` | Loads the insurance tree and the geography, each once. |
-| `python -m app.admin db load-town-centers --file <file>` | Loads where the map measures each town from (`docs/map.md`). |
+| `python -m app.admin db load-reference [--insurance sample] [--without-centers]` | Loads the insurance list (the U.S. one, or the invented sample one with `--insurance sample`), the geography and the town centers, each once. |
+| `python -m app.admin db load-town-centers --reference --apply` | Loads where the map measures each town from, for every town (`docs/map.md`). |
+| `python -m app.admin db upgrade-reference --apply` | Moves a database loaded with an older geography or insurance tree to the version this release carries (`docs/data-model.md`). |
 | `python -m app.admin bootstrap ...` | The first clinic and its first Master (`docs/first-run.md`). |
 | `python -m app.admin recover ...` | Gets a clinic back into an account it cannot unlock (`docs/locked-out.md`). |
 | `python -m app.admin seed ...` | Adds a directory source's offices to a clinic (`docs/directory-source.md`). |

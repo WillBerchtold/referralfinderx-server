@@ -48,13 +48,14 @@ of a production server.
    do`. `python -m app.admin db status` tells you where the database stands at
    any time and changes nothing.
 
-2. Load the shared reference data (the insurance list and the geography).
+2. Load the shared reference data (the U.S. insurance list, the geography and each town's center for the map).
 
    ```
    python -m app.admin db load-reference
    ```
 
-   It loads each set once and skips a set that is already there.
+   It loads each set once and skips a set that is already there. It takes a few seconds and about 250 MB of
+   memory. (Only the invented sample directory in `sample-data/` asks for `--insurance sample`.)
 
 3. Create the clinic and its Master. First without `--apply`, to see what will
    happen:

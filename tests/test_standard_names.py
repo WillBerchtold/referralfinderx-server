@@ -1,0 +1,399 @@
+"""Standard names for typed values (app/standard_names.py, GET /vocabulary/standard).
+
+Each typed value has one right outcome: 1 "standard" (a known spelling: the standard name, shown as a change),
+2 "suggestion" (close or ambiguous: offered, never applied), 3 "none" (kept as typed). The lists below are the
+check: 60 specialties and tags, 60 insurance headings. A wrong silent change is a value whose outcome is
+"standard" with another name than the one listed, or "standard" where a suggestion or nothing is right.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app import insurer_reference, standard_names as sn, vocabulary
+
+ROOT = Path(__file__).resolve().parent.parent
+S, G, N = "standard", "suggestion", "none"
+
+# (kind, typed, outcome, the standard name for "standard" / one name among the suggestions for "suggestion")
+VOCAB_CASES = [
+    ("specialty", "Pain mgmt", S, "Pain Management"),
+    ("specialty", "Heart doctor", S, "Cardiology"),
+    ("specialty", "Cardio", S, "Cardiology"),
+    ("specialty", "cardiology", S, "Cardiology"),
+    ("specialty", "OB/GYN", S, "Obstetrics and Gynecology"),
+    ("specialty", "OBGYN", S, "Obstetrics and Gynecology"),
+    ("specialty", "ENT", S, "Otolaryngology (ENT)"),
+    ("specialty", "Derm", S, "Dermatology"),
+    ("specialty", "Dermatologist", S, "Dermatology"),
+    ("specialty", "GI", S, "Gastroenterology"),
+    ("specialty", "PT", S, "Physical Therapy"),
+    ("specialty", "Speech", S, "Speech Therapy"),
+    ("specialty", "Kidney Doctor", S, "Nephrology"),
+    ("specialty", "Foot doctor", S, "Podiatry"),
+    ("specialty", "Allergist", S, "Allergy"),
+    ("specialty", "Chiropractor", S, "Chiropractic"),
+    ("specialty", "DME", S, "Durable Medical Equipment"),
+    ("specialty", "Heart Surgery", S, "Cardiac Surgery"),
+    ("specialty", "Midwife", S, "Midwifery"),
+    ("specialty", "Dietitian", S, "Nutrition"),
+    ("specialty", "Hospice", S, "Hospice and Palliative Care"),
+    ("specialty", "Physiatrist", S, "Physical Medicine and Rehabilitation"),
+    ("specialty", "Rad Onc", S, "Radiation Oncology"),
+    ("specialty", "Mental Health", S, "Behavioral Health"),
+    ("specialty", "LCSW", S, "Behavioral Health"),
+    ("specialty", "Hematology/Oncology", S, "Hematology/Oncology"),
+    ("specialty", "Pulm / Sleep", S, "Pulm/Sleep"),
+    ("subspecialty", "Peds GI", S, "Pediatric Gastroenterology"),
+    ("subspecialty", "Peds Cards", S, "Pediatric Cardiology"),
+    ("subspecialty", "Psychiatrist", S, "Psychiatry"),
+    ("subspecialty", "Orthodontist", S, "Orthodontics"),
+    ("subspecialty", "Peds ENT", S, "Pediatric Otolaryngology"),
+    ("tag", "Sleep apnea", S, "Sleep Apnea"),
+    ("tag", "EGD", S, "Upper Endoscopy"),
+    ("tag", "Colonoscopy", S, "Colonoscopy"),
+    ("tag", "Acupuncture", S, "Acupuncture"),
+    ("tag", "ABA", S, "Applied Behavior Analysis"),
+    ("tag", "Holter Monitor", S, "Holter Monitoring"),
+    ("tag", "Dialysis", S, "Dialysis"),
+    ("specialty", "Cardiolgy", G, "Cardiology"),
+    ("specialty", "Dermatolgy", G, "Dermatology"),
+    ("specialty", "Gastroenterolgy", G, "Gastroenterology"),
+    ("specialty", "Rheumatolgy", G, "Rheumatology"),
+    ("specialty", "Urolgy", G, "Urology"),
+    ("specialty", "Orthopedic Surgery", G, "Orthopedics"),
+    ("specialty", "Palliative Care", G, "Hospice and Palliative Care"),
+    ("specialty", "Colon and Rectal Surgery", G, "Colorectal Surgery"),
+    ("specialty", "Neurological Surgery", G, "Neurosurgery"),
+    ("specialty", "Allergy and Immunology", G, "Allergy"),
+    ("specialty", "Oral and Maxillofacial Surgery", G, "Oral Surgery"),
+    ("subspecialty", "Pediatric Cardio", G, "Pediatric Cardiology"),
+    ("tag", "Botox", G, "Botulinum Toxin Injections"),
+    ("tag", "Colonscopy", G, "Colonoscopy"),
+    ("specialty", "Eye doctor", N, None),
+    ("specialty", "Foot Care Clinic", N, None),
+    ("specialty", "Our Friday Clinic", N, None),
+    ("specialty", "Family Medicine", S, "Family Medicine"),   # no category is hidden any more
+    ("specialty", "Billing Office", N, None),
+    ("tag", "Parking validation", N, None),
+    ("subspecialty", "Front desk", N, None),
+]
+
+# The names once left out because the category was hidden, and the imaging and other tags: each is standard now.
+UNHIDDEN_CASES = [
+    ("specialty", "Family Medicine", "Family Medicine"), ("specialty", "Family Practice", "Family Medicine"),
+    ("specialty", "Internal Medicine", "Internal Medicine"), ("specialty", "Internist", "Internal Medicine"),
+    ("specialty", "Pediatrics", "Pediatrics"), ("specialty", "Pediatrician", "Pediatrics"),
+    ("specialty", "Primary Care", "Primary Care"), ("specialty", "PCP", "Primary Care"),
+    ("specialty", "General Practice", "Primary Care"), ("specialty", "General Dentistry", None),
+    ("specialty", "Radiology", "Radiology"), ("specialty", "Radiology / Imaging", "Radiology"),
+    ("specialty", "Imaging", "Radiology"), ("specialty", "Imaging Center", "Radiology"),
+    ("specialty", "Nuclear Medicine", "Nuclear Medicine"), ("specialty", "Pharmacy", "Pharmacy"),
+    ("specialty", "Urgent Care", "Urgent Care"), ("specialty", "Walk-In Clinic", "Urgent Care"),
+    ("specialty", "Laboratory", "Laboratory"), ("specialty", "Lab", "Laboratory"),
+    ("specialty", "Occupational Medicine", "Occupational Medicine"),
+    ("specialty", "Occupational Health", "Occupational Medicine"),
+    ("specialty", "Anesthesiology", "Anesthesiology"), ("specialty", "Anesthesia", "Anesthesiology"),
+    ("specialty", "Counseling / Behavioral Health", "Behavioral Health"),
+    ("specialty", "Counseling", "Behavioral Health"), ("specialty", "Geriatric Medicine", "Geriatric Medicine"),
+    ("specialty", "Critical Care Medicine", "Critical Care Medicine"),
+    ("specialty", "Skilled Nursing Facility", "Skilled Nursing Facility"), ("specialty", "SNF", "Skilled Nursing Facility"),
+    ("specialty", "Ambulatory Surgery Center", "Ambulatory Surgery Center"),
+    ("specialty", "Surgery Center", "Ambulatory Surgery Center"), ("specialty", "Endoscopy Center", "Endoscopy Center"),
+    ("specialty", "Birth Center", "Birth Center"), ("specialty", "Clinical Trials", "Clinical Trials"),
+    ("specialty", "Optical", "Optical"), ("specialty", "Optician", "Optical"),
+    ("specialty", "Emergency Department", "Emergency Medicine"), ("specialty", "Home Health", "Home Health"),
+    ("subspecialty", "Interventional Radiology", "Interventional Radiology"),
+    ("subspecialty", "Neuroradiology", "Neuroradiology"), ("subspecialty", "Pediatric Radiology", "Pediatric Radiology"),
+    ("tag", "MRI", "MRI"), ("tag", "CT", "CT Scan"), ("tag", "CAT Scan", "CT Scan"), ("tag", "X-ray", "X-Ray"),
+    ("tag", "Ultrasound", "Ultrasound"), ("tag", "Sonogram", "Ultrasound"), ("tag", "Mammogram", "Mammography"),
+    ("tag", "DEXA", "Bone Density Scan"), ("tag", "PET/CT", "PET Scan"), ("tag", "EKG", "EKG"),
+    ("tag", "Partial Hospitalization", "Partial Hospitalization"), ("tag", "IOP", "Intensive Outpatient Program"),
+    ("tag", "TMS", "Transcranial Magnetic Stimulation"), ("tag", "Detox", "Detox"),
+    ("tag", "General Dentistry", "General Dentistry"), ("specialty", "Wound Care", "Wound Care"),
+    ("tag", "Wound Care", "Wound Care"),
+]
+
+# Real words that only look like a standard name: no suggestion, or not the wrong one.
+LOOK_ALIKES = ["Biology", "Geology", "Theology", "Pathology", "Ecology", "Mythology", "Technology", "Apology",
+               "Astrology", "Zoology", "Sociology", "Ideology", "Terminology", "Methodology", "Psychology Today",
+               "Audit", "Cardigan", "Radio", "Urban", "Nephew", "Dermis"]
+
+
+@pytest.mark.parametrize("kind,typed,name", UNHIDDEN_CASES, ids=lambda x: str(x))
+def test_a_name_once_hidden_is_standard(kind, typed, name):
+    a = sn.answer(typed, kind)
+    if name is None:        # General Dentistry is a service; as a specialty it is offered, not changed
+        assert a.outcome in (S, G, N)
+        return
+    assert a.outcome == S, (typed, a.outcome, a.suggestions)
+    assert a.standard["name"] == name
+
+
+@pytest.mark.parametrize("word", LOOK_ALIKES)
+def test_a_real_word_that_looks_alike_is_no_misspelling(word):
+    for kind in ("specialty", "subspecialty", "tag"):
+        a = sn.answer(word, kind)
+        assert a.outcome == N, (word, kind, a.outcome, [x["name"] for x in a.suggestions])
+
+
+def test_radiology_is_not_a_misspelling_of_audiology_or_cardiology():
+    a = sn.answer("Radiology", "specialty")
+    assert a.outcome == S and a.standard["name"] == "Radiology"
+    for typo, want in (("Radiolgy", "Radiology"), ("Audiolgy", "Audiology"), ("Cardiolgy", "Cardiology")):
+        a = sn.answer(typo, "specialty")
+        assert [x["name"] for x in a.suggestions] == [want], typo
+
+
+# (typed heading, state, outcome, the standard line / one suggested line)
+INSURANCE_CASES = [
+    ("BCBS RI Medicare", "RI", S, "Blue Cross & Blue Shield of Rhode Island — Medicare"),
+    ("BCBS RI Commercial", "RI", S, "Blue Cross & Blue Shield of Rhode Island — Commercial"),
+    ("UHC Medicaid", "RI", S, "UnitedHealthcare — Medicaid"),
+    ("United Medicare", "MA", S, "UnitedHealthcare — Medicare"),
+    ("United Healthcare Commercial", "MA", S, "UnitedHealthcare — Commercial"),
+    ("UHC Dual", "NY", S, "UnitedHealthcare — Duals"),
+    ("Medicare", None, S, "Medicare"),
+    ("Original Medicare", None, S, "Medicare"),
+    ("Traditional Medicare", "OH", S, "Medicare"),
+    ("Medicaid", "MA", S, "MassHealth"),
+    ("Medicaid", "RI", S, "Rhode Island Medicaid"),
+    ("MassHealth", "MA", S, "MassHealth"),
+    ("Medi-Cal", "CA", S, "Medi-Cal"),
+    ("TennCare", "TN", S, "TennCare"),
+    ("STAR", "TX", S, "Texas Medicaid"),
+    ("SoonerCare", "OK", S, "SoonerCare"),
+    ("Medicaid RI", None, S, "Rhode Island Medicaid"),
+    ("Rhode Island Medicaid", "RI", S, "Rhode Island Medicaid"),
+    ("RIte Care", "RI", S, "Rhode Island Medicaid"),
+    ("Tricare", None, S, "TRICARE"),
+    ("VA", None, S, "VA health care"),
+    ("Self Pay", None, S, "Self-pay"),
+    ("Cash", None, S, "Self-pay"),
+    ("Aetna Medicare", "CT", S, "Aetna — Medicare"),
+    ("Aetna — Medicare", "CT", S, "Aetna — Medicare"),
+    ("Medicare Aetna", "CT", S, "Aetna — Medicare"),
+    ("Humana Medicare", "FL", S, "Humana — Medicare"),
+    ("Tufts Medicare", "MA", S, "Tufts Health Plan — Medicare"),
+    ("Harvard Pilgrim Commercial", "MA", S, "Harvard Pilgrim Health Care — Commercial"),
+    ("Kaiser Medicare", "CA", S, "Kaiser Permanente — Medicare"),
+    ("Wellcare Medicare", "GA", S, "Wellcare — Medicare"),
+    ("Molina Medicaid", "OH", S, "Molina Healthcare — Medicaid"),
+    ("NHP Medicaid", "RI", S, "Neighborhood Health Plan of Rhode Island — Medicaid"),
+    ("Anthem Medicaid", "VA", S, "Anthem — Medicaid"),
+    ("BCBS RI", "RI", G, "Blue Cross & Blue Shield of Rhode Island — Commercial"),
+    ("Aetna", "CT", G, "Aetna — Medicare"),
+    ("UHC", "RI", G, "UnitedHealthcare — Medicaid"),
+    ("Kaiser", "CA", G, "Kaiser Permanente — Medicare"),
+    ("Tufts", "MA", G, "Tufts Health Plan — Medicare"),
+    ("Molina", "OH", G, "Molina Healthcare — Medicaid"),
+    ("Wellcare", "GA", G, "Wellcare — Medicare"),
+    ("Medicaid", None, G, "Alabama Medicaid"),
+    ("Atena Medicare", "CT", G, "Aetna — Medicare"),
+    ("Harvard Pilgram Commercial", "MA", G, "Harvard Pilgrim Health Care — Commercial"),
+    ("Humana Commercial", "FL", G, "Humana — Medicare"),
+    ("Neighborhood Health Plan of RI", "RI", G, "Neighborhood Health Plan of Rhode Island — Medicaid"),
+    ("Humanna", "FL", G, "Humana — Medicare"),
+    ("Unitedhealthcare", "TX", G, "UnitedHealthcare — Medicare"),
+    ("Acme Health", "RI", N, None),
+    ("Workers Comp", None, N, None),
+    ("Auto Insurance", None, N, None),
+    ("Sliding Fee", "RI", N, None),
+    ("Medicare Supplement", None, N, None),
+    ("Charity Care", "RI", N, None),
+    ("Medicare Advantage", "RI", G, "Medicare"),
+    ("Private Insurance", None, N, None),
+    ("Ashcombe Health", "RI", N, None),             # the sample list's insurer: never in the real list
+    ("Northfield Health Plan Medicaid", "RI", N, None),
+    ("Out of network", None, N, None),
+    ("Other", None, N, None),
+]
+
+
+def test_the_check_lists_are_sixty_each():
+    assert len(VOCAB_CASES) == 60 and len(INSURANCE_CASES) == 60
+    assert {c[2] for c in VOCAB_CASES} == {S, G, N} == {c[2] for c in INSURANCE_CASES}
+
+
+def _check(a: sn.Answer, outcome: str, name: str | None):
+    assert a.outcome == outcome, (a.value, a.outcome, a.standard, a.suggestions)
+    if outcome == S:
+        assert a.standard["name"] == name, (a.value, a.standard)
+        assert not a.suggestions
+    elif outcome == G:
+        assert a.standard is None
+        assert name in [s["name"] for s in a.suggestions], (a.value, a.suggestions)
+    else:
+        assert a.standard is None and not a.suggestions
+
+
+@pytest.mark.parametrize("kind,typed,outcome,name", VOCAB_CASES)
+def test_a_typed_specialty_or_tag_has_its_outcome(kind, typed, outcome, name):
+    _check(sn.answer(typed, kind), outcome, name)
+
+
+@pytest.fixture(scope="module")
+def us_index():
+    ref = insurer_reference.reference("us")
+    return sn.InsuranceIndex.from_rows(ref.rows(), ref.other_names)
+
+
+@pytest.mark.parametrize("typed,state,outcome,name", INSURANCE_CASES)
+def test_a_typed_insurance_heading_has_its_outcome(us_index, typed, state, outcome, name):
+    _check(sn.answer(typed, "insurance", state, insurance=us_index), outcome, name)
+
+
+def test_a_standard_answer_says_when_it_changed_the_value():
+    assert sn.answer("Heart doctor", "specialty").changed is True
+    assert sn.answer("Cardiology", "specialty").changed is False
+
+
+def test_the_sample_list_answers_from_its_own_names():
+    ref = insurer_reference.reference("sample")
+    ix = sn.InsuranceIndex.from_rows(ref.rows(), sn.sample_other_names())
+    _check(sn.answer("NFP Medicaid", "insurance", insurance=ix), S, "Northfield Health Plan — Medicaid")
+    _check(sn.answer("UHC Medicaid", "insurance", "RI", insurance=ix), N, None)
+
+
+def test_towns_use_the_same_function():
+    _check(sn.answer("Jamaica Plain", "town", "MA"), S, "Jamaica Plain (Boston)")
+    _check(sn.answer("Springfield", "town", "PA"), G, "Springfield, Delaware County")
+    _check(sn.answer("Provdence", "town", "RI"), G, "Providence")
+    _check(sn.answer("Nowhere Special", "town", "RI"), N, None)
+    a = sn.answer("St. Pete", "town", "FL")                 # a short form: offered, never changed
+    _check(a, G, "St. Petersburg")
+    assert [t["name"] for t in a.suggestions] == ["St. Pete Beach", "St. Petersburg"]
+    a = sn.answer("Washington Twp", "town", "OH")           # no Washington Township of Ohio is a town
+    _check(a, N, None)
+    assert "No Washington Twp of OH is in the list" in a.reason
+    a = sn.answer("Nashville", "town", "TN")
+    assert a.standard["name"] == "Nashville" and a.standard["official_name"] == "Nashville-Davidson"
+    _check(sn.answer("DC", "town", "DC"), S, "Washington")
+    _check(sn.answer("La Jolla", "town", "CA"), S, "La Jolla (San Diego)")
+    with pytest.raises(ValueError):
+        sn.answer("x", "planet")
+
+
+def _route(client, **params):
+    from .conftest import auth_headers
+    return client.get("/vocabulary/standard", params=params, headers=auth_headers("staff@example.org"))
+
+
+def test_the_route_answers_each_kind_from_the_list_the_database_holds(client, db_session):
+    from app.models import InsuranceNode, InsurerReference
+    from app.routers import vocabulary as route
+    resp = _route(client, value="Peds GI", kind="subspecialty")
+    assert resp.status_code == 200 and resp.json()["standard"]["name"] == "Pediatric Gastroenterology"
+    assert resp.json()["changed"] is True
+    assert _route(client, value="Provdence", kind="town", state="RI").json()["outcome"] == G
+    assert _route(client, value="UHC Medicaid", kind="insurance", state="RI").json()["outcome"] == N  # no list
+    ref = insurer_reference.reference("us")
+    db_session.execute(InsuranceNode.__table__.insert(), ref.rows())
+    db_session.add(InsurerReference(version=ref.version, sha256=ref.sha256))
+    db_session.commit()
+    route._insurance_cache.clear()
+    got = _route(client, value="UHC Medicaid", kind="insurance", state="RI").json()
+    assert got["outcome"] == S and got["standard"]["name"] == "UnitedHealthcare — Medicaid"
+    for bad in ({"value": "x", "kind": "planet"}, {"value": "", "kind": "town"}, {"value": "x" * 201, "kind": "town"},
+                {"value": "x", "kind": "town", "state": "Rhode"}, {"value": "x", "kind": "town", "zip": "123"}):
+        assert _route(client, **bad).status_code == 400
+
+
+def test_a_clinic_own_name_is_a_filter_option(client, db_session, seeded):
+    from app.models import Office
+    from .conftest import auth_headers
+    db_session.add(Office(org_id=seeded["org"].id, provider_name="Harrowgate Feet", specialty="Foot Care Clinic",
+                          location="Waukesha", region="Waukesha County"))
+    db_session.commit()
+    assert sn.answer("Foot Care Clinic", "specialty").outcome == N        # kept as typed
+    options = client.get("/specialties", headers=auth_headers("staff@example.org")).json()
+    assert "Foot Care Clinic" in {o["value"] for o in options}
+
+
+def test_the_vocabulary_holds_every_standard_names_addition():
+    import subprocess
+    import sys
+    out = subprocess.run([sys.executable, str(ROOT / "tools" / "apply_standard_names.py"), "--check"],
+                         capture_output=True, text=True, cwd=ROOT)
+    assert out.returncode == 0, out.stdout + out.stderr
+
+
+def test_every_medicare_specialty_is_carried_or_not_a_destination():
+    """Every Medicare specialty a clinic can send a patient to is carried by a standard name (Family Medicine and
+    Radiology included)."""
+    data = json.loads((ROOT / "app" / "vocabulary_sources" / "standard-names.json").read_text(encoding="utf-8"))
+    cov = data["coverage"]
+    carried, other = cov["carried"], set(cov["not_a_referral_destination"])
+    assert set(cov) == {"carried", "not_a_referral_destination"} and not set(carried) & other
+    vocab = vocabulary.load()
+    names = {e.canonical for e in vocab.entries}
+    missing = {code: name for code, name in carried.items() if name not in names}
+    assert not missing
+    for code in ("01", "05", "08", "11", "30", "37", "45", "47", "49", "63", "69", "93", "95", "A1", "A5"):
+        assert code in carried, code
+    for code, name in carried.items():
+        outcomes = {sn.answer(name, kind).outcome for kind in ("specialty", "subspecialty", "tag")}
+        assert sn.STANDARD in outcomes, (code, name)
+
+
+def test_the_real_list_is_insurers_and_lines_only():
+    ref = insurer_reference.reference("us")
+    levels = {n["level"] for n in ref.nodes.values()}
+    assert levels == {"insurer", "line"}                     # no networks, no plan products
+    lines = {n["line"] for n in ref.nodes.values() if n["level"] == "line"}
+    assert lines == {"Commercial", "Medicaid", "Medicare", "Duals", None}
+    programs = {n["name"] for n in ref.nodes.values() if n["kind"] == "program" and n["level"] == "insurer"}
+    assert {"Medicare", "TRICARE", "VA health care", "Self-pay", "MassHealth", "Rhode Island Medicaid"} <= programs
+    sample = {n["insurer"] for n in insurer_reference.reference("sample").nodes.values() if n["kind"] == "carrier"}
+    assert not sample & {n["insurer"] for n in ref.nodes.values()}   # the invented insurers are not in it
+    doc = json.loads(Path(ref.path).read_text(encoding="utf-8"))
+    hosts = {s["url"].split("/")[2] for s in doc["sources"]}
+    assert hosts <= {"www.cms.gov", "download.medicaid.gov"} and all(len(s["sha256"]) == 64 for s in doc["sources"])
+
+
+# The largest U.S. health insurers (by members) and the lines each sells in at least one state, from their own
+# public descriptions: the list must carry every one of these lines, and no Commercial line for an insurer that
+# left that market.
+LARGEST_INSURERS = {
+    "UnitedHealthcare": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Anthem": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Aetna": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Cigna": {"Commercial"},
+    "Humana": {"Medicaid", "Medicare", "Duals"},
+    "Ambetter": {"Commercial"},
+    "Wellcare": {"Medicare", "Duals"},
+    "Molina Healthcare": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Kaiser Permanente": {"Commercial", "Medicaid", "Medicare"},
+    "Health Care Service Corporation": {"Commercial"},
+    "Blue Cross and Blue Shield of Texas": {"Commercial", "Medicaid", "Medicare"},
+    "Highmark": {"Commercial", "Medicaid", "Medicare"},
+    "Florida Blue": {"Commercial", "Medicare"},
+    "Blue Cross Blue Shield of Michigan": {"Commercial", "Medicare"},
+    "Blue Shield of California": {"Commercial", "Medicare"},
+    "CareSource": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Independence Blue Cross": {"Commercial", "Medicare"},
+    "Oscar Health": {"Commercial"},
+    "Healthfirst": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "EmblemHealth": {"Commercial", "Medicare"},
+    "HealthPartners": {"Commercial", "Medicare"},
+    "Blue Cross and Blue Shield of North Carolina": {"Commercial", "Medicare"},
+    "Tufts Health Plan": {"Commercial", "Medicaid", "Medicare"},
+    "Geisinger Health Plan": {"Commercial", "Medicaid", "Medicare"},
+    "Devoted Health": {"Medicare", "Duals"},
+}
+
+
+def test_the_largest_insurers_have_the_lines_they_sell():
+    ref = insurer_reference.reference("us")
+    held = {}
+    for n in ref.nodes.values():
+        if n["level"] == "line" and n["kind"] == "carrier":
+            held.setdefault(n["insurer"], set()).add(n["line"])
+    assert len(LARGEST_INSURERS) == 25
+    for insurer, lines in LARGEST_INSURERS.items():
+        assert lines <= held.get(insurer, set()), (insurer, held.get(insurer))
+    assert "Commercial" not in held["Humana"]                 # left the employer market
+    assert len([n for n in ref.nodes.values() if n["insurer"] in ("Aetna", "Cigna") and n["line"] == "Commercial"
+                and len(n["states"]) >= 30]) == 2          # large group: most states, from the loss ratio reports

@@ -1,8 +1,15 @@
-"""The vendored insurance tree, read once and checksum verified.
+"""The vendored insurance lists, read once and checksum verified. There are two, and a database holds one:
 
-    app/data/insurance/insurance-tree-sample.1.json   (+ insurance-tree-sample.1.sha256)
+    app/data/insurance/insurance-tree-us-2026.2.json  (+ .sha256)  the "us" list, for a real clinic
+    app/data/insurance/insurance-tree-sample.1.json   (+ .sha256)  the "sample" list, for the sample directory
 
-The shipped tree is invented: five made-up insurers (Ashcombe Health, Bramblecote Health Plan, Northfield Health
+The "us" list is built from public CMS and Medicaid.gov files by tools/build_insurers.py (its sources and
+checksums are in the file): U.S. insurers with their lines and the states where each sells a line, Medicare, each
+state's Medicaid program, TRICARE, VA health care and Self-pay, plus `other_names` (short forms people type, such
+as "UHC" or "BCBS RI"). It says which insurers exist, never who accepts them, and lists no individual plan
+products.
+
+The "sample" tree is invented: five made-up insurers (Ashcombe Health, Bramblecote Health Plan, Northfield Health
 Plan, Tarnwell Health, Upland Crest Health) plus the Medicare and Medicaid programs, the insurers the sample
 directory (`sample-data/`) answers for. A deployment replaces it with its own tree of the same shape.
 
@@ -35,6 +42,25 @@ PINNED_VERSION = "sample.1"
 PINNED_SHA256 = "3107e39f82e466603ff05915e42f35640058eb9c9b34744e97d9905aed863bab"
 FILE_PREFIX = "insurance-tree-"
 REFERENCE_FILE = INSURANCE_DIR / f"{FILE_PREFIX}{PINNED_VERSION}.json"
+# The lists this code carries: list name -> (version, sha256). A database never moves from one list to the other
+# (list_of says which list a loaded version belongs to).
+LISTS = {
+    "sample": (PINNED_VERSION, PINNED_SHA256),
+    "us": ("us-2026.2", "ba8e7f3d9475783133038b0bebb4b7fff007b9a3d461d53de7b805640cf7ea0c"),
+}
+
+
+def list_of(version: str) -> str:
+    """The list a version belongs to: "us-2026.2" -> "us"; any other version ("sample.1", or a deployment's own
+    tree of the sample's shape) -> "sample"."""
+    return "us" if (version or "").startswith("us-") else "sample"
+
+
+def file_of(list_name: str) -> Path:
+    """The vendored file of a list ("sample" or "us")."""
+    if list_name not in LISTS:
+        raise KeyError(f"no insurance list named {list_name!r}; there are: {', '.join(LISTS)}")
+    return INSURANCE_DIR / f"{FILE_PREFIX}{LISTS[list_name][0]}.json"
 
 FIELDS = ("id", "parent_id", "level", "name", "insurer", "line", "kind", "states", "official_ids")
 LEVELS = ("insurer", "line", "network", "product")
@@ -68,6 +94,7 @@ class Reference:
     version: str
     sha256: str
     nodes: dict     # id -> node, in the file's order (parents first)
+    other_names: tuple = ()  # {name, stands_for[], kind} (the "us" list; the sample's are in vocabulary_sources)
 
     @property
     def entries(self) -> dict:
@@ -141,8 +168,10 @@ def load(path: str | Path | None = None) -> Reference:
         version = _version_of(p)
     if version != _version_of(p):
         raise ChecksumMismatch(f"{p.name}: inner version {version!r} is not the version in its name")
-    if version == PINNED_VERSION and got != PINNED_SHA256:
-        raise ChecksumMismatch(f"{p.name}: checksum {got} is not the pinned {PINNED_SHA256 or '(none yet)'}")
+    pins = {v: sha for name, (v, sha) in LISTS.items() if name != "sample"}
+    pins[PINNED_VERSION] = PINNED_SHA256
+    if version in pins and got != pins[version]:
+        raise ChecksumMismatch(f"{p.name}: checksum {got} is not the pinned {pins[version] or '(none yet)'}")
     nodes: dict = {}
     names: set = set()
     for raw in _nodes_of(doc):
@@ -154,13 +183,22 @@ def load(path: str | Path | None = None) -> Reference:
         _check_parent(row, nodes, p.name)
         nodes[row["id"]] = row
         names.add((row["level"], row["name"]))
-    return Reference(path=str(p), version=version, sha256=got, nodes=nodes)
+    others = []
+    insurers = {n["name"] for n in nodes.values() if n["level"] == "insurer"}
+    for o in (doc.get("other_names") or []) if isinstance(doc, dict) else []:
+        if (not isinstance(o, dict) or not isinstance(o.get("name"), str) or not isinstance(o.get("stands_for"), list)
+                or not all(isinstance(x, str) for x in o["stands_for"])):
+            raise ChecksumMismatch(f"{p.name}: an other name is not {{name, stands_for[], kind}}")
+        if not set(o["stands_for"]) <= insurers:
+            raise ChecksumMismatch(f"{p.name}: the other name {o['name']!r} stands for an insurer the list lacks")
+        others.append({"name": o["name"], "stands_for": list(o["stands_for"]), "kind": o.get("kind", "")})
+    return Reference(path=str(p), version=version, sha256=got, nodes=nodes, other_names=tuple(others))
 
 
-@lru_cache(maxsize=1)
-def reference() -> Reference:
-    """The vendored reference, loaded and verified once per process."""
-    return load()
+@lru_cache(maxsize=4)
+def reference(list_name: str = "sample") -> Reference:
+    """A vendored list ("sample" by default), loaded and verified once per process."""
+    return load(file_of(list_name))
 
 
 def in_state_first(rows, states) -> list:

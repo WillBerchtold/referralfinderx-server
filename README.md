@@ -20,7 +20,7 @@ python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.lock
 export DATABASE_URL=sqlite:///./local.db AUTH_DEV_MODE=1 APP_ENV=development
 python -m app.admin db upgrade
-python -m app.admin db load-reference
+python -m app.admin db load-reference --insurance sample
 python -m app.admin bootstrap --org eastside-health --org-name "Eastside Community Health" --username pat.master --email pat@example.org --apply
 python -m app.admin seed --org eastside-health --source sample-data --apply
 uvicorn app.main:app --reload

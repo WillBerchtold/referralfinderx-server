@@ -11,11 +11,28 @@ This product includes the following third-party material:
 Geography
 
 The geography reference (app/data/geo/) is derived from U.S. Census Bureau
-files: TIGER/Line Shapefiles, the Census Gazetteer files, the ZCTA
-relationship files and the block assignment files. Works of the U.S.
-government are in the public domain. Its ZIP locale names come from the USPS
+files: TIGER/Line Shapefiles, the cartographic boundary files, the Census
+Gazetteer files, the ZCTA relationship files, the block assignment files and
+the population estimates. Works of the U.S. government are in the public
+domain. Its ZIP locale names come from the USPS
 ZIP Locale Detail file, a public file of the United States Postal Service.
 The reference's own "sources" list names every input file it was built from.
+
+Insurance
+
+The U.S. insurance list (app/data/insurance/insurance-tree-us-*.json) is
+derived from public files of the Centers for Medicare & Medicaid Services
+(cms.gov) and Medicaid.gov: the Medicare Advantage contract and enrollment
+files, the Special Needs Plan Comprehensive Report, the Unified Rate Review
+public use file, the Medical Loss Ratio public use file and the Medicaid
+Managed Care Enrollment by Program and Plan table. Works of the U.S. government are in the public domain. The list's own
+"sources" list names every input file with its checksum.
+
+Specialties
+
+The vocabulary's coverage list (app/vocabulary_sources/standard-names.json)
+names Medicare specialty codes and descriptions from the CMS Medicare
+Provider and Supplier Taxonomy Crosswalk (public domain).
 
 The sample directory's street names and map points (sample-data/) are
 derived from U.S. Census Bureau TIGER/Line Shapefiles 2026 (public domain).

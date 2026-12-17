@@ -1,0 +1,2417 @@
+{
+ "about": "Write tests/data/largest-cities.json: the 300 largest U.S. cities by their everyday name, for the town check.",
+ "source": {
+  "file": "sub-est2025.csv",
+  "sha256": "e3508f5201465913476d4ddf91740f191f7977c9f2614a2a7e30b5fd22027934"
+ },
+ "cities": [
+  {
+   "rank": 1,
+   "state": "NY",
+   "name": "New York",
+   "census_name": "New York city",
+   "geoid": "3651000",
+   "population": 8584629
+  },
+  {
+   "rank": 2,
+   "state": "CA",
+   "name": "Los Angeles",
+   "census_name": "Los Angeles city",
+   "geoid": "0644000",
+   "population": 3869089
+  },
+  {
+   "rank": 3,
+   "state": "IL",
+   "name": "Chicago",
+   "census_name": "Chicago city",
+   "geoid": "1714000",
+   "population": 2731585
+  },
+  {
+   "rank": 4,
+   "state": "TX",
+   "name": "Houston",
+   "census_name": "Houston city",
+   "geoid": "4835000",
+   "population": 2397315
+  },
+  {
+   "rank": 5,
+   "state": "AZ",
+   "name": "Phoenix",
+   "census_name": "Phoenix city",
+   "geoid": "0455000",
+   "population": 1665481
+  },
+  {
+   "rank": 6,
+   "state": "PA",
+   "name": "Philadelphia",
+   "census_name": "Philadelphia city",
+   "geoid": "4260000",
+   "population": 1574281
+  },
+  {
+   "rank": 7,
+   "state": "TX",
+   "name": "San Antonio",
+   "census_name": "San Antonio city",
+   "geoid": "4865000",
+   "population": 1548422
+  },
+  {
+   "rank": 8,
+   "state": "CA",
+   "name": "San Diego",
+   "census_name": "San Diego city",
+   "geoid": "0666000",
+   "population": 1406106
+  },
+  {
+   "rank": 9,
+   "state": "TX",
+   "name": "Dallas",
+   "census_name": "Dallas city",
+   "geoid": "4819000",
+   "population": 1329491
+  },
+  {
+   "rank": 10,
+   "state": "TX",
+   "name": "Fort Worth",
+   "census_name": "Fort Worth city",
+   "geoid": "4827000",
+   "population": 1028117
+  },
+  {
+   "rank": 11,
+   "state": "FL",
+   "name": "Jacksonville",
+   "census_name": "Jacksonville city",
+   "geoid": "1235000",
+   "population": 1017689
+  },
+  {
+   "rank": 12,
+   "state": "TX",
+   "name": "Austin",
+   "census_name": "Austin city",
+   "geoid": "4805000",
+   "population": 1002632
+  },
+  {
+   "rank": 13,
+   "state": "CA",
+   "name": "San Jose",
+   "census_name": "San Jose city",
+   "geoid": "0668000",
+   "population": 989814
+  },
+  {
+   "rank": 14,
+   "state": "NC",
+   "name": "Charlotte",
+   "census_name": "Charlotte city",
+   "geoid": "3712000",
+   "population": 964784
+  },
+  {
+   "rank": 15,
+   "state": "OH",
+   "name": "Columbus",
+   "census_name": "Columbus city",
+   "geoid": "3918000",
+   "population": 938396
+  },
+  {
+   "rank": 16,
+   "state": "IN",
+   "name": "Indianapolis",
+   "census_name": "Indianapolis city (balance)",
+   "geoid": "1836003",
+   "population": 901116
+  },
+  {
+   "rank": 17,
+   "state": "CA",
+   "name": "San Francisco",
+   "census_name": "San Francisco city",
+   "geoid": "0667000",
+   "population": 826079
+  },
+  {
+   "rank": 18,
+   "state": "WA",
+   "name": "Seattle",
+   "census_name": "Seattle city",
+   "geoid": "5363000",
+   "population": 784777
+  },
+  {
+   "rank": 19,
+   "state": "CO",
+   "name": "Denver",
+   "census_name": "Denver city",
+   "geoid": "0820000",
+   "population": 740613
+  },
+  {
+   "rank": 20,
+   "state": "TN",
+   "name": "Nashville",
+   "census_name": "Nashville-Davidson metropolitan government (balance)",
+   "geoid": "4752006",
+   "population": 721074
+  },
+  {
+   "rank": 21,
+   "state": "OK",
+   "name": "Oklahoma City",
+   "census_name": "Oklahoma City city",
+   "geoid": "4055000",
+   "population": 719849
+  },
+  {
+   "rank": 22,
+   "state": "DC",
+   "name": "Washington",
+   "census_name": "Washington city",
+   "geoid": "1150000",
+   "population": 693645
+  },
+  {
+   "rank": 23,
+   "state": "TX",
+   "name": "El Paso",
+   "census_name": "El Paso city",
+   "geoid": "4824000",
+   "population": 683012
+  },
+  {
+   "rank": 24,
+   "state": "NV",
+   "name": "Las Vegas",
+   "census_name": "Las Vegas city",
+   "geoid": "3240000",
+   "population": 679817
+  },
+  {
+   "rank": 25,
+   "state": "MA",
+   "name": "Boston",
+   "census_name": "Boston city",
+   "geoid": "2507000",
+   "population": 672973
+  },
+  {
+   "rank": 26,
+   "state": "MI",
+   "name": "Detroit",
+   "census_name": "Detroit city",
+   "geoid": "2622000",
+   "population": 649095
+  },
+  {
+   "rank": 27,
+   "state": "KY",
+   "name": "Louisville",
+   "census_name": "Louisville/Jefferson County metro government (balance)",
+   "geoid": "2148006",
+   "population": 641962
+  },
+  {
+   "rank": 28,
+   "state": "OR",
+   "name": "Portland",
+   "census_name": "Portland city",
+   "geoid": "4159000",
+   "population": 635109
+  },
+  {
+   "rank": 29,
+   "state": "TN",
+   "name": "Memphis",
+   "census_name": "Memphis city",
+   "geoid": "4748000",
+   "population": 609647
+  },
+  {
+   "rank": 30,
+   "state": "MD",
+   "name": "Baltimore",
+   "census_name": "Baltimore city",
+   "geoid": "2404000",
+   "population": 569997
+  },
+  {
+   "rank": 31,
+   "state": "WI",
+   "name": "Milwaukee",
+   "census_name": "Milwaukee city",
+   "geoid": "5553000",
+   "population": 562407
+  },
+  {
+   "rank": 32,
+   "state": "NM",
+   "name": "Albuquerque",
+   "census_name": "Albuquerque city",
+   "geoid": "3502000",
+   "population": 556588
+  },
+  {
+   "rank": 33,
+   "state": "CA",
+   "name": "Fresno",
+   "census_name": "Fresno city",
+   "geoid": "0627000",
+   "population": 555549
+  },
+  {
+   "rank": 34,
+   "state": "AZ",
+   "name": "Tucson",
+   "census_name": "Tucson city",
+   "geoid": "0477000",
+   "population": 548371
+  },
+  {
+   "rank": 35,
+   "state": "CA",
+   "name": "Sacramento",
+   "census_name": "Sacramento city",
+   "geoid": "0664000",
+   "population": 536449
+  },
+  {
+   "rank": 36,
+   "state": "GA",
+   "name": "Atlanta",
+   "census_name": "Atlanta city",
+   "geoid": "1304000",
+   "population": 529110
+  },
+  {
+   "rank": 37,
+   "state": "MO",
+   "name": "Kansas City",
+   "census_name": "Kansas City city",
+   "geoid": "2938000",
+   "population": 521220
+  },
+  {
+   "rank": 38,
+   "state": "AZ",
+   "name": "Mesa",
+   "census_name": "Mesa city",
+   "geoid": "0446000",
+   "population": 513656
+  },
+  {
+   "rank": 39,
+   "state": "NC",
+   "name": "Raleigh",
+   "census_name": "Raleigh city",
+   "geoid": "3755000",
+   "population": 506306
+  },
+  {
+   "rank": 40,
+   "state": "CO",
+   "name": "Colorado Springs",
+   "census_name": "Colorado Springs city",
+   "geoid": "0816000",
+   "population": 494743
+  },
+  {
+   "rank": 41,
+   "state": "FL",
+   "name": "Miami",
+   "census_name": "Miami city",
+   "geoid": "1245000",
+   "population": 489812
+  },
+  {
+   "rank": 42,
+   "state": "NE",
+   "name": "Omaha",
+   "census_name": "Omaha city",
+   "geoid": "3137000",
+   "population": 488797
+  },
+  {
+   "rank": 43,
+   "state": "VA",
+   "name": "Virginia Beach",
+   "census_name": "Virginia Beach city",
+   "geoid": "5182000",
+   "population": 453737
+  },
+  {
+   "rank": 44,
+   "state": "CA",
+   "name": "Long Beach",
+   "census_name": "Long Beach city",
+   "geoid": "0643000",
+   "population": 450469
+  },
+  {
+   "rank": 45,
+   "state": "CA",
+   "name": "Oakland",
+   "census_name": "Oakland city",
+   "geoid": "0653000",
+   "population": 440838
+  },
+  {
+   "rank": 46,
+   "state": "MN",
+   "name": "Minneapolis",
+   "census_name": "Minneapolis city",
+   "geoid": "2743000",
+   "population": 430324
+  },
+  {
+   "rank": 47,
+   "state": "CA",
+   "name": "Bakersfield",
+   "census_name": "Bakersfield city",
+   "geoid": "0603526",
+   "population": 422165
+  },
+  {
+   "rank": 48,
+   "state": "OK",
+   "name": "Tulsa",
+   "census_name": "Tulsa city",
+   "geoid": "4075000",
+   "population": 416209
+  },
+  {
+   "rank": 49,
+   "state": "FL",
+   "name": "Tampa",
+   "census_name": "Tampa city",
+   "geoid": "1271000",
+   "population": 413554
+  },
+  {
+   "rank": 50,
+   "state": "CO",
+   "name": "Aurora",
+   "census_name": "Aurora city",
+   "geoid": "0804000",
+   "population": 410053
+  },
+  {
+   "rank": 51,
+   "state": "TX",
+   "name": "Arlington",
+   "census_name": "Arlington city",
+   "geoid": "4804000",
+   "population": 402134
+  },
+  {
+   "rank": 52,
+   "state": "KS",
+   "name": "Wichita",
+   "census_name": "Wichita city",
+   "geoid": "2079000",
+   "population": 400987
+  },
+  {
+   "rank": 53,
+   "state": "OH",
+   "name": "Cleveland",
+   "census_name": "Cleveland city",
+   "geoid": "3916000",
+   "population": 363608
+  },
+  {
+   "rank": 54,
+   "state": "LA",
+   "name": "New Orleans",
+   "census_name": "New Orleans city",
+   "geoid": "2255000",
+   "population": 362154
+  },
+  {
+   "rank": 55,
+   "state": "NV",
+   "name": "Henderson",
+   "census_name": "Henderson city",
+   "geoid": "3231900",
+   "population": 353289
+  },
+  {
+   "rank": 56,
+   "state": "HI",
+   "name": "Honolulu",
+   "census_name": "Urban Honolulu CDP",
+   "geoid": "1571550",
+   "population": 341868
+  },
+  {
+   "rank": 57,
+   "state": "CA",
+   "name": "Anaheim",
+   "census_name": "Anaheim city",
+   "geoid": "0602000",
+   "population": 341008
+  },
+  {
+   "rank": 58,
+   "state": "FL",
+   "name": "Orlando",
+   "census_name": "Orlando city",
+   "geoid": "1253000",
+   "population": 333888
+  },
+  {
+   "rank": 59,
+   "state": "KY",
+   "name": "Lexington",
+   "census_name": "Lexington-Fayette urban county",
+   "geoid": "2146027",
+   "population": 329751
+  },
+  {
+   "rank": 60,
+   "state": "CA",
+   "name": "Stockton",
+   "census_name": "Stockton city",
+   "geoid": "0675000",
+   "population": 324597
+  },
+  {
+   "rank": 61,
+   "state": "NJ",
+   "name": "Newark",
+   "census_name": "Newark city",
+   "geoid": "3451000",
+   "population": 323808
+  },
+  {
+   "rank": 62,
+   "state": "CA",
+   "name": "Riverside",
+   "census_name": "Riverside city",
+   "geoid": "0662000",
+   "population": 323057
+  },
+  {
+   "rank": 63,
+   "state": "CA",
+   "name": "Irvine",
+   "census_name": "Irvine city",
+   "geoid": "0636770",
+   "population": 318764
+  },
+  {
+   "rank": 64,
+   "state": "TX",
+   "name": "Corpus Christi",
+   "census_name": "Corpus Christi city",
+   "geoid": "4817000",
+   "population": 317247
+  },
+  {
+   "rank": 65,
+   "state": "CA",
+   "name": "Santa Ana",
+   "census_name": "Santa Ana city",
+   "geoid": "0669000",
+   "population": 315586
+  },
+  {
+   "rank": 66,
+   "state": "OH",
+   "name": "Cincinnati",
+   "census_name": "Cincinnati city",
+   "geoid": "3915000",
+   "population": 314367
+  },
+  {
+   "rank": 67,
+   "state": "NC",
+   "name": "Greensboro",
+   "census_name": "Greensboro city",
+   "geoid": "3728000",
+   "population": 308667
+  },
+  {
+   "rank": 68,
+   "state": "PA",
+   "name": "Pittsburgh",
+   "census_name": "Pittsburgh city",
+   "geoid": "4261000",
+   "population": 307632
+  },
+  {
+   "rank": 69,
+   "state": "MN",
+   "name": "St. Paul",
+   "census_name": "St. Paul city",
+   "geoid": "2758000",
+   "population": 306684
+  },
+  {
+   "rank": 70,
+   "state": "NC",
+   "name": "Durham",
+   "census_name": "Durham city",
+   "geoid": "3719000",
+   "population": 305561
+  },
+  {
+   "rank": 71,
+   "state": "NJ",
+   "name": "Jersey City",
+   "census_name": "Jersey City city",
+   "geoid": "3436000",
+   "population": 302013
+  },
+  {
+   "rank": 72,
+   "state": "NE",
+   "name": "Lincoln",
+   "census_name": "Lincoln city",
+   "geoid": "3128000",
+   "population": 301522
+  },
+  {
+   "rank": 73,
+   "state": "NV",
+   "name": "North Las Vegas",
+   "census_name": "North Las Vegas city",
+   "geoid": "3251800",
+   "population": 296653
+  },
+  {
+   "rank": 74,
+   "state": "TX",
+   "name": "Plano",
+   "census_name": "Plano city",
+   "geoid": "4858016",
+   "population": 293028
+  },
+  {
+   "rank": 75,
+   "state": "AZ",
+   "name": "Gilbert",
+   "census_name": "Gilbert town",
+   "geoid": "0427400",
+   "population": 287285
+  },
+  {
+   "rank": 76,
+   "state": "AK",
+   "name": "Anchorage",
+   "census_name": "Anchorage municipality",
+   "geoid": "0203000",
+   "population": 287155
+  },
+  {
+   "rank": 77,
+   "state": "WI",
+   "name": "Madison",
+   "census_name": "Madison city",
+   "geoid": "5548000",
+   "population": 286233
+  },
+  {
+   "rank": 78,
+   "state": "NV",
+   "name": "Reno",
+   "census_name": "Reno city",
+   "geoid": "3260600",
+   "population": 283621
+  },
+  {
+   "rank": 79,
+   "state": "AZ",
+   "name": "Chandler",
+   "census_name": "Chandler city",
+   "geoid": "0412000",
+   "population": 278748
+  },
+  {
+   "rank": 80,
+   "state": "MO",
+   "name": "St. Louis",
+   "census_name": "St. Louis city",
+   "geoid": "2965000",
+   "population": 278144
+  },
+  {
+   "rank": 81,
+   "state": "CA",
+   "name": "Chula Vista",
+   "census_name": "Chula Vista city",
+   "geoid": "0613392",
+   "population": 275533
+  },
+  {
+   "rank": 82,
+   "state": "IN",
+   "name": "Fort Wayne",
+   "census_name": "Fort Wayne city",
+   "geoid": "1825000",
+   "population": 275203
+  },
+  {
+   "rank": 83,
+   "state": "NY",
+   "name": "Buffalo",
+   "census_name": "Buffalo city",
+   "geoid": "3611000",
+   "population": 274613
+  },
+  {
+   "rank": 84,
+   "state": "TX",
+   "name": "Lubbock",
+   "census_name": "Lubbock city",
+   "geoid": "4845000",
+   "population": 273071
+  },
+  {
+   "rank": 85,
+   "state": "TX",
+   "name": "Laredo",
+   "census_name": "Laredo city",
+   "geoid": "4841464",
+   "population": 269515
+  },
+  {
+   "rank": 86,
+   "state": "FL",
+   "name": "Port St. Lucie",
+   "census_name": "Port St. Lucie city",
+   "geoid": "1258715",
+   "population": 268062
+  },
+  {
+   "rank": 87,
+   "state": "FL",
+   "name": "St. Petersburg",
+   "census_name": "St. Petersburg city",
+   "geoid": "1263000",
+   "population": 264033
+  },
+  {
+   "rank": 88,
+   "state": "OH",
+   "name": "Toledo",
+   "census_name": "Toledo city",
+   "geoid": "3977000",
+   "population": 263423
+  },
+  {
+   "rank": 89,
+   "state": "AZ",
+   "name": "Glendale",
+   "census_name": "Glendale city",
+   "geoid": "0427820",
+   "population": 260572
+  },
+  {
+   "rank": 90,
+   "state": "NC",
+   "name": "Winston-Salem",
+   "census_name": "Winston-Salem city",
+   "geoid": "3775000",
+   "population": 257271
+  },
+  {
+   "rank": 91,
+   "state": "TX",
+   "name": "Irving",
+   "census_name": "Irving city",
+   "geoid": "4837000",
+   "population": 257076
+  },
+  {
+   "rank": 92,
+   "state": "VA",
+   "name": "Chesapeake",
+   "census_name": "Chesapeake city",
+   "geoid": "5116000",
+   "population": 255332
+  },
+  {
+   "rank": 93,
+   "state": "TX",
+   "name": "Garland",
+   "census_name": "Garland city",
+   "geoid": "4829000",
+   "population": 249625
+  },
+  {
+   "rank": 94,
+   "state": "AZ",
+   "name": "Scottsdale",
+   "census_name": "Scottsdale city",
+   "geoid": "0465000",
+   "population": 243006
+  },
+  {
+   "rank": 95,
+   "state": "ID",
+   "name": "Boise",
+   "census_name": "Boise City city",
+   "geoid": "1608830",
+   "population": 238429
+  },
+  {
+   "rank": 96,
+   "state": "VA",
+   "name": "Richmond",
+   "census_name": "Richmond city",
+   "geoid": "5167000",
+   "population": 237257
+  },
+  {
+   "rank": 97,
+   "state": "TX",
+   "name": "Frisco",
+   "census_name": "Frisco city",
+   "geoid": "4827684",
+   "population": 236955
+  },
+  {
+   "rank": 98,
+   "state": "FL",
+   "name": "Cape Coral",
+   "census_name": "Cape Coral city",
+   "geoid": "1210275",
+   "population": 236264
+  },
+  {
+   "rank": 99,
+   "state": "TX",
+   "name": "McKinney",
+   "census_name": "McKinney city",
+   "geoid": "4845744",
+   "population": 236001
+  },
+  {
+   "rank": 100,
+   "state": "AL",
+   "name": "Huntsville",
+   "census_name": "Huntsville city",
+   "geoid": "0137000",
+   "population": 233627
+  },
+  {
+   "rank": 101,
+   "state": "VA",
+   "name": "Norfolk",
+   "census_name": "Norfolk city",
+   "geoid": "5157000",
+   "population": 231013
+  },
+  {
+   "rank": 102,
+   "state": "FL",
+   "name": "Hialeah",
+   "census_name": "Hialeah city",
+   "geoid": "1230000",
+   "population": 230968
+  },
+  {
+   "rank": 103,
+   "state": "WA",
+   "name": "Spokane",
+   "census_name": "Spokane city",
+   "geoid": "5367000",
+   "population": 230783
+  },
+  {
+   "rank": 104,
+   "state": "WA",
+   "name": "Tacoma",
+   "census_name": "Tacoma city",
+   "geoid": "5370000",
+   "population": 229816
+  },
+  {
+   "rank": 105,
+   "state": "CA",
+   "name": "Santa Clarita",
+   "census_name": "Santa Clarita city",
+   "geoid": "0669088",
+   "population": 228430
+  },
+  {
+   "rank": 106,
+   "state": "CA",
+   "name": "Fremont",
+   "census_name": "Fremont city",
+   "geoid": "0626000",
+   "population": 226442
+  },
+  {
+   "rank": 107,
+   "state": "LA",
+   "name": "Baton Rouge",
+   "census_name": "Baton Rouge city",
+   "geoid": "2205000",
+   "population": 222795
+  },
+  {
+   "rank": 108,
+   "state": "CA",
+   "name": "San Bernardino",
+   "census_name": "San Bernardino city",
+   "geoid": "0665000",
+   "population": 222044
+  },
+  {
+   "rank": 109,
+   "state": "CA",
+   "name": "Fontana",
+   "census_name": "Fontana city",
+   "geoid": "0624680",
+   "population": 221223
+  },
+  {
+   "rank": 110,
+   "state": "CA",
+   "name": "Modesto",
+   "census_name": "Modesto city",
+   "geoid": "0648354",
+   "population": 219652
+  },
+  {
+   "rank": 111,
+   "state": "UT",
+   "name": "Salt Lake City",
+   "census_name": "Salt Lake City city",
+   "geoid": "4967000",
+   "population": 218428
+  },
+  {
+   "rank": 112,
+   "state": "CA",
+   "name": "Moreno Valley",
+   "census_name": "Moreno Valley city",
+   "geoid": "0649270",
+   "population": 214263
+  },
+  {
+   "rank": 113,
+   "state": "MA",
+   "name": "Worcester",
+   "census_name": "Worcester city",
+   "geoid": "2582000",
+   "population": 213862
+  },
+  {
+   "rank": 114,
+   "state": "SD",
+   "name": "Sioux Falls",
+   "census_name": "Sioux Falls city",
+   "geoid": "4659020",
+   "population": 213748
+  },
+  {
+   "rank": 115,
+   "state": "NY",
+   "name": "Yonkers",
+   "census_name": "Yonkers city",
+   "geoid": "3684000",
+   "population": 212603
+  },
+  {
+   "rank": 116,
+   "state": "IA",
+   "name": "Des Moines",
+   "census_name": "Des Moines city",
+   "geoid": "1921000",
+   "population": 212086
+  },
+  {
+   "rank": 117,
+   "state": "TX",
+   "name": "Grand Prairie",
+   "census_name": "Grand Prairie city",
+   "geoid": "4830464",
+   "population": 209434
+  },
+  {
+   "rank": 118,
+   "state": "NC",
+   "name": "Fayetteville",
+   "census_name": "Fayetteville city",
+   "geoid": "3722920",
+   "population": 209120
+  },
+  {
+   "rank": 119,
+   "state": "AR",
+   "name": "Little Rock",
+   "census_name": "Little Rock city",
+   "geoid": "0541000",
+   "population": 206427
+  },
+  {
+   "rank": 120,
+   "state": "NY",
+   "name": "Rochester",
+   "census_name": "Rochester city",
+   "geoid": "3663000",
+   "population": 206108
+  },
+  {
+   "rank": 121,
+   "state": "TX",
+   "name": "Amarillo",
+   "census_name": "Amarillo city",
+   "geoid": "4803000",
+   "population": 205130
+  },
+  {
+   "rank": 122,
+   "state": "FL",
+   "name": "Tallahassee",
+   "census_name": "Tallahassee city",
+   "geoid": "1270600",
+   "population": 204902
+  },
+  {
+   "rank": 123,
+   "state": "KS",
+   "name": "Overland Park",
+   "census_name": "Overland Park city",
+   "geoid": "2053775",
+   "population": 203677
+  },
+  {
+   "rank": 124,
+   "state": "GA",
+   "name": "Columbus",
+   "census_name": "Columbus city",
+   "geoid": "1319000",
+   "population": 202171
+  },
+  {
+   "rank": 125,
+   "state": "TN",
+   "name": "Knoxville",
+   "census_name": "Knoxville city",
+   "geoid": "4740000",
+   "population": 202021
+  },
+  {
+   "rank": 126,
+   "state": "GA",
+   "name": "Augusta",
+   "census_name": "Augusta-Richmond County consolidated government (balance)",
+   "geoid": "1304204",
+   "population": 201999
+  },
+  {
+   "rank": 127,
+   "state": "MI",
+   "name": "Grand Rapids",
+   "census_name": "Grand Rapids city",
+   "geoid": "2634000",
+   "population": 201183
+  },
+  {
+   "rank": 128,
+   "state": "AZ",
+   "name": "Peoria",
+   "census_name": "Peoria city",
+   "geoid": "0454050",
+   "population": 200881
+  },
+  {
+   "rank": 129,
+   "state": "AL",
+   "name": "Mobile",
+   "census_name": "Mobile city",
+   "geoid": "0150000",
+   "population": 200824
+  },
+  {
+   "rank": 130,
+   "state": "WA",
+   "name": "Vancouver",
+   "census_name": "Vancouver city",
+   "geoid": "5374060",
+   "population": 199698
+  },
+  {
+   "rank": 131,
+   "state": "CA",
+   "name": "Oxnard",
+   "census_name": "Oxnard city",
+   "geoid": "0654652",
+   "population": 199651
+  },
+  {
+   "rank": 132,
+   "state": "AL",
+   "name": "Birmingham",
+   "census_name": "Birmingham city",
+   "geoid": "0107000",
+   "population": 195893
+  },
+  {
+   "rank": 133,
+   "state": "RI",
+   "name": "Providence",
+   "census_name": "Providence city",
+   "geoid": "4459000",
+   "population": 195310
+  },
+  {
+   "rank": 134,
+   "state": "AL",
+   "name": "Montgomery",
+   "census_name": "Montgomery city",
+   "geoid": "0151000",
+   "population": 195300
+  },
+  {
+   "rank": 135,
+   "state": "TN",
+   "name": "Chattanooga",
+   "census_name": "Chattanooga city",
+   "geoid": "4714000",
+   "population": 194144
+  },
+  {
+   "rank": 136,
+   "state": "TX",
+   "name": "Brownsville",
+   "census_name": "Brownsville city",
+   "geoid": "4810768",
+   "population": 192957
+  },
+  {
+   "rank": 137,
+   "state": "CA",
+   "name": "Huntington Beach",
+   "census_name": "Huntington Beach city",
+   "geoid": "0636000",
+   "population": 191451
+  },
+  {
+   "rank": 138,
+   "state": "AZ",
+   "name": "Tempe",
+   "census_name": "Tempe city",
+   "geoid": "0473000",
+   "population": 190571
+  },
+  {
+   "rank": 139,
+   "state": "OH",
+   "name": "Akron",
+   "census_name": "Akron city",
+   "geoid": "3901000",
+   "population": 189691
+  },
+  {
+   "rank": 140,
+   "state": "TN",
+   "name": "Clarksville",
+   "census_name": "Clarksville city",
+   "geoid": "4715160",
+   "population": 188829
+  },
+  {
+   "rank": 141,
+   "state": "FL",
+   "name": "Fort Lauderdale",
+   "census_name": "Fort Lauderdale city",
+   "geoid": "1224000",
+   "population": 188677
+  },
+  {
+   "rank": 142,
+   "state": "CA",
+   "name": "Glendale",
+   "census_name": "Glendale city",
+   "geoid": "0630000",
+   "population": 187160
+  },
+  {
+   "rank": 143,
+   "state": "CA",
+   "name": "Ontario",
+   "census_name": "Ontario city",
+   "geoid": "0653896",
+   "population": 187013
+  },
+  {
+   "rank": 144,
+   "state": "CA",
+   "name": "Elk Grove",
+   "census_name": "Elk Grove city",
+   "geoid": "0622020",
+   "population": 185007
+  },
+  {
+   "rank": 145,
+   "state": "NC",
+   "name": "Cary",
+   "census_name": "Cary town",
+   "geoid": "3710740",
+   "population": 183582
+  },
+  {
+   "rank": 146,
+   "state": "VA",
+   "name": "Newport News",
+   "census_name": "Newport News city",
+   "geoid": "5156000",
+   "population": 183230
+  },
+  {
+   "rank": 147,
+   "state": "OR",
+   "name": "Salem",
+   "census_name": "Salem city",
+   "geoid": "4164900",
+   "population": 181779
+  },
+  {
+   "rank": 148,
+   "state": "IL",
+   "name": "Aurora",
+   "census_name": "Aurora city",
+   "geoid": "1703012",
+   "population": 181505
+  },
+  {
+   "rank": 149,
+   "state": "CA",
+   "name": "Santa Rosa",
+   "census_name": "Santa Rosa city",
+   "geoid": "0670098",
+   "population": 179437
+  },
+  {
+   "rank": 150,
+   "state": "OR",
+   "name": "Eugene",
+   "census_name": "Eugene city",
+   "geoid": "4123850",
+   "population": 178618
+  },
+  {
+   "rank": 151,
+   "state": "CA",
+   "name": "Rancho Cucamonga",
+   "census_name": "Rancho Cucamonga city",
+   "geoid": "0659451",
+   "population": 177856
+  },
+  {
+   "rank": 152,
+   "state": "FL",
+   "name": "Pembroke Pines",
+   "census_name": "Pembroke Pines city",
+   "geoid": "1255775",
+   "population": 176714
+  },
+  {
+   "rank": 153,
+   "state": "LA",
+   "name": "Shreveport",
+   "census_name": "Shreveport city",
+   "geoid": "2270000",
+   "population": 175902
+  },
+  {
+   "rank": 154,
+   "state": "AZ",
+   "name": "Surprise",
+   "census_name": "Surprise city",
+   "geoid": "0471510",
+   "population": 175304
+  },
+  {
+   "rank": 155,
+   "state": "CO",
+   "name": "Fort Collins",
+   "census_name": "Fort Collins city",
+   "geoid": "0827425",
+   "population": 171500
+  },
+  {
+   "rank": 156,
+   "state": "TN",
+   "name": "Murfreesboro",
+   "census_name": "Murfreesboro city",
+   "geoid": "4751560",
+   "population": 171178
+  },
+  {
+   "rank": 157,
+   "state": "CA",
+   "name": "Oceanside",
+   "census_name": "Oceanside city",
+   "geoid": "0653322",
+   "population": 170483
+  },
+  {
+   "rank": 158,
+   "state": "CA",
+   "name": "Garden Grove",
+   "census_name": "Garden Grove city",
+   "geoid": "0629000",
+   "population": 170455
+  },
+  {
+   "rank": 159,
+   "state": "CA",
+   "name": "Lancaster",
+   "census_name": "Lancaster city",
+   "geoid": "0640130",
+   "population": 170084
+  },
+  {
+   "rank": 160,
+   "state": "MO",
+   "name": "Springfield",
+   "census_name": "Springfield city",
+   "geoid": "2970000",
+   "population": 169847
+  },
+  {
+   "rank": 161,
+   "state": "TX",
+   "name": "Denton",
+   "census_name": "Denton city",
+   "geoid": "4819972",
+   "population": 169431
+  },
+  {
+   "rank": 162,
+   "state": "CA",
+   "name": "Roseville",
+   "census_name": "Roseville city",
+   "geoid": "0662938",
+   "population": 167302
+  },
+  {
+   "rank": 163,
+   "state": "TX",
+   "name": "Killeen",
+   "census_name": "Killeen city",
+   "geoid": "4839148",
+   "population": 161883
+  },
+  {
+   "rank": 164,
+   "state": "CA",
+   "name": "Palmdale",
+   "census_name": "Palmdale city",
+   "geoid": "0655156",
+   "population": 161845
+  },
+  {
+   "rank": 165,
+   "state": "NJ",
+   "name": "Paterson",
+   "census_name": "Paterson city",
+   "geoid": "3457000",
+   "population": 161793
+  },
+  {
+   "rank": 166,
+   "state": "CA",
+   "name": "Corona",
+   "census_name": "Corona city",
+   "geoid": "0616350",
+   "population": 161734
+  },
+  {
+   "rank": 167,
+   "state": "VA",
+   "name": "Alexandria",
+   "census_name": "Alexandria city",
+   "geoid": "5101000",
+   "population": 160662
+  },
+  {
+   "rank": 168,
+   "state": "SC",
+   "name": "Charleston",
+   "census_name": "Charleston city",
+   "geoid": "4513330",
+   "population": 159423
+  },
+  {
+   "rank": 169,
+   "state": "CA",
+   "name": "Salinas",
+   "census_name": "Salinas city",
+   "geoid": "0664224",
+   "population": 159134
+  },
+  {
+   "rank": 170,
+   "state": "KS",
+   "name": "Kansas City",
+   "census_name": "Kansas City city",
+   "geoid": "2036000",
+   "population": 157805
+  },
+  {
+   "rank": 171,
+   "state": "GA",
+   "name": "Macon",
+   "census_name": "Macon-Bibb County",
+   "geoid": "1349008",
+   "population": 157556
+  },
+  {
+   "rank": 172,
+   "state": "CA",
+   "name": "Hayward",
+   "census_name": "Hayward city",
+   "geoid": "0633000",
+   "population": 157113
+  },
+  {
+   "rank": 173,
+   "state": "FL",
+   "name": "Hollywood",
+   "census_name": "Hollywood city",
+   "geoid": "1232000",
+   "population": 157019
+  },
+  {
+   "rank": 174,
+   "state": "CO",
+   "name": "Lakewood",
+   "census_name": "Lakewood city",
+   "geoid": "0843000",
+   "population": 156927
+  },
+  {
+   "rank": 175,
+   "state": "CA",
+   "name": "Sunnyvale",
+   "census_name": "Sunnyvale city",
+   "geoid": "0677000",
+   "population": 156577
+  },
+  {
+   "rank": 176,
+   "state": "MA",
+   "name": "Springfield",
+   "census_name": "Springfield city",
+   "geoid": "2567000",
+   "population": 154702
+  },
+  {
+   "rank": 177,
+   "state": "WA",
+   "name": "Bellevue",
+   "census_name": "Bellevue city",
+   "geoid": "5305210",
+   "population": 154193
+  },
+  {
+   "rank": 178,
+   "state": "IL",
+   "name": "Naperville",
+   "census_name": "Naperville city",
+   "geoid": "1751622",
+   "population": 153114
+  },
+  {
+   "rank": 179,
+   "state": "CT",
+   "name": "Bridgeport",
+   "census_name": "Bridgeport city",
+   "geoid": "0908000",
+   "population": 152273
+  },
+  {
+   "rank": 180,
+   "state": "IL",
+   "name": "Joliet",
+   "census_name": "Joliet city",
+   "geoid": "1738570",
+   "population": 152241
+  },
+  {
+   "rank": 181,
+   "state": "TX",
+   "name": "Mesquite",
+   "census_name": "Mesquite city",
+   "geoid": "4847892",
+   "population": 150693
+  },
+  {
+   "rank": 182,
+   "state": "TX",
+   "name": "McAllen",
+   "census_name": "McAllen city",
+   "geoid": "4845384",
+   "population": 150640
+  },
+  {
+   "rank": 183,
+   "state": "KS",
+   "name": "Olathe",
+   "census_name": "Olathe city",
+   "geoid": "2052575",
+   "population": 150025
+  },
+  {
+   "rank": 184,
+   "state": "GA",
+   "name": "Savannah",
+   "census_name": "Savannah city",
+   "geoid": "1369000",
+   "population": 149440
+  },
+  {
+   "rank": 185,
+   "state": "FL",
+   "name": "Gainesville",
+   "census_name": "Gainesville city",
+   "geoid": "1225175",
+   "population": 148671
+  },
+  {
+   "rank": 186,
+   "state": "TX",
+   "name": "Pasadena",
+   "census_name": "Pasadena city",
+   "geoid": "4856000",
+   "population": 148539
+  },
+  {
+   "rank": 187,
+   "state": "FL",
+   "name": "Palm Bay",
+   "census_name": "Palm Bay city",
+   "geoid": "1254000",
+   "population": 148092
+  },
+  {
+   "rank": 188,
+   "state": "CA",
+   "name": "Pomona",
+   "census_name": "Pomona city",
+   "geoid": "0658072",
+   "population": 147807
+  },
+  {
+   "rank": 189,
+   "state": "TX",
+   "name": "Waco",
+   "census_name": "Waco city",
+   "geoid": "4876000",
+   "population": 147788
+  },
+  {
+   "rank": 190,
+   "state": "CO",
+   "name": "Thornton",
+   "census_name": "Thornton city",
+   "geoid": "0877290",
+   "population": 147766
+  },
+  {
+   "rank": 191,
+   "state": "TX",
+   "name": "Midland",
+   "census_name": "Midland city",
+   "geoid": "4848072",
+   "population": 147615
+  },
+  {
+   "rank": 192,
+   "state": "IL",
+   "name": "Rockford",
+   "census_name": "Rockford city",
+   "geoid": "1765000",
+   "population": 147384
+  },
+  {
+   "rank": 193,
+   "state": "SC",
+   "name": "Columbia",
+   "census_name": "Columbia city",
+   "geoid": "4516000",
+   "population": 147035
+  },
+  {
+   "rank": 194,
+   "state": "CA",
+   "name": "Visalia",
+   "census_name": "Visalia city",
+   "geoid": "0682954",
+   "population": 146541
+  },
+  {
+   "rank": 195,
+   "state": "CA",
+   "name": "Escondido",
+   "census_name": "Escondido city",
+   "geoid": "0622804",
+   "population": 146030
+  },
+  {
+   "rank": 196,
+   "state": "NY",
+   "name": "Syracuse",
+   "census_name": "Syracuse city",
+   "geoid": "3673000",
+   "population": 144896
+  },
+  {
+   "rank": 197,
+   "state": "ID",
+   "name": "Meridian",
+   "census_name": "Meridian city",
+   "geoid": "1652120",
+   "population": 142988
+  },
+  {
+   "rank": 198,
+   "state": "FL",
+   "name": "Miramar",
+   "census_name": "Miramar city",
+   "geoid": "1245975",
+   "population": 142570
+  },
+  {
+   "rank": 199,
+   "state": "NJ",
+   "name": "Elizabeth",
+   "census_name": "Elizabeth city",
+   "geoid": "3421000",
+   "population": 141675
+  },
+  {
+   "rank": 200,
+   "state": "CA",
+   "name": "Victorville",
+   "census_name": "Victorville city",
+   "geoid": "0682590",
+   "population": 141395
+  },
+  {
+   "rank": 201,
+   "state": "TX",
+   "name": "Round Rock",
+   "census_name": "Round Rock city",
+   "geoid": "4863500",
+   "population": 141282
+  },
+  {
+   "rank": 202,
+   "state": "MS",
+   "name": "Jackson",
+   "census_name": "Jackson city",
+   "geoid": "2836000",
+   "population": 141196
+  },
+  {
+   "rank": 203,
+   "state": "CT",
+   "name": "Stamford",
+   "census_name": "Stamford city",
+   "geoid": "0973000",
+   "population": 139535
+  },
+  {
+   "rank": 204,
+   "state": "TX",
+   "name": "Lewisville",
+   "census_name": "Lewisville city",
+   "geoid": "4842508",
+   "population": 139006
+  },
+  {
+   "rank": 205,
+   "state": "FL",
+   "name": "Coral Springs",
+   "census_name": "Coral Springs city",
+   "geoid": "1214400",
+   "population": 138783
+  },
+  {
+   "rank": 206,
+   "state": "CT",
+   "name": "New Haven",
+   "census_name": "New Haven city",
+   "geoid": "0952000",
+   "population": 138774
+  },
+  {
+   "rank": 207,
+   "state": "CA",
+   "name": "Fullerton",
+   "census_name": "Fullerton city",
+   "geoid": "0628000",
+   "population": 138675
+  },
+  {
+   "rank": 208,
+   "state": "CA",
+   "name": "Torrance",
+   "census_name": "Torrance city",
+   "geoid": "0680000",
+   "population": 138391
+  },
+  {
+   "rank": 209,
+   "state": "CA",
+   "name": "Orange",
+   "census_name": "Orange city",
+   "geoid": "0653980",
+   "population": 138365
+  },
+  {
+   "rank": 210,
+   "state": "IA",
+   "name": "Cedar Rapids",
+   "census_name": "Cedar Rapids city",
+   "geoid": "1912000",
+   "population": 137935
+  },
+  {
+   "rank": 211,
+   "state": "UT",
+   "name": "West Valley City",
+   "census_name": "West Valley City city",
+   "geoid": "4983470",
+   "population": 137491
+  },
+  {
+   "rank": 212,
+   "state": "VA",
+   "name": "Hampton",
+   "census_name": "Hampton city",
+   "geoid": "5135000",
+   "population": 137315
+  },
+  {
+   "rank": 213,
+   "state": "MI",
+   "name": "Warren",
+   "census_name": "Warren city",
+   "geoid": "2684000",
+   "population": 137138
+  },
+  {
+   "rank": 214,
+   "state": "OH",
+   "name": "Dayton",
+   "census_name": "Dayton city",
+   "geoid": "3921000",
+   "population": 136688
+  },
+  {
+   "rank": 215,
+   "state": "ND",
+   "name": "Fargo",
+   "census_name": "Fargo city",
+   "geoid": "3825700",
+   "population": 136275
+  },
+  {
+   "rank": 216,
+   "state": "CA",
+   "name": "Pasadena",
+   "census_name": "Pasadena city",
+   "geoid": "0656000",
+   "population": 135804
+  },
+  {
+   "rank": 217,
+   "state": "WA",
+   "name": "Kent",
+   "census_name": "Kent city",
+   "geoid": "5335415",
+   "population": 134871
+  },
+  {
+   "rank": 218,
+   "state": "TX",
+   "name": "Carrollton",
+   "census_name": "Carrollton city",
+   "geoid": "4813024",
+   "population": 134562
+  },
+  {
+   "rank": 219,
+   "state": "MI",
+   "name": "Sterling Heights",
+   "census_name": "Sterling Heights city",
+   "geoid": "2676460",
+   "population": 133931
+  },
+  {
+   "rank": 220,
+   "state": "CA",
+   "name": "Santa Clara",
+   "census_name": "Santa Clara city",
+   "geoid": "0669084",
+   "population": 133446
+  },
+  {
+   "rank": 221,
+   "state": "TX",
+   "name": "Abilene",
+   "census_name": "Abilene city",
+   "geoid": "4801000",
+   "population": 131588
+  },
+  {
+   "rank": 222,
+   "state": "OK",
+   "name": "Norman",
+   "census_name": "Norman city",
+   "geoid": "4052500",
+   "population": 130943
+  },
+  {
+   "rank": 223,
+   "state": "MO",
+   "name": "Columbia",
+   "census_name": "Columbia city",
+   "geoid": "2915670",
+   "population": 130851
+  },
+  {
+   "rank": 224,
+   "state": "TX",
+   "name": "Pearland",
+   "census_name": "Pearland city",
+   "geoid": "4856348",
+   "population": 129930
+  },
+  {
+   "rank": 225,
+   "state": "CA",
+   "name": "Clovis",
+   "census_name": "Clovis city",
+   "geoid": "0614218",
+   "population": 129347
+  },
+  {
+   "rank": 226,
+   "state": "SC",
+   "name": "North Charleston",
+   "census_name": "North Charleston city",
+   "geoid": "4550875",
+   "population": 129245
+  },
+  {
+   "rank": 227,
+   "state": "GA",
+   "name": "Athens",
+   "census_name": "Athens-Clarke County unified government (balance)",
+   "geoid": "1303440",
+   "population": 128612
+  },
+  {
+   "rank": 228,
+   "state": "TX",
+   "name": "College Station",
+   "census_name": "College Station city",
+   "geoid": "4815976",
+   "population": 127472
+  },
+  {
+   "rank": 229,
+   "state": "FL",
+   "name": "West Palm Beach",
+   "census_name": "West Palm Beach city",
+   "geoid": "1276600",
+   "population": 127189
+  },
+  {
+   "rank": 230,
+   "state": "NC",
+   "name": "Wilmington",
+   "census_name": "Wilmington city",
+   "geoid": "3774440",
+   "population": 126809
+  },
+  {
+   "rank": 231,
+   "state": "PA",
+   "name": "Allentown",
+   "census_name": "Allentown city",
+   "geoid": "4202000",
+   "population": 126044
+  },
+  {
+   "rank": 232,
+   "state": "KS",
+   "name": "Topeka",
+   "census_name": "Topeka city",
+   "geoid": "2071000",
+   "population": 125795
+  },
+  {
+   "rank": 233,
+   "state": "FL",
+   "name": "Lakeland",
+   "census_name": "Lakeland city",
+   "geoid": "1238250",
+   "population": 125520
+  },
+  {
+   "rank": 234,
+   "state": "AZ",
+   "name": "Buckeye",
+   "census_name": "Buckeye city",
+   "geoid": "0407940",
+   "population": 125445
+  },
+  {
+   "rank": 235,
+   "state": "AZ",
+   "name": "Goodyear",
+   "census_name": "Goodyear city",
+   "geoid": "0428380",
+   "population": 125359
+  },
+  {
+   "rank": 236,
+   "state": "OK",
+   "name": "Broken Arrow",
+   "census_name": "Broken Arrow city",
+   "geoid": "4009050",
+   "population": 124991
+  },
+  {
+   "rank": 237,
+   "state": "CA",
+   "name": "Simi Valley",
+   "census_name": "Simi Valley city",
+   "geoid": "0672016",
+   "population": 124861
+  },
+  {
+   "rank": 238,
+   "state": "MN",
+   "name": "Rochester",
+   "census_name": "Rochester city",
+   "geoid": "2754880",
+   "population": 124292
+  },
+  {
+   "rank": 239,
+   "state": "LA",
+   "name": "Lafayette",
+   "census_name": "Lafayette city",
+   "geoid": "2240735",
+   "population": 123311
+  },
+  {
+   "rank": 240,
+   "state": "CA",
+   "name": "Vallejo",
+   "census_name": "Vallejo city",
+   "geoid": "0681666",
+   "population": 123287
+  },
+  {
+   "rank": 241,
+   "state": "CA",
+   "name": "Concord",
+   "census_name": "Concord city",
+   "geoid": "0616000",
+   "population": 123261
+  },
+  {
+   "rank": 242,
+   "state": "CO",
+   "name": "Arvada",
+   "census_name": "Arvada city",
+   "geoid": "0803455",
+   "population": 122901
+  },
+  {
+   "rank": 243,
+   "state": "TX",
+   "name": "Odessa",
+   "census_name": "Odessa city",
+   "geoid": "4853388",
+   "population": 122707
+  },
+  {
+   "rank": 244,
+   "state": "MA",
+   "name": "Cambridge",
+   "census_name": "Cambridge city",
+   "geoid": "2511000",
+   "population": 122588
+  },
+  {
+   "rank": 245,
+   "state": "TX",
+   "name": "New Braunfels",
+   "census_name": "New Braunfels city",
+   "geoid": "4850820",
+   "population": 122492
+  },
+  {
+   "rank": 246,
+   "state": "CA",
+   "name": "Fairfield",
+   "census_name": "Fairfield city",
+   "geoid": "0623182",
+   "population": 122489
+  },
+  {
+   "rank": 247,
+   "state": "MI",
+   "name": "Ann Arbor",
+   "census_name": "Ann Arbor city",
+   "geoid": "2603000",
+   "population": 122233
+  },
+  {
+   "rank": 248,
+   "state": "CA",
+   "name": "Thousand Oaks",
+   "census_name": "Thousand Oaks city",
+   "geoid": "0678582",
+   "population": 122230
+  },
+  {
+   "rank": 249,
+   "state": "CT",
+   "name": "Hartford",
+   "census_name": "Hartford city",
+   "geoid": "0937000",
+   "population": 121981
+  },
+  {
+   "rank": 250,
+   "state": "CA",
+   "name": "Berkeley",
+   "census_name": "Berkeley city",
+   "geoid": "0606000",
+   "population": 121911
+  },
+  {
+   "rank": 251,
+   "state": "MO",
+   "name": "Independence",
+   "census_name": "Independence city",
+   "geoid": "2935000",
+   "population": 121675
+  },
+  {
+   "rank": 252,
+   "state": "MT",
+   "name": "Billings",
+   "census_name": "Billings city",
+   "geoid": "3006550",
+   "population": 121239
+  },
+  {
+   "rank": 253,
+   "state": "NC",
+   "name": "High Point",
+   "census_name": "High Point city",
+   "geoid": "3731400",
+   "population": 120571
+  },
+  {
+   "rank": 254,
+   "state": "ID",
+   "name": "Nampa",
+   "census_name": "Nampa city",
+   "geoid": "1656260",
+   "population": 120384
+  },
+  {
+   "rank": 255,
+   "state": "MA",
+   "name": "Lowell",
+   "census_name": "Lowell city",
+   "geoid": "2537000",
+   "population": 119971
+  },
+  {
+   "rank": 256,
+   "state": "TX",
+   "name": "League City",
+   "census_name": "League City city",
+   "geoid": "4841980",
+   "population": 119905
+  },
+  {
+   "rank": 257,
+   "state": "TX",
+   "name": "Conroe",
+   "census_name": "Conroe city",
+   "geoid": "4816432",
+   "population": 119564
+  },
+  {
+   "rank": 258,
+   "state": "CA",
+   "name": "Antioch",
+   "census_name": "Antioch city",
+   "geoid": "0602252",
+   "population": 118958
+  },
+  {
+   "rank": 259,
+   "state": "CA",
+   "name": "Menifee",
+   "census_name": "Menifee city",
+   "geoid": "0646842",
+   "population": 118592
+  },
+  {
+   "rank": 260,
+   "state": "TX",
+   "name": "Richardson",
+   "census_name": "Richardson city",
+   "geoid": "4861796",
+   "population": 118542
+  },
+  {
+   "rank": 261,
+   "state": "FL",
+   "name": "Pompano Beach",
+   "census_name": "Pompano Beach city",
+   "geoid": "1258050",
+   "population": 117211
+  },
+  {
+   "rank": 262,
+   "state": "NM",
+   "name": "Las Cruces",
+   "census_name": "Las Cruces city",
+   "geoid": "3539380",
+   "population": 116978
+  },
+  {
+   "rank": 263,
+   "state": "NH",
+   "name": "Manchester",
+   "census_name": "Manchester city",
+   "geoid": "3345140",
+   "population": 116818
+  },
+  {
+   "rank": 264,
+   "state": "UT",
+   "name": "West Jordan",
+   "census_name": "West Jordan city",
+   "geoid": "4982950",
+   "population": 116812
+  },
+  {
+   "rank": 265,
+   "state": "CO",
+   "name": "Westminster",
+   "census_name": "Westminster city",
+   "geoid": "0883835",
+   "population": 116182
+  },
+  {
+   "rank": 266,
+   "state": "IN",
+   "name": "Evansville",
+   "census_name": "Evansville city",
+   "geoid": "1822000",
+   "population": 116176
+  },
+  {
+   "rank": 267,
+   "state": "CT",
+   "name": "Waterbury",
+   "census_name": "Waterbury city",
+   "geoid": "0980000",
+   "population": 115771
+  },
+  {
+   "rank": 268,
+   "state": "IL",
+   "name": "Elgin",
+   "census_name": "Elgin city",
+   "geoid": "1723074",
+   "population": 115476
+  },
+  {
+   "rank": 269,
+   "state": "CO",
+   "name": "Greeley",
+   "census_name": "Greeley city",
+   "geoid": "0832155",
+   "population": 115073
+  },
+  {
+   "rank": 270,
+   "state": "CA",
+   "name": "Temecula",
+   "census_name": "Temecula city",
+   "geoid": "0678120",
+   "population": 114865
+  },
+  {
+   "rank": 271,
+   "state": "CA",
+   "name": "Richmond",
+   "census_name": "Richmond city",
+   "geoid": "0660620",
+   "population": 114861
+  },
+  {
+   "rank": 272,
+   "state": "NC",
+   "name": "Concord",
+   "census_name": "Concord city",
+   "geoid": "3714100",
+   "population": 114598
+  },
+  {
+   "rank": 273,
+   "state": "UT",
+   "name": "Provo",
+   "census_name": "Provo city",
+   "geoid": "4962470",
+   "population": 114527
+  },
+  {
+   "rank": 274,
+   "state": "NM",
+   "name": "Rio Rancho",
+   "census_name": "Rio Rancho city",
+   "geoid": "3563460",
+   "population": 114419
+  },
+  {
+   "rank": 275,
+   "state": "FL",
+   "name": "Clearwater",
+   "census_name": "Clearwater city",
+   "geoid": "1212875",
+   "population": 114364
+  },
+  {
+   "rank": 276,
+   "state": "AL",
+   "name": "Tuscaloosa",
+   "census_name": "Tuscaloosa city",
+   "geoid": "0177256",
+   "population": 114316
+  },
+  {
+   "rank": 277,
+   "state": "CA",
+   "name": "Murrieta",
+   "census_name": "Murrieta city",
+   "geoid": "0650076",
+   "population": 114124
+  },
+  {
+   "rank": 278,
+   "state": "MI",
+   "name": "Lansing",
+   "census_name": "Lansing city",
+   "geoid": "2646000",
+   "population": 113884
+  },
+  {
+   "rank": 279,
+   "state": "TX",
+   "name": "Tyler",
+   "census_name": "Tyler city",
+   "geoid": "4874144",
+   "population": 113723
+  },
+  {
+   "rank": 280,
+   "state": "FL",
+   "name": "Miami Gardens",
+   "census_name": "Miami Gardens city",
+   "geoid": "1245060",
+   "population": 113579
+  },
+  {
+   "rank": 281,
+   "state": "WA",
+   "name": "Everett",
+   "census_name": "Everett city",
+   "geoid": "5322640",
+   "population": 113567
+  },
+  {
+   "rank": 282,
+   "state": "TX",
+   "name": "Allen",
+   "census_name": "Allen city",
+   "geoid": "4801924",
+   "population": 113447
+  },
+  {
+   "rank": 283,
+   "state": "IL",
+   "name": "Springfield",
+   "census_name": "Springfield city",
+   "geoid": "1772000",
+   "population": 112989
+  },
+  {
+   "rank": 284,
+   "state": "TX",
+   "name": "Beaumont",
+   "census_name": "Beaumont city",
+   "geoid": "4807000",
+   "population": 112967
+  },
+  {
+   "rank": 285,
+   "state": "GA",
+   "name": "South Fulton",
+   "census_name": "South Fulton city",
+   "geoid": "1372122",
+   "population": 112820
+  },
+  {
+   "rank": 286,
+   "state": "CA",
+   "name": "Carlsbad",
+   "census_name": "Carlsbad city",
+   "geoid": "0611194",
+   "population": 112260
+  },
+  {
+   "rank": 287,
+   "state": "NV",
+   "name": "Sparks",
+   "census_name": "Sparks city",
+   "geoid": "3268400",
+   "population": 111902
+  },
+  {
+   "rank": 288,
+   "state": "OR",
+   "name": "Gresham",
+   "census_name": "Gresham city",
+   "geoid": "4131250",
+   "population": 111513
+  },
+  {
+   "rank": 289,
+   "state": "CA",
+   "name": "Santa Maria",
+   "census_name": "Santa Maria city",
+   "geoid": "0669196",
+   "population": 111390
+  },
+  {
+   "rank": 290,
+   "state": "OR",
+   "name": "Hillsboro",
+   "census_name": "Hillsboro city",
+   "geoid": "4134100",
+   "population": 111126
+  },
+  {
+   "rank": 291,
+   "state": "IL",
+   "name": "Peoria",
+   "census_name": "Peoria city",
+   "geoid": "1759000",
+   "population": 110920
+  },
+  {
+   "rank": 292,
+   "state": "FL",
+   "name": "Davie",
+   "census_name": "Davie town",
+   "geoid": "1216475",
+   "population": 110851
+  },
+  {
+   "rank": 293,
+   "state": "TX",
+   "name": "Edinburg",
+   "census_name": "Edinburg city",
+   "geoid": "4822660",
+   "population": 110700
+  },
+  {
+   "rank": 294,
+   "state": "CO",
+   "name": "Pueblo",
+   "census_name": "Pueblo city",
+   "geoid": "0862000",
+   "population": 110404
+  },
+  {
+   "rank": 295,
+   "state": "CA",
+   "name": "Ventura",
+   "census_name": "San Buenaventura (Ventura) city",
+   "geoid": "0665042",
+   "population": 109914
+  },
+  {
+   "rank": 296,
+   "state": "FL",
+   "name": "Palm Coast",
+   "census_name": "Palm Coast city",
+   "geoid": "1254200",
+   "population": 109886
+  },
+  {
+   "rank": 297,
+   "state": "CA",
+   "name": "Costa Mesa",
+   "census_name": "Costa Mesa city",
+   "geoid": "0616532",
+   "population": 108881
+  },
+  {
+   "rank": 298,
+   "state": "UT",
+   "name": "St. George",
+   "census_name": "St. George city",
+   "geoid": "4965330",
+   "population": 108713
+  },
+  {
+   "rank": 299,
+   "state": "CO",
+   "name": "Centennial",
+   "census_name": "Centennial city",
+   "geoid": "0812815",
+   "population": 108658
+  },
+  {
+   "rank": 300,
+   "state": "CA",
+   "name": "Downey",
+   "census_name": "Downey city",
+   "geoid": "0619766",
+   "population": 108468
+  },
+  {
+   "rank": null,
+   "state": "HI",
+   "name": "Honolulu",
+   "census_name": "Urban Honolulu CDP",
+   "geoid": "1571550",
+   "population": null
+  }
+ ]
+}

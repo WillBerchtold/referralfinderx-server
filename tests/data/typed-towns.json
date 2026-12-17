@@ -1,0 +1,7519 @@
+{
+"about": "Typed town names and the answer the Census Gazetteer gives (tools/typed_town_cases.py).",
+"cases": [
+{
+"state": "AK",
+"typed": "Anchorage",
+"zip": null,
+"expect": "0203000",
+"gazetteer": "Anchorage municipality"
+},
+{
+"state": "AK",
+"typed": "JUNEAU",
+"zip": null,
+"expect": "0236400",
+"gazetteer": "Juneau city and borough"
+},
+{
+"state": "AK",
+"typed": "fairbanks",
+"zip": null,
+"expect": "0224230",
+"gazetteer": "Fairbanks city"
+},
+{
+"state": "AK",
+"typed": "Wasilla, AK",
+"zip": null,
+"expect": "0283080",
+"gazetteer": "Wasilla city"
+},
+{
+"state": "AK",
+"typed": "Sitka city and borough",
+"zip": null,
+"expect": "0270540",
+"gazetteer": "Sitka city and borough"
+},
+{
+"state": "AK",
+"typed": "City of Ketchikan",
+"zip": null,
+"expect": "0238970",
+"gazetteer": "Ketchikan city"
+},
+{
+"state": "AK",
+"typed": "Kiana",
+"zip": null,
+"expect": "0239300",
+"gazetteer": "Kiana city"
+},
+{
+"state": "AK",
+"typed": "Bear Creek",
+"zip": null,
+"expect": "0205585",
+"gazetteer": "Bear Creek CDP"
+},
+{
+"state": "AK",
+"typed": "  Aniak ",
+"zip": null,
+"expect": "0203550",
+"gazetteer": "Aniak city"
+},
+{
+"state": "AK",
+"typed": "McGrath",
+"zip": null,
+"expect": "0246010",
+"gazetteer": "McGrath city"
+},
+{
+"state": "AK",
+"typed": "Chevak",
+"zip": null,
+"expect": "0213230",
+"gazetteer": "Chevak city"
+},
+{
+"state": "AK",
+"typed": "NEW STUYAHOK",
+"zip": null,
+"expect": "0253710",
+"gazetteer": "New Stuyahok city"
+},
+{
+"state": "AK",
+"typed": "manokotak",
+"zip": null,
+"expect": "0246890",
+"gazetteer": "Manokotak city"
+},
+{
+"state": "AK",
+"typed": "King Salmon, AK",
+"zip": null,
+"expect": "0239630",
+"gazetteer": "King Salmon CDP"
+},
+{
+"state": "AK",
+"typed": "Cohoe CDP",
+"zip": null,
+"expect": "0216420",
+"gazetteer": "Cohoe CDP"
+},
+{
+"state": "AK",
+"typed": "Tazlina AK",
+"zip": null,
+"expect": "0275480",
+"gazetteer": "Tazlina CDP"
+},
+{
+"state": "AK",
+"typed": "Whitestone Logging Camp",
+"zip": null,
+"expect": "0284200",
+"gazetteer": "Whitestone Logging Camp CDP"
+},
+{
+"state": "AK",
+"typed": "Eureka Roadhouse",
+"zip": null,
+"expect": "0223720",
+"gazetteer": "Eureka Roadhouse CDP"
+},
+{
+"state": "AK",
+"typed": "  Womens  Bay ",
+"zip": null,
+"expect": "0285680",
+"gazetteer": "Womens Bay CDP"
+},
+{
+"state": "AK",
+"typed": "Manley Hot Springs",
+"zip": null,
+"expect": "0246780",
+"gazetteer": "Manley Hot Springs CDP"
+},
+{
+"state": "AL",
+"typed": "Huntsville",
+"zip": null,
+"expect": "0137000",
+"gazetteer": "Huntsville city"
+},
+{
+"state": "AL",
+"typed": "MOBILE",
+"zip": null,
+"expect": "0150000",
+"gazetteer": "Mobile city"
+},
+{
+"state": "AL",
+"typed": "birmingham",
+"zip": null,
+"expect": "0107000",
+"gazetteer": "Birmingham city"
+},
+{
+"state": "AL",
+"typed": "Montgomery, AL",
+"zip": null,
+"expect": "0151000",
+"gazetteer": "Montgomery city"
+},
+{
+"state": "AL",
+"typed": "Tuscaloosa city",
+"zip": null,
+"expect": "0177256",
+"gazetteer": "Tuscaloosa city"
+},
+{
+"state": "AL",
+"typed": "City of Hoover",
+"zip": null,
+"expect": "0135896",
+"gazetteer": "Hoover city"
+},
+{
+"state": "AL",
+"typed": "Hartselle",
+"zip": null,
+"expect": "0133448",
+"gazetteer": "Hartselle city"
+},
+{
+"state": "AL",
+"typed": "Wadley",
+"zip": null,
+"expect": "0179344",
+"gazetteer": "Wadley town"
+},
+{
+"state": "AL",
+"typed": "  Decatur ",
+"zip": null,
+"expect": "0120104",
+"gazetteer": "Decatur city"
+},
+{
+"state": "AL",
+"typed": "Phenix City",
+"zip": null,
+"expect": "0159472",
+"gazetteer": "Phenix City city"
+},
+{
+"state": "AL",
+"typed": "Oneonta",
+"zip": null,
+"expect": "0157000",
+"gazetteer": "Oneonta city"
+},
+{
+"state": "AL",
+"typed": "ENTERPRISE",
+"zip": null,
+"expect": "0124184",
+"gazetteer": "Enterprise city"
+},
+{
+"state": "AL",
+"typed": "rainbow city",
+"zip": null,
+"expect": "0163288",
+"gazetteer": "Rainbow City city"
+},
+{
+"state": "AL",
+"typed": "McDonald Chapel, AL",
+"zip": null,
+"expect": "0145208",
+"gazetteer": "McDonald Chapel CDP"
+},
+{
+"state": "AL",
+"typed": "McKenzie town",
+"zip": null,
+"expect": "0145496",
+"gazetteer": "McKenzie town"
+},
+{
+"state": "AL",
+"typed": "Town of Berlin",
+"zip": null,
+"expect": "0105812",
+"gazetteer": "Berlin town"
+},
+{
+"state": "AL",
+"typed": "Ridgeville",
+"zip": null,
+"expect": "0164656",
+"gazetteer": "Ridgeville town"
+},
+{
+"state": "AL",
+"typed": "Lisman",
+"zip": null,
+"expect": "0143384",
+"gazetteer": "Lisman town"
+},
+{
+"state": "AL",
+"typed": "  Pleasant  Groves ",
+"zip": null,
+"expect": "0161038",
+"gazetteer": "Pleasant Groves town"
+},
+{
+"state": "AL",
+"typed": "Mount Olive",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Mount Olive CDP",
+"namesakes": [
+"0152320",
+"0152344"
+]
+},
+{
+"state": "AL",
+"typed": "Mount Olive",
+"zip": "35072",
+"expect": "0152320",
+"gazetteer": "Mount Olive CDP"
+},
+{
+"state": "AR",
+"typed": "Little Rock",
+"zip": null,
+"expect": "0541000",
+"gazetteer": "Little Rock city"
+},
+{
+"state": "AR",
+"typed": "FAYETTEVILLE",
+"zip": null,
+"expect": "0523290",
+"gazetteer": "Fayetteville city"
+},
+{
+"state": "AR",
+"typed": "fort smith",
+"zip": null,
+"expect": "0524550",
+"gazetteer": "Fort Smith city"
+},
+{
+"state": "AR",
+"typed": "Springdale, AR",
+"zip": null,
+"expect": "0566080",
+"gazetteer": "Springdale city"
+},
+{
+"state": "AR",
+"typed": "Jonesboro city",
+"zip": null,
+"expect": "0535710",
+"gazetteer": "Jonesboro city"
+},
+{
+"state": "AR",
+"typed": "City of Rogers",
+"zip": null,
+"expect": "0560410",
+"gazetteer": "Rogers city"
+},
+{
+"state": "AR",
+"typed": "Siloam Springs",
+"zip": null,
+"expect": "0564370",
+"gazetteer": "Siloam Springs city"
+},
+{
+"state": "AR",
+"typed": "Bentonville",
+"zip": null,
+"expect": "0505320",
+"gazetteer": "Bentonville city"
+},
+{
+"state": "AR",
+"typed": "  Turrell ",
+"zip": null,
+"expect": "0570430",
+"gazetteer": "Turrell city"
+},
+{
+"state": "AR",
+"typed": "Ozark",
+"zip": null,
+"expect": "0552970",
+"gazetteer": "Ozark city"
+},
+{
+"state": "AR",
+"typed": "Harrisburg",
+"zip": null,
+"expect": "0530400",
+"gazetteer": "Harrisburg city"
+},
+{
+"state": "AR",
+"typed": "PEA RIDGE",
+"zip": null,
+"expect": "0554200",
+"gazetteer": "Pea Ridge city"
+},
+{
+"state": "AR",
+"typed": "midway",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Midway town",
+"namesakes": [
+"0545530",
+"0545560"
+]
+},
+{
+"state": "AR",
+"typed": "Midway",
+"zip": "71941",
+"expect": "0545560",
+"gazetteer": "Midway town"
+},
+{
+"state": "AR",
+"typed": "Morrow, AR",
+"zip": null,
+"expect": "0547090",
+"gazetteer": "Morrow CDP"
+},
+{
+"state": "AR",
+"typed": "Denning town",
+"zip": null,
+"expect": "0518370",
+"gazetteer": "Denning town"
+},
+{
+"state": "AR",
+"typed": "Floral AR",
+"zip": null,
+"expect": "0524070",
+"gazetteer": "Floral CDP"
+},
+{
+"state": "AR",
+"typed": "Evansville",
+"zip": null,
+"expect": "0522300",
+"gazetteer": "Evansville CDP"
+},
+{
+"state": "AR",
+"typed": "Gilbert",
+"zip": null,
+"expect": "0526800",
+"gazetteer": "Gilbert town"
+},
+{
+"state": "AR",
+"typed": "  St.  Charles ",
+"zip": null,
+"expect": "0561940",
+"gazetteer": "St. Charles town"
+},
+{
+"state": "AR",
+"typed": "Sulphur Springs",
+"zip": null,
+"expect": "0567760",
+"gazetteer": "Sulphur Springs city",
+"namesakes": [
+"0567760",
+"0567790"
+]
+},
+{
+"state": "AR",
+"typed": "Sulphur Springs",
+"zip": "72768",
+"expect": "0567760",
+"gazetteer": "Sulphur Springs city"
+},
+{
+"state": "AZ",
+"typed": "Phoenix",
+"zip": null,
+"expect": "0455000",
+"gazetteer": "Phoenix city"
+},
+{
+"state": "AZ",
+"typed": "TUCSON",
+"zip": null,
+"expect": "0477000",
+"gazetteer": "Tucson city"
+},
+{
+"state": "AZ",
+"typed": "mesa",
+"zip": null,
+"expect": "0446000",
+"gazetteer": "Mesa city"
+},
+{
+"state": "AZ",
+"typed": "Gilbert, AZ",
+"zip": null,
+"expect": "0427400",
+"gazetteer": "Gilbert town"
+},
+{
+"state": "AZ",
+"typed": "Chandler city",
+"zip": null,
+"expect": "0412000",
+"gazetteer": "Chandler city"
+},
+{
+"state": "AZ",
+"typed": "City of Glendale",
+"zip": null,
+"expect": "0427820",
+"gazetteer": "Glendale city"
+},
+{
+"state": "AZ",
+"typed": "Deer Creek",
+"zip": null,
+"expect": "0418448",
+"gazetteer": "Deer Creek CDP"
+},
+{
+"state": "AZ",
+"typed": "Somerton",
+"zip": null,
+"expect": "0468080",
+"gazetteer": "Somerton city"
+},
+{
+"state": "AZ",
+"typed": "  Benson ",
+"zip": null,
+"expect": "0405770",
+"gazetteer": "Benson city"
+},
+{
+"state": "AZ",
+"typed": "Eloy",
+"zip": null,
+"expect": "0422360",
+"gazetteer": "Eloy city"
+},
+{
+"state": "AZ",
+"typed": "Bowie",
+"zip": null,
+"expect": "0407380",
+"gazetteer": "Bowie CDP"
+},
+{
+"state": "AZ",
+"typed": "CORONA DE TUCSON",
+"zip": null,
+"expect": "0416030",
+"gazetteer": "Corona de Tucson CDP"
+},
+{
+"state": "AZ",
+"typed": "surprise",
+"zip": null,
+"expect": "0471510",
+"gazetteer": "Surprise city"
+},
+{
+"state": "AZ",
+"typed": "Littlefield, AZ",
+"zip": null,
+"expect": "0441470",
+"gazetteer": "Littlefield CDP"
+},
+{
+"state": "AZ",
+"typed": "Sunizona CDP",
+"zip": null,
+"expect": "0470460",
+"gazetteer": "Sunizona CDP"
+},
+{
+"state": "AZ",
+"typed": "Kaibito AZ",
+"zip": null,
+"expect": "0436640",
+"gazetteer": "Kaibito CDP"
+},
+{
+"state": "AZ",
+"typed": "Sells",
+"zip": null,
+"expect": "0465490",
+"gazetteer": "Sells CDP"
+},
+{
+"state": "AZ",
+"typed": "St. David",
+"zip": null,
+"expect": "0462280",
+"gazetteer": "St. David CDP"
+},
+{
+"state": "AZ",
+"typed": "  Tumacacori-Carmen ",
+"zip": null,
+"expect": "0477367",
+"gazetteer": "Tumacacori-Carmen CDP"
+},
+{
+"state": "AZ",
+"typed": "Red Rock",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Red Rock CDP",
+"namesakes": [
+"0459690",
+"0459760"
+]
+},
+{
+"state": "CA",
+"typed": "Los Angeles",
+"zip": null,
+"expect": "0644000",
+"gazetteer": "Los Angeles city"
+},
+{
+"state": "CA",
+"typed": "SAN DIEGO",
+"zip": null,
+"expect": "0666000",
+"gazetteer": "San Diego city"
+},
+{
+"state": "CA",
+"typed": "san jose",
+"zip": null,
+"expect": "0668000",
+"gazetteer": "San Jose city"
+},
+{
+"state": "CA",
+"typed": "San Francisco, CA",
+"zip": null,
+"expect": "0667000",
+"gazetteer": "San Francisco city"
+},
+{
+"state": "CA",
+"typed": "Fresno city",
+"zip": null,
+"expect": "0627000",
+"gazetteer": "Fresno city"
+},
+{
+"state": "CA",
+"typed": "City of Sacramento",
+"zip": null,
+"expect": "0664000",
+"gazetteer": "Sacramento city"
+},
+{
+"state": "CA",
+"typed": "Copperopolis",
+"zip": null,
+"expect": "0616210",
+"gazetteer": "Copperopolis CDP"
+},
+{
+"state": "CA",
+"typed": "East Richmond Heights",
+"zip": null,
+"expect": "0621061",
+"gazetteer": "East Richmond Heights CDP"
+},
+{
+"state": "CA",
+"typed": "  Di  Giorgio ",
+"zip": null,
+"expect": "0619248",
+"gazetteer": "Di Giorgio CDP"
+},
+{
+"state": "CA",
+"typed": "Airport",
+"zip": null,
+"expect": "0600535",
+"gazetteer": "Airport CDP"
+},
+{
+"state": "CA",
+"typed": "Poway",
+"zip": null,
+"expect": "0658520",
+"gazetteer": "Poway city"
+},
+{
+"state": "CA",
+"typed": "STANTON",
+"zip": null,
+"expect": "0673962",
+"gazetteer": "Stanton city"
+},
+{
+"state": "CA",
+"typed": "blue lake",
+"zip": null,
+"expect": "0607162",
+"gazetteer": "Blue Lake city"
+},
+{
+"state": "CA",
+"typed": "Valley Springs, CA",
+"zip": null,
+"expect": "0681890",
+"gazetteer": "Valley Springs CDP"
+},
+{
+"state": "CA",
+"typed": "Santa Rosa Valley CDP",
+"zip": null,
+"expect": "0670130",
+"gazetteer": "Santa Rosa Valley CDP"
+},
+{
+"state": "CA",
+"typed": "La Presa CA",
+"zip": null,
+"expect": "0640326",
+"gazetteer": "La Presa CDP"
+},
+{
+"state": "CA",
+"typed": "Trabuco Canyon",
+"zip": null,
+"expect": "0680210",
+"gazetteer": "Trabuco Canyon CDP"
+},
+{
+"state": "CA",
+"typed": "Mad River",
+"zip": null,
+"expect": "0645092",
+"gazetteer": "Mad River CDP"
+},
+{
+"state": "CA",
+"typed": "  South  San  Jose  Hills ",
+"zip": null,
+"expect": "0673290",
+"gazetteer": "South San Jose Hills CDP"
+},
+{
+"state": "CA",
+"typed": "Spring Valley",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Spring Valley CDP",
+"namesakes": [
+"0673690",
+"0673696"
+]
+},
+{
+"state": "CA",
+"typed": "Spring Valley",
+"zip": "95423",
+"expect": "0673690",
+"gazetteer": "Spring Valley CDP"
+},
+{
+"state": "CO",
+"typed": "Denver",
+"zip": null,
+"expect": "0820000",
+"gazetteer": "Denver city"
+},
+{
+"state": "CO",
+"typed": "COLORADO SPRINGS",
+"zip": null,
+"expect": "0816000",
+"gazetteer": "Colorado Springs city"
+},
+{
+"state": "CO",
+"typed": "aurora",
+"zip": null,
+"expect": "0804000",
+"gazetteer": "Aurora city"
+},
+{
+"state": "CO",
+"typed": "Fort Collins, CO",
+"zip": null,
+"expect": "0827425",
+"gazetteer": "Fort Collins city"
+},
+{
+"state": "CO",
+"typed": "Lakewood city",
+"zip": null,
+"expect": "0843000",
+"gazetteer": "Lakewood city"
+},
+{
+"state": "CO",
+"typed": "City of Thornton",
+"zip": null,
+"expect": "0877290",
+"gazetteer": "Thornton city"
+},
+{
+"state": "CO",
+"typed": "Rifle",
+"zip": null,
+"expect": "0864255",
+"gazetteer": "Rifle city"
+},
+{
+"state": "CO",
+"typed": "Garden City",
+"zip": null,
+"expect": "0829185",
+"gazetteer": "Garden City town"
+},
+{
+"state": "CO",
+"typed": "  Springfield ",
+"zip": null,
+"expect": "0873330",
+"gazetteer": "Springfield town"
+},
+{
+"state": "CO",
+"typed": "Lafayette",
+"zip": null,
+"expect": "0841835",
+"gazetteer": "Lafayette city"
+},
+{
+"state": "CO",
+"typed": "Broomfield",
+"zip": null,
+"expect": "0809280",
+"gazetteer": "Broomfield city"
+},
+{
+"state": "CO",
+"typed": "DE BEQUE",
+"zip": null,
+"expect": "0819355",
+"gazetteer": "De Beque town"
+},
+{
+"state": "CO",
+"typed": "loveland",
+"zip": null,
+"expect": "0846465",
+"gazetteer": "Loveland city"
+},
+{
+"state": "CO",
+"typed": "Brandon, CO",
+"zip": null,
+"expect": "0808290",
+"gazetteer": "Brandon CDP"
+},
+{
+"state": "CO",
+"typed": "Seven Hills CDP",
+"zip": null,
+"expect": "0869110",
+"gazetteer": "Seven Hills CDP"
+},
+{
+"state": "CO",
+"typed": "Morgan Heights CO",
+"zip": null,
+"expect": "0851975",
+"gazetteer": "Morgan Heights CDP"
+},
+{
+"state": "CO",
+"typed": "Cascade-Chipita Park",
+"zip": null,
+"expect": "0812325",
+"gazetteer": "Cascade-Chipita Park CDP"
+},
+{
+"state": "CO",
+"typed": "Arapahoe",
+"zip": null,
+"expect": "0802850",
+"gazetteer": "Arapahoe CDP"
+},
+{
+"state": "CO",
+"typed": "  Lazear ",
+"zip": null,
+"expect": "0844265",
+"gazetteer": "Lazear CDP"
+},
+{
+"state": "CO",
+"typed": "Glendale",
+"zip": null,
+"expect": "0830340",
+"gazetteer": "Glendale city",
+"namesakes": [
+"0830340",
+"0830350"
+]
+},
+{
+"state": "CO",
+"typed": "Glendale",
+"zip": "80246",
+"expect": "0830340",
+"gazetteer": "Glendale city"
+},
+{
+"state": "CT",
+"typed": "Bridgeport",
+"zip": null,
+"expect": "0912008070",
+"gazetteer": "Bridgeport town"
+},
+{
+"state": "CT",
+"typed": "STAMFORD",
+"zip": null,
+"expect": "0919073070",
+"gazetteer": "Stamford town"
+},
+{
+"state": "CT",
+"typed": "new haven",
+"zip": null,
+"expect": "0917052070",
+"gazetteer": "New Haven town"
+},
+{
+"state": "CT",
+"typed": "Hartford, CT",
+"zip": null,
+"expect": "0911037070",
+"gazetteer": "Hartford town"
+},
+{
+"state": "CT",
+"typed": "Waterbury town",
+"zip": null,
+"expect": "0914080070",
+"gazetteer": "Waterbury town"
+},
+{
+"state": "CT",
+"typed": "Town of Norwalk",
+"zip": null,
+"expect": "0919056060",
+"gazetteer": "Norwalk town"
+},
+{
+"state": "CT",
+"typed": "Tolland",
+"zip": null,
+"expect": "0911076290",
+"gazetteer": "Tolland town"
+},
+{
+"state": "CT",
+"typed": "Oxford",
+"zip": null,
+"expect": "0914058300",
+"gazetteer": "Oxford town"
+},
+{
+"state": "CT",
+"typed": "  Newtown ",
+"zip": null,
+"expect": "0919052980",
+"gazetteer": "Newtown town"
+},
+{
+"state": "CT",
+"typed": "Darien",
+"zip": null,
+"expect": "0919018850",
+"gazetteer": "Darien town"
+},
+{
+"state": "CT",
+"typed": "Manchester",
+"zip": null,
+"expect": "0911044700",
+"gazetteer": "Manchester town"
+},
+{
+"state": "CT",
+"typed": "CLINTON",
+"zip": null,
+"expect": "0913015350",
+"gazetteer": "Clinton town"
+},
+{
+"state": "CT",
+"typed": "westport",
+"zip": null,
+"expect": "0919083500",
+"gazetteer": "Westport town"
+},
+{
+"state": "CT",
+"typed": "Barkhamsted, CT",
+"zip": null,
+"expect": "0916002760",
+"gazetteer": "Barkhamsted town"
+},
+{
+"state": "CT",
+"typed": "Sharon town",
+"zip": null,
+"expect": "0916067960",
+"gazetteer": "Sharon town"
+},
+{
+"state": "CT",
+"typed": "Town of Woodbridge",
+"zip": null,
+"expect": "0917087700",
+"gazetteer": "Woodbridge town"
+},
+{
+"state": "CT",
+"typed": "Kent",
+"zip": null,
+"expect": "0916040290",
+"gazetteer": "Kent town"
+},
+{
+"state": "CT",
+"typed": "Easton",
+"zip": null,
+"expect": "0912023890",
+"gazetteer": "Easton town"
+},
+{
+"state": "CT",
+"typed": "  North  Stonington ",
+"zip": null,
+"expect": "0918055500",
+"gazetteer": "North Stonington town"
+},
+{
+"state": "CT",
+"typed": "Sprague",
+"zip": null,
+"expect": "0918071670",
+"gazetteer": "Sprague town"
+},
+{
+"state": "DC",
+"typed": "Washington",
+"zip": null,
+"expect": "1100150000",
+"gazetteer": "Washington city"
+},
+{
+"state": "DE",
+"typed": "Wilmington",
+"zip": null,
+"expect": "1077580",
+"gazetteer": "Wilmington city"
+},
+{
+"state": "DE",
+"typed": "DOVER",
+"zip": null,
+"expect": "1021200",
+"gazetteer": "Dover city"
+},
+{
+"state": "DE",
+"typed": "newark",
+"zip": null,
+"expect": "1050670",
+"gazetteer": "Newark city"
+},
+{
+"state": "DE",
+"typed": "Middletown, DE",
+"zip": null,
+"expect": "1047030",
+"gazetteer": "Middletown town"
+},
+{
+"state": "DE",
+"typed": "Milford city",
+"zip": null,
+"expect": "1047420",
+"gazetteer": "Milford city"
+},
+{
+"state": "DE",
+"typed": "Town of Smyrna",
+"zip": null,
+"expect": "1067310",
+"gazetteer": "Smyrna town"
+},
+{
+"state": "DE",
+"typed": "Laurel",
+"zip": null,
+"expect": "1041310",
+"gazetteer": "Laurel town"
+},
+{
+"state": "DE",
+"typed": "Cheswold",
+"zip": null,
+"expect": "1014660",
+"gazetteer": "Cheswold town"
+},
+{
+"state": "DE",
+"typed": "  Millsboro ",
+"zip": null,
+"expect": "1047940",
+"gazetteer": "Millsboro town"
+},
+{
+"state": "DE",
+"typed": "Frankford",
+"zip": null,
+"expect": "1028310",
+"gazetteer": "Frankford town"
+},
+{
+"state": "DE",
+"typed": "Delmar",
+"zip": null,
+"expect": "1020380",
+"gazetteer": "Delmar town"
+},
+{
+"state": "DE",
+"typed": "GEORGETOWN",
+"zip": null,
+"expect": "1029090",
+"gazetteer": "Georgetown town"
+},
+{
+"state": "DE",
+"typed": "rehoboth beach",
+"zip": null,
+"expect": "1060290",
+"gazetteer": "Rehoboth Beach city"
+},
+{
+"state": "DE",
+"typed": "Houston, DE",
+"zip": null,
+"expect": "1036760",
+"gazetteer": "Houston town"
+},
+{
+"state": "DE",
+"typed": "Kent Acres CDP",
+"zip": null,
+"expect": "1038710",
+"gazetteer": "Kent Acres CDP"
+},
+{
+"state": "DE",
+"typed": "Town of Farmington",
+"zip": null,
+"expect": "1025840",
+"gazetteer": "Farmington town"
+},
+{
+"state": "DE",
+"typed": "Wilmington Manor",
+"zip": null,
+"expect": "1077840",
+"gazetteer": "Wilmington Manor CDP"
+},
+{
+"state": "DE",
+"typed": "Brookside",
+"zip": null,
+"expect": "1009850",
+"gazetteer": "Brookside CDP"
+},
+{
+"state": "DE",
+"typed": "  St.  Georges ",
+"zip": null,
+"expect": "1063800",
+"gazetteer": "St. Georges CDP"
+},
+{
+"state": "DE",
+"typed": "Greenville",
+"zip": null,
+"expect": "1031430",
+"gazetteer": "Greenville CDP"
+},
+{
+"state": "FL",
+"typed": "Jacksonville",
+"zip": null,
+"expect": "1235000",
+"gazetteer": "Jacksonville city"
+},
+{
+"state": "FL",
+"typed": "MIAMI",
+"zip": null,
+"expect": "1245000",
+"gazetteer": "Miami city"
+},
+{
+"state": "FL",
+"typed": "tampa",
+"zip": null,
+"expect": "1271000",
+"gazetteer": "Tampa city"
+},
+{
+"state": "FL",
+"typed": "Orlando, FL",
+"zip": null,
+"expect": "1253000",
+"gazetteer": "Orlando city"
+},
+{
+"state": "FL",
+"typed": "Port St. Lucie city",
+"zip": null,
+"expect": "1258715",
+"gazetteer": "Port St. Lucie city"
+},
+{
+"state": "FL",
+"typed": "City of St. Petersburg",
+"zip": null,
+"expect": "1263000",
+"gazetteer": "St. Petersburg city"
+},
+{
+"state": "FL",
+"typed": "Stuart",
+"zip": null,
+"expect": "1268875",
+"gazetteer": "Stuart city"
+},
+{
+"state": "FL",
+"typed": "Tarpon Springs",
+"zip": null,
+"expect": "1271150",
+"gazetteer": "Tarpon Springs city"
+},
+{
+"state": "FL",
+"typed": "  Hialeah  Gardens ",
+"zip": null,
+"expect": "1230025",
+"gazetteer": "Hialeah Gardens city"
+},
+{
+"state": "FL",
+"typed": "Archer",
+"zip": null,
+"expect": "1201775",
+"gazetteer": "Archer city"
+},
+{
+"state": "FL",
+"typed": "Panama City",
+"zip": null,
+"expect": "1254700",
+"gazetteer": "Panama City city"
+},
+{
+"state": "FL",
+"typed": "SEWALL'S POINT",
+"zip": null,
+"expect": "1265225",
+"gazetteer": "Sewall's Point town"
+},
+{
+"state": "FL",
+"typed": "campbellton",
+"zip": null,
+"expect": "1209900",
+"gazetteer": "Campbellton town"
+},
+{
+"state": "FL",
+"typed": "Heathrow, FL",
+"zip": null,
+"expect": "1229320",
+"gazetteer": "Heathrow CDP"
+},
+{
+"state": "FL",
+"typed": "Lake Harbor CDP",
+"zip": null,
+"expect": "1238000",
+"gazetteer": "Lake Harbor CDP"
+},
+{
+"state": "FL",
+"typed": "Vineyards FL",
+"zip": null,
+"expect": "1274562",
+"gazetteer": "Vineyards CDP"
+},
+{
+"state": "FL",
+"typed": "Plantation Mobile Home Park",
+"zip": null,
+"expect": "1257518",
+"gazetteer": "Plantation Mobile Home Park CDP"
+},
+{
+"state": "FL",
+"typed": "Wiscon",
+"zip": null,
+"expect": "1278340",
+"gazetteer": "Wiscon CDP"
+},
+{
+"state": "FL",
+"typed": "  Hutchinson  Island  South ",
+"zip": null,
+"expect": "1232993",
+"gazetteer": "Hutchinson Island South CDP"
+},
+{
+"state": "FL",
+"typed": "Plantation",
+"zip": null,
+"expect": "1257425",
+"gazetteer": "Plantation city",
+"namesakes": [
+"1257425",
+"1257450"
+]
+},
+{
+"state": "FL",
+"typed": "Plantation",
+"zip": "33388",
+"expect": "1257425",
+"gazetteer": "Plantation city"
+},
+{
+"state": "GA",
+"typed": "Atlanta",
+"zip": null,
+"expect": "1304000",
+"gazetteer": "Atlanta city"
+},
+{
+"state": "GA",
+"typed": "COLUMBUS",
+"zip": null,
+"expect": "1319000",
+"gazetteer": "Columbus city"
+},
+{
+"state": "GA",
+"typed": "augusta-richmond county",
+"zip": null,
+"expect": "1304204",
+"gazetteer": "Augusta-Richmond County consolidated government (balance)"
+},
+{
+"state": "GA",
+"typed": "Macon-Bibb County, GA",
+"zip": null,
+"expect": "1349008",
+"gazetteer": "Macon-Bibb County"
+},
+{
+"state": "GA",
+"typed": "Savannah city",
+"zip": null,
+"expect": "1369000",
+"gazetteer": "Savannah city"
+},
+{
+"state": "GA",
+"typed": "Athens-Clarke County GA",
+"zip": null,
+"expect": "1303440",
+"gazetteer": "Athens-Clarke County unified government (balance)"
+},
+{
+"state": "GA",
+"typed": "Acworth",
+"zip": null,
+"expect": "1300408",
+"gazetteer": "Acworth city"
+},
+{
+"state": "GA",
+"typed": "Doraville",
+"zip": null,
+"expect": "1323536",
+"gazetteer": "Doraville city"
+},
+{
+"state": "GA",
+"typed": "  Gordon ",
+"zip": null,
+"expect": "1333980",
+"gazetteer": "Gordon city"
+},
+{
+"state": "GA",
+"typed": "Montezuma",
+"zip": null,
+"expect": "1352304",
+"gazetteer": "Montezuma city"
+},
+{
+"state": "GA",
+"typed": "Eatonton",
+"zip": null,
+"expect": "1326084",
+"gazetteer": "Eatonton city"
+},
+{
+"state": "GA",
+"typed": "COCHRAN",
+"zip": null,
+"expect": "1317328",
+"gazetteer": "Cochran city"
+},
+{
+"state": "GA",
+"typed": "hiawassee",
+"zip": null,
+"expect": "1338124",
+"gazetteer": "Hiawassee city"
+},
+{
+"state": "GA",
+"typed": "Henderson, GA",
+"zip": null,
+"expect": "1337910",
+"gazetteer": "Henderson CDP"
+},
+{
+"state": "GA",
+"typed": "Candler-McAfee CDP",
+"zip": null,
+"expect": "1312834",
+"gazetteer": "Candler-McAfee CDP"
+},
+{
+"state": "GA",
+"typed": "City of Waco",
+"zip": null,
+"expect": "1379808",
+"gazetteer": "Waco city"
+},
+{
+"state": "GA",
+"typed": "Williamson",
+"zip": null,
+"expect": "1383084",
+"gazetteer": "Williamson city"
+},
+{
+"state": "GA",
+"typed": "Smarr",
+"zip": null,
+"expect": "1371296",
+"gazetteer": "Smarr CDP"
+},
+{
+"state": "GA",
+"typed": "  Roopville ",
+"zip": null,
+"expect": "1366696",
+"gazetteer": "Roopville town"
+},
+{
+"state": "GA",
+"typed": "Buckhead",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Buckhead CDP",
+"namesakes": [
+"1311626",
+"1311672"
+]
+},
+{
+"state": "GA",
+"typed": "Buckhead",
+"zip": "31324",
+"expect": "1311626",
+"gazetteer": "Buckhead CDP"
+},
+{
+"state": "HI",
+"typed": "Urban Honolulu",
+"zip": null,
+"expect": "1571550",
+"gazetteer": "Urban Honolulu CDP"
+},
+{
+"state": "HI",
+"typed": "AHUIMANU",
+"zip": null,
+"expect": "1500400",
+"gazetteer": "Ahuimanu CDP"
+},
+{
+"state": "HI",
+"typed": "aiea",
+"zip": null,
+"expect": "1500550",
+"gazetteer": "Aiea CDP"
+},
+{
+"state": "HI",
+"typed": "Ainaloa, HI",
+"zip": null,
+"expect": "1501085",
+"gazetteer": "Ainaloa CDP"
+},
+{
+"state": "HI",
+"typed": "Anahola CDP",
+"zip": null,
+"expect": "1502200",
+"gazetteer": "Anahola CDP"
+},
+{
+"state": "HI",
+"typed": "Black Sands HI",
+"zip": null,
+"expect": "1502832",
+"gazetteer": "Black Sands CDP"
+},
+{
+"state": "HI",
+"typed": "Kalaeloa",
+"zip": null,
+"expect": "1524850",
+"gazetteer": "Kalaeloa CDP"
+},
+{
+"state": "HI",
+"typed": "Kaanapali",
+"zip": null,
+"expect": "1520000",
+"gazetteer": "Kaanapali CDP"
+},
+{
+"state": "HI",
+"typed": "  Kailua ",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Kailua CDP",
+"namesakes": [
+"1523000",
+"1523150"
+]
+},
+{
+"state": "HI",
+"typed": "Kailua",
+"zip": "96734",
+"expect": "1523150",
+"gazetteer": "Kailua CDP"
+},
+{
+"state": "HI",
+"typed": "Kapolei",
+"zip": null,
+"expect": "1530300",
+"gazetteer": "Kapolei CDP"
+},
+{
+"state": "HI",
+"typed": "Kukuihaele",
+"zip": null,
+"expect": "1541000",
+"gazetteer": "Kukuihaele CDP"
+},
+{
+"state": "HI",
+"typed": "EWA BEACH",
+"zip": null,
+"expect": "1507450",
+"gazetteer": "Ewa Beach CDP"
+},
+{
+"state": "HI",
+"typed": "kapaa",
+"zip": null,
+"expect": "1528850",
+"gazetteer": "Kapaa CDP"
+},
+{
+"state": "HI",
+"typed": "Seaview, HI",
+"zip": null,
+"expect": "1569238",
+"gazetteer": "Seaview CDP"
+},
+{
+"state": "HI",
+"typed": "Olowalu CDP",
+"zip": null,
+"expect": "1557650",
+"gazetteer": "Olowalu CDP"
+},
+{
+"state": "HI",
+"typed": "Makawao HI",
+"zip": null,
+"expect": "1548050",
+"gazetteer": "Makawao CDP"
+},
+{
+"state": "HI",
+"typed": "Nanakuli",
+"zip": null,
+"expect": "1553900",
+"gazetteer": "Nanakuli CDP"
+},
+{
+"state": "HI",
+"typed": "Tiki Gardens",
+"zip": null,
+"expect": "1570280",
+"gazetteer": "Tiki Gardens CDP"
+},
+{
+"state": "HI",
+"typed": "  Maili ",
+"zip": null,
+"expect": "1547300",
+"gazetteer": "Maili CDP"
+},
+{
+"state": "HI",
+"typed": "Kailua",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Kailua CDP",
+"namesakes": [
+"1523000",
+"1523150"
+]
+},
+{
+"state": "HI",
+"typed": "Kailua",
+"zip": "96740",
+"expect": "1523000",
+"gazetteer": "Kailua CDP"
+},
+{
+"state": "IA",
+"typed": "Des Moines",
+"zip": null,
+"expect": "1921000",
+"gazetteer": "Des Moines city"
+},
+{
+"state": "IA",
+"typed": "CEDAR RAPIDS",
+"zip": null,
+"expect": "1912000",
+"gazetteer": "Cedar Rapids city"
+},
+{
+"state": "IA",
+"typed": "davenport",
+"zip": null,
+"expect": "1919000",
+"gazetteer": "Davenport city"
+},
+{
+"state": "IA",
+"typed": "Sioux City, IA",
+"zip": null,
+"expect": "1973335",
+"gazetteer": "Sioux City city"
+},
+{
+"state": "IA",
+"typed": "Ankeny city",
+"zip": null,
+"expect": "1902305",
+"gazetteer": "Ankeny city"
+},
+{
+"state": "IA",
+"typed": "City of Iowa City",
+"zip": null,
+"expect": "1938595",
+"gazetteer": "Iowa City city"
+},
+{
+"state": "IA",
+"typed": "Fonda",
+"zip": null,
+"expect": "1928245",
+"gazetteer": "Fonda city"
+},
+{
+"state": "IA",
+"typed": "Logan",
+"zip": null,
+"expect": "1946155",
+"gazetteer": "Logan city"
+},
+{
+"state": "IA",
+"typed": "  Prairie  City ",
+"zip": null,
+"expect": "1964470",
+"gazetteer": "Prairie City city"
+},
+{
+"state": "IA",
+"typed": "Ellsworth",
+"zip": null,
+"expect": "1925050",
+"gazetteer": "Ellsworth city"
+},
+{
+"state": "IA",
+"typed": "Elk Horn",
+"zip": null,
+"expect": "1924780",
+"gazetteer": "Elk Horn city"
+},
+{
+"state": "IA",
+"typed": "EMERSON",
+"zip": null,
+"expect": "1925500",
+"gazetteer": "Emerson city"
+},
+{
+"state": "IA",
+"typed": "palo",
+"zip": null,
+"expect": "1961230",
+"gazetteer": "Palo city"
+},
+{
+"state": "IA",
+"typed": "Lake Panorama, IA",
+"zip": null,
+"expect": "1942575",
+"gazetteer": "Lake Panorama CDP"
+},
+{
+"state": "IA",
+"typed": "Turin city",
+"zip": null,
+"expect": "1979185",
+"gazetteer": "Turin city"
+},
+{
+"state": "IA",
+"typed": "City of Ringsted",
+"zip": null,
+"expect": "1967170",
+"gazetteer": "Ringsted city"
+},
+{
+"state": "IA",
+"typed": "Clearfield",
+"zip": null,
+"expect": "1913980",
+"gazetteer": "Clearfield city"
+},
+{
+"state": "IA",
+"typed": "Blakesburg",
+"zip": null,
+"expect": "1906850",
+"gazetteer": "Blakesburg city"
+},
+{
+"state": "IA",
+"typed": "  Rudd ",
+"zip": null,
+"expect": "1969195",
+"gazetteer": "Rudd city"
+},
+{
+"state": "IA",
+"typed": "Pacific Junction",
+"zip": null,
+"expect": "1960825",
+"gazetteer": "Pacific Junction city"
+},
+{
+"state": "ID",
+"typed": "Boise City",
+"zip": null,
+"expect": "1608830",
+"gazetteer": "Boise City city"
+},
+{
+"state": "ID",
+"typed": "MERIDIAN",
+"zip": null,
+"expect": "1652120",
+"gazetteer": "Meridian city"
+},
+{
+"state": "ID",
+"typed": "nampa",
+"zip": null,
+"expect": "1656260",
+"gazetteer": "Nampa city"
+},
+{
+"state": "ID",
+"typed": "Caldwell, ID",
+"zip": null,
+"expect": "1612250",
+"gazetteer": "Caldwell city"
+},
+{
+"state": "ID",
+"typed": "Idaho Falls city",
+"zip": null,
+"expect": "1639700",
+"gazetteer": "Idaho Falls city"
+},
+{
+"state": "ID",
+"typed": "City of Pocatello",
+"zip": null,
+"expect": "1664090",
+"gazetteer": "Pocatello city"
+},
+{
+"state": "ID",
+"typed": "Menan",
+"zip": null,
+"expect": "1652030",
+"gazetteer": "Menan city"
+},
+{
+"state": "ID",
+"typed": "Ucon",
+"zip": null,
+"expect": "1683350",
+"gazetteer": "Ucon city"
+},
+{
+"state": "ID",
+"typed": "  Jerome ",
+"zip": null,
+"expect": "1641320",
+"gazetteer": "Jerome city"
+},
+{
+"state": "ID",
+"typed": "Filer",
+"zip": null,
+"expect": "1627730",
+"gazetteer": "Filer city"
+},
+{
+"state": "ID",
+"typed": "Hayden Lake",
+"zip": null,
+"expect": "1636460",
+"gazetteer": "Hayden Lake city"
+},
+{
+"state": "ID",
+"typed": "SPIRIT LAKE",
+"zip": null,
+"expect": "1676060",
+"gazetteer": "Spirit Lake city"
+},
+{
+"state": "ID",
+"typed": "council",
+"zip": null,
+"expect": "1618820",
+"gazetteer": "Council city"
+},
+{
+"state": "ID",
+"typed": "Placerville, ID",
+"zip": null,
+"expect": "1663550",
+"gazetteer": "Placerville city"
+},
+{
+"state": "ID",
+"typed": "Parker city",
+"zip": null,
+"expect": "1660760",
+"gazetteer": "Parker city"
+},
+{
+"state": "ID",
+"typed": "City of Winchester",
+"zip": null,
+"expect": "1687850",
+"gazetteer": "Winchester city"
+},
+{
+"state": "ID",
+"typed": "Clayton",
+"zip": null,
+"expect": "1615490",
+"gazetteer": "Clayton city"
+},
+{
+"state": "ID",
+"typed": "Mountain Home AFB",
+"zip": null,
+"expect": "1654820",
+"gazetteer": "Mountain Home AFB CDP"
+},
+{
+"state": "ID",
+"typed": "  Dietrich ",
+"zip": null,
+"expect": "1621790",
+"gazetteer": "Dietrich city"
+},
+{
+"state": "ID",
+"typed": "Acequia",
+"zip": null,
+"expect": "1600280",
+"gazetteer": "Acequia city"
+},
+{
+"state": "IL",
+"typed": "Chicago",
+"zip": null,
+"expect": "1714000",
+"gazetteer": "Chicago city"
+},
+{
+"state": "IL",
+"typed": "AURORA",
+"zip": null,
+"expect": "1703012",
+"gazetteer": "Aurora city"
+},
+{
+"state": "IL",
+"typed": "naperville",
+"zip": null,
+"expect": "1751622",
+"gazetteer": "Naperville city"
+},
+{
+"state": "IL",
+"typed": "Joliet, IL",
+"zip": null,
+"expect": "1738570",
+"gazetteer": "Joliet city"
+},
+{
+"state": "IL",
+"typed": "Rockford city",
+"zip": null,
+"expect": "1765000",
+"gazetteer": "Rockford city"
+},
+{
+"state": "IL",
+"typed": "City of Elgin",
+"zip": null,
+"expect": "1723074",
+"gazetteer": "Elgin city"
+},
+{
+"state": "IL",
+"typed": "Libertyville",
+"zip": null,
+"expect": "1743250",
+"gazetteer": "Libertyville village"
+},
+{
+"state": "IL",
+"typed": "Zeigler",
+"zip": null,
+"expect": "1784155",
+"gazetteer": "Zeigler city"
+},
+{
+"state": "IL",
+"typed": "  Northbrook ",
+"zip": null,
+"expect": "1753481",
+"gazetteer": "Northbrook village"
+},
+{
+"state": "IL",
+"typed": "Wonder Lake",
+"zip": null,
+"expect": "1782855",
+"gazetteer": "Wonder Lake village"
+},
+{
+"state": "IL",
+"typed": "Coal Valley",
+"zip": null,
+"expect": "1715235",
+"gazetteer": "Coal Valley village"
+},
+{
+"state": "IL",
+"typed": "BOLINGBROOK",
+"zip": null,
+"expect": "1707133",
+"gazetteer": "Bolingbrook village"
+},
+{
+"state": "IL",
+"typed": "erie",
+"zip": null,
+"expect": "1724374",
+"gazetteer": "Erie village"
+},
+{
+"state": "IL",
+"typed": "Springerton, IL",
+"zip": null,
+"expect": "1771643",
+"gazetteer": "Springerton village"
+},
+{
+"state": "IL",
+"typed": "Liberty village",
+"zip": null,
+"expect": "1743133",
+"gazetteer": "Liberty village"
+},
+{
+"state": "IL",
+"typed": "Lomax IL",
+"zip": null,
+"expect": "1744381",
+"gazetteer": "Lomax village"
+},
+{
+"state": "IL",
+"typed": "Tonica",
+"zip": null,
+"expect": "1775718",
+"gazetteer": "Tonica village"
+},
+{
+"state": "IL",
+"typed": "Sidell",
+"zip": null,
+"expect": "1769836",
+"gazetteer": "Sidell village"
+},
+{
+"state": "IL",
+"typed": "  Olive  Branch ",
+"zip": null,
+"expect": "1755847",
+"gazetteer": "Olive Branch CDP"
+},
+{
+"state": "IL",
+"typed": "Willowbrook",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Willowbrook village",
+"namesakes": [
+"1781919",
+"1781938"
+]
+},
+{
+"state": "IL",
+"typed": "Willowbrook",
+"zip": "60527",
+"expect": "1781919",
+"gazetteer": "Willowbrook village"
+},
+{
+"state": "IN",
+"typed": "Indianapolis",
+"zip": null,
+"expect": "1836003",
+"gazetteer": "Indianapolis city (balance)"
+},
+{
+"state": "IN",
+"typed": "FORT WAYNE",
+"zip": null,
+"expect": "1825000",
+"gazetteer": "Fort Wayne city"
+},
+{
+"state": "IN",
+"typed": "evansville",
+"zip": null,
+"expect": "1822000",
+"gazetteer": "Evansville city"
+},
+{
+"state": "IN",
+"typed": "Carmel, IN",
+"zip": null,
+"expect": "1810342",
+"gazetteer": "Carmel city"
+},
+{
+"state": "IN",
+"typed": "Fishers city",
+"zip": null,
+"expect": "1823278",
+"gazetteer": "Fishers city"
+},
+{
+"state": "IN",
+"typed": "City of South Bend",
+"zip": null,
+"expect": "1871000",
+"gazetteer": "South Bend city"
+},
+{
+"state": "IN",
+"typed": "La Crosse",
+"zip": null,
+"expect": "1840662",
+"gazetteer": "La Crosse town"
+},
+{
+"state": "IN",
+"typed": "Leo-Cedarville",
+"zip": null,
+"expect": "1842861",
+"gazetteer": "Leo-Cedarville town"
+},
+{
+"state": "IN",
+"typed": "  Kempton ",
+"zip": null,
+"expect": "1839366",
+"gazetteer": "Kempton town"
+},
+{
+"state": "IN",
+"typed": "Amboy",
+"zip": null,
+"expect": "1801360",
+"gazetteer": "Amboy town"
+},
+{
+"state": "IN",
+"typed": "Town of Pines",
+"zip": null,
+"expect": "1876256",
+"gazetteer": "Town of Pines town"
+},
+{
+"state": "IN",
+"typed": "MILFORD",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Milford town",
+"namesakes": [
+"1849302",
+"1849320"
+]
+},
+{
+"state": "IN",
+"typed": "Milford",
+"zip": "46542",
+"expect": "1849320",
+"gazetteer": "Milford town"
+},
+{
+"state": "IN",
+"typed": "new ross",
+"zip": null,
+"expect": "1853550",
+"gazetteer": "New Ross town"
+},
+{
+"state": "IN",
+"typed": "Burney, IN",
+"zip": null,
+"expect": "1809334",
+"gazetteer": "Burney CDP"
+},
+{
+"state": "IN",
+"typed": "Hedrick CDP",
+"zip": null,
+"expect": "1832854",
+"gazetteer": "Hedrick CDP"
+},
+{
+"state": "IN",
+"typed": "Town of Wynnedale",
+"zip": null,
+"expect": "1885742",
+"gazetteer": "Wynnedale town"
+},
+{
+"state": "IN",
+"typed": "Memphis",
+"zip": null,
+"expect": "1848384",
+"gazetteer": "Memphis CDP"
+},
+{
+"state": "IN",
+"typed": "Fairbanks",
+"zip": null,
+"expect": "1822180",
+"gazetteer": "Fairbanks CDP"
+},
+{
+"state": "IN",
+"typed": "  Solsberry ",
+"zip": null,
+"expect": "1870506",
+"gazetteer": "Solsberry CDP"
+},
+{
+"state": "IN",
+"typed": "Geneva",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Geneva town",
+"namesakes": [
+"1827216",
+"1827252"
+]
+},
+{
+"state": "IN",
+"typed": "Geneva",
+"zip": "46740",
+"expect": "1827216",
+"gazetteer": "Geneva town"
+},
+{
+"state": "KS",
+"typed": "Wichita",
+"zip": null,
+"expect": "2079000",
+"gazetteer": "Wichita city"
+},
+{
+"state": "KS",
+"typed": "OVERLAND PARK",
+"zip": null,
+"expect": "2053775",
+"gazetteer": "Overland Park city"
+},
+{
+"state": "KS",
+"typed": "kansas city",
+"zip": null,
+"expect": "2036000",
+"gazetteer": "Kansas City city"
+},
+{
+"state": "KS",
+"typed": "Olathe, KS",
+"zip": null,
+"expect": "2052575",
+"gazetteer": "Olathe city"
+},
+{
+"state": "KS",
+"typed": "Topeka city",
+"zip": null,
+"expect": "2071000",
+"gazetteer": "Topeka city"
+},
+{
+"state": "KS",
+"typed": "City of Lawrence",
+"zip": null,
+"expect": "2038900",
+"gazetteer": "Lawrence city"
+},
+{
+"state": "KS",
+"typed": "Hoxie",
+"zip": null,
+"expect": "2033350",
+"gazetteer": "Hoxie city"
+},
+{
+"state": "KS",
+"typed": "Roeland Park",
+"zip": null,
+"expect": "2060825",
+"gazetteer": "Roeland Park city"
+},
+{
+"state": "KS",
+"typed": "  Glen  Elder ",
+"zip": null,
+"expect": "2026500",
+"gazetteer": "Glen Elder city"
+},
+{
+"state": "KS",
+"typed": "Maple Hill",
+"zip": null,
+"expect": "2044500",
+"gazetteer": "Maple Hill city"
+},
+{
+"state": "KS",
+"typed": "Mankato",
+"zip": null,
+"expect": "2044300",
+"gazetteer": "Mankato city"
+},
+{
+"state": "KS",
+"typed": "GOESSEL",
+"zip": null,
+"expect": "2026750",
+"gazetteer": "Goessel city"
+},
+{
+"state": "KS",
+"typed": "longton",
+"zip": null,
+"expect": "2042650",
+"gazetteer": "Longton city"
+},
+{
+"state": "KS",
+"typed": "Parkerville, KS",
+"zip": null,
+"expect": "2054575",
+"gazetteer": "Parkerville city"
+},
+{
+"state": "KS",
+"typed": "Luray city",
+"zip": null,
+"expect": "2043250",
+"gazetteer": "Luray city"
+},
+{
+"state": "KS",
+"typed": "City of Barnard",
+"zip": null,
+"expect": "2004225",
+"gazetteer": "Barnard city"
+},
+{
+"state": "KS",
+"typed": "Winona",
+"zip": null,
+"expect": "2080075",
+"gazetteer": "Winona city"
+},
+{
+"state": "KS",
+"typed": "Willis",
+"zip": null,
+"expect": "2079400",
+"gazetteer": "Willis city"
+},
+{
+"state": "KS",
+"typed": "  Newbury ",
+"zip": null,
+"expect": "2050250",
+"gazetteer": "Newbury CDP"
+},
+{
+"state": "KS",
+"typed": "Bern",
+"zip": null,
+"expect": "2006275",
+"gazetteer": "Bern city"
+},
+{
+"state": "KY",
+"typed": "Louisville/Jefferson County",
+"zip": null,
+"expect": "2148006",
+"gazetteer": "Louisville/Jefferson County metro government (balance)"
+},
+{
+"state": "KY",
+"typed": "LEXINGTON-FAYETTE",
+"zip": null,
+"expect": "2146027",
+"gazetteer": "Lexington-Fayette urban county"
+},
+{
+"state": "KY",
+"typed": "bowling green",
+"zip": null,
+"expect": "2108902",
+"gazetteer": "Bowling Green city"
+},
+{
+"state": "KY",
+"typed": "Owensboro, KY",
+"zip": null,
+"expect": "2158620",
+"gazetteer": "Owensboro city"
+},
+{
+"state": "KY",
+"typed": "Covington city",
+"zip": null,
+"expect": "2117848",
+"gazetteer": "Covington city"
+},
+{
+"state": "KY",
+"typed": "City of Georgetown",
+"zip": null,
+"expect": "2130700",
+"gazetteer": "Georgetown city"
+},
+{
+"state": "KY",
+"typed": "Muldraugh",
+"zip": null,
+"expect": "2154480",
+"gazetteer": "Muldraugh city"
+},
+{
+"state": "KY",
+"typed": "Albany",
+"zip": null,
+"expect": "2100694",
+"gazetteer": "Albany city"
+},
+{
+"state": "KY",
+"typed": "  Butler ",
+"zip": null,
+"expect": "2111530",
+"gazetteer": "Butler city"
+},
+{
+"state": "KY",
+"typed": "Park Hills",
+"zip": null,
+"expect": "2159255",
+"gazetteer": "Park Hills city"
+},
+{
+"state": "KY",
+"typed": "Frenchburg",
+"zip": null,
+"expect": "2129260",
+"gazetteer": "Frenchburg city"
+},
+{
+"state": "KY",
+"typed": "FLATWOODS",
+"zip": null,
+"expect": "2127802",
+"gazetteer": "Flatwoods city"
+},
+{
+"state": "KY",
+"typed": "windy hills",
+"zip": null,
+"expect": "2183784",
+"gazetteer": "Windy Hills city"
+},
+{
+"state": "KY",
+"typed": "Waverly, KY",
+"zip": null,
+"expect": "2180958",
+"gazetteer": "Waverly city"
+},
+{
+"state": "KY",
+"typed": "Massac CDP",
+"zip": null,
+"expect": "2150556",
+"gazetteer": "Massac CDP"
+},
+{
+"state": "KY",
+"typed": "Cecilia KY",
+"zip": null,
+"expect": "2113636",
+"gazetteer": "Cecilia CDP"
+},
+{
+"state": "KY",
+"typed": "Manor Creek",
+"zip": null,
+"expect": "2149800",
+"gazetteer": "Manor Creek city"
+},
+{
+"state": "KY",
+"typed": "Kenton Vale",
+"zip": null,
+"expect": "2142094",
+"gazetteer": "Kenton Vale city"
+},
+{
+"state": "KY",
+"typed": "  Pleasant  Ridge ",
+"zip": null,
+"expect": "2161680",
+"gazetteer": "Pleasant Ridge CDP"
+},
+{
+"state": "KY",
+"typed": "Fairview",
+"zip": null,
+"expect": "2126236",
+"gazetteer": "Fairview CDP",
+"namesakes": [
+"2126182",
+"2126236"
+]
+},
+{
+"state": "KY",
+"typed": "Fairview",
+"zip": "42266",
+"expect": "2126182",
+"gazetteer": "Fairview CDP"
+},
+{
+"state": "LA",
+"typed": "New Orleans",
+"zip": null,
+"expect": "2255000",
+"gazetteer": "New Orleans city"
+},
+{
+"state": "LA",
+"typed": "BATON ROUGE",
+"zip": null,
+"expect": "2205000",
+"gazetteer": "Baton Rouge city"
+},
+{
+"state": "LA",
+"typed": "shreveport",
+"zip": null,
+"expect": "2270000",
+"gazetteer": "Shreveport city"
+},
+{
+"state": "LA",
+"typed": "Lafayette, LA",
+"zip": null,
+"expect": "2240735",
+"gazetteer": "Lafayette city"
+},
+{
+"state": "LA",
+"typed": "Lake Charles city",
+"zip": null,
+"expect": "2241155",
+"gazetteer": "Lake Charles city"
+},
+{
+"state": "LA",
+"typed": "City of St. George",
+"zip": null,
+"expect": "2267303",
+"gazetteer": "St. George city"
+},
+{
+"state": "LA",
+"typed": "Cheneyville",
+"zip": null,
+"expect": "2214660",
+"gazetteer": "Cheneyville town"
+},
+{
+"state": "LA",
+"typed": "Grayson",
+"zip": null,
+"expect": "2231250",
+"gazetteer": "Grayson village"
+},
+{
+"state": "LA",
+"typed": "  Abita  Springs ",
+"zip": null,
+"expect": "2200240",
+"gazetteer": "Abita Springs town"
+},
+{
+"state": "LA",
+"typed": "Goldonna",
+"zip": null,
+"expect": "2229745",
+"gazetteer": "Goldonna village"
+},
+{
+"state": "LA",
+"typed": "Lockport",
+"zip": null,
+"expect": "2244900",
+"gazetteer": "Lockport town"
+},
+{
+"state": "LA",
+"typed": "SOUTH MANSFIELD",
+"zip": null,
+"expect": "2271820",
+"gazetteer": "South Mansfield village"
+},
+{
+"state": "LA",
+"typed": "boyce",
+"zip": null,
+"expect": "2209165",
+"gazetteer": "Boyce town"
+},
+{
+"state": "LA",
+"typed": "Hackberry, LA",
+"zip": null,
+"expect": "2232405",
+"gazetteer": "Hackberry CDP"
+},
+{
+"state": "LA",
+"typed": "Tullos town",
+"zip": null,
+"expect": "2276615",
+"gazetteer": "Tullos town"
+},
+{
+"state": "LA",
+"typed": "Buras LA",
+"zip": null,
+"expect": "2210985",
+"gazetteer": "Buras CDP"
+},
+{
+"state": "LA",
+"typed": "Midland",
+"zip": null,
+"expect": "2250325",
+"gazetteer": "Midland CDP"
+},
+{
+"state": "LA",
+"typed": "Castor",
+"zip": null,
+"expect": "2213260",
+"gazetteer": "Castor village"
+},
+{
+"state": "LA",
+"typed": "  Moonshine ",
+"zip": null,
+"expect": "2251800",
+"gazetteer": "Moonshine CDP"
+},
+{
+"state": "LA",
+"typed": "Marrero",
+"zip": null,
+"expect": "2248785",
+"gazetteer": "Marrero CDP"
+},
+{
+"state": "MA",
+"typed": "Boston",
+"zip": null,
+"expect": "2502507000",
+"gazetteer": "Boston city"
+},
+{
+"state": "MA",
+"typed": "WORCESTER",
+"zip": null,
+"expect": "2502782000",
+"gazetteer": "Worcester city"
+},
+{
+"state": "MA",
+"typed": "springfield",
+"zip": null,
+"expect": "2501367000",
+"gazetteer": "Springfield city"
+},
+{
+"state": "MA",
+"typed": "Cambridge, MA",
+"zip": null,
+"expect": "2501711000",
+"gazetteer": "Cambridge city"
+},
+{
+"state": "MA",
+"typed": "Lowell city",
+"zip": null,
+"expect": "2501737000",
+"gazetteer": "Lowell city"
+},
+{
+"state": "MA",
+"typed": "City of Brockton",
+"zip": null,
+"expect": "2502309000",
+"gazetteer": "Brockton city"
+},
+{
+"state": "MA",
+"typed": "Medford",
+"zip": null,
+"expect": "2501739835",
+"gazetteer": "Medford city"
+},
+{
+"state": "MA",
+"typed": "Groton",
+"zip": null,
+"expect": "2501727480",
+"gazetteer": "Groton town"
+},
+{
+"state": "MA",
+"typed": "  Northbridge ",
+"zip": null,
+"expect": "2502746925",
+"gazetteer": "Northbridge town"
+},
+{
+"state": "MA",
+"typed": "Chelmsford",
+"zip": null,
+"expect": "2501713135",
+"gazetteer": "Chelmsford town"
+},
+{
+"state": "MA",
+"typed": "Northampton",
+"zip": null,
+"expect": "2501546330",
+"gazetteer": "Northampton city"
+},
+{
+"state": "MA",
+"typed": "CONCORD",
+"zip": null,
+"expect": "2501715060",
+"gazetteer": "Concord town"
+},
+{
+"state": "MA",
+"typed": "beverly",
+"zip": null,
+"expect": "2500905595",
+"gazetteer": "Beverly city"
+},
+{
+"state": "MA",
+"typed": "Georgetown, MA",
+"zip": null,
+"expect": "2500925625",
+"gazetteer": "Georgetown town"
+},
+{
+"state": "MA",
+"typed": "Douglas town",
+"zip": null,
+"expect": "2502717300",
+"gazetteer": "Douglas town"
+},
+{
+"state": "MA",
+"typed": "Town of Edgartown",
+"zip": null,
+"expect": "2500721150",
+"gazetteer": "Edgartown town"
+},
+{
+"state": "MA",
+"typed": "Topsfield",
+"zip": null,
+"expect": "2500970150",
+"gazetteer": "Topsfield town"
+},
+{
+"state": "MA",
+"typed": "Williamstown",
+"zip": null,
+"expect": "2500379985",
+"gazetteer": "Williamstown town"
+},
+{
+"state": "MA",
+"typed": "  Williamsburg ",
+"zip": null,
+"expect": "2501579915",
+"gazetteer": "Williamsburg town"
+},
+{
+"state": "MA",
+"typed": "Harvard",
+"zip": null,
+"expect": "2502728950",
+"gazetteer": "Harvard town"
+},
+{
+"state": "MD",
+"typed": "Baltimore",
+"zip": null,
+"expect": "2404000",
+"gazetteer": "Baltimore city"
+},
+{
+"state": "MD",
+"typed": "FREDERICK",
+"zip": null,
+"expect": "2430325",
+"gazetteer": "Frederick city"
+},
+{
+"state": "MD",
+"typed": "gaithersburg",
+"zip": null,
+"expect": "2431175",
+"gazetteer": "Gaithersburg city"
+},
+{
+"state": "MD",
+"typed": "Rockville, MD",
+"zip": null,
+"expect": "2467675",
+"gazetteer": "Rockville city"
+},
+{
+"state": "MD",
+"typed": "Bowie city",
+"zip": null,
+"expect": "2408775",
+"gazetteer": "Bowie city"
+},
+{
+"state": "MD",
+"typed": "City of Hagerstown",
+"zip": null,
+"expect": "2436075",
+"gazetteer": "Hagerstown city"
+},
+{
+"state": "MD",
+"typed": "Friendsville",
+"zip": null,
+"expect": "2430850",
+"gazetteer": "Friendsville town"
+},
+{
+"state": "MD",
+"typed": "Cresaptown",
+"zip": null,
+"expect": "2420525",
+"gazetteer": "Cresaptown CDP"
+},
+{
+"state": "MD",
+"typed": "  Bensville ",
+"zip": null,
+"expect": "2406662",
+"gazetteer": "Bensville CDP"
+},
+{
+"state": "MD",
+"typed": "Barrelville",
+"zip": null,
+"expect": "2404525",
+"gazetteer": "Barrelville CDP"
+},
+{
+"state": "MD",
+"typed": "Rising Sun",
+"zip": null,
+"expect": "2466275",
+"gazetteer": "Rising Sun town"
+},
+{
+"state": "MD",
+"typed": "ANNAPOLIS",
+"zip": null,
+"expect": "2401600",
+"gazetteer": "Annapolis city"
+},
+{
+"state": "MD",
+"typed": "barton",
+"zip": null,
+"expect": "2404625",
+"gazetteer": "Barton town"
+},
+{
+"state": "MD",
+"typed": "Hughesville, MD",
+"zip": null,
+"expect": "2440700",
+"gazetteer": "Hughesville CDP"
+},
+{
+"state": "MD",
+"typed": "Konterra CDP",
+"zip": null,
+"expect": "2444715",
+"gazetteer": "Konterra CDP"
+},
+{
+"state": "MD",
+"typed": "Fairview MD",
+"zip": null,
+"expect": "2427500",
+"gazetteer": "Fairview CDP"
+},
+{
+"state": "MD",
+"typed": "Jessup",
+"zip": null,
+"expect": "2442550",
+"gazetteer": "Jessup CDP"
+},
+{
+"state": "MD",
+"typed": "Fort Meade",
+"zip": null,
+"expect": "2429400",
+"gazetteer": "Fort Meade CDP"
+},
+{
+"state": "MD",
+"typed": "  Finzel ",
+"zip": null,
+"expect": "2428275",
+"gazetteer": "Finzel CDP"
+},
+{
+"state": "MD",
+"typed": "Queen Anne",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Queen Anne CDP",
+"namesakes": [
+"2464495",
+"2464500"
+]
+},
+{
+"state": "MD",
+"typed": "Queen Anne",
+"zip": "20716",
+"expect": "2464495",
+"gazetteer": "Queen Anne CDP"
+},
+{
+"state": "ME",
+"typed": "Portland",
+"zip": null,
+"expect": "2300560545",
+"gazetteer": "Portland city"
+},
+{
+"state": "ME",
+"typed": "LEWISTON",
+"zip": null,
+"expect": "2300138740",
+"gazetteer": "Lewiston city"
+},
+{
+"state": "ME",
+"typed": "bangor",
+"zip": null,
+"expect": "2301902795",
+"gazetteer": "Bangor city"
+},
+{
+"state": "ME",
+"typed": "South Portland, ME",
+"zip": null,
+"expect": "2300571990",
+"gazetteer": "South Portland city"
+},
+{
+"state": "ME",
+"typed": "Auburn city",
+"zip": null,
+"expect": "2300102060",
+"gazetteer": "Auburn city"
+},
+{
+"state": "ME",
+"typed": "Town of Scarborough",
+"zip": null,
+"expect": "2300566145",
+"gazetteer": "Scarborough town"
+},
+{
+"state": "ME",
+"typed": "Lincolnville",
+"zip": null,
+"expect": "2302739755",
+"gazetteer": "Lincolnville town"
+},
+{
+"state": "ME",
+"typed": "Manchester",
+"zip": null,
+"expect": "2301143080",
+"gazetteer": "Manchester town"
+},
+{
+"state": "ME",
+"typed": "  Rockport ",
+"zip": null,
+"expect": "2301363660",
+"gazetteer": "Rockport town"
+},
+{
+"state": "ME",
+"typed": "Belfast",
+"zip": null,
+"expect": "2302703950",
+"gazetteer": "Belfast city"
+},
+{
+"state": "ME",
+"typed": "Hollis",
+"zip": null,
+"expect": "2303133665",
+"gazetteer": "Hollis town"
+},
+{
+"state": "ME",
+"typed": "SOUTH THOMASTON",
+"zip": null,
+"expect": "2301372585",
+"gazetteer": "South Thomaston town"
+},
+{
+"state": "ME",
+"typed": "vassalboro",
+"zip": null,
+"expect": "2301178745",
+"gazetteer": "Vassalboro town"
+},
+{
+"state": "ME",
+"typed": "Dyer Brook, ME",
+"zip": null,
+"expect": "2300319210",
+"gazetteer": "Dyer Brook town"
+},
+{
+"state": "ME",
+"typed": "Andover town",
+"zip": null,
+"expect": "2301701325",
+"gazetteer": "Andover town"
+},
+{
+"state": "ME",
+"typed": "Town of Etna",
+"zip": null,
+"expect": "2301923865",
+"gazetteer": "Etna town"
+},
+{
+"state": "ME",
+"typed": "Lovell",
+"zip": null,
+"expect": "2301741365",
+"gazetteer": "Lovell town"
+},
+{
+"state": "ME",
+"typed": "Dixmont",
+"zip": null,
+"expect": "2301917950",
+"gazetteer": "Dixmont town"
+},
+{
+"state": "ME",
+"typed": "  Sedgwick ",
+"zip": null,
+"expect": "2300967300",
+"gazetteer": "Sedgwick town"
+},
+{
+"state": "ME",
+"typed": "Rangeley",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Rangeley town",
+"namesakes": [
+"2300761840",
+"2300761875"
+]
+},
+{
+"state": "MI",
+"typed": "Detroit",
+"zip": null,
+"expect": "2622000",
+"gazetteer": "Detroit city"
+},
+{
+"state": "MI",
+"typed": "GRAND RAPIDS",
+"zip": null,
+"expect": "2634000",
+"gazetteer": "Grand Rapids city"
+},
+{
+"state": "MI",
+"typed": "warren",
+"zip": null,
+"expect": "2684000",
+"gazetteer": "Warren city"
+},
+{
+"state": "MI",
+"typed": "Sterling Heights, MI",
+"zip": null,
+"expect": "2676460",
+"gazetteer": "Sterling Heights city"
+},
+{
+"state": "MI",
+"typed": "Ann Arbor city",
+"zip": null,
+"expect": "2603000",
+"gazetteer": "Ann Arbor city"
+},
+{
+"state": "MI",
+"typed": "City of Lansing",
+"zip": null,
+"expect": "2646000",
+"gazetteer": "Lansing city"
+},
+{
+"state": "MI",
+"typed": "Brighton",
+"zip": null,
+"expect": "2610620",
+"gazetteer": "Brighton city"
+},
+{
+"state": "MI",
+"typed": "Onsted",
+"zip": null,
+"expect": "2660840",
+"gazetteer": "Onsted village"
+},
+{
+"state": "MI",
+"typed": "  Rochester ",
+"zip": null,
+"expect": "2669020",
+"gazetteer": "Rochester city"
+},
+{
+"state": "MI",
+"typed": "Quincy",
+"zip": null,
+"expect": "2666640",
+"gazetteer": "Quincy village"
+},
+{
+"state": "MI",
+"typed": "Hartford",
+"zip": null,
+"expect": "2636960",
+"gazetteer": "Hartford city"
+},
+{
+"state": "MI",
+"typed": "CLIO",
+"zip": null,
+"expect": "2616620",
+"gazetteer": "Clio city"
+},
+{
+"state": "MI",
+"typed": "zilwaukee",
+"zip": null,
+"expect": "2689320",
+"gazetteer": "Zilwaukee city"
+},
+{
+"state": "MI",
+"typed": "Bloomingdale, MI",
+"zip": null,
+"expect": "2609220",
+"gazetteer": "Bloomingdale village"
+},
+{
+"state": "MI",
+"typed": "North Adams village",
+"zip": null,
+"expect": "2657920",
+"gazetteer": "North Adams village"
+},
+{
+"state": "MI",
+"typed": "Benton Heights MI",
+"zip": null,
+"expect": "2607540",
+"gazetteer": "Benton Heights CDP"
+},
+{
+"state": "MI",
+"typed": "Elberta",
+"zip": null,
+"expect": "2625180",
+"gazetteer": "Elberta village"
+},
+{
+"state": "MI",
+"typed": "Comstock Northwest",
+"zip": null,
+"expect": "2617690",
+"gazetteer": "Comstock Northwest CDP"
+},
+{
+"state": "MI",
+"typed": "  Mears ",
+"zip": null,
+"expect": "2652720",
+"gazetteer": "Mears CDP"
+},
+{
+"state": "MI",
+"typed": "Sand Lake",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Sand Lake CDP",
+"namesakes": [
+"2671340",
+"2671360"
+]
+},
+{
+"state": "MI",
+"typed": "Sand Lake",
+"zip": "48748",
+"expect": "2671340",
+"gazetteer": "Sand Lake CDP"
+},
+{
+"state": "MN",
+"typed": "Minneapolis",
+"zip": null,
+"expect": "2743000",
+"gazetteer": "Minneapolis city"
+},
+{
+"state": "MN",
+"typed": "ST. PAUL",
+"zip": null,
+"expect": "2758000",
+"gazetteer": "St. Paul city"
+},
+{
+"state": "MN",
+"typed": "rochester",
+"zip": null,
+"expect": "2754880",
+"gazetteer": "Rochester city"
+},
+{
+"state": "MN",
+"typed": "Bloomington, MN",
+"zip": null,
+"expect": "2706616",
+"gazetteer": "Bloomington city"
+},
+{
+"state": "MN",
+"typed": "Duluth city",
+"zip": null,
+"expect": "2717000",
+"gazetteer": "Duluth city"
+},
+{
+"state": "MN",
+"typed": "City of Brooklyn Park",
+"zip": null,
+"expect": "2707966",
+"gazetteer": "Brooklyn Park city"
+},
+{
+"state": "MN",
+"typed": "Hendricks",
+"zip": null,
+"expect": "2728430",
+"gazetteer": "Hendricks city"
+},
+{
+"state": "MN",
+"typed": "Eveleth",
+"zip": null,
+"expect": "2719934",
+"gazetteer": "Eveleth city"
+},
+{
+"state": "MN",
+"typed": "  Minnesota  Lake ",
+"zip": null,
+"expect": "2743198",
+"gazetteer": "Minnesota Lake city"
+},
+{
+"state": "MN",
+"typed": "St. Louis Park",
+"zip": null,
+"expect": "2757220",
+"gazetteer": "St. Louis Park city"
+},
+{
+"state": "MN",
+"typed": "Aitkin",
+"zip": null,
+"expect": "2700460",
+"gazetteer": "Aitkin city"
+},
+{
+"state": "MN",
+"typed": "STAPLES",
+"zip": null,
+"expect": "2762446",
+"gazetteer": "Staples city"
+},
+{
+"state": "MN",
+"typed": "kimball",
+"zip": null,
+"expect": "2733164",
+"gazetteer": "Kimball city"
+},
+{
+"state": "MN",
+"typed": "Beaver Creek, MN",
+"zip": null,
+"expect": "2704492",
+"gazetteer": "Beaver Creek city"
+},
+{
+"state": "MN",
+"typed": "Strandquist city",
+"zip": null,
+"expect": "2763112",
+"gazetteer": "Strandquist city"
+},
+{
+"state": "MN",
+"typed": "City of Gem Lake",
+"zip": null,
+"expect": "2723318",
+"gazetteer": "Gem Lake city"
+},
+{
+"state": "MN",
+"typed": "Altura",
+"zip": null,
+"expect": "2701234",
+"gazetteer": "Altura city"
+},
+{
+"state": "MN",
+"typed": "Fort Ripley",
+"zip": null,
+"expect": "2721932",
+"gazetteer": "Fort Ripley city"
+},
+{
+"state": "MN",
+"typed": "  Effie ",
+"zip": null,
+"expect": "2718260",
+"gazetteer": "Effie city"
+},
+{
+"state": "MN",
+"typed": "Big Lake",
+"zip": null,
+"expect": "2705752",
+"gazetteer": "Big Lake CDP",
+"namesakes": [
+"2705744",
+"2705752"
+]
+},
+{
+"state": "MN",
+"typed": "Big Lake",
+"zip": "55720",
+"expect": "2705744",
+"gazetteer": "Big Lake CDP"
+},
+{
+"state": "MO",
+"typed": "Kansas City",
+"zip": null,
+"expect": "2938000",
+"gazetteer": "Kansas City city"
+},
+{
+"state": "MO",
+"typed": "ST. LOUIS",
+"zip": null,
+"expect": "2965000",
+"gazetteer": "St. Louis city"
+},
+{
+"state": "MO",
+"typed": "springfield",
+"zip": null,
+"expect": "2970000",
+"gazetteer": "Springfield city"
+},
+{
+"state": "MO",
+"typed": "Columbia, MO",
+"zip": null,
+"expect": "2915670",
+"gazetteer": "Columbia city"
+},
+{
+"state": "MO",
+"typed": "Independence city",
+"zip": null,
+"expect": "2935000",
+"gazetteer": "Independence city"
+},
+{
+"state": "MO",
+"typed": "City of Lee's Summit",
+"zip": null,
+"expect": "2941348",
+"gazetteer": "Lee's Summit city"
+},
+{
+"state": "MO",
+"typed": "Bonne Terre",
+"zip": null,
+"expect": "2907102",
+"gazetteer": "Bonne Terre city"
+},
+{
+"state": "MO",
+"typed": "Bertrand",
+"zip": null,
+"expect": "2904996",
+"gazetteer": "Bertrand city"
+},
+{
+"state": "MO",
+"typed": "  Hale ",
+"zip": null,
+"expect": "2929908",
+"gazetteer": "Hale city"
+},
+{
+"state": "MO",
+"typed": "Holden",
+"zip": null,
+"expect": "2932572",
+"gazetteer": "Holden city"
+},
+{
+"state": "MO",
+"typed": "Lowry City",
+"zip": null,
+"expect": "2944282",
+"gazetteer": "Lowry City city"
+},
+{
+"state": "MO",
+"typed": "COTTLEVILLE",
+"zip": null,
+"expect": "2916678",
+"gazetteer": "Cottleville city"
+},
+{
+"state": "MO",
+"typed": "claycomo",
+"zip": null,
+"expect": "2914554",
+"gazetteer": "Claycomo village"
+},
+{
+"state": "MO",
+"typed": "Saddlebrooke, MO",
+"zip": null,
+"expect": "2963857",
+"gazetteer": "Saddlebrooke village"
+},
+{
+"state": "MO",
+"typed": "Howardville city",
+"zip": null,
+"expect": "2933364",
+"gazetteer": "Howardville city"
+},
+{
+"state": "MO",
+"typed": "Big Lake MO",
+"zip": null,
+"expect": "2905495",
+"gazetteer": "Big Lake village"
+},
+{
+"state": "MO",
+"typed": "Ionia",
+"zip": null,
+"expect": "2935306",
+"gazetteer": "Ionia town"
+},
+{
+"state": "MO",
+"typed": "Clarksdale",
+"zip": null,
+"expect": "2914158",
+"gazetteer": "Clarksdale city"
+},
+{
+"state": "MO",
+"typed": "  McBaine ",
+"zip": null,
+"expect": "2944768",
+"gazetteer": "McBaine town"
+},
+{
+"state": "MO",
+"typed": "Brandsville",
+"zip": null,
+"expect": "2907948",
+"gazetteer": "Brandsville city"
+},
+{
+"state": "MS",
+"typed": "Jackson",
+"zip": null,
+"expect": "2836000",
+"gazetteer": "Jackson city"
+},
+{
+"state": "MS",
+"typed": "GULFPORT",
+"zip": null,
+"expect": "2829700",
+"gazetteer": "Gulfport city"
+},
+{
+"state": "MS",
+"typed": "southaven",
+"zip": null,
+"expect": "2869280",
+"gazetteer": "Southaven city"
+},
+{
+"state": "MS",
+"typed": "Hattiesburg, MS",
+"zip": null,
+"expect": "2831020",
+"gazetteer": "Hattiesburg city"
+},
+{
+"state": "MS",
+"typed": "Biloxi city",
+"zip": null,
+"expect": "2806220",
+"gazetteer": "Biloxi city"
+},
+{
+"state": "MS",
+"typed": "City of Olive Branch",
+"zip": null,
+"expect": "2854040",
+"gazetteer": "Olive Branch city"
+},
+{
+"state": "MS",
+"typed": "Flora",
+"zip": null,
+"expect": "2824940",
+"gazetteer": "Flora town"
+},
+{
+"state": "MS",
+"typed": "Sunflower",
+"zip": null,
+"expect": "2871600",
+"gazetteer": "Sunflower town"
+},
+{
+"state": "MS",
+"typed": "  Byhalia ",
+"zip": null,
+"expect": "2810060",
+"gazetteer": "Byhalia town"
+},
+{
+"state": "MS",
+"typed": "State Line",
+"zip": null,
+"expect": "2870320",
+"gazetteer": "State Line town"
+},
+{
+"state": "MS",
+"typed": "Winona",
+"zip": null,
+"expect": "2880760",
+"gazetteer": "Winona city"
+},
+{
+"state": "MS",
+"typed": "LAUREL",
+"zip": null,
+"expect": "2839640",
+"gazetteer": "Laurel city"
+},
+{
+"state": "MS",
+"typed": "macon",
+"zip": null,
+"expect": "2844240",
+"gazetteer": "Macon city"
+},
+{
+"state": "MS",
+"typed": "Braxton, MS",
+"zip": null,
+"expect": "2808460",
+"gazetteer": "Braxton village"
+},
+{
+"state": "MS",
+"typed": "Independence CDP",
+"zip": null,
+"expect": "2834700",
+"gazetteer": "Independence CDP"
+},
+{
+"state": "MS",
+"typed": "Hamilton MS",
+"zip": null,
+"expect": "2830220",
+"gazetteer": "Hamilton CDP"
+},
+{
+"state": "MS",
+"typed": "Lena",
+"zip": null,
+"expect": "2840360",
+"gazetteer": "Lena town"
+},
+{
+"state": "MS",
+"typed": "St. Martin",
+"zip": null,
+"expect": "2864680",
+"gazetteer": "St. Martin CDP"
+},
+{
+"state": "MS",
+"typed": "  Benoit ",
+"zip": null,
+"expect": "2805220",
+"gazetteer": "Benoit town"
+},
+{
+"state": "MS",
+"typed": "Bogue Chitto",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Bogue Chitto CDP",
+"namesakes": [
+"2807322",
+"2807330"
+]
+},
+{
+"state": "MS",
+"typed": "Bogue Chitto",
+"zip": "39629",
+"expect": "2807322",
+"gazetteer": "Bogue Chitto CDP"
+},
+{
+"state": "MT",
+"typed": "Billings",
+"zip": null,
+"expect": "3006550",
+"gazetteer": "Billings city"
+},
+{
+"state": "MT",
+"typed": "MISSOULA",
+"zip": null,
+"expect": "3050200",
+"gazetteer": "Missoula city"
+},
+{
+"state": "MT",
+"typed": "great falls",
+"zip": null,
+"expect": "3032800",
+"gazetteer": "Great Falls city"
+},
+{
+"state": "MT",
+"typed": "Bozeman, MT",
+"zip": null,
+"expect": "3008950",
+"gazetteer": "Bozeman city"
+},
+{
+"state": "MT",
+"typed": "Butte-Silver Bow (balance)",
+"zip": null,
+"expect": "3011397",
+"gazetteer": "Butte-Silver Bow (balance)"
+},
+{
+"state": "MT",
+"typed": "City of Helena",
+"zip": null,
+"expect": "3035600",
+"gazetteer": "Helena city"
+},
+{
+"state": "MT",
+"typed": "Corwin Springs",
+"zip": null,
+"expect": "3017800",
+"gazetteer": "Corwin Springs CDP"
+},
+{
+"state": "MT",
+"typed": "Plains",
+"zip": null,
+"expect": "3058150",
+"gazetteer": "Plains town"
+},
+{
+"state": "MT",
+"typed": "  Edgar ",
+"zip": null,
+"expect": "3023500",
+"gazetteer": "Edgar CDP"
+},
+{
+"state": "MT",
+"typed": "Walkerville",
+"zip": null,
+"expect": "3077650",
+"gazetteer": "Walkerville town"
+},
+{
+"state": "MT",
+"typed": "Fairfield",
+"zip": null,
+"expect": "3025225",
+"gazetteer": "Fairfield town"
+},
+{
+"state": "MT",
+"typed": "BEAR DANCE",
+"zip": null,
+"expect": "3004410",
+"gazetteer": "Bear Dance CDP"
+},
+{
+"state": "MT",
+"typed": "saco",
+"zip": null,
+"expect": "3065050",
+"gazetteer": "Saco town"
+},
+{
+"state": "MT",
+"typed": "Hidden Lake Colony, MT",
+"zip": null,
+"expect": "3036055",
+"gazetteer": "Hidden Lake Colony CDP"
+},
+{
+"state": "MT",
+"typed": "Helena Valley Northwest CDP",
+"zip": null,
+"expect": "3035631",
+"gazetteer": "Helena Valley Northwest CDP"
+},
+{
+"state": "MT",
+"typed": "Square Butte MT",
+"zip": null,
+"expect": "3070600",
+"gazetteer": "Square Butte CDP"
+},
+{
+"state": "MT",
+"typed": "Lindsay",
+"zip": null,
+"expect": "3043750",
+"gazetteer": "Lindsay CDP"
+},
+{
+"state": "MT",
+"typed": "Joplin",
+"zip": null,
+"expect": "3039775",
+"gazetteer": "Joplin CDP"
+},
+{
+"state": "MT",
+"typed": "  Spokane  Creek ",
+"zip": null,
+"expect": "3069900",
+"gazetteer": "Spokane Creek CDP"
+},
+{
+"state": "MT",
+"typed": "Bridger",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Bridger town",
+"namesakes": [
+"3009475",
+"3009500"
+]
+},
+{
+"state": "NC",
+"typed": "Charlotte",
+"zip": null,
+"expect": "3712000",
+"gazetteer": "Charlotte city"
+},
+{
+"state": "NC",
+"typed": "RALEIGH",
+"zip": null,
+"expect": "3755000",
+"gazetteer": "Raleigh city"
+},
+{
+"state": "NC",
+"typed": "greensboro",
+"zip": null,
+"expect": "3728000",
+"gazetteer": "Greensboro city"
+},
+{
+"state": "NC",
+"typed": "Durham, NC",
+"zip": null,
+"expect": "3719000",
+"gazetteer": "Durham city"
+},
+{
+"state": "NC",
+"typed": "Winston-Salem city",
+"zip": null,
+"expect": "3775000",
+"gazetteer": "Winston-Salem city"
+},
+{
+"state": "NC",
+"typed": "City of Fayetteville",
+"zip": null,
+"expect": "3722920",
+"gazetteer": "Fayetteville city"
+},
+{
+"state": "NC",
+"typed": "Clayton",
+"zip": null,
+"expect": "3712860",
+"gazetteer": "Clayton town"
+},
+{
+"state": "NC",
+"typed": "Middlesex",
+"zip": null,
+"expect": "3742700",
+"gazetteer": "Middlesex town"
+},
+{
+"state": "NC",
+"typed": "  Pine  Level ",
+"zip": null,
+"expect": "3752020",
+"gazetteer": "Pine Level town"
+},
+{
+"state": "NC",
+"typed": "New Bern",
+"zip": null,
+"expect": "3746340",
+"gazetteer": "New Bern city"
+},
+{
+"state": "NC",
+"typed": "Cleveland",
+"zip": null,
+"expect": "3713000",
+"gazetteer": "Cleveland town"
+},
+{
+"state": "NC",
+"typed": "JAMESTOWN",
+"zip": null,
+"expect": "3734300",
+"gazetteer": "Jamestown town"
+},
+{
+"state": "NC",
+"typed": "china grove",
+"zip": null,
+"expect": "3712480",
+"gazetteer": "China Grove town"
+},
+{
+"state": "NC",
+"typed": "Harmony, NC",
+"zip": null,
+"expect": "3729640",
+"gazetteer": "Harmony town"
+},
+{
+"state": "NC",
+"typed": "Marble CDP",
+"zip": null,
+"expect": "3741220",
+"gazetteer": "Marble CDP"
+},
+{
+"state": "NC",
+"typed": "Town of Seaboard",
+"zip": null,
+"expect": "3759980",
+"gazetteer": "Seaboard town"
+},
+{
+"state": "NC",
+"typed": "Smithtown",
+"zip": null,
+"expect": "3762580",
+"gazetteer": "Smithtown CDP"
+},
+{
+"state": "NC",
+"typed": "Falkland",
+"zip": null,
+"expect": "3722640",
+"gazetteer": "Falkland town"
+},
+{
+"state": "NC",
+"typed": "  Pleasant  Hill ",
+"zip": null,
+"expect": "3752920",
+"gazetteer": "Pleasant Hill CDP"
+},
+{
+"state": "NC",
+"typed": "Fairview",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Fairview CDP",
+"namesakes": [
+"3722440",
+"3722500"
+]
+},
+{
+"state": "NC",
+"typed": "Fairview",
+"zip": "28730",
+"expect": "3722440",
+"gazetteer": "Fairview CDP"
+},
+{
+"state": "ND",
+"typed": "Fargo",
+"zip": null,
+"expect": "3825700",
+"gazetteer": "Fargo city"
+},
+{
+"state": "ND",
+"typed": "BISMARCK",
+"zip": null,
+"expect": "3807200",
+"gazetteer": "Bismarck city"
+},
+{
+"state": "ND",
+"typed": "grand forks",
+"zip": null,
+"expect": "3832060",
+"gazetteer": "Grand Forks city"
+},
+{
+"state": "ND",
+"typed": "Minot, ND",
+"zip": null,
+"expect": "3853380",
+"gazetteer": "Minot city"
+},
+{
+"state": "ND",
+"typed": "West Fargo city",
+"zip": null,
+"expect": "3884780",
+"gazetteer": "West Fargo city"
+},
+{
+"state": "ND",
+"typed": "City of Williston",
+"zip": null,
+"expect": "3886220",
+"gazetteer": "Williston city"
+},
+{
+"state": "ND",
+"typed": "Gilby",
+"zip": null,
+"expect": "3830180",
+"gazetteer": "Gilby city"
+},
+{
+"state": "ND",
+"typed": "Hettinger",
+"zip": null,
+"expect": "3837700",
+"gazetteer": "Hettinger city"
+},
+{
+"state": "ND",
+"typed": "  Lakota ",
+"zip": null,
+"expect": "3844300",
+"gazetteer": "Lakota city"
+},
+{
+"state": "ND",
+"typed": "Rugby",
+"zip": null,
+"expect": "3868860",
+"gazetteer": "Rugby city"
+},
+{
+"state": "ND",
+"typed": "Hatton",
+"zip": null,
+"expect": "3836100",
+"gazetteer": "Hatton city"
+},
+{
+"state": "ND",
+"typed": "HUNTER",
+"zip": null,
+"expect": "3839460",
+"gazetteer": "Hunter city"
+},
+{
+"state": "ND",
+"typed": "new rockford",
+"zip": null,
+"expect": "3856620",
+"gazetteer": "New Rockford city"
+},
+{
+"state": "ND",
+"typed": "Martin, ND",
+"zip": null,
+"expect": "3851060",
+"gazetteer": "Martin city"
+},
+{
+"state": "ND",
+"typed": "Denhoff CDP",
+"zip": null,
+"expect": "3819060",
+"gazetteer": "Denhoff CDP"
+},
+{
+"state": "ND",
+"typed": "City of Mantador",
+"zip": null,
+"expect": "3850380",
+"gazetteer": "Mantador city"
+},
+{
+"state": "ND",
+"typed": "Crary",
+"zip": null,
+"expect": "3816580",
+"gazetteer": "Crary city"
+},
+{
+"state": "ND",
+"typed": "Zeeland",
+"zip": null,
+"expect": "3888180",
+"gazetteer": "Zeeland city"
+},
+{
+"state": "ND",
+"typed": "  Alsen ",
+"zip": null,
+"expect": "3801740",
+"gazetteer": "Alsen city"
+},
+{
+"state": "ND",
+"typed": "Caledonia",
+"zip": null,
+"expect": "3811500",
+"gazetteer": "Caledonia CDP"
+},
+{
+"state": "NE",
+"typed": "Omaha",
+"zip": null,
+"expect": "3137000",
+"gazetteer": "Omaha city"
+},
+{
+"state": "NE",
+"typed": "LINCOLN",
+"zip": null,
+"expect": "3128000",
+"gazetteer": "Lincoln city"
+},
+{
+"state": "NE",
+"typed": "bellevue",
+"zip": null,
+"expect": "3103950",
+"gazetteer": "Bellevue city"
+},
+{
+"state": "NE",
+"typed": "Grand Island, NE",
+"zip": null,
+"expect": "3119595",
+"gazetteer": "Grand Island city"
+},
+{
+"state": "NE",
+"typed": "Kearney city",
+"zip": null,
+"expect": "3125055",
+"gazetteer": "Kearney city"
+},
+{
+"state": "NE",
+"typed": "City of Fremont",
+"zip": null,
+"expect": "3117670",
+"gazetteer": "Fremont city"
+},
+{
+"state": "NE",
+"typed": "Bartley",
+"zip": null,
+"expect": "3103180",
+"gazetteer": "Bartley village"
+},
+{
+"state": "NE",
+"typed": "Clearwater",
+"zip": null,
+"expect": "3109445",
+"gazetteer": "Clearwater village"
+},
+{
+"state": "NE",
+"typed": "  Hickman ",
+"zip": null,
+"expect": "3122325",
+"gazetteer": "Hickman city"
+},
+{
+"state": "NE",
+"typed": "Blue Hill",
+"zip": null,
+"expect": "3105560",
+"gazetteer": "Blue Hill city"
+},
+{
+"state": "NE",
+"typed": "Dakota City",
+"zip": null,
+"expect": "3112000",
+"gazetteer": "Dakota City city"
+},
+{
+"state": "NE",
+"typed": "STERLING",
+"zip": null,
+"expect": "3147150",
+"gazetteer": "Sterling village"
+},
+{
+"state": "NE",
+"typed": "yutan",
+"zip": null,
+"expect": "3154115",
+"gazetteer": "Yutan city"
+},
+{
+"state": "NE",
+"typed": "Yankee Hill, NE",
+"zip": null,
+"expect": "3154020",
+"gazetteer": "Yankee Hill CDP"
+},
+{
+"state": "NE",
+"typed": "Bloomington village",
+"zip": null,
+"expect": "3105490",
+"gazetteer": "Bloomington village"
+},
+{
+"state": "NE",
+"typed": "Nemaha NE",
+"zip": null,
+"expect": "3133950",
+"gazetteer": "Nemaha village"
+},
+{
+"state": "NE",
+"typed": "Belmar",
+"zip": null,
+"expect": "3104055",
+"gazetteer": "Belmar CDP"
+},
+{
+"state": "NE",
+"typed": "Manley",
+"zip": null,
+"expect": "3130415",
+"gazetteer": "Manley village"
+},
+{
+"state": "NE",
+"typed": "  Staplehurst ",
+"zip": null,
+"expect": "3146835",
+"gazetteer": "Staplehurst village"
+},
+{
+"state": "NE",
+"typed": "Guide Rock",
+"zip": null,
+"expect": "3120365",
+"gazetteer": "Guide Rock village"
+},
+{
+"state": "NH",
+"typed": "Manchester",
+"zip": null,
+"expect": "3301145140",
+"gazetteer": "Manchester city"
+},
+{
+"state": "NH",
+"typed": "NASHUA",
+"zip": null,
+"expect": "3301150260",
+"gazetteer": "Nashua city"
+},
+{
+"state": "NH",
+"typed": "concord",
+"zip": null,
+"expect": "3301314200",
+"gazetteer": "Concord city"
+},
+{
+"state": "NH",
+"typed": "Dover, NH",
+"zip": null,
+"expect": "3301718820",
+"gazetteer": "Dover city"
+},
+{
+"state": "NH",
+"typed": "Derry town",
+"zip": null,
+"expect": "3301517940",
+"gazetteer": "Derry town"
+},
+{
+"state": "NH",
+"typed": "City of Rochester",
+"zip": null,
+"expect": "3301765140",
+"gazetteer": "Rochester city"
+},
+{
+"state": "NH",
+"typed": "Greenland",
+"zip": null,
+"expect": "3301531700",
+"gazetteer": "Greenland town"
+},
+{
+"state": "NH",
+"typed": "Conway",
+"zip": null,
+"expect": "3300314660",
+"gazetteer": "Conway town"
+},
+{
+"state": "NH",
+"typed": "  Auburn ",
+"zip": null,
+"expect": "3301502820",
+"gazetteer": "Auburn town"
+},
+{
+"state": "NH",
+"typed": "Swanzey",
+"zip": null,
+"expect": "3300575700",
+"gazetteer": "Swanzey town"
+},
+{
+"state": "NH",
+"typed": "Sunapee",
+"zip": null,
+"expect": "3301975060",
+"gazetteer": "Sunapee town"
+},
+{
+"state": "NH",
+"typed": "ANTRIM",
+"zip": null,
+"expect": "3301101700",
+"gazetteer": "Antrim town"
+},
+{
+"state": "NH",
+"typed": "bartlett",
+"zip": null,
+"expect": "3300303700",
+"gazetteer": "Bartlett town"
+},
+{
+"state": "NH",
+"typed": "Lisbon, NH",
+"zip": null,
+"expect": "3300942020",
+"gazetteer": "Lisbon town"
+},
+{
+"state": "NH",
+"typed": "Monroe town",
+"zip": null,
+"expect": "3300948980",
+"gazetteer": "Monroe town"
+},
+{
+"state": "NH",
+"typed": "Town of Newfields",
+"zip": null,
+"expect": "3301551380",
+"gazetteer": "Newfields town"
+},
+{
+"state": "NH",
+"typed": "Gorham",
+"zip": null,
+"expect": "3300730260",
+"gazetteer": "Gorham town"
+},
+{
+"state": "NH",
+"typed": "Center Harbor",
+"zip": null,
+"expect": "3300110660",
+"gazetteer": "Center Harbor town"
+},
+{
+"state": "NH",
+"typed": "  Eaton ",
+"zip": null,
+"expect": "3300323380",
+"gazetteer": "Eaton town"
+},
+{
+"state": "NH",
+"typed": "Warren",
+"zip": null,
+"expect": "3300978740",
+"gazetteer": "Warren town"
+},
+{
+"state": "NJ",
+"typed": "Newark",
+"zip": null,
+"expect": "3401351000",
+"gazetteer": "Newark city"
+},
+{
+"state": "NJ",
+"typed": "JERSEY CITY",
+"zip": null,
+"expect": "3401736000",
+"gazetteer": "Jersey City city"
+},
+{
+"state": "NJ",
+"typed": "paterson",
+"zip": null,
+"expect": "3403157000",
+"gazetteer": "Paterson city"
+},
+{
+"state": "NJ",
+"typed": "Lakewood, NJ",
+"zip": null,
+"expect": "3402938550",
+"gazetteer": "Lakewood township"
+},
+{
+"state": "NJ",
+"typed": "Elizabeth city",
+"zip": null,
+"expect": "3403921000",
+"gazetteer": "Elizabeth city"
+},
+{
+"state": "NJ",
+"typed": "Edison NJ",
+"zip": null,
+"expect": "3402320230",
+"gazetteer": "Edison township"
+},
+{
+"state": "NJ",
+"typed": "Bernards",
+"zip": null,
+"expect": "3403505560",
+"gazetteer": "Bernards township"
+},
+{
+"state": "NJ",
+"typed": "Linden",
+"zip": null,
+"expect": "3403940350",
+"gazetteer": "Linden city"
+},
+{
+"state": "NJ",
+"typed": "  Ewing ",
+"zip": null,
+"expect": "3402122185",
+"gazetteer": "Ewing township"
+},
+{
+"state": "NJ",
+"typed": "Mount Olive",
+"zip": null,
+"expect": "3402749080",
+"gazetteer": "Mount Olive township"
+},
+{
+"state": "NJ",
+"typed": "Hawthorne",
+"zip": null,
+"expect": "3403130570",
+"gazetteer": "Hawthorne borough"
+},
+{
+"state": "NJ",
+"typed": "RAMSEY",
+"zip": null,
+"expect": "3400361680",
+"gazetteer": "Ramsey borough"
+},
+{
+"state": "NJ",
+"typed": "nutley",
+"zip": null,
+"expect": "3401353680",
+"gazetteer": "Nutley township"
+},
+{
+"state": "NJ",
+"typed": "Quinton, NJ",
+"zip": null,
+"expect": "3403361470",
+"gazetteer": "Quinton township"
+},
+{
+"state": "NJ",
+"typed": "Allentown borough",
+"zip": null,
+"expect": "3402500760",
+"gazetteer": "Allentown borough"
+},
+{
+"state": "NJ",
+"typed": "Allendale NJ",
+"zip": null,
+"expect": "3400300700",
+"gazetteer": "Allendale borough"
+},
+{
+"state": "NJ",
+"typed": "Bethlehem",
+"zip": null,
+"expect": "3401905650",
+"gazetteer": "Bethlehem township"
+},
+{
+"state": "NJ",
+"typed": "Lebanon",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Lebanon borough",
+"namesakes": [
+"3401939630",
+"3401939660"
+]
+},
+{
+"state": "NJ",
+"typed": "Lebanon",
+"zip": "08833",
+"expect": "3401939630",
+"gazetteer": "Lebanon borough"
+},
+{
+"state": "NJ",
+"typed": "  Rockleigh ",
+"zip": null,
+"expect": "3400364170",
+"gazetteer": "Rockleigh borough"
+},
+{
+"state": "NJ",
+"typed": "Millstone",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Millstone township",
+"namesakes": [
+"3402546560",
+"3403546590"
+]
+},
+{
+"state": "NJ",
+"typed": "Millstone",
+"zip": "08510",
+"expect": "3402546560",
+"gazetteer": "Millstone township"
+},
+{
+"state": "NM",
+"typed": "Albuquerque",
+"zip": null,
+"expect": "3502000",
+"gazetteer": "Albuquerque city"
+},
+{
+"state": "NM",
+"typed": "LAS CRUCES",
+"zip": null,
+"expect": "3539380",
+"gazetteer": "Las Cruces city"
+},
+{
+"state": "NM",
+"typed": "rio rancho",
+"zip": null,
+"expect": "3563460",
+"gazetteer": "Rio Rancho city"
+},
+{
+"state": "NM",
+"typed": "Santa Fe, NM",
+"zip": null,
+"expect": "3570500",
+"gazetteer": "Santa Fe city"
+},
+{
+"state": "NM",
+"typed": "Roswell city",
+"zip": null,
+"expect": "3564930",
+"gazetteer": "Roswell city"
+},
+{
+"state": "NM",
+"typed": "City of Farmington",
+"zip": null,
+"expect": "3525800",
+"gazetteer": "Farmington city"
+},
+{
+"state": "NM",
+"typed": "Carlsbad",
+"zip": null,
+"expect": "3512150",
+"gazetteer": "Carlsbad city"
+},
+{
+"state": "NM",
+"typed": "Fort Sumner",
+"zip": null,
+"expect": "3527340",
+"gazetteer": "Fort Sumner village"
+},
+{
+"state": "NM",
+"typed": "  Mountainair ",
+"zip": null,
+"expect": "3550370",
+"gazetteer": "Mountainair town"
+},
+{
+"state": "NM",
+"typed": "Gamerco",
+"zip": null,
+"expect": "3528530",
+"gazetteer": "Gamerco CDP"
+},
+{
+"state": "NM",
+"typed": "Glorieta",
+"zip": null,
+"expect": "3529860",
+"gazetteer": "Glorieta CDP"
+},
+{
+"state": "NM",
+"typed": "HACHITA",
+"zip": null,
+"expect": "3531190",
+"gazetteer": "Hachita CDP"
+},
+{
+"state": "NM",
+"typed": "casa colorada",
+"zip": null,
+"expect": "3512786",
+"gazetteer": "Casa Colorada CDP"
+},
+{
+"state": "NM",
+"typed": "Weed, NM",
+"zip": null,
+"expect": "3583970",
+"gazetteer": "Weed CDP"
+},
+{
+"state": "NM",
+"typed": "Sombrillo CDP",
+"zip": null,
+"expect": "3573890",
+"gazetteer": "Sombrillo CDP"
+},
+{
+"state": "NM",
+"typed": "Seboyeta NM",
+"zip": null,
+"expect": "3571510",
+"gazetteer": "Seboyeta CDP"
+},
+{
+"state": "NM",
+"typed": "North Light Plant",
+"zip": null,
+"expect": "3552560",
+"gazetteer": "North Light Plant CDP"
+},
+{
+"state": "NM",
+"typed": "Peak Place",
+"zip": null,
+"expect": "3555595",
+"gazetteer": "Peak Place CDP"
+},
+{
+"state": "NM",
+"typed": "  Soham ",
+"zip": null,
+"expect": "3573680",
+"gazetteer": "Soham CDP"
+},
+{
+"state": "NM",
+"typed": "La Cueva",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "La Cueva CDP",
+"namesakes": [
+"3536880",
+"3536930"
+]
+},
+{
+"state": "NV",
+"typed": "Las Vegas",
+"zip": null,
+"expect": "3240000",
+"gazetteer": "Las Vegas city"
+},
+{
+"state": "NV",
+"typed": "HENDERSON",
+"zip": null,
+"expect": "3231900",
+"gazetteer": "Henderson city"
+},
+{
+"state": "NV",
+"typed": "north las vegas",
+"zip": null,
+"expect": "3251800",
+"gazetteer": "North Las Vegas city"
+},
+{
+"state": "NV",
+"typed": "Reno, NV",
+"zip": null,
+"expect": "3260600",
+"gazetteer": "Reno city"
+},
+{
+"state": "NV",
+"typed": "Sparks city",
+"zip": null,
+"expect": "3268400",
+"gazetteer": "Sparks city"
+},
+{
+"state": "NV",
+"typed": "Carson City NV",
+"zip": null,
+"expect": "3209700",
+"gazetteer": "Carson City"
+},
+{
+"state": "NV",
+"typed": "Wells",
+"zip": null,
+"expect": "3283000",
+"gazetteer": "Wells city"
+},
+{
+"state": "NV",
+"typed": "Johnson Lane",
+"zip": null,
+"expect": "3237190",
+"gazetteer": "Johnson Lane CDP"
+},
+{
+"state": "NV",
+"typed": "  Fish  Springs ",
+"zip": null,
+"expect": "3225000",
+"gazetteer": "Fish Springs CDP"
+},
+{
+"state": "NV",
+"typed": "Golconda",
+"zip": null,
+"expect": "3228500",
+"gazetteer": "Golconda CDP"
+},
+{
+"state": "NV",
+"typed": "Incline Village",
+"zip": null,
+"expect": "3235100",
+"gazetteer": "Incline Village CDP"
+},
+{
+"state": "NV",
+"typed": "DOUBLE SPRING",
+"zip": null,
+"expect": "3219150",
+"gazetteer": "Double Spring CDP"
+},
+{
+"state": "NV",
+"typed": "grass valley",
+"zip": null,
+"expect": "3230220",
+"gazetteer": "Grass Valley CDP"
+},
+{
+"state": "NV",
+"typed": "Wadsworth, NV",
+"zip": null,
+"expect": "3281000",
+"gazetteer": "Wadsworth CDP"
+},
+{
+"state": "NV",
+"typed": "Pioche CDP",
+"zip": null,
+"expect": "3257400",
+"gazetteer": "Pioche CDP"
+},
+{
+"state": "NV",
+"typed": "McGill NV",
+"zip": null,
+"expect": "3244200",
+"gazetteer": "McGill CDP"
+},
+{
+"state": "NV",
+"typed": "Ryndon",
+"zip": null,
+"expect": "3264000",
+"gazetteer": "Ryndon CDP"
+},
+{
+"state": "NV",
+"typed": "Silver Springs",
+"zip": null,
+"expect": "3267200",
+"gazetteer": "Silver Springs CDP"
+},
+{
+"state": "NV",
+"typed": "  Nelson ",
+"zip": null,
+"expect": "3250600",
+"gazetteer": "Nelson CDP"
+},
+{
+"state": "NV",
+"typed": "Tonopah",
+"zip": null,
+"expect": "3273600",
+"gazetteer": "Tonopah CDP"
+},
+{
+"state": "NY",
+"typed": "Hempstead",
+"zip": null,
+"expect": "3605934000",
+"gazetteer": "Hempstead town"
+},
+{
+"state": "NY",
+"typed": "BROOKHAVEN",
+"zip": null,
+"expect": "3610310000",
+"gazetteer": "Brookhaven town"
+},
+{
+"state": "NY",
+"typed": "islip",
+"zip": null,
+"expect": "3610338000",
+"gazetteer": "Islip town"
+},
+{
+"state": "NY",
+"typed": "Oyster Bay, NY",
+"zip": null,
+"expect": "3605956000",
+"gazetteer": "Oyster Bay town"
+},
+{
+"state": "NY",
+"typed": "Buffalo city",
+"zip": null,
+"expect": "3602911000",
+"gazetteer": "Buffalo city"
+},
+{
+"state": "NY",
+"typed": "Town of North Hempstead",
+"zip": null,
+"expect": "3605953000",
+"gazetteer": "North Hempstead town"
+},
+{
+"state": "NY",
+"typed": "Hudson",
+"zip": null,
+"expect": "3602135969",
+"gazetteer": "Hudson city"
+},
+{
+"state": "NY",
+"typed": "Hurley",
+"zip": null,
+"expect": "3611137143",
+"gazetteer": "Hurley town"
+},
+{
+"state": "NY",
+"typed": "  Concord ",
+"zip": null,
+"expect": "3602917585",
+"gazetteer": "Concord town"
+},
+{
+"state": "NY",
+"typed": "Marilla",
+"zip": null,
+"expect": "3602945601",
+"gazetteer": "Marilla town"
+},
+{
+"state": "NY",
+"typed": "Yonkers",
+"zip": null,
+"expect": "3611984000",
+"gazetteer": "Yonkers city"
+},
+{
+"state": "NY",
+"typed": "CHEEKTOWAGA",
+"zip": null,
+"expect": "3602915011",
+"gazetteer": "Cheektowaga town"
+},
+{
+"state": "NY",
+"typed": "rhinebeck",
+"zip": null,
+"expect": "3602761357",
+"gazetteer": "Rhinebeck town"
+},
+{
+"state": "NY",
+"typed": "Forestport, NY",
+"zip": null,
+"expect": "3606526627",
+"gazetteer": "Forestport town"
+},
+{
+"state": "NY",
+"typed": "Harrisburg town",
+"zip": null,
+"expect": "3604932358",
+"gazetteer": "Harrisburg town"
+},
+{
+"state": "NY",
+"typed": "Town of Burlington",
+"zip": null,
+"expect": "3607711209",
+"gazetteer": "Burlington town"
+},
+{
+"state": "NY",
+"typed": "Humphrey",
+"zip": null,
+"expect": "3600936123",
+"gazetteer": "Humphrey town"
+},
+{
+"state": "NY",
+"typed": "Middlesex",
+"zip": null,
+"expect": "3612347020",
+"gazetteer": "Middlesex town"
+},
+{
+"state": "NY",
+"typed": "  Colchester ",
+"zip": null,
+"expect": "3602516793",
+"gazetteer": "Colchester town"
+},
+{
+"state": "NY",
+"typed": "Middletown",
+"zip": null,
+"expect": "3607147042",
+"gazetteer": "Middletown town",
+"namesakes": [
+"3602547031",
+"3607147042"
+]
+},
+{
+"state": "NY",
+"typed": "Middletown",
+"zip": "12438",
+"expect": "3602547031",
+"gazetteer": "Middletown town"
+},
+{
+"state": "OH",
+"typed": "Columbus",
+"zip": null,
+"expect": "3918000",
+"gazetteer": "Columbus city"
+},
+{
+"state": "OH",
+"typed": "CLEVELAND",
+"zip": null,
+"expect": "3916000",
+"gazetteer": "Cleveland city"
+},
+{
+"state": "OH",
+"typed": "cincinnati",
+"zip": null,
+"expect": "3915000",
+"gazetteer": "Cincinnati city"
+},
+{
+"state": "OH",
+"typed": "Toledo, OH",
+"zip": null,
+"expect": "3977000",
+"gazetteer": "Toledo city"
+},
+{
+"state": "OH",
+"typed": "Akron city",
+"zip": null,
+"expect": "3901000",
+"gazetteer": "Akron city"
+},
+{
+"state": "OH",
+"typed": "City of Dayton",
+"zip": null,
+"expect": "3921000",
+"gazetteer": "Dayton city"
+},
+{
+"state": "OH",
+"typed": "Bay View",
+"zip": null,
+"expect": "3904402",
+"gazetteer": "Bay View village"
+},
+{
+"state": "OH",
+"typed": "Reminderville",
+"zip": null,
+"expect": "3966152",
+"gazetteer": "Reminderville city"
+},
+{
+"state": "OH",
+"typed": "  Milford  Center ",
+"zip": null,
+"expect": "3950218",
+"gazetteer": "Milford Center village"
+},
+{
+"state": "OH",
+"typed": "Woodmere",
+"zip": null,
+"expect": "3986394",
+"gazetteer": "Woodmere village"
+},
+{
+"state": "OH",
+"typed": "Warrensville Heights",
+"zip": null,
+"expect": "3980990",
+"gazetteer": "Warrensville Heights city"
+},
+{
+"state": "OH",
+"typed": "OTTOVILLE",
+"zip": null,
+"expect": "3959052",
+"gazetteer": "Ottoville village"
+},
+{
+"state": "OH",
+"typed": "wyoming",
+"zip": null,
+"expect": "3986730",
+"gazetteer": "Wyoming city"
+},
+{
+"state": "OH",
+"typed": "Morristown, OH",
+"zip": null,
+"expect": "3952346",
+"gazetteer": "Morristown village"
+},
+{
+"state": "OH",
+"typed": "Cairo village",
+"zip": null,
+"expect": "3910884",
+"gazetteer": "Cairo village"
+},
+{
+"state": "OH",
+"typed": "Shawnee Hills OH",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Shawnee Hills CDP",
+"namesakes": [
+"3971976",
+"3971983"
+]
+},
+{
+"state": "OH",
+"typed": "Shawnee Hills",
+"zip": "45335",
+"expect": "3971983",
+"gazetteer": "Shawnee Hills CDP"
+},
+{
+"state": "OH",
+"typed": "Sulphur Springs",
+"zip": null,
+"expect": "3975392",
+"gazetteer": "Sulphur Springs CDP"
+},
+{
+"state": "OH",
+"typed": "College Corner",
+"zip": null,
+"expect": "3916700",
+"gazetteer": "College Corner village"
+},
+{
+"state": "OH",
+"typed": "  McCutchenville ",
+"zip": null,
+"expect": "3945892",
+"gazetteer": "McCutchenville CDP"
+},
+{
+"state": "OH",
+"typed": "Lincoln Heights",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Lincoln Heights village",
+"namesakes": [
+"3943722",
+"3943764"
+]
+},
+{
+"state": "OH",
+"typed": "Lincoln Heights",
+"zip": "45215",
+"expect": "3943722",
+"gazetteer": "Lincoln Heights village"
+},
+{
+"state": "OK",
+"typed": "Oklahoma City",
+"zip": null,
+"expect": "4055000",
+"gazetteer": "Oklahoma City city"
+},
+{
+"state": "OK",
+"typed": "TULSA",
+"zip": null,
+"expect": "4075000",
+"gazetteer": "Tulsa city"
+},
+{
+"state": "OK",
+"typed": "norman",
+"zip": null,
+"expect": "4052500",
+"gazetteer": "Norman city"
+},
+{
+"state": "OK",
+"typed": "Broken Arrow, OK",
+"zip": null,
+"expect": "4009050",
+"gazetteer": "Broken Arrow city"
+},
+{
+"state": "OK",
+"typed": "Edmond city",
+"zip": null,
+"expect": "4023200",
+"gazetteer": "Edmond city"
+},
+{
+"state": "OK",
+"typed": "City of Lawton",
+"zip": null,
+"expect": "4041850",
+"gazetteer": "Lawton city"
+},
+{
+"state": "OK",
+"typed": "Lahoma",
+"zip": null,
+"expect": "4040700",
+"gazetteer": "Lahoma town"
+},
+{
+"state": "OK",
+"typed": "Optima",
+"zip": null,
+"expect": "4055850",
+"gazetteer": "Optima town"
+},
+{
+"state": "OK",
+"typed": "  Porum ",
+"zip": null,
+"expect": "4060250",
+"gazetteer": "Porum town"
+},
+{
+"state": "OK",
+"typed": "Antlers",
+"zip": null,
+"expect": "4002250",
+"gazetteer": "Antlers city"
+},
+{
+"state": "OK",
+"typed": "Durant",
+"zip": null,
+"expect": "4022050",
+"gazetteer": "Durant city"
+},
+{
+"state": "OK",
+"typed": "PURCELL",
+"zip": null,
+"expect": "4061150",
+"gazetteer": "Purcell city"
+},
+{
+"state": "OK",
+"typed": "custer city",
+"zip": null,
+"expect": "4018950",
+"gazetteer": "Custer City town"
+},
+{
+"state": "OK",
+"typed": "Tenkiller, OK",
+"zip": null,
+"expect": "4072775",
+"gazetteer": "Tenkiller CDP"
+},
+{
+"state": "OK",
+"typed": "Felt CDP",
+"zip": null,
+"expect": "4025850",
+"gazetteer": "Felt CDP"
+},
+{
+"state": "OK",
+"typed": "Town of Atwood",
+"zip": null,
+"expect": "4003350",
+"gazetteer": "Atwood town"
+},
+{
+"state": "OK",
+"typed": "Lima",
+"zip": null,
+"expect": "4043000",
+"gazetteer": "Lima town"
+},
+{
+"state": "OK",
+"typed": "Terlton",
+"zip": null,
+"expect": "4072850",
+"gazetteer": "Terlton town"
+},
+{
+"state": "OK",
+"typed": "  Preston ",
+"zip": null,
+"expect": "4060650",
+"gazetteer": "Preston CDP"
+},
+{
+"state": "OK",
+"typed": "Marietta",
+"zip": null,
+"expect": "4046500",
+"gazetteer": "Marietta CDP",
+"namesakes": [
+"4046488",
+"4046500"
+]
+},
+{
+"state": "OR",
+"typed": "Portland",
+"zip": null,
+"expect": "4159000",
+"gazetteer": "Portland city"
+},
+{
+"state": "OR",
+"typed": "SALEM",
+"zip": null,
+"expect": "4164900",
+"gazetteer": "Salem city"
+},
+{
+"state": "OR",
+"typed": "eugene",
+"zip": null,
+"expect": "4123850",
+"gazetteer": "Eugene city"
+},
+{
+"state": "OR",
+"typed": "Gresham, OR",
+"zip": null,
+"expect": "4131250",
+"gazetteer": "Gresham city"
+},
+{
+"state": "OR",
+"typed": "Hillsboro city",
+"zip": null,
+"expect": "4134100",
+"gazetteer": "Hillsboro city"
+},
+{
+"state": "OR",
+"typed": "City of Bend",
+"zip": null,
+"expect": "4105800",
+"gazetteer": "Bend city"
+},
+{
+"state": "OR",
+"typed": "Aurora",
+"zip": null,
+"expect": "4103300",
+"gazetteer": "Aurora city"
+},
+{
+"state": "OR",
+"typed": "Prairie City",
+"zip": null,
+"expect": "4159650",
+"gazetteer": "Prairie City city"
+},
+{
+"state": "OR",
+"typed": "  Springfield ",
+"zip": null,
+"expect": "4169600",
+"gazetteer": "Springfield city"
+},
+{
+"state": "OR",
+"typed": "Riddle",
+"zip": null,
+"expect": "4161850",
+"gazetteer": "Riddle city"
+},
+{
+"state": "OR",
+"typed": "Donald",
+"zip": null,
+"expect": "4120100",
+"gazetteer": "Donald city"
+},
+{
+"state": "OR",
+"typed": "HEPPNER",
+"zip": null,
+"expect": "4133550",
+"gazetteer": "Heppner city"
+},
+{
+"state": "OR",
+"typed": "sweet home",
+"zip": null,
+"expect": "4171950",
+"gazetteer": "Sweet Home city"
+},
+{
+"state": "OR",
+"typed": "Imbler, OR",
+"zip": null,
+"expect": "4136050",
+"gazetteer": "Imbler city"
+},
+{
+"state": "OR",
+"typed": "Cloverdale CDP",
+"zip": null,
+"expect": "4114200",
+"gazetteer": "Cloverdale CDP"
+},
+{
+"state": "OR",
+"typed": "Sunriver OR",
+"zip": null,
+"expect": "4171250",
+"gazetteer": "Sunriver CDP"
+},
+{
+"state": "OR",
+"typed": "Crescent Lake",
+"zip": null,
+"expect": "4116800",
+"gazetteer": "Crescent Lake CDP"
+},
+{
+"state": "OR",
+"typed": "Tutuilla",
+"zip": null,
+"expect": "4175185",
+"gazetteer": "Tutuilla CDP"
+},
+{
+"state": "OR",
+"typed": "  Silver  Lake ",
+"zip": null,
+"expect": "4167600",
+"gazetteer": "Silver Lake CDP"
+},
+{
+"state": "OR",
+"typed": "Fairview",
+"zip": null,
+"expect": "4124250",
+"gazetteer": "Fairview city",
+"namesakes": [
+"4124250",
+"4124300"
+]
+},
+{
+"state": "OR",
+"typed": "Fairview",
+"zip": "97024",
+"expect": "4124250",
+"gazetteer": "Fairview city"
+},
+{
+"state": "PA",
+"typed": "Pittsburgh",
+"zip": null,
+"expect": "4200361000",
+"gazetteer": "Pittsburgh city"
+},
+{
+"state": "PA",
+"typed": "ALLENTOWN",
+"zip": null,
+"expect": "4207702000",
+"gazetteer": "Allentown city"
+},
+{
+"state": "PA",
+"typed": "reading",
+"zip": null,
+"expect": "4201163624",
+"gazetteer": "Reading city",
+"namesakes": [
+"4200163616",
+"4201163624"
+]
+},
+{
+"state": "PA",
+"typed": "Reading",
+"zip": "19601",
+"expect": "4201163624",
+"gazetteer": "Reading city"
+},
+{
+"state": "PA",
+"typed": "Erie, PA",
+"zip": null,
+"expect": "4204924000",
+"gazetteer": "Erie city"
+},
+{
+"state": "PA",
+"typed": "Upper Darby township",
+"zip": null,
+"expect": "4204579000",
+"gazetteer": "Upper Darby township"
+},
+{
+"state": "PA",
+"typed": "City of Scranton",
+"zip": null,
+"expect": "4206969000",
+"gazetteer": "Scranton city"
+},
+{
+"state": "PA",
+"typed": "Wilkins",
+"zip": null,
+"expect": "4200385184",
+"gazetteer": "Wilkins township"
+},
+{
+"state": "PA",
+"typed": "Manchester",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Manchester township",
+"namesakes": [
+"4212746856",
+"4213346864",
+"4213346872"
+]
+},
+{
+"state": "PA",
+"typed": "Manchester",
+"zip": "17318",
+"expect": "4213346872",
+"gazetteer": "Manchester township"
+},
+{
+"state": "PA",
+"typed": "  Tinicum ",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Tinicum township",
+"namesakes": [
+"4201776784",
+"4204576792"
+]
+},
+{
+"state": "PA",
+"typed": "Tinicum",
+"zip": "19029",
+"expect": "4204576792",
+"gazetteer": "Tinicum township"
+},
+{
+"state": "PA",
+"typed": "Mount Joy",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Mount Joy township",
+"namesakes": [
+"4200151640",
+"4207151656",
+"4207151664"
+]
+},
+{
+"state": "PA",
+"typed": "Mount Joy",
+"zip": "17340",
+"expect": "4200151640",
+"gazetteer": "Mount Joy township"
+},
+{
+"state": "PA",
+"typed": "Porter",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Porter township",
+"namesakes": [
+"4203162144",
+"4203562152",
+"4206162160",
+"4206562176",
+"4208162184",
+"4210362192",
+"4210762200"
+]
+},
+{
+"state": "PA",
+"typed": "Porter",
+"zip": "17957",
+"expect": "4210762200",
+"gazetteer": "Porter township"
+},
+{
+"state": "PA",
+"typed": "WAYNE",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Wayne township",
+"namesakes": [
+"4200581720",
+"4203581728",
+"4203981736",
+"4204381744",
+"4204981760",
+"4205981768",
+"4207381776",
+"4208781784",
+"4210781792"
+]
+},
+{
+"state": "PA",
+"typed": "Wayne",
+"zip": "17933",
+"expect": "4210781792",
+"gazetteer": "Wayne township"
+},
+{
+"state": "PA",
+"typed": "brighton",
+"zip": null,
+"expect": "4200708680",
+"gazetteer": "Brighton township"
+},
+{
+"state": "PA",
+"typed": "West Middlesex, PA",
+"zip": null,
+"expect": "4208583496",
+"gazetteer": "West Middlesex borough"
+},
+{
+"state": "PA",
+"typed": "Bruin borough",
+"zip": null,
+"expect": "4201909528",
+"gazetteer": "Bruin borough"
+},
+{
+"state": "PA",
+"typed": "Cromwell PA",
+"zip": null,
+"expect": "4206117280",
+"gazetteer": "Cromwell township"
+},
+{
+"state": "PA",
+"typed": "Washington",
+"zip": null,
+"expect": "4212581328",
+"gazetteer": "Washington township",
+"namesakes": [
+"4200581176",
+"4201181184",
+"4201981192",
+"4202181200",
+"4203181208",
+"4204381216",
+"4204981224",
+"4205181232",
+"4205581240",
+"4205981248",
+"4206381256",
+"4206581264",
+"4207381272",
+"4207781280",
+"4208181288",
+"4209581296",
+"4209781304",
+"4210781312",
+"4210981320",
+"4212581328",
+"4212981336",
+"4213181344",
+"4213381352"
+]
+},
+{
+"state": "PA",
+"typed": "Washington",
+"zip": "18630",
+"expect": "4213181344",
+"gazetteer": "Washington township"
+},
+{
+"state": "PA",
+"typed": "Port Clinton",
+"zip": null,
+"expect": "4210762136",
+"gazetteer": "Port Clinton borough"
+},
+{
+"state": "PA",
+"typed": "  Catharine ",
+"zip": null,
+"expect": "4201311760",
+"gazetteer": "Catharine township"
+},
+{
+"state": "PA",
+"typed": "Hamilton",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Hamilton township",
+"namesakes": [
+"4200132144",
+"4205532152",
+"4208332168",
+"4208932176",
+"4211732192"
+]
+},
+{
+"state": "PA",
+"typed": "Hamilton",
+"zip": "17301",
+"expect": "4200132144",
+"gazetteer": "Hamilton township"
+},
+{
+"state": "RI",
+"typed": "Providence",
+"zip": null,
+"expect": "4400759000",
+"gazetteer": "Providence city"
+},
+{
+"state": "RI",
+"typed": "CRANSTON",
+"zip": null,
+"expect": "4400719180",
+"gazetteer": "Cranston city"
+},
+{
+"state": "RI",
+"typed": "warwick",
+"zip": null,
+"expect": "4400374300",
+"gazetteer": "Warwick city"
+},
+{
+"state": "RI",
+"typed": "Pawtucket, RI",
+"zip": null,
+"expect": "4400754640",
+"gazetteer": "Pawtucket city"
+},
+{
+"state": "RI",
+"typed": "East Providence city",
+"zip": null,
+"expect": "4400722960",
+"gazetteer": "East Providence city"
+},
+{
+"state": "RI",
+"typed": "City of Woonsocket",
+"zip": null,
+"expect": "4400780780",
+"gazetteer": "Woonsocket city"
+},
+{
+"state": "RI",
+"typed": "Westerly",
+"zip": null,
+"expect": "4400977000",
+"gazetteer": "Westerly town"
+},
+{
+"state": "RI",
+"typed": "Lincoln",
+"zip": null,
+"expect": "4400741500",
+"gazetteer": "Lincoln town"
+},
+{
+"state": "RI",
+"typed": "  North  Kingstown ",
+"zip": null,
+"expect": "4400951580",
+"gazetteer": "North Kingstown town"
+},
+{
+"state": "RI",
+"typed": "Newport",
+"zip": null,
+"expect": "4400549960",
+"gazetteer": "Newport city"
+},
+{
+"state": "RI",
+"typed": "North Providence",
+"zip": null,
+"expect": "4400751760",
+"gazetteer": "North Providence town"
+},
+{
+"state": "RI",
+"typed": "SOUTH KINGSTOWN",
+"zip": null,
+"expect": "4400967460",
+"gazetteer": "South Kingstown town"
+},
+{
+"state": "RI",
+"typed": "central falls",
+"zip": null,
+"expect": "4400714140",
+"gazetteer": "Central Falls city"
+},
+{
+"state": "RI",
+"typed": "Warren, RI",
+"zip": null,
+"expect": "4400173760",
+"gazetteer": "Warren town"
+},
+{
+"state": "RI",
+"typed": "Exeter town",
+"zip": null,
+"expect": "4400925300",
+"gazetteer": "Exeter town"
+},
+{
+"state": "RI",
+"typed": "Town of Narragansett",
+"zip": null,
+"expect": "4400948340",
+"gazetteer": "Narragansett town"
+},
+{
+"state": "RI",
+"typed": "Middletown",
+"zip": null,
+"expect": "4400545460",
+"gazetteer": "Middletown town"
+},
+{
+"state": "RI",
+"typed": "Charlestown",
+"zip": null,
+"expect": "4400914500",
+"gazetteer": "Charlestown town"
+},
+{
+"state": "RI",
+"typed": "  Jamestown ",
+"zip": null,
+"expect": "4400536820",
+"gazetteer": "Jamestown town"
+},
+{
+"state": "RI",
+"typed": "East Greenwich",
+"zip": null,
+"expect": "4400322240",
+"gazetteer": "East Greenwich town"
+},
+{
+"state": "SC",
+"typed": "Charleston",
+"zip": null,
+"expect": "4513330",
+"gazetteer": "Charleston city"
+},
+{
+"state": "SC",
+"typed": "COLUMBIA",
+"zip": null,
+"expect": "4516000",
+"gazetteer": "Columbia city"
+},
+{
+"state": "SC",
+"typed": "north charleston",
+"zip": null,
+"expect": "4550875",
+"gazetteer": "North Charleston city"
+},
+{
+"state": "SC",
+"typed": "Mount Pleasant, SC",
+"zip": null,
+"expect": "4548535",
+"gazetteer": "Mount Pleasant town"
+},
+{
+"state": "SC",
+"typed": "Rock Hill city",
+"zip": null,
+"expect": "4561405",
+"gazetteer": "Rock Hill city"
+},
+{
+"state": "SC",
+"typed": "City of Greenville",
+"zip": null,
+"expect": "4530850",
+"gazetteer": "Greenville city"
+},
+{
+"state": "SC",
+"typed": "Blacksburg",
+"zip": null,
+"expect": "4506400",
+"gazetteer": "Blacksburg town"
+},
+{
+"state": "SC",
+"typed": "Clinton",
+"zip": null,
+"expect": "4515295",
+"gazetteer": "Clinton city"
+},
+{
+"state": "SC",
+"typed": "  St.  Matthews ",
+"zip": null,
+"expect": "4562620",
+"gazetteer": "St. Matthews town"
+},
+{
+"state": "SC",
+"typed": "Timmonsville",
+"zip": null,
+"expect": "4571980",
+"gazetteer": "Timmonsville town"
+},
+{
+"state": "SC",
+"typed": "Kershaw",
+"zip": null,
+"expect": "4538095",
+"gazetteer": "Kershaw town"
+},
+{
+"state": "SC",
+"typed": "REIDVILLE",
+"zip": null,
+"expect": "4559425",
+"gazetteer": "Reidville town"
+},
+{
+"state": "SC",
+"typed": "branchville",
+"zip": null,
+"expect": "4508245",
+"gazetteer": "Branchville town"
+},
+{
+"state": "SC",
+"typed": "Hamer, SC",
+"zip": null,
+"expect": "4531660",
+"gazetteer": "Hamer CDP"
+},
+{
+"state": "SC",
+"typed": "La France CDP",
+"zip": null,
+"expect": "4539265",
+"gazetteer": "La France CDP"
+},
+{
+"state": "SC",
+"typed": "Adams Run SC",
+"zip": null,
+"expect": "4500370",
+"gazetteer": "Adams Run CDP"
+},
+{
+"state": "SC",
+"typed": "Graniteville",
+"zip": null,
+"expect": "4530265",
+"gazetteer": "Graniteville CDP"
+},
+{
+"state": "SC",
+"typed": "Rockville",
+"zip": null,
+"expect": "4561495",
+"gazetteer": "Rockville town"
+},
+{
+"state": "SC",
+"typed": "  Boiling  Springs ",
+"zip": null,
+"expect": "4507345",
+"gazetteer": "Boiling Springs CDP"
+},
+{
+"state": "SC",
+"typed": "Springdale",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Springdale CDP",
+"namesakes": [
+"4568380",
+"4568425"
+]
+},
+{
+"state": "SC",
+"typed": "Springdale",
+"zip": "29720",
+"expect": "4568380",
+"gazetteer": "Springdale CDP"
+},
+{
+"state": "SD",
+"typed": "Sioux Falls",
+"zip": null,
+"expect": "4659020",
+"gazetteer": "Sioux Falls city"
+},
+{
+"state": "SD",
+"typed": "RAPID CITY",
+"zip": null,
+"expect": "4652980",
+"gazetteer": "Rapid City city"
+},
+{
+"state": "SD",
+"typed": "aberdeen",
+"zip": null,
+"expect": "4600100",
+"gazetteer": "Aberdeen city"
+},
+{
+"state": "SD",
+"typed": "Brookings, SD",
+"zip": null,
+"expect": "4607580",
+"gazetteer": "Brookings city"
+},
+{
+"state": "SD",
+"typed": "Watertown city",
+"zip": null,
+"expect": "4669300",
+"gazetteer": "Watertown city"
+},
+{
+"state": "SD",
+"typed": "City of Yankton",
+"zip": null,
+"expect": "4673060",
+"gazetteer": "Yankton city"
+},
+{
+"state": "SD",
+"typed": "Harrold",
+"zip": null,
+"expect": "4627420",
+"gazetteer": "Harrold town"
+},
+{
+"state": "SD",
+"typed": "Peever",
+"zip": null,
+"expect": "4648940",
+"gazetteer": "Peever town"
+},
+{
+"state": "SD",
+"typed": "  White  River ",
+"zip": null,
+"expect": "4671340",
+"gazetteer": "White River city"
+},
+{
+"state": "SD",
+"typed": "Sinai",
+"zip": null,
+"expect": "4658900",
+"gazetteer": "Sinai town"
+},
+{
+"state": "SD",
+"typed": "Trent",
+"zip": null,
+"expect": "4663940",
+"gazetteer": "Trent town"
+},
+{
+"state": "SD",
+"typed": "MONTROSE",
+"zip": null,
+"expect": "4643500",
+"gazetteer": "Montrose city"
+},
+{
+"state": "SD",
+"typed": "arlington",
+"zip": null,
+"expect": "4602180",
+"gazetteer": "Arlington city"
+},
+{
+"state": "SD",
+"typed": "Anderson, SD",
+"zip": null,
+"expect": "4601450",
+"gazetteer": "Anderson CDP"
+},
+{
+"state": "SD",
+"typed": "Two Strike CDP",
+"zip": null,
+"expect": "4664840",
+"gazetteer": "Two Strike CDP"
+},
+{
+"state": "SD",
+"typed": "Plainview Colony SD",
+"zip": null,
+"expect": "4649980",
+"gazetteer": "Plainview Colony CDP"
+},
+{
+"state": "SD",
+"typed": "Vivian",
+"zip": null,
+"expect": "4667620",
+"gazetteer": "Vivian CDP"
+},
+{
+"state": "SD",
+"typed": "Blucksberg Mountain",
+"zip": null,
+"expect": "4606120",
+"gazetteer": "Blucksberg Mountain CDP"
+},
+{
+"state": "SD",
+"typed": "  Rockport  Colony ",
+"zip": null,
+"expect": "4655620",
+"gazetteer": "Rockport Colony CDP"
+},
+{
+"state": "SD",
+"typed": "Clear Lake",
+"zip": null,
+"expect": "4612540",
+"gazetteer": "Clear Lake city",
+"namesakes": [
+"4612540",
+"4612640"
+]
+},
+{
+"state": "SD",
+"typed": "Clear Lake",
+"zip": "57226",
+"expect": "4612540",
+"gazetteer": "Clear Lake city"
+},
+{
+"state": "TN",
+"typed": "Nashville-Davidson",
+"zip": null,
+"expect": "4752006",
+"gazetteer": "Nashville-Davidson metropolitan government (balance)"
+},
+{
+"state": "TN",
+"typed": "MEMPHIS",
+"zip": null,
+"expect": "4748000",
+"gazetteer": "Memphis city"
+},
+{
+"state": "TN",
+"typed": "knoxville",
+"zip": null,
+"expect": "4740000",
+"gazetteer": "Knoxville city"
+},
+{
+"state": "TN",
+"typed": "Chattanooga, TN",
+"zip": null,
+"expect": "4714000",
+"gazetteer": "Chattanooga city"
+},
+{
+"state": "TN",
+"typed": "Clarksville city",
+"zip": null,
+"expect": "4715160",
+"gazetteer": "Clarksville city"
+},
+{
+"state": "TN",
+"typed": "City of Murfreesboro",
+"zip": null,
+"expect": "4751560",
+"gazetteer": "Murfreesboro city"
+},
+{
+"state": "TN",
+"typed": "Erin",
+"zip": null,
+"expect": "4724320",
+"gazetteer": "Erin city"
+},
+{
+"state": "TN",
+"typed": "Lobelville",
+"zip": null,
+"expect": "4743160",
+"gazetteer": "Lobelville city"
+},
+{
+"state": "TN",
+"typed": "  Belle  Meade ",
+"zip": null,
+"expect": "4704620",
+"gazetteer": "Belle Meade city"
+},
+{
+"state": "TN",
+"typed": "Jasper",
+"zip": null,
+"expect": "4737820",
+"gazetteer": "Jasper town"
+},
+{
+"state": "TN",
+"typed": "Lynchburg, Moore County",
+"zip": null,
+"expect": "4744382",
+"gazetteer": "Lynchburg, Moore County metropolitan government"
+},
+{
+"state": "TN",
+"typed": "LA FOLLETTE",
+"zip": null,
+"expect": "4740180",
+"gazetteer": "La Follette city"
+},
+{
+"state": "TN",
+"typed": "tusculum",
+"zip": null,
+"expect": "4775560",
+"gazetteer": "Tusculum city"
+},
+{
+"state": "TN",
+"typed": "Ocoee, TN",
+"zip": null,
+"expect": "4755280",
+"gazetteer": "Ocoee CDP"
+},
+{
+"state": "TN",
+"typed": "Nixon CDP",
+"zip": null,
+"expect": "4753400",
+"gazetteer": "Nixon CDP"
+},
+{
+"state": "TN",
+"typed": "Town of Garland",
+"zip": null,
+"expect": "4728680",
+"gazetteer": "Garland town"
+},
+{
+"state": "TN",
+"typed": "Dowelltown",
+"zip": null,
+"expect": "4721420",
+"gazetteer": "Dowelltown town"
+},
+{
+"state": "TN",
+"typed": "Gibson",
+"zip": null,
+"expect": "4729020",
+"gazetteer": "Gibson town"
+},
+{
+"state": "TN",
+"typed": "  Puryear ",
+"zip": null,
+"expect": "4761160",
+"gazetteer": "Puryear city"
+},
+{
+"state": "TN",
+"typed": "Walnut Grove",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Walnut Grove CDP",
+"namesakes": [
+"4777760",
+"4777820"
+]
+},
+{
+"state": "TN",
+"typed": "Walnut Grove",
+"zip": "38372",
+"expect": "4777760",
+"gazetteer": "Walnut Grove CDP"
+},
+{
+"state": "TX",
+"typed": "Houston",
+"zip": null,
+"expect": "4835000",
+"gazetteer": "Houston city"
+},
+{
+"state": "TX",
+"typed": "SAN ANTONIO",
+"zip": null,
+"expect": "4865000",
+"gazetteer": "San Antonio city"
+},
+{
+"state": "TX",
+"typed": "dallas",
+"zip": null,
+"expect": "4819000",
+"gazetteer": "Dallas city"
+},
+{
+"state": "TX",
+"typed": "Fort Worth, TX",
+"zip": null,
+"expect": "4827000",
+"gazetteer": "Fort Worth city"
+},
+{
+"state": "TX",
+"typed": "Austin city",
+"zip": null,
+"expect": "4805000",
+"gazetteer": "Austin city"
+},
+{
+"state": "TX",
+"typed": "City of El Paso",
+"zip": null,
+"expect": "4824000",
+"gazetteer": "El Paso city"
+},
+{
+"state": "TX",
+"typed": "Granger",
+"zip": null,
+"expect": "4830548",
+"gazetteer": "Granger city"
+},
+{
+"state": "TX",
+"typed": "Beverly Hills",
+"zip": null,
+"expect": "4808104",
+"gazetteer": "Beverly Hills city"
+},
+{
+"state": "TX",
+"typed": "  Omaha ",
+"zip": null,
+"expect": "4854024",
+"gazetteer": "Omaha city"
+},
+{
+"state": "TX",
+"typed": "Haltom City",
+"zip": null,
+"expect": "4831928",
+"gazetteer": "Haltom City city"
+},
+{
+"state": "TX",
+"typed": "Denison",
+"zip": null,
+"expect": "4819900",
+"gazetteer": "Denison city"
+},
+{
+"state": "TX",
+"typed": "GRAND SALINE",
+"zip": null,
+"expect": "4830476",
+"gazetteer": "Grand Saline city"
+},
+{
+"state": "TX",
+"typed": "fredericksburg",
+"zip": null,
+"expect": "4827348",
+"gazetteer": "Fredericksburg city"
+},
+{
+"state": "TX",
+"typed": "Cantu Addition, TX",
+"zip": null,
+"expect": "4812502",
+"gazetteer": "Cantu Addition CDP"
+},
+{
+"state": "TX",
+"typed": "Evadale CDP",
+"zip": null,
+"expect": "4824840",
+"gazetteer": "Evadale CDP"
+},
+{
+"state": "TX",
+"typed": "Shiro TX",
+"zip": null,
+"expect": "4867664",
+"gazetteer": "Shiro CDP"
+},
+{
+"state": "TX",
+"typed": "West Odessa",
+"zip": null,
+"expect": "4877728",
+"gazetteer": "West Odessa CDP"
+},
+{
+"state": "TX",
+"typed": "Thorntonville",
+"zip": null,
+"expect": "4872800",
+"gazetteer": "Thorntonville town"
+},
+{
+"state": "TX",
+"typed": "  Acala ",
+"zip": null,
+"expect": "4801084",
+"gazetteer": "Acala CDP"
+},
+{
+"state": "TX",
+"typed": "Lindsay",
+"zip": null,
+"expect": "4842868",
+"gazetteer": "Lindsay city",
+"namesakes": [
+"4842868",
+"4842874"
+]
+},
+{
+"state": "TX",
+"typed": "Lindsay",
+"zip": "76250",
+"expect": "4842868",
+"gazetteer": "Lindsay city"
+},
+{
+"state": "UT",
+"typed": "Salt Lake City",
+"zip": null,
+"expect": "4967000",
+"gazetteer": "Salt Lake City city"
+},
+{
+"state": "UT",
+"typed": "WEST VALLEY CITY",
+"zip": null,
+"expect": "4983470",
+"gazetteer": "West Valley City city"
+},
+{
+"state": "UT",
+"typed": "west jordan",
+"zip": null,
+"expect": "4982950",
+"gazetteer": "West Jordan city"
+},
+{
+"state": "UT",
+"typed": "Provo, UT",
+"zip": null,
+"expect": "4962470",
+"gazetteer": "Provo city"
+},
+{
+"state": "UT",
+"typed": "St. George city",
+"zip": null,
+"expect": "4965330",
+"gazetteer": "St. George city"
+},
+{
+"state": "UT",
+"typed": "City of Lehi",
+"zip": null,
+"expect": "4944320",
+"gazetteer": "Lehi city"
+},
+{
+"state": "UT",
+"typed": "Mendon",
+"zip": null,
+"expect": "4949160",
+"gazetteer": "Mendon city"
+},
+{
+"state": "UT",
+"typed": "White City",
+"zip": null,
+"expect": "4984050",
+"gazetteer": "White City city"
+},
+{
+"state": "UT",
+"typed": "  Syracuse ",
+"zip": null,
+"expect": "4974810",
+"gazetteer": "Syracuse city"
+},
+{
+"state": "UT",
+"typed": "Bluffdale",
+"zip": null,
+"expect": "4906810",
+"gazetteer": "Bluffdale city"
+},
+{
+"state": "UT",
+"typed": "West Haven",
+"zip": null,
+"expect": "4982930",
+"gazetteer": "West Haven city"
+},
+{
+"state": "UT",
+"typed": "MIDWAY",
+"zip": null,
+"expect": "4949820",
+"gazetteer": "Midway city"
+},
+{
+"state": "UT",
+"typed": "paradise",
+"zip": null,
+"expect": "4957850",
+"gazetteer": "Paradise town"
+},
+{
+"state": "UT",
+"typed": "Spring Lake, UT",
+"zip": null,
+"expect": "4972170",
+"gazetteer": "Spring Lake CDP"
+},
+{
+"state": "UT",
+"typed": "Tabiona town",
+"zip": null,
+"expect": "4974920",
+"gazetteer": "Tabiona town"
+},
+{
+"state": "UT",
+"typed": "Town of Cleveland",
+"zip": null,
+"expect": "4914070",
+"gazetteer": "Cleveland town"
+},
+{
+"state": "UT",
+"typed": "Veyo",
+"zip": null,
+"expect": "4980310",
+"gazetteer": "Veyo CDP"
+},
+{
+"state": "UT",
+"typed": "Peter",
+"zip": null,
+"expect": "4959555",
+"gazetteer": "Peter CDP"
+},
+{
+"state": "UT",
+"typed": "  Randolph ",
+"zip": null,
+"expect": "4963020",
+"gazetteer": "Randolph town"
+},
+{
+"state": "UT",
+"typed": "Enterprise",
+"zip": null,
+"expect": "4923420",
+"gazetteer": "Enterprise CDP",
+"namesakes": [
+"4923310",
+"4923420"
+]
+},
+{
+"state": "VA",
+"typed": "Virginia Beach",
+"zip": null,
+"expect": "5182000",
+"gazetteer": "Virginia Beach city"
+},
+{
+"state": "VA",
+"typed": "CHESAPEAKE",
+"zip": null,
+"expect": "5116000",
+"gazetteer": "Chesapeake city"
+},
+{
+"state": "VA",
+"typed": "richmond",
+"zip": null,
+"expect": "5167000",
+"gazetteer": "Richmond city"
+},
+{
+"state": "VA",
+"typed": "Norfolk, VA",
+"zip": null,
+"expect": "5157000",
+"gazetteer": "Norfolk city"
+},
+{
+"state": "VA",
+"typed": "Newport News city",
+"zip": null,
+"expect": "5156000",
+"gazetteer": "Newport News city"
+},
+{
+"state": "VA",
+"typed": "City of Alexandria",
+"zip": null,
+"expect": "5101000",
+"gazetteer": "Alexandria city"
+},
+{
+"state": "VA",
+"typed": "Herndon",
+"zip": null,
+"expect": "5136648",
+"gazetteer": "Herndon town"
+},
+{
+"state": "VA",
+"typed": "Wachapreague",
+"zip": null,
+"expect": "5182320",
+"gazetteer": "Wachapreague town"
+},
+{
+"state": "VA",
+"typed": "  Montross ",
+"zip": null,
+"expect": "5152952",
+"gazetteer": "Montross town"
+},
+{
+"state": "VA",
+"typed": "Deep Creek",
+"zip": null,
+"expect": "5121776",
+"gazetteer": "Deep Creek CDP"
+},
+{
+"state": "VA",
+"typed": "Middletown",
+"zip": null,
+"expect": "5151512",
+"gazetteer": "Middletown town"
+},
+{
+"state": "VA",
+"typed": "CHESTER",
+"zip": null,
+"expect": "5116096",
+"gazetteer": "Chester CDP"
+},
+{
+"state": "VA",
+"typed": "boones mill",
+"zip": null,
+"expect": "5108584",
+"gazetteer": "Boones Mill town"
+},
+{
+"state": "VA",
+"typed": "Fishers Hill, VA",
+"zip": null,
+"expect": "5127952",
+"gazetteer": "Fishers Hill CDP"
+},
+{
+"state": "VA",
+"typed": "Temperanceville CDP",
+"zip": null,
+"expect": "5177856",
+"gazetteer": "Temperanceville CDP"
+},
+{
+"state": "VA",
+"typed": "Fairfax Station VA",
+"zip": null,
+"expect": "5126592",
+"gazetteer": "Fairfax Station CDP"
+},
+{
+"state": "VA",
+"typed": "Dumbarton",
+"zip": null,
+"expect": "5123744",
+"gazetteer": "Dumbarton CDP"
+},
+{
+"state": "VA",
+"typed": "Mount Olive",
+"zip": null,
+"expect": "5154056",
+"gazetteer": "Mount Olive CDP"
+},
+{
+"state": "VA",
+"typed": "  Fort  Hunt ",
+"zip": null,
+"expect": "5129136",
+"gazetteer": "Fort Hunt CDP"
+},
+{
+"state": "VA",
+"typed": "Belle Haven",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Belle Haven town",
+"namesakes": [
+"5105912",
+"5105928"
+]
+},
+{
+"state": "VA",
+"typed": "Belle Haven",
+"zip": "23306",
+"expect": "5105912",
+"gazetteer": "Belle Haven town"
+},
+{
+"state": "VT",
+"typed": "Burlington",
+"zip": null,
+"expect": "5000710675",
+"gazetteer": "Burlington city"
+},
+{
+"state": "VT",
+"typed": "SOUTH BURLINGTON",
+"zip": null,
+"expect": "5000766175",
+"gazetteer": "South Burlington city"
+},
+{
+"state": "VT",
+"typed": "colchester",
+"zip": null,
+"expect": "5000714875",
+"gazetteer": "Colchester town"
+},
+{
+"state": "VT",
+"typed": "Rutland, VT",
+"zip": null,
+"expect": "5002161225",
+"gazetteer": "Rutland city",
+"namesakes": [
+"5002161225",
+"5002161300"
+]
+},
+{
+"state": "VT",
+"typed": "Bennington town",
+"zip": null,
+"expect": "5000304825",
+"gazetteer": "Bennington town"
+},
+{
+"state": "VT",
+"typed": "Town of Brattleboro",
+"zip": null,
+"expect": "5002507900",
+"gazetteer": "Brattleboro town"
+},
+{
+"state": "VT",
+"typed": "Huntington",
+"zip": null,
+"expect": "5000734600",
+"gazetteer": "Huntington town"
+},
+{
+"state": "VT",
+"typed": "St. Albans",
+"zip": null,
+"expect": "5001161675",
+"gazetteer": "St. Albans city",
+"namesakes": [
+"5001161675",
+"5001161750"
+]
+},
+{
+"state": "VT",
+"typed": "  Royalton ",
+"zip": null,
+"expect": "5002760850",
+"gazetteer": "Royalton town"
+},
+{
+"state": "VT",
+"typed": "Shaftsbury",
+"zip": null,
+"expect": "5000363550",
+"gazetteer": "Shaftsbury town"
+},
+{
+"state": "VT",
+"typed": "Berkshire",
+"zip": null,
+"expect": "5001105425",
+"gazetteer": "Berkshire town"
+},
+{
+"state": "VT",
+"typed": "NORTHFIELD",
+"zip": null,
+"expect": "5002350275",
+"gazetteer": "Northfield town"
+},
+{
+"state": "VT",
+"typed": "dorset",
+"zip": null,
+"expect": "5000317725",
+"gazetteer": "Dorset town"
+},
+{
+"state": "VT",
+"typed": "Ripton, VT",
+"zip": null,
+"expect": "5000159650",
+"gazetteer": "Ripton town"
+},
+{
+"state": "VT",
+"typed": "Andover town",
+"zip": null,
+"expect": "5002701300",
+"gazetteer": "Andover town"
+},
+{
+"state": "VT",
+"typed": "Town of Strafford",
+"zip": null,
+"expect": "5001770675",
+"gazetteer": "Strafford town"
+},
+{
+"state": "VT",
+"typed": "Athens",
+"zip": null,
+"expect": "5002501900",
+"gazetteer": "Athens town"
+},
+{
+"state": "VT",
+"typed": "Shoreham",
+"zip": null,
+"expect": "5000165050",
+"gazetteer": "Shoreham town"
+},
+{
+"state": "VT",
+"typed": "  Brighton ",
+"zip": null,
+"expect": "5000908725",
+"gazetteer": "Brighton town"
+},
+{
+"state": "VT",
+"typed": "Essex",
+"zip": null,
+"expect": "5000724175",
+"gazetteer": "Essex town"
+},
+{
+"state": "WA",
+"typed": "Seattle",
+"zip": null,
+"expect": "5363000",
+"gazetteer": "Seattle city"
+},
+{
+"state": "WA",
+"typed": "SPOKANE",
+"zip": null,
+"expect": "5367000",
+"gazetteer": "Spokane city"
+},
+{
+"state": "WA",
+"typed": "tacoma",
+"zip": null,
+"expect": "5370000",
+"gazetteer": "Tacoma city"
+},
+{
+"state": "WA",
+"typed": "Vancouver, WA",
+"zip": null,
+"expect": "5374060",
+"gazetteer": "Vancouver city"
+},
+{
+"state": "WA",
+"typed": "Bellevue city",
+"zip": null,
+"expect": "5305210",
+"gazetteer": "Bellevue city"
+},
+{
+"state": "WA",
+"typed": "City of Kent",
+"zip": null,
+"expect": "5335415",
+"gazetteer": "Kent city"
+},
+{
+"state": "WA",
+"typed": "Hunts Point",
+"zip": null,
+"expect": "5332755",
+"gazetteer": "Hunts Point town"
+},
+{
+"state": "WA",
+"typed": "Ellensburg",
+"zip": null,
+"expect": "5321240",
+"gazetteer": "Ellensburg city"
+},
+{
+"state": "WA",
+"typed": "  Ephrata ",
+"zip": null,
+"expect": "5322080",
+"gazetteer": "Ephrata city"
+},
+{
+"state": "WA",
+"typed": "Des Moines",
+"zip": null,
+"expect": "5317635",
+"gazetteer": "Des Moines city"
+},
+{
+"state": "WA",
+"typed": "Winthrop",
+"zip": null,
+"expect": "5379380",
+"gazetteer": "Winthrop town"
+},
+{
+"state": "WA",
+"typed": "BELFAIR",
+"zip": null,
+"expect": "5305140",
+"gazetteer": "Belfair CDP"
+},
+{
+"state": "WA",
+"typed": "shoreline",
+"zip": null,
+"expect": "5363960",
+"gazetteer": "Shoreline city"
+},
+{
+"state": "WA",
+"typed": "Desert Aire, WA",
+"zip": null,
+"expect": "5317617",
+"gazetteer": "Desert Aire CDP"
+},
+{
+"state": "WA",
+"typed": "Curlew Lake CDP",
+"zip": null,
+"expect": "5316170",
+"gazetteer": "Curlew Lake CDP"
+},
+{
+"state": "WA",
+"typed": "Chinook WA",
+"zip": null,
+"expect": "5312315",
+"gazetteer": "Chinook CDP"
+},
+{
+"state": "WA",
+"typed": "Spanaway",
+"zip": null,
+"expect": "5366255",
+"gazetteer": "Spanaway CDP"
+},
+{
+"state": "WA",
+"typed": "Danville",
+"zip": null,
+"expect": "5316585",
+"gazetteer": "Danville CDP"
+},
+{
+"state": "WA",
+"typed": "  White  Center ",
+"zip": null,
+"expect": "5378225",
+"gazetteer": "White Center CDP"
+},
+{
+"state": "WA",
+"typed": "Clear Lake",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Clear Lake CDP",
+"namesakes": [
+"5312820",
+"5312840"
+]
+},
+{
+"state": "WA",
+"typed": "Clear Lake",
+"zip": "98328",
+"expect": "5312820",
+"gazetteer": "Clear Lake CDP"
+},
+{
+"state": "WI",
+"typed": "Milwaukee",
+"zip": null,
+"expect": "5553000",
+"gazetteer": "Milwaukee city"
+},
+{
+"state": "WI",
+"typed": "MADISON",
+"zip": null,
+"expect": "5548000",
+"gazetteer": "Madison city"
+},
+{
+"state": "WI",
+"typed": "green bay",
+"zip": null,
+"expect": "5531000",
+"gazetteer": "Green Bay city"
+},
+{
+"state": "WI",
+"typed": "Kenosha, WI",
+"zip": null,
+"expect": "5539225",
+"gazetteer": "Kenosha city"
+},
+{
+"state": "WI",
+"typed": "Racine city",
+"zip": null,
+"expect": "5566000",
+"gazetteer": "Racine city"
+},
+{
+"state": "WI",
+"typed": "City of Appleton",
+"zip": null,
+"expect": "5502375",
+"gazetteer": "Appleton city"
+},
+{
+"state": "WI",
+"typed": "Monona",
+"zip": null,
+"expect": "5553675",
+"gazetteer": "Monona city"
+},
+{
+"state": "WI",
+"typed": "Arlington",
+"zip": null,
+"expect": "5502800",
+"gazetteer": "Arlington village"
+},
+{
+"state": "WI",
+"typed": "  Blanchardville ",
+"zip": null,
+"expect": "5508125",
+"gazetteer": "Blanchardville village"
+},
+{
+"state": "WI",
+"typed": "Abbotsford",
+"zip": null,
+"expect": "5500100",
+"gazetteer": "Abbotsford city"
+},
+{
+"state": "WI",
+"typed": "Oconto",
+"zip": null,
+"expect": "5559350",
+"gazetteer": "Oconto city"
+},
+{
+"state": "WI",
+"typed": "BAYSIDE",
+"zip": null,
+"expect": "5505450",
+"gazetteer": "Bayside village"
+},
+{
+"state": "WI",
+"typed": "waukesha",
+"zip": null,
+"expect": "5584250",
+"gazetteer": "Waukesha village",
+"namesakes": [
+"5584250",
+"5584275"
+]
+},
+{
+"state": "WI",
+"typed": "New Odanah, WI",
+"zip": null,
+"expect": "5557008",
+"gazetteer": "New Odanah CDP"
+},
+{
+"state": "WI",
+"typed": "Gotham CDP",
+"zip": null,
+"expect": "5529950",
+"gazetteer": "Gotham CDP"
+},
+{
+"state": "WI",
+"typed": "Houlton WI",
+"zip": null,
+"expect": "5535900",
+"gazetteer": "Houlton CDP"
+},
+{
+"state": "WI",
+"typed": "Birchwood",
+"zip": null,
+"expect": "5507550",
+"gazetteer": "Birchwood village"
+},
+{
+"state": "WI",
+"typed": "Reeseville",
+"zip": null,
+"expect": "5566900",
+"gazetteer": "Reeseville village"
+},
+{
+"state": "WI",
+"typed": "  Lowell ",
+"zip": null,
+"expect": "5545950",
+"gazetteer": "Lowell village"
+},
+{
+"state": "WI",
+"typed": "Superior",
+"zip": null,
+"expect": "5578650",
+"gazetteer": "Superior city",
+"namesakes": [
+"5578650",
+"5578660"
+]
+},
+{
+"state": "WI",
+"typed": "Superior",
+"zip": "54880",
+"expect": "5578650",
+"gazetteer": "Superior city"
+},
+{
+"state": "WV",
+"typed": "Charleston",
+"zip": null,
+"expect": "5414600",
+"gazetteer": "Charleston city"
+},
+{
+"state": "WV",
+"typed": "HUNTINGTON",
+"zip": null,
+"expect": "5439460",
+"gazetteer": "Huntington city"
+},
+{
+"state": "WV",
+"typed": "morgantown",
+"zip": null,
+"expect": "5455756",
+"gazetteer": "Morgantown city"
+},
+{
+"state": "WV",
+"typed": "Parkersburg, WV",
+"zip": null,
+"expect": "5462140",
+"gazetteer": "Parkersburg city"
+},
+{
+"state": "WV",
+"typed": "Wheeling city",
+"zip": null,
+"expect": "5486452",
+"gazetteer": "Wheeling city"
+},
+{
+"state": "WV",
+"typed": "City of Martinsburg",
+"zip": null,
+"expect": "5452060",
+"gazetteer": "Martinsburg city"
+},
+{
+"state": "WV",
+"typed": "Rupert",
+"zip": null,
+"expect": "5470828",
+"gazetteer": "Rupert town"
+},
+{
+"state": "WV",
+"typed": "Fayetteville",
+"zip": null,
+"expect": "5427028",
+"gazetteer": "Fayetteville town"
+},
+{
+"state": "WV",
+"typed": "  Reedy ",
+"zip": null,
+"expect": "5467660",
+"gazetteer": "Reedy town"
+},
+{
+"state": "WV",
+"typed": "Chesapeake",
+"zip": null,
+"expect": "5415028",
+"gazetteer": "Chesapeake town"
+},
+{
+"state": "WV",
+"typed": "Marmet",
+"zip": null,
+"expect": "5451724",
+"gazetteer": "Marmet city"
+},
+{
+"state": "WV",
+"typed": "GRAFTON",
+"zip": null,
+"expect": "5432716",
+"gazetteer": "Grafton city"
+},
+{
+"state": "WV",
+"typed": "iaeger",
+"zip": null,
+"expect": "5439652",
+"gazetteer": "Iaeger town"
+},
+{
+"state": "WV",
+"typed": "Boaz, WV",
+"zip": null,
+"expect": "5408836",
+"gazetteer": "Boaz CDP"
+},
+{
+"state": "WV",
+"typed": "Hometown CDP",
+"zip": null,
+"expect": "5438260",
+"gazetteer": "Hometown CDP"
+},
+{
+"state": "WV",
+"typed": "Springfield WV",
+"zip": null,
+"expect": "5476084",
+"gazetteer": "Springfield CDP"
+},
+{
+"state": "WV",
+"typed": "Clifton",
+"zip": null,
+"expect": "5416132",
+"gazetteer": "Clifton CDP"
+},
+{
+"state": "WV",
+"typed": "Montcalm",
+"zip": null,
+"expect": "5455372",
+"gazetteer": "Montcalm CDP"
+},
+{
+"state": "WV",
+"typed": "  Nettie ",
+"zip": null,
+"expect": "5458180",
+"gazetteer": "Nettie CDP"
+},
+{
+"state": "WV",
+"typed": "Brandonville",
+"zip": null,
+"expect": "5409844",
+"gazetteer": "Brandonville town"
+},
+{
+"state": "WY",
+"typed": "Cheyenne",
+"zip": null,
+"expect": "5613900",
+"gazetteer": "Cheyenne city"
+},
+{
+"state": "WY",
+"typed": "CASPER",
+"zip": null,
+"expect": "5613150",
+"gazetteer": "Casper city"
+},
+{
+"state": "WY",
+"typed": "gillette",
+"zip": null,
+"expect": "5631855",
+"gazetteer": "Gillette city"
+},
+{
+"state": "WY",
+"typed": "Laramie, WY",
+"zip": null,
+"expect": "5645050",
+"gazetteer": "Laramie city"
+},
+{
+"state": "WY",
+"typed": "Rock Springs city",
+"zip": null,
+"expect": "5667235",
+"gazetteer": "Rock Springs city"
+},
+{
+"state": "WY",
+"typed": "City of Sheridan",
+"zip": null,
+"expect": "5669845",
+"gazetteer": "Sheridan city"
+},
+{
+"state": "WY",
+"typed": "Pine Haven",
+"zip": null,
+"expect": "5661610",
+"gazetteer": "Pine Haven town"
+},
+{
+"state": "WY",
+"typed": "Wheatland",
+"zip": null,
+"expect": "5683040",
+"gazetteer": "Wheatland town"
+},
+{
+"state": "WY",
+"typed": "  Pinedale ",
+"zip": null,
+"expect": "5661580",
+"gazetteer": "Pinedale town"
+},
+{
+"state": "WY",
+"typed": "Dayton",
+"zip": null,
+"expect": "5619385",
+"gazetteer": "Dayton town"
+},
+{
+"state": "WY",
+"typed": "Clearmont",
+"zip": null,
+"expect": "5615325",
+"gazetteer": "Clearmont town"
+},
+{
+"state": "WY",
+"typed": "LINGLE",
+"zip": null,
+"expect": "5646790",
+"gazetteer": "Lingle town"
+},
+{
+"state": "WY",
+"typed": "midwest",
+"zip": null,
+"expect": "5652445",
+"gazetteer": "Midwest town"
+},
+{
+"state": "WY",
+"typed": "Owl Creek, WY",
+"zip": null,
+"expect": "5659332",
+"gazetteer": "Owl Creek CDP"
+},
+{
+"state": "WY",
+"typed": "Westview Circle CDP",
+"zip": null,
+"expect": "5682967",
+"gazetteer": "Westview Circle CDP"
+},
+{
+"state": "WY",
+"typed": "Parkman WY",
+"zip": null,
+"expect": "5659985",
+"gazetteer": "Parkman CDP"
+},
+{
+"state": "WY",
+"typed": "Etna",
+"zip": null,
+"expect": "5625475",
+"gazetteer": "Etna CDP"
+},
+{
+"state": "WY",
+"typed": "Farson",
+"zip": null,
+"expect": "5626055",
+"gazetteer": "Farson CDP"
+},
+{
+"state": "WY",
+"typed": "  Esterbrook ",
+"zip": null,
+"expect": "5625185",
+"gazetteer": "Esterbrook CDP"
+},
+{
+"state": "WY",
+"typed": "Mountain View",
+"zip": null,
+"expect": "unsettled",
+"gazetteer": "Mountain View CDP",
+"namesakes": [
+"5655200",
+"5655345"
+]
+}
+]
+}

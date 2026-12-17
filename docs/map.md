@@ -73,18 +73,22 @@ offices have no town center and the map measures from the middle of the results.
 ## Town centers
 
 A town center is where the map measures distances from when a clinic filters by town. It is the internal point of
-the town's Census place: a point the U.S. Census Bureau publishes for every place, in the public domain. Town
-centers live in one shared table (`town_centers`) that no clinic owns.
+the town's Census place (or, for a town that is a county subdivision, of that subdivision): a point the U.S. Census
+Bureau publishes for every place, in the public domain. Town centers live in one shared table (`town_centers`) that
+no clinic owns. The geography reference carries one for every town, and `db load-reference` loads them with the
+geography (unless `--without-centers`).
 
 ### Loading them
 
 ```
+python -m app.admin db load-town-centers --reference --apply        # every town's center, from the geography
 python -m app.admin db load-town-centers --file <path>              # dry run: counts what would change
 python -m app.admin db load-town-centers --file <path> --apply      # writes
 python -m app.admin db load-town-centers --file <path> --states OH,WI --apply
 ```
 
-The command reads two formats:
+`--reference` takes the centers from the vendored geography reference, each under its town's own GEOID (7 digits
+for a place, 10 for a county subdivision). `--file` reads two formats:
 
 1. **A JSON file** shaped like `sample-data/town-centers.json`:
 

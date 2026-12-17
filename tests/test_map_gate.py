@@ -122,10 +122,10 @@ def test_the_points_route_is_the_only_one_that_carries_points(client, placed):
 READ_OBJECT_ROUTES = sorted(path for (method, path) in OBJECT_ROUTES if method == "GET")
 READ_LIST_ROUTES = sorted(path for (method, path) in LIST_ROUTES if method == "GET" and path != POINTS)
 READ_VALUE_ROUTES = sorted(path for (method, path) in VALUE_ROUTES if method == "GET")
-# The two vocabulary reads the tenancy walk allow-lists (they read the shipped vocabulary file, no clinic row), and
-# the spreadsheet screen's opening read (counts and state codes only).
+# The vocabulary reads the tenancy walk allow-lists (they read the shipped vocabulary file and the shared reference
+# lists, no clinic row), and the spreadsheet screen's opening read (counts, state codes and standard tag names only).
 READ_OTHER_ROUTES = {"/vocabulary/library": {}, "/vocabulary/suggest": {"q": "Card", "kind": "specialty"},
-                     "/list-import": {}}
+                     "/vocabulary/standard": {"value": "Cardio", "kind": "specialty"}, "/list-import": {}}
 
 
 def test_the_walk_covers_every_read_route_but_the_points_route():

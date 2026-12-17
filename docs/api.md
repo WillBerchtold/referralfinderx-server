@@ -310,6 +310,7 @@ nothing; the load is one transaction with an undo point first. See `docs/list-im
 |---|---|---|
 | GET | `/vocabulary/library` | Advanced |
 | POST | `/vocabulary/library/add` | Advanced |
+| GET | `/vocabulary/standard` | Lite |
 | GET | `/vocabulary/suggest` | Lite |
 
 ## Routes the web app does not call

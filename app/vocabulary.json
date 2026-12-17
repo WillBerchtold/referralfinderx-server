@@ -200,6 +200,24 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Asthma",
+      "key": "condition:asthma",
+      "kind": "condition",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Cardiac Diseases of Pregnancy",
       "key": "condition:cardiac-diseases-of-pregnancy",
       "kind": "condition",
@@ -468,6 +486,26 @@
       "stands_for": []
     },
     {
+      "abbreviation": "",
+      "canonical": "Migraine",
+      "key": "condition:migraine",
+      "kind": "condition",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Migraines"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
       "abbreviation": "PPCM",
       "canonical": "Peripartum Cardiomyopathy",
       "key": "condition:peripartum-cardiomyopathy",
@@ -551,6 +589,27 @@
       "sources": [
         "candidates:e050",
         "decisions:note-allergy-family"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Sleep Apnea",
+      "key": "condition:sleep-apnea",
+      "kind": "condition",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "OSA",
+        "Obstructive Sleep Apnea"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
       ],
       "stands_for": []
     },
@@ -912,6 +971,24 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Cataract Surgery",
+      "key": "procedure:cataract-surgery",
+      "kind": "procedure",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:vision"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Cochlear Implant",
       "key": "procedure:cochlear-implant",
       "kind": "procedure",
@@ -925,6 +1002,24 @@
       "sort_order": 0,
       "sources": [
         "candidates:e018"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Colonoscopy",
+      "key": "procedure:colonoscopy",
+      "kind": "procedure",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
       ],
       "stands_for": []
     },
@@ -1025,6 +1120,26 @@
       "stands_for": []
     },
     {
+      "abbreviation": "ECT",
+      "canonical": "Electroconvulsive Therapy",
+      "key": "procedure:electroconvulsive-therapy",
+      "kind": "procedure",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "ECT"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:behavioral-health"
+      ],
+      "stands_for": []
+    },
+    {
       "abbreviation": "",
       "canonical": "Facial Reconstructive Surgery",
       "key": "procedure:facial-reconstructive-surgery",
@@ -1066,6 +1181,24 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Joint Injections",
+      "key": "procedure:joint-injections",
+      "kind": "procedure",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Mohs Surgery",
       "key": "procedure:mohs-surgery",
       "kind": "procedure",
@@ -1076,6 +1209,7 @@
         "specialty:dermatology"
       ],
       "replaces": [
+        "Micrographic Dermatologic Surgery",
         "Mohs"
       ],
       "reserved": false,
@@ -1145,6 +1279,47 @@
       "sort_order": 0,
       "sources": [
         "candidates:e029"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "TMS",
+      "canonical": "Transcranial Magnetic Stimulation",
+      "key": "procedure:transcranial-magnetic-stimulation",
+      "kind": "procedure",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "TMS",
+        "TMS Therapy"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:behavioral-health"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Upper Endoscopy",
+      "key": "procedure:upper-endoscopy",
+      "kind": "procedure",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "EGD"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
       ],
       "stands_for": []
     },
@@ -1308,6 +1483,27 @@
       "stands_for": []
     },
     {
+      "abbreviation": "ABA",
+      "canonical": "Applied Behavior Analysis",
+      "key": "service:applied-behavior-analysis",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "ABA",
+        "ABA Therapy"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:therapy"
+      ],
+      "stands_for": []
+    },
+    {
       "abbreviation": "",
       "canonical": "Aquatic Therapy",
       "key": "service:aquatic-therapy",
@@ -1346,6 +1542,26 @@
       "sort_order": 0,
       "sources": [
         "candidates:e070"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Cardiac Rehabilitation",
+      "key": "service:cardiac-rehabilitation",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Cardiac Rehab"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:31"
       ],
       "stands_for": []
     },
@@ -1402,6 +1618,71 @@
       "sort_order": 0,
       "sources": [
         "candidates:e073"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Detox",
+      "key": "service:detox",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Detox Center",
+        "Detoxification",
+        "Recovery Center",
+        "Withdrawal Management"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:behavioral-health"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Diabetes Prevention Program",
+      "key": "service:diabetes-prevention-program",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "DPP",
+        "National Diabetes Prevention Program"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:D1"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Dialysis",
+      "key": "service:dialysis",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Hemodialysis",
+        "Kidney Dialysis"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:B4"
       ],
       "stands_for": []
     },
@@ -1632,6 +1913,48 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Infusion Therapy",
+      "key": "service:infusion-therapy",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Home Infusion",
+        "Infusion"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:D6"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "IOP",
+      "canonical": "Intensive Outpatient Program",
+      "key": "service:intensive-outpatient-program",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "IOP",
+        "Intensive Outpatient"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:behavioral-health"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Lipid Clinic",
       "key": "service:lipid-clinic",
       "kind": "service",
@@ -1822,6 +2145,29 @@
       "stands_for": []
     },
     {
+      "abbreviation": "PHP",
+      "canonical": "Partial Hospitalization",
+      "key": "service:partial-hospitalization",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Day Hospital",
+        "PHP",
+        "Partial Hospital Program",
+        "Partial Hospitalization Program"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:behavioral-health"
+      ],
+      "stands_for": []
+    },
+    {
       "abbreviation": "",
       "canonical": "Pediatric Counseling and Therapy",
       "key": "service:pediatric-counseling-and-therapy",
@@ -1945,6 +2291,26 @@
       "sort_order": 0,
       "sources": [
         "candidates:e098"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Pulmonary Rehabilitation",
+      "key": "service:pulmonary-rehabilitation",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Pulmonary Rehab"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:therapy"
       ],
       "stands_for": []
     },
@@ -2125,6 +2491,28 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Wound Care",
+      "key": "service:wound-care",
+      "kind": "service",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Wound Care Clinic",
+        "Wound Center",
+        "Wound Healing"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Allergy",
       "key": "specialty:allergy",
       "kind": "specialty",
@@ -2145,6 +2533,7 @@
       "note": "Allergy is the specialty. Allergy shots are the procedure Allergy Immunotherapy. Hay fever is the condition Seasonal Allergies; ENT offices treat it too.",
       "parents": [],
       "replaces": [
+        "Allergist",
         "Immunology"
       ],
       "reserved": false,
@@ -2159,6 +2548,52 @@
       "stands_for": []
     },
     {
+      "abbreviation": "ASC",
+      "canonical": "Ambulatory Surgery Center",
+      "key": "specialty:ambulatory-surgery-center",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "ASC",
+        "Ambulatory Surgical Center",
+        "Day Surgery",
+        "Outpatient Surgery Center",
+        "Surgery Center",
+        "Surgical Center"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:49"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Anesthesiology",
+      "key": "specialty:anesthesiology",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Anesthesia",
+        "Anesthesiologist"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:05"
+      ],
+      "stands_for": []
+    },
+    {
       "abbreviation": "",
       "canonical": "Audiology",
       "key": "specialty:audiology",
@@ -2169,7 +2604,9 @@
       ],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Audiologist"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2193,7 +2630,19 @@
       "parents": [],
       "replaces": [
         "BH",
-        "Psych"
+        "Community Mental Health Center",
+        "Counseling",
+        "Counseling / Behavioral Health",
+        "Counseling/Behavioral Health",
+        "Counselor",
+        "LCSW",
+        "Licensed Clinical Social Worker",
+        "Licensed Professional Counselor",
+        "Marriage and Family Therapist",
+        "Mental Health",
+        "Mental Health Counseling",
+        "Psych",
+        "Therapy and Counseling"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2203,6 +2652,49 @@
         "decisions:spelling-psych",
         "seed",
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Birth Center",
+      "key": "specialty:birth-center",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Birthing Center",
+        "Labor and Delivery"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:birth-center"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Cardiac Surgery",
+      "key": "specialty:cardiac-surgery",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Cardiac Surgeon",
+        "Cardiovascular Surgery",
+        "Heart Surgery"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:78"
       ],
       "stands_for": []
     },
@@ -2219,9 +2711,12 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Cardiac",
         "Cardio",
+        "Cardiologist",
         "Cardiovascular Disease",
-        "Cardiovascular Medicine"
+        "Cardiovascular Medicine",
+        "Heart Doctor"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2236,6 +2731,50 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Chiropractic",
+      "key": "specialty:chiropractic",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Chiro",
+        "Chiropractor"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:35"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Clinical Trials",
+      "key": "specialty:clinical-trials",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Clinical Research",
+        "Clinical Trial",
+        "Research",
+        "Research Studies"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:research"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Colorectal Surgery",
       "key": "specialty:colorectal-surgery",
       "kind": "specialty",
@@ -2245,7 +2784,9 @@
       ],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Proctology"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2310,7 +2851,9 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Derm"
+        "Derm",
+        "Dermatologist",
+        "Skin Doctor"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2319,6 +2862,55 @@
         "decisions:spelling-derm",
         "seed",
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "DME",
+      "canonical": "Durable Medical Equipment",
+      "key": "specialty:durable-medical-equipment",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "DME",
+        "Home Medical Equipment",
+        "Home Oxygen",
+        "Medical Equipment",
+        "Medical Supplies",
+        "Medical Supply Company",
+        "Oxygen Supplier"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:54"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Emergency Medicine",
+      "key": "specialty:emergency-medicine",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "ER",
+        "Emergency",
+        "Emergency Department",
+        "Emergency Room"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:93"
       ],
       "stands_for": []
     },
@@ -2332,7 +2924,8 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Endo"
+        "Endo",
+        "Endocrinologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2346,6 +2939,29 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Endoscopy Center",
+      "key": "specialty:endoscopy-center",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Endoscopy",
+        "Endoscopy Suite",
+        "Endoscopy Unit",
+        "GI Lab"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:procedure-unit"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Family Medicine",
       "key": "specialty:family-medicine",
       "kind": "specialty",
@@ -2354,6 +2970,8 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Family Doctor",
+        "Family Physician",
         "Family Practice"
       ],
       "reserved": false,
@@ -2377,7 +2995,8 @@
       "parents": [],
       "replaces": [
         "GI",
-        "Gastro"
+        "Gastro",
+        "Gastroenterologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2403,6 +3022,7 @@
       "parents": [],
       "replaces": [
         "Gen Surg",
+        "General Surgeon",
         "Surgery - General"
       ],
       "reserved": false,
@@ -2425,7 +3045,11 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Genetic Counseling",
+        "Medical Genetics",
+        "Medical Genetics and Genomics"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2446,6 +3070,7 @@
       "parents": [],
       "replaces": [
         "Aging and Geriatrics",
+        "Geriatrician",
         "Geriatrics"
       ],
       "reserved": false,
@@ -2468,7 +3093,8 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Hem"
+        "Hem",
+        "Hematologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2513,6 +3139,7 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Hospice",
         "Hospice / Palliative",
         "Hospice /Palliative",
         "Hospice/ Palliative",
@@ -2562,8 +3189,10 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Adult Medicine",
         "Ambulatory Medicine",
-        "Dept. of Medicine"
+        "Dept. of Medicine",
+        "Internist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2577,6 +3206,32 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Laboratory",
+      "key": "specialty:laboratory",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Blood Draw",
+        "Clinical Laboratory",
+        "Lab",
+        "Lab Services",
+        "Lab Work",
+        "Labs",
+        "Patient Service Center"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:69"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Lactation",
       "key": "specialty:lactation",
       "kind": "specialty",
@@ -2584,7 +3239,9 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Lactation Consultant"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2604,8 +3261,10 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "MFM",
         "Maternal - Fetal Medicine",
-        "Maternal Fetal Medicine"
+        "Maternal Fetal Medicine",
+        "Perinatology"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2626,7 +3285,11 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "CNM",
+        "Certified Nurse Midwife",
+        "Midwife"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2663,8 +3326,10 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Kidney Doctor",
         "Neph",
-        "Nephro"
+        "Nephro",
+        "Nephrologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2692,7 +3357,8 @@
       "note": "Neurology is the specialty for the brain and nerves. Neurotology is a subspecialty of ear doctors, for complex hearing and balance problems.",
       "parents": [],
       "replaces": [
-        "Neuro"
+        "Neuro",
+        "Neurologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2715,7 +3381,8 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Neurosurg"
+        "Neurosurg",
+        "Neurosurgeon"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2736,7 +3403,9 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Nuclear Imaging"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2757,7 +3426,12 @@
       ],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Dietician",
+        "Dietitian",
+        "Nutritionist",
+        "Registered Dietitian"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2782,10 +3456,12 @@
         "Gynecology & Obstetrics",
         "OB / GYN",
         "OB /GYN",
+        "OB GYN",
         "OB-GYN",
         "OB/ GYN",
         "OB/GYN",
         "OBGYN",
+        "Obstetrician",
         "Obstetrics & Gynecology"
       ],
       "reserved": false,
@@ -2809,7 +3485,12 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Employee Health",
+        "Occupational Health",
+        "Occupational Medicine Clinic",
+        "Work Injury Clinic"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2833,7 +3514,8 @@
         "OT / Occupational Therapy",
         "OT /Occupational Therapy",
         "OT/ Occupational Therapy",
-        "OT/Occupational Therapy"
+        "OT/Occupational Therapy",
+        "Occupational Therapist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2856,7 +3538,9 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Onc"
+        "Medical Oncology",
+        "Onc",
+        "Oncologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2877,6 +3561,7 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Ophthalmologist",
         "Ophtho",
         "Optho"
       ],
@@ -2893,6 +3578,31 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Optical",
+      "key": "specialty:optical",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Eyeglasses",
+        "Eyewear",
+        "Glasses",
+        "Optical Shop",
+        "Optician",
+        "Opticians"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:96"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Optometry",
       "key": "specialty:optometry",
       "kind": "specialty",
@@ -2900,7 +3610,9 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Optometrist"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2921,7 +3633,10 @@
       ],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Maxillofacial Surgery",
+        "OMFS"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -2944,7 +3659,9 @@
       "parents": [],
       "replaces": [
         "Ortho",
-        "Orthopaedics"
+        "Orthopaedics",
+        "Orthopedic Surgeon",
+        "Orthopedist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -2976,6 +3693,8 @@
       "parents": [],
       "replaces": [
         "ENT",
+        "ENT Doctor",
+        "Ear Nose and Throat",
         "Ear, Nose & Throat (ENT)",
         "Ear, Nose & Throat (ENT) / Otolaryngology",
         "Ear, Nose & Throat (ENT) /Otolaryngology",
@@ -3009,7 +3728,11 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Pain"
+        "Pain",
+        "Pain Clinic",
+        "Pain Medicine",
+        "Pain Mgmt",
+        "Pain Mgt"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3030,13 +3753,42 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Pediatric Medicine",
+        "Pediatric Primary Care",
+        "Pediatrician",
+        "Peds"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
         "reserved",
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Pharmacy",
+      "key": "specialty:pharmacy",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Drug Store",
+        "Drugstore",
+        "Pharmacist",
+        "Retail Pharmacy",
+        "Specialty Pharmacy"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:A5"
       ],
       "stands_for": []
     },
@@ -3052,6 +3804,7 @@
       "replaces": [
         "PM&R",
         "PMR",
+        "Physiatrist",
         "Physiatry"
       ],
       "reserved": false,
@@ -3076,6 +3829,7 @@
       "parents": [],
       "replaces": [
         "PT",
+        "Physical Therapist",
         "Physiotherapy"
       ],
       "reserved": false,
@@ -3099,6 +3853,8 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Plastic Surgeon",
+        "Plastic and Reconstructive Surgery",
         "Plastics"
       ],
       "reserved": false,
@@ -3120,13 +3876,66 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Foot Doctor",
+        "Podiatrist"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
         "seed",
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Primary Care",
+      "key": "specialty:primary-care",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Adult Primary Care",
+        "General Practice",
+        "General Practitioner",
+        "PCP",
+        "Primary Care Physician",
+        "Primary Care Provider"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:01"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "O&P",
+      "canonical": "Prosthetics and Orthotics",
+      "key": "specialty:prosthetics-and-orthotics",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "O&P",
+        "Ocularist",
+        "Orthotist",
+        "Pedorthics",
+        "Prosthetics",
+        "Prosthetist"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:53"
       ],
       "stands_for": []
     },
@@ -3140,8 +3949,11 @@
       "note": "",
       "parents": [],
       "replaces": [
+        "Lung Doctor",
         "Pulm",
-        "Pulmonary"
+        "Pulmonary",
+        "Pulmonary Disease",
+        "Pulmonologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3163,7 +3975,10 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Rad Onc",
+        "Radiation Therapy"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -3183,7 +3998,13 @@
       "parents": [],
       "replaces": [
         "Diagnostic Imaging",
-        "General Imaging"
+        "General Imaging",
+        "Imaging",
+        "Imaging Center",
+        "Imaging Services",
+        "Radiologist",
+        "Radiology / Imaging",
+        "Radiology/Imaging"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3205,7 +4026,10 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Infertility and Reproductive Endocrinology"
+        "Fertility",
+        "Infertility",
+        "Infertility and Reproductive Endocrinology",
+        "REI"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3227,7 +4051,8 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Rheum"
+        "Rheum",
+        "Rheumatologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3236,6 +4061,29 @@
         "decisions:spelling-rheum",
         "seed",
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "SNF",
+      "canonical": "Skilled Nursing Facility",
+      "key": "specialty:skilled-nursing-facility",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Nursing Facility",
+        "Nursing Home",
+        "SNF",
+        "Skilled Nursing"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:skilled-nursing"
       ],
       "stands_for": []
     },
@@ -3251,7 +4099,8 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Sleep"
+        "Sleep",
+        "Sleep Doctor"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3274,7 +4123,11 @@
       "parents": [],
       "replaces": [
         "SLP",
-        "Speech"
+        "Speech",
+        "Speech Language Pathologist",
+        "Speech Language Pathology",
+        "Speech Therapist",
+        "Speech-Language Pathology"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3296,7 +4149,9 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Sports Med"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -3314,12 +4169,39 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Thoracic Surgeon"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Urgent Care",
+      "key": "specialty:urgent-care",
+      "kind": "specialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Express Care",
+        "Immediate Care",
+        "Urgent Care Center",
+        "Walk-In",
+        "Walk-In Care",
+        "Walk-In Clinic"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:urgent-care"
       ],
       "stands_for": []
     },
@@ -3334,7 +4216,10 @@
       ],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Female Pelvic Medicine",
+        "Urogyn"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -3354,7 +4239,8 @@
       "note": "",
       "parents": [],
       "replaces": [
-        "Uro"
+        "Uro",
+        "Urologist"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -3375,7 +4261,9 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Vascular Surgeon"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -3394,7 +4282,9 @@
       "not_same": [],
       "note": "",
       "parents": [],
-      "replaces": [],
+      "replaces": [
+        "Wound Clinic"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -3415,12 +4305,61 @@
       "parents": [
         "specialty:behavioral-health"
       ],
-      "replaces": [],
+      "replaces": [
+        "Addiction Medicine",
+        "Opioid Treatment Program",
+        "Substance Use Treatment"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Adult Congenital Heart Disease",
+      "key": "subspecialty:adult-congenital-heart-disease",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:cardiology"
+      ],
+      "replaces": [
+        "ACHD"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:D8"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Advanced Heart Failure",
+      "key": "subspecialty:advanced-heart-failure",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:cardiology"
+      ],
+      "replaces": [
+        "Advanced Heart Failure and Transplant Cardiology",
+        "Heart Failure Cardiology"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:C7"
       ],
       "stands_for": []
     },
@@ -3651,6 +4590,29 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Endodontics",
+      "key": "subspecialty:endodontics",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:dentistry"
+      ],
+      "replaces": [
+        "Endodontist",
+        "Root Canal"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:dental"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Epilepsy",
       "key": "subspecialty:epilepsy",
       "kind": "subspecialty",
@@ -3775,6 +4737,26 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Glaucoma",
+      "key": "subspecialty:glaucoma",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:ophthalmology"
+      ],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:vision"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "GYN Surgery",
       "key": "subspecialty:gyn-surgery",
       "kind": "subspecialty",
@@ -3886,6 +4868,28 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Headache Medicine",
+      "key": "subspecialty:headache-medicine",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:neurology"
+      ],
+      "replaces": [
+        "Headache Clinic"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Hepatobiliary and Pancreatic Surgery",
       "key": "subspecialty:hepatobiliary-and-pancreatic-surgery",
       "kind": "subspecialty",
@@ -3901,6 +4905,29 @@
       "sort_order": 0,
       "sources": [
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Hepatology",
+      "key": "subspecialty:hepatology",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:gastroenterology"
+      ],
+      "replaces": [
+        "Hepatologist",
+        "Liver Disease"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
       ],
       "stands_for": []
     },
@@ -3935,7 +4962,9 @@
       "parents": [
         "specialty:wound-care"
       ],
-      "replaces": [],
+      "replaces": [
+        "Undersea and Hyperbaric Medicine"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4030,6 +5059,26 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Joint Replacement",
+      "key": "subspecialty:joint-replacement",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:orthopedics"
+      ],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Knee Surgery",
       "key": "subspecialty:knee-surgery",
       "kind": "subspecialty",
@@ -4045,6 +5094,26 @@
       "sort_order": 0,
       "sources": [
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Movement Disorders",
+      "key": "subspecialty:movement-disorders",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:neurology"
+      ],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
       ],
       "stands_for": []
     },
@@ -4127,6 +5196,26 @@
       "sort_order": 0,
       "sources": [
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Neuropsychiatry",
+      "key": "subspecialty:neuropsychiatry",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:behavioral-health"
+      ],
+      "replaces": [],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:86"
       ],
       "stands_for": []
     },
@@ -4321,6 +5410,29 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Orthodontics",
+      "key": "subspecialty:orthodontics",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:dentistry"
+      ],
+      "replaces": [
+        "Braces",
+        "Orthodontist"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:dental"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Ovarian Cancer",
       "key": "subspecialty:ovarian-cancer",
       "kind": "subspecialty",
@@ -4392,7 +5504,11 @@
       "parents": [
         "specialty:cardiology"
       ],
-      "replaces": [],
+      "replaces": [
+        "Peds Cardio",
+        "Peds Cardiology",
+        "Peds Cards"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4432,7 +5548,11 @@
       "parents": [
         "specialty:dentistry"
       ],
-      "replaces": [],
+      "replaces": [
+        "Pediatric Dentist",
+        "Pedodontics",
+        "Peds Dental"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4493,7 +5613,10 @@
       "parents": [
         "specialty:endocrinology"
       ],
-      "replaces": [],
+      "replaces": [
+        "Peds Endo",
+        "Peds Endocrinology"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4513,7 +5636,11 @@
       "parents": [
         "specialty:gastroenterology"
       ],
-      "replaces": [],
+      "replaces": [
+        "Pediatric GI",
+        "Peds GI",
+        "Peds Gastro"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4613,7 +5740,10 @@
       "parents": [
         "specialty:neurology"
       ],
-      "replaces": [],
+      "replaces": [
+        "Peds Neuro",
+        "Peds Neurology"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4694,12 +5824,38 @@
       "parents": [
         "specialty:ophthalmology"
       ],
-      "replaces": [],
+      "replaces": [
+        "Peds Ophthalmology",
+        "Peds Ophtho"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Pediatric Orthopedics",
+      "key": "subspecialty:pediatric-orthopedics",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:orthopedics"
+      ],
+      "replaces": [
+        "Pediatric Orthopaedics",
+        "Peds Ortho"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
       ],
       "stands_for": []
     },
@@ -4714,7 +5870,10 @@
       "parents": [
         "specialty:otolaryngology-ent"
       ],
-      "replaces": [],
+      "replaces": [
+        "Pediatric ENT",
+        "Peds ENT"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4775,7 +5934,10 @@
       "parents": [
         "specialty:pulmonology"
       ],
-      "replaces": [],
+      "replaces": [
+        "Pediatric Pulmonology",
+        "Peds Pulm"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4836,7 +5998,9 @@
       "parents": [
         "specialty:general-surgery"
       ],
-      "replaces": [],
+      "replaces": [
+        "Peds Surgery"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4856,12 +6020,38 @@
       "parents": [
         "specialty:urology"
       ],
-      "replaces": [],
+      "replaces": [
+        "Peds Uro",
+        "Peds Urology"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
       "sources": [
         "specialty_map"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Periodontics",
+      "key": "subspecialty:periodontics",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:dentistry"
+      ],
+      "replaces": [
+        "Perio",
+        "Periodontist"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:dental"
       ],
       "stands_for": []
     },
@@ -4907,6 +6097,28 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Prosthodontics",
+      "key": "subspecialty:prosthodontics",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:dentistry"
+      ],
+      "replaces": [
+        "Prosthodontist"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:dental"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Psychiatry",
       "key": "subspecialty:psychiatry",
       "kind": "subspecialty",
@@ -4916,7 +6128,9 @@
       "parents": [
         "specialty:behavioral-health"
       ],
-      "replaces": [],
+      "replaces": [
+        "Psychiatrist"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -4936,7 +6150,9 @@
       "parents": [
         "specialty:behavioral-health"
       ],
-      "replaces": [],
+      "replaces": [
+        "Psychologist"
+      ],
       "reserved": false,
       "rule": "canonical",
       "sort_order": 0,
@@ -5273,6 +6489,28 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Vascular Medicine",
+      "key": "subspecialty:vascular-medicine",
+      "kind": "subspecialty",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [
+        "specialty:cardiology"
+      ],
+      "replaces": [
+        "Peripheral Vascular Disease"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:76"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Vascular Neurology",
       "key": "subspecialty:vascular-neurology",
       "kind": "subspecialty",
@@ -5397,6 +6635,51 @@
       "stands_for": []
     },
     {
+      "abbreviation": "",
+      "canonical": "Bone Density Scan",
+      "key": "test:bone-density-scan",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Bone Density",
+        "DEXA",
+        "DEXA Scan",
+        "DXA"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:47"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "CT Scan",
+      "key": "test:ct-scan",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "CAT Scan",
+        "CT",
+        "Computed Tomography"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:95"
+      ],
+      "stands_for": []
+    },
+    {
       "abbreviation": "Echo",
       "canonical": "Echocardiography",
       "key": "test:echocardiography",
@@ -5411,6 +6694,27 @@
       "sort_order": 0,
       "sources": [
         "candidates:e055"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "EKG",
+      "key": "test:ekg",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "ECG",
+        "Electrocardiogram"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:testing"
       ],
       "stands_for": []
     },
@@ -5469,6 +6773,26 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Holter Monitoring",
+      "key": "test:holter-monitoring",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Holter Monitor"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Learning Disability Evaluation",
       "key": "test:learning-disability-evaluation",
       "kind": "test",
@@ -5487,6 +6811,50 @@
       "sort_order": 0,
       "sources": [
         "candidates:e111"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Mammography",
+      "key": "test:mammography",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Diagnostic Mammogram",
+        "Mammo",
+        "Mammogram",
+        "Screening Mammogram"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:45"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "MRI",
+      "key": "test:mri",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "MRI Scan",
+        "Magnetic Resonance Imaging"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:95"
       ],
       "stands_for": []
     },
@@ -5552,6 +6920,28 @@
       "stands_for": []
     },
     {
+      "abbreviation": "",
+      "canonical": "PET Scan",
+      "key": "test:pet-scan",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "PET",
+        "PET CT",
+        "PET/CT"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:95"
+      ],
+      "stands_for": []
+    },
+    {
       "abbreviation": "PFT",
       "canonical": "Pulmonary Function Testing",
       "key": "test:pulmonary-function-testing",
@@ -5591,6 +6981,27 @@
     },
     {
       "abbreviation": "",
+      "canonical": "Stress Test",
+      "key": "test:stress-test",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Cardiac Stress Test",
+        "Stress Testing"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:desk:referral"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
       "canonical": "Tilt Table Test",
       "key": "test:tilt-table-test",
       "kind": "test",
@@ -5610,6 +7021,50 @@
         "candidates:e063"
       ],
       "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "Ultrasound",
+      "key": "test:ultrasound",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Diagnostic Ultrasound",
+        "Sonogram",
+        "Sonography"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:47"
+      ],
+      "stands_for": []
+    },
+    {
+      "abbreviation": "",
+      "canonical": "X-Ray",
+      "key": "test:x-ray",
+      "kind": "test",
+      "look_alikes": [],
+      "not_same": [],
+      "note": "",
+      "parents": [],
+      "replaces": [
+        "Radiograph",
+        "X Ray",
+        "Xray"
+      ],
+      "reserved": false,
+      "rule": "canonical",
+      "sort_order": 0,
+      "sources": [
+        "standard-names:cms:63"
+      ],
+      "stands_for": []
     }
   ],
   "generated_by": "the vocabulary build (its script is not part of this repository)",
@@ -5621,6 +7076,10 @@
     "reserved": {
       "path": "app/vocabulary_sources/reserved.json",
       "sha256": "2e0ce771038ea08d75ea33fac8b0c8c6fccbd81579047a97c854edec6c276342"
+    },
+    "standard_names": {
+      "path": "app/vocabulary_sources/standard-names.json",
+      "sha256": "bf8c72f084b0d9cdc50ea342dde06f99f4f858744f451732c256574bbf49d85e"
     },
     "vocabulary_decisions": {
       "path": "app/vocabulary_decisions.json",
