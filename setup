@@ -452,6 +452,17 @@ subnet_step() {
 
 admin() { dc run --rm -T --no-deps api python -m app.admin "$@"; }
 
+# Run a long, noisy command with its output in site/logs/NAME.log; on failure show its last lines.
+quietly() {
+  name=$1; shift
+  mkdir -p "$site/logs"
+  if "$@" >"$site/logs/$name.log" 2>&1; then return 0; fi
+  say ""
+  tail -n 25 "$site/logs/$name.log" | sed 's/^/  | /'
+  note "(all of it: $site/logs/$name.log)"
+  return 1
+}
+
 install() {
   need_docker
   mkdir -p "$site/map" "$site/backups"
@@ -465,7 +476,7 @@ install() {
     say "  If it stops, run ./setup install again: it goes on from where it stopped."
   fi
   q_address; q_clinic; q_person; q_sign_in; q_states
-  [ -n "$(get RFX_TLS)" ] || put RFX_TLS public
+  [ -n "$(get RFX_TLS)" ] || put RFX_TLS "${RFX_TLS:-public}"
   [ -n "$(get RFX_HTTP_PORT)" ] || put RFX_HTTP_PORT 80
   [ -n "$(get RFX_HTTPS_PORT)" ] || put RFX_HTTPS_PORT 443
   subnet_step
@@ -474,13 +485,13 @@ install() {
 
   if ! done_step built || [ "$(get RFX_BUILT_VERSION)" != "$RFX_VERSION" ]; then
     step "Building (5 to 15 minutes the first time)"
-    dc build --pull api web || die "The build failed (above). Run ./setup install again; if it fails the same way, see \"When something goes wrong\" in docs/set-up-your-clinic.md."
+    quietly build dc build --pull api web || die "The build failed (above). Run ./setup install again; if it fails the same way, see \"When something goes wrong\" in docs/set-up-your-clinic.md."
     put RFX_BUILT_VERSION "$RFX_VERSION"
     mark built
   fi
 
   step "The database"
-  dc up -d --wait db || die "The database did not start (above)."
+  quietly start-db dc up -d --wait db || die "The database did not start (above)."
   admin db upgrade || die "The database could not be set up (above)."
   if ! done_step reference; then
     admin db load-reference || die "The reference data could not be loaded (above)."
@@ -507,7 +518,7 @@ install() {
   fi
 
   step "Starting"
-  dc up -d --wait --remove-orphans || die "Not everything started (above). ./setup status says what is wrong."
+  quietly start dc up -d --wait --remove-orphans || die "Not everything started (above). ./setup status says what is wrong."
   mark started
   site_check
 
@@ -632,14 +643,14 @@ restore() {
     die "Not on a terminal: add --yes after the file to confirm. Nothing was changed."
   fi
   dc stop web api sweep >/dev/null 2>&1 || true
-  dc up -d --wait db || die "The database did not start (above). Nothing was changed."
+  quietly start-db dc up -d --wait db || die "The database did not start (above). Nothing was changed."
   dc exec -T db psql -U rfx -d postgres -v ON_ERROR_STOP=1 -qc 'DROP DATABASE IF EXISTS rfx WITH (FORCE)' -c 'CREATE DATABASE rfx' \
     || die "The database could not be emptied (above)."
   if ! dc exec -T db pg_restore -U rfx -d rfx --no-owner --exit-on-error <"$file"; then
     die "The backup could not be read back (above). The database is empty now: run ./setup restore with another backup."
   fi
   admin db upgrade || die "The restored database could not be brought to this version (above)."
-  dc up -d --wait || die "Not everything started (above)."
+  quietly start dc up -d --wait || die "Not everything started (above)."
   good "Restored from $(basename "$file")."
 }
 
@@ -677,12 +688,12 @@ update_continue() {
     exit 1
   }
   step "Building $RFX_VERSION"
-  dc build --pull api web || fail "the build failed (above). The running version was not touched."
+  quietly build dc build --pull api web || fail "the build failed (above). The running version was not touched."
   put RFX_BUILT_VERSION "$RFX_VERSION"
   dc stop web api sweep >/dev/null 2>&1
   admin db upgrade || fail "the database could not be upgraded (above)."
   admin db upgrade-reference --apply || fail "the reference data could not be upgraded (above)."
-  dc up -d --wait --remove-orphans || fail "the new version did not start (above)."
+  quietly start dc up -d --wait --remove-orphans || fail "the new version did not start (above)."
   site_check || true
   good "Updated to $RFX_VERSION."
   if [ -f "$site/map/streets.pmtiles" ]; then
@@ -724,11 +735,11 @@ try() {
   say "  on this computer in, and an invented sample directory. Reachable from this computer only."
   if ! done_step built; then
     step "Building (5 to 15 minutes the first time)"
-    dctry build api web || die "The build failed (above)."
+    quietly build dctry build api web || die "The build failed (above)."
     mark built
   fi
   step "Starting"
-  dctry up -d --wait db || die "The database did not start (above)."
+  quietly start-db dctry up -d --wait db || die "The database did not start (above)."
   tadmin db upgrade || die "The database could not be set up (above)."
   if ! done_step sample; then
     tadmin db load-reference --insurance sample || die "The reference data could not be loaded (above)."
@@ -740,7 +751,7 @@ try() {
     mark sample
     say "  (The link above signs in Pat Master, the sample clinic's Master. It works once.)"
   fi
-  dctry up -d --wait || die "Not everything started (above)."
+  quietly start dctry up -d --wait || die "Not everything started (above)."
   step "Ready"
   say "  Open the setup link above in a browser on this computer, choose Pat Master, and sign in"
   say "  with the second step. Then: http://localhost:$try_port"
