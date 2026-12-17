@@ -51,8 +51,8 @@ a clinic typed:
 
 - **The insurance list** (`insurance_nodes`, `insurer_reference`): insurers and their lines, which an organization's
   own insurance plans point at. The repository ships two lists in `app/data/insurance/`: U.S. insurers from public
-  CMS and Medicaid.gov files for a real clinic (`db load-reference --insurance us`), and an invented list for the
-  sample directory (the default). A database holds one of them; see `docs/standard-names.md`.
+  CMS and Medicaid.gov files for a real clinic (the default), and an invented list for the sample directory
+  (`db load-reference --insurance sample`). A database holds one of them; see `docs/standard-names.md`.
 - **The geography** (`geo_counties`, `geo_towns`, `geo_places`, `geo_reference`): towns, counties and their other
   names, from public Census and USPS files (see below and `NOTICE`).
 - **Town centers** (`town_centers`): where the map measures each town from (`docs/map.md`).

@@ -23,9 +23,12 @@ def _parser() -> argparse.ArgumentParser:
     up.add_argument("--dry-run", action="store_true", help="list what would be applied; change nothing")
     ref = dbsub.add_parser("load-reference", help="load the vendored insurance tree and geography")
     ref.add_argument("--dry-run", action="store_true", help="say what would be loaded; change nothing")
-    ref.add_argument("--insurance", choices=("sample", "us"), default="sample",
-                     help="the insurance list: us (U.S. insurers, for a real clinic) or sample (the invented one "
-                          "the sample directory uses; the default)")
+    ref.add_argument("--insurance", choices=("sample", "us"), default="us",
+                     help="the insurance list: us (U.S. insurers, for a real clinic; the default) or sample (the "
+                          "invented one the sample directory uses)")
+    ref.add_argument("--without-centers", action="store_true",
+                     help="leave out the town centers the map measures from (load them later with "
+                          "load-town-centers --reference)")
     upr = dbsub.add_parser("upgrade-reference",
                            help="move a database holding an older insurance tree or geography to this version")
     upr.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
@@ -184,6 +187,14 @@ def _db(args, engine, out: TextIO) -> int:
         return OK
     for line in reference.load(engine, dry_run=args.dry_run, insurance=args.insurance):
         _say(out, line)
+    if not args.without_centers:
+        # The geography's town centers come with it: every town's point, from the same vendored file.
+        from .. import geo_reference, town_centers
+
+        with Session(engine) as db:
+            report = town_centers.load(db, town_centers.from_reference(geo_reference.reference()),
+                                       apply=not args.dry_run)
+        _say(out, report.sentence())
     if args.dry_run:
         _say(out, "Dry run: nothing changed. Run without --dry-run to load.")
     return OK

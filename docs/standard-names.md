@@ -49,23 +49,24 @@ and the spreadsheet load call the same function, `app/standard_names.py`.
 
 `app/data/insurance/` holds two lists, and a database holds exactly one:
 
-- `us` (`insurance-tree-us-2026.1.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
+- `us` (`insurance-tree-us-2026.2.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
   states where each sells the line, plus Medicare, each state's Medicaid program (MassHealth, Medi-Cal, TennCare and
   so on, or "<State> Medicaid"), TRICARE, VA health care and Self-pay, and the short names people type ("UHC",
   "BCBS RI", "STAR"). No individual plan products. `tools/build_insurers.py` builds it from public CMS and
   Medicaid.gov files: the Medicare Advantage contract and enrollment files, the special needs plan report, the
-  Medicaid managed care enrollment table and the rate review filings; the file lists each with its checksum. A
-  Commercial line appears only for insurers that file individual or small-group rates, so an insurer that sells
-  only to large employers has no Commercial line in it.
+  Medicaid managed care enrollment table, the rate review filings and the medical loss ratio reports; the file
+  lists each with its checksum. A Commercial line comes from the rate filings (individual and small group) and
+  from the medical loss ratio reports, which cover the large group market too, so an insurer that sells mostly to
+  employers (Aetna, Cigna) has its Commercial line in the states where it reports at least 1,000 covered lives.
 - `sample` (`insurance-tree-sample.1.json`): the invented insurers the sample directory uses.
 
-A real clinic loads the real list:
+A clinic following the first-run steps loads the real list, the default:
 
 ```sh
-python -m app.admin db load-reference --insurance us
+python -m app.admin db load-reference
 ```
 
-Without `--insurance` the command loads the sample list. A database that holds one list never takes the other:
+The sample directory asks for the invented one with `--insurance sample`. A database that holds one list never takes the other:
 `load-reference` refuses, and `db upgrade-reference` moves a database only to a newer version of the list it holds.
 
 ## Renaming a clinic's own name

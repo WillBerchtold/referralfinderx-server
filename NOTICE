@@ -24,8 +24,8 @@ The U.S. insurance list (app/data/insurance/insurance-tree-us-*.json) is
 derived from public files of the Centers for Medicare & Medicaid Services
 (cms.gov) and Medicaid.gov: the Medicare Advantage contract and enrollment
 files, the Special Needs Plan Comprehensive Report, the Unified Rate Review
-public use file and the Medicaid Managed Care Enrollment by Program and Plan
-table. Works of the U.S. government are in the public domain. The list's own
+public use file, the Medical Loss Ratio public use file and the Medicaid
+Managed Care Enrollment by Program and Plan table. Works of the U.S. government are in the public domain. The list's own
 "sources" list names every input file with its checksum.
 
 Specialties

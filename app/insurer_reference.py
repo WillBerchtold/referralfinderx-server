@@ -1,6 +1,6 @@
 """The vendored insurance lists, read once and checksum verified. There are two, and a database holds one:
 
-    app/data/insurance/insurance-tree-us-2026.1.json  (+ .sha256)  the "us" list, for a real clinic
+    app/data/insurance/insurance-tree-us-2026.2.json  (+ .sha256)  the "us" list, for a real clinic
     app/data/insurance/insurance-tree-sample.1.json   (+ .sha256)  the "sample" list, for the sample directory
 
 The "us" list is built from public CMS and Medicaid.gov files by tools/build_insurers.py (its sources and
@@ -46,12 +46,12 @@ REFERENCE_FILE = INSURANCE_DIR / f"{FILE_PREFIX}{PINNED_VERSION}.json"
 # (list_of says which list a loaded version belongs to).
 LISTS = {
     "sample": (PINNED_VERSION, PINNED_SHA256),
-    "us": ("us-2026.1", "de838847057680f5cfc80f44c86491350a6d738efcb9fd29587c1c659f97e94c"),
+    "us": ("us-2026.2", "21d0b1caf063f8594db03bbeaf9e7b640db980843272556bf673e113e7b4f603"),
 }
 
 
 def list_of(version: str) -> str:
-    """The list a version belongs to: "us-2026.1" -> "us"; any other version ("sample.1", or a deployment's own
+    """The list a version belongs to: "us-2026.2" -> "us"; any other version ("sample.1", or a deployment's own
     tree of the sample's shape) -> "sample"."""
     return "us" if (version or "").startswith("us-") else "sample"
 

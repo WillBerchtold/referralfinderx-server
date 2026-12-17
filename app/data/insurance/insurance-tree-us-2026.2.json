@@ -1,6 +1,6 @@
 {
  "about": "U.S. insurers and their lines (Commercial, Medicaid, Medicare, Duals), with the states where each sells a line, and the public programs (Medicare, each state's Medicaid, TRICARE, VA health care, Self-pay), from CMS and Medicaid.gov public files (see sources and tools/build_insurers.py). It says which insurers exist, never who accepts them. No individual plan products.",
- "version": "us-2026.1",
+ "version": "us-2026.2",
  "sources": [
   {
    "name": "ma_contracts",
@@ -31,6 +31,12 @@
    "file": "urr-puf-2027.zip",
    "url": "https://www.cms.gov/files/zip/urr-puf-2027.zip",
    "sha256": "4ede85770aad3f85ceb3c1b038a37dc994f4c80e1ec8a27f2425ca304c79ba94"
+  },
+  {
+   "name": "mlr",
+   "file": "mlr-public-use-file-2024.zip",
+   "url": "https://www.cms.gov/files/zip/mlr-public-use-file-2024.zip",
+   "sha256": "d2fe4d2e805cf6c6363f3406450019dc134eef23909ac608f169872de679d595"
   }
  ],
  "nodes": [
@@ -140,6 +146,32 @@
    "official_ids": {}
   },
   {
+   "id": "acn",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "ACN Group of California",
+   "insurer": "ACN Group of California",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "acn.commercial",
+   "parent_id": "acn",
+   "level": "line",
+   "name": "ACN Group of California — Commercial",
+   "insurer": "ACN Group of California",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "advanced",
    "parent_id": null,
    "level": "insurer",
@@ -174,6 +206,7 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "AK",
     "AL",
     "AR",
     "AZ",
@@ -185,6 +218,7 @@
     "FL",
     "GA",
     "IA",
+    "ID",
     "IL",
     "IN",
     "KS",
@@ -194,6 +228,7 @@
     "MD",
     "ME",
     "MI",
+    "MN",
     "MO",
     "MS",
     "NC",
@@ -216,7 +251,8 @@
     "VA",
     "WA",
     "WI",
-    "WV"
+    "WV",
+    "WY"
    ],
    "official_ids": {
     "cms_contract": [
@@ -281,9 +317,49 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "AK",
+    "AR",
     "AZ",
     "CA",
-    "NY"
+    "CO",
+    "CT",
+    "DC",
+    "DE",
+    "FL",
+    "GA",
+    "IA",
+    "ID",
+    "IL",
+    "IN",
+    "KS",
+    "KY",
+    "LA",
+    "MA",
+    "MD",
+    "ME",
+    "MI",
+    "MN",
+    "MO",
+    "MS",
+    "NC",
+    "NE",
+    "NH",
+    "NJ",
+    "NV",
+    "NY",
+    "OH",
+    "OK",
+    "OR",
+    "PA",
+    "SC",
+    "TN",
+    "TX",
+    "UT",
+    "VA",
+    "WA",
+    "WI",
+    "WV",
+    "WY"
    ],
    "official_ids": {}
   },
@@ -487,6 +563,19 @@
    }
   },
   {
+   "id": "alameda-alliance-for.commercial",
+   "parent_id": "alameda-alliance-for",
+   "level": "line",
+   "name": "Alameda Alliance for Health — Commercial",
+   "insurer": "Alameda Alliance for Health",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "alameda-alliance-for.medicaid",
    "parent_id": "alameda-alliance-for",
    "level": "line",
@@ -660,6 +749,34 @@
    "official_ids": {}
   },
   {
+   "id": "all-savers",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "All Savers Insurance Company",
+   "insurer": "All Savers Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "FL",
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "all-savers.commercial",
+   "parent_id": "all-savers",
+   "level": "line",
+   "name": "All Savers Insurance Company — Commercial",
+   "insurer": "All Savers Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "FL",
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "allcare",
    "parent_id": null,
    "level": "insurer",
@@ -828,6 +945,32 @@
    "name": "Allina Health Aetna — Medicare",
    "insurer": "Allina Health Aetna",
    "line": "Medicare",
+   "kind": "carrier",
+   "states": [
+    "MN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "allina-health-and-aetna",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Allina Health and Aetna Insurance Company",
+   "insurer": "Allina Health and Aetna Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "MN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "allina-health-and-aetna.commercial",
+   "parent_id": "allina-health-and-aetna",
+   "level": "line",
+   "name": "Allina Health and Aetna Insurance Company — Commercial",
+   "insurer": "Allina Health and Aetna Insurance Company",
+   "line": "Commercial",
    "kind": "carrier",
    "states": [
     "MN"
@@ -1596,6 +1739,32 @@
    "official_ids": {}
   },
   {
+   "id": "amhic",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "AMHIC",
+   "insurer": "AMHIC",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "DC"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "amhic.commercial",
+   "parent_id": "amhic",
+   "level": "line",
+   "name": "AMHIC — Commercial",
+   "insurer": "AMHIC",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "DC"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "amidacare-special-needs",
    "parent_id": null,
    "level": "insurer",
@@ -1700,6 +1869,7 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "CA",
     "CO",
     "CT",
     "GA",
@@ -1839,6 +2009,19 @@
    "official_ids": {}
   },
   {
+   "id": "arizona-complete.commercial",
+   "parent_id": "arizona-complete",
+   "level": "line",
+   "name": "Arizona Complete Health — Commercial",
+   "insurer": "Arizona Complete Health",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "AZ"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "arizona-complete.medicaid",
    "parent_id": "arizona-complete",
    "level": "line",
@@ -1877,6 +2060,32 @@
    "name": "Arkansas Blue — Medicare",
    "insurer": "Arkansas Blue",
    "line": "Medicare",
+   "kind": "carrier",
+   "states": [
+    "AR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "arkansas-blue-cross-and-blue-shield",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Arkansas Blue Cross Blue Shield",
+   "insurer": "Arkansas Blue Cross Blue Shield",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "AR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "arkansas-blue-cross-and-blue-shield.commercial",
+   "parent_id": "arkansas-blue-cross-and-blue-shield",
+   "level": "line",
+   "name": "Arkansas Blue Cross Blue Shield — Commercial",
+   "insurer": "Arkansas Blue Cross Blue Shield",
+   "line": "Commercial",
    "kind": "carrier",
    "states": [
     "AR"
@@ -2134,6 +2343,58 @@
    "kind": "carrier",
    "states": [
     "OR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "aultcare",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "AultCare",
+   "insurer": "AultCare",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "aultcare.commercial",
+   "parent_id": "aultcare",
+   "level": "line",
+   "name": "AultCare — Commercial",
+   "insurer": "AultCare",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "auxilio-platino",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Auxilio Platino",
+   "insurer": "Auxilio Platino",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "auxilio-platino.commercial",
+   "parent_id": "auxilio-platino",
+   "level": "line",
+   "name": "Auxilio Platino — Commercial",
+   "insurer": "Auxilio Platino",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PR"
    ],
    "official_ids": {}
   },
@@ -2511,6 +2772,32 @@
    "kind": "carrier",
    "states": [
     "MA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "blue-care",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Blue Care",
+   "insurer": "Blue Care",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "MO"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "blue-care.commercial",
+   "parent_id": "blue-care",
+   "level": "line",
+   "name": "Blue Care — Commercial",
+   "insurer": "Blue Care",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "MO"
    ],
    "official_ids": {}
   },
@@ -3007,6 +3294,19 @@
    }
   },
   {
+   "id": "blue-cross-and-blue-shield-of-louisiana.commercial",
+   "parent_id": "blue-cross-and-blue-shield-of-louisiana",
+   "level": "line",
+   "name": "Blue Cross and Blue Shield of Louisiana — Commercial",
+   "insurer": "Blue Cross and Blue Shield of Louisiana",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "LA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "blue-cross-and-blue-shield-of-louisiana.medicare",
    "parent_id": "blue-cross-and-blue-shield-of-louisiana",
    "level": "line",
@@ -3050,6 +3350,19 @@
      "H2261"
     ]
    }
+  },
+  {
+   "id": "blue-cross-and-blue-shield-of-massachusetts.commercial",
+   "parent_id": "blue-cross-and-blue-shield-of-massachusetts",
+   "level": "line",
+   "name": "Blue Cross Blue Shield of Massachusetts — Commercial",
+   "insurer": "Blue Cross Blue Shield of Massachusetts",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "MA"
+   ],
+   "official_ids": {}
   },
   {
    "id": "blue-cross-and-blue-shield-of-massachusetts.medicare",
@@ -3113,6 +3426,19 @@
      "H9572"
     ]
    }
+  },
+  {
+   "id": "blue-cross-and-blue-shield-of-michigan.commercial",
+   "parent_id": "blue-cross-and-blue-shield-of-michigan",
+   "level": "line",
+   "name": "Blue Cross Blue Shield of Michigan — Commercial",
+   "insurer": "Blue Cross Blue Shield of Michigan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "MI"
+   ],
+   "official_ids": {}
   },
   {
    "id": "blue-cross-and-blue-shield-of-michigan.medicare",
@@ -4217,8 +4543,8 @@
    "id": "blue-shield-of-california",
    "parent_id": null,
    "level": "insurer",
-   "name": "Blue Shield of CA",
-   "insurer": "Blue Shield of CA",
+   "name": "Blue Shield of California",
+   "insurer": "Blue Shield of California",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -4243,8 +4569,8 @@
    "id": "blue-shield-of-california.commercial",
    "parent_id": "blue-shield-of-california",
    "level": "line",
-   "name": "Blue Shield of CA — Commercial",
-   "insurer": "Blue Shield of CA",
+   "name": "Blue Shield of California — Commercial",
+   "insurer": "Blue Shield of California",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -4256,8 +4582,8 @@
    "id": "blue-shield-of-california.medicare",
    "parent_id": "blue-shield-of-california",
    "level": "line",
-   "name": "Blue Shield of CA — Medicare",
-   "insurer": "Blue Shield of CA",
+   "name": "Blue Shield of California — Medicare",
+   "insurer": "Blue Shield of California",
    "line": "Medicare",
    "kind": "carrier",
    "states": [
@@ -4272,8 +4598,8 @@
    "id": "blue-shield-of-california.duals",
    "parent_id": "blue-shield-of-california",
    "level": "line",
-   "name": "Blue Shield of CA — Duals",
-   "insurer": "Blue Shield of CA",
+   "name": "Blue Shield of California — Duals",
+   "insurer": "Blue Shield of California",
    "line": "Duals",
    "kind": "carrier",
    "states": [
@@ -4781,6 +5107,19 @@
    }
   },
   {
+   "id": "capital-blue-cross.commercial",
+   "parent_id": "capital-blue-cross",
+   "level": "line",
+   "name": "Capital Blue Cross — Commercial",
+   "insurer": "Capital Blue Cross",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "capital-blue-cross.medicare",
    "parent_id": "capital-blue-cross",
    "level": "line",
@@ -5071,8 +5410,11 @@
     "AR",
     "GA",
     "IN",
+    "KY",
+    "NC",
     "NV",
-    "OH"
+    "OH",
+    "WV"
    ],
    "official_ids": {
     "cms_contract": [
@@ -5095,7 +5437,12 @@
    "kind": "carrier",
    "states": [
     "GA",
-    "NV"
+    "IN",
+    "KY",
+    "NC",
+    "NV",
+    "OH",
+    "WV"
    ],
    "official_ids": {}
   },
@@ -5309,12 +5656,16 @@
    "kind": "carrier",
    "states": [
     "AL",
+    "AR",
+    "DE",
+    "FL",
     "IL",
     "IN",
     "KS",
     "MO",
     "MS",
     "NE",
+    "NH",
     "OK",
     "SC",
     "TN",
@@ -5346,12 +5697,16 @@
    "kind": "carrier",
    "states": [
     "AL",
+    "AR",
+    "DE",
+    "FL",
     "IL",
     "IN",
     "KS",
     "MO",
     "MS",
     "NE",
+    "NH",
     "OK",
     "SC",
     "TN",
@@ -5739,6 +6094,19 @@
    "official_ids": {}
   },
   {
+   "id": "chorus-community.commercial",
+   "parent_id": "chorus-community",
+   "level": "line",
+   "name": "Chorus Community Health Plans — Commercial",
+   "insurer": "Chorus Community Health Plans",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "chorus-community.medicaid",
    "parent_id": "chorus-community",
    "level": "line",
@@ -5811,7 +6179,45 @@
    "line": null,
    "kind": "carrier",
    "states": [
-    "AZ"
+    "AR",
+    "AZ",
+    "CA",
+    "CO",
+    "CT",
+    "DC",
+    "DE",
+    "FL",
+    "GA",
+    "IL",
+    "IN",
+    "KS",
+    "KY",
+    "LA",
+    "MA",
+    "MD",
+    "ME",
+    "MI",
+    "MN",
+    "MO",
+    "MS",
+    "NC",
+    "NH",
+    "NJ",
+    "NV",
+    "NY",
+    "OH",
+    "OK",
+    "OR",
+    "PA",
+    "SC",
+    "TN",
+    "TX",
+    "UT",
+    "VA",
+    "VT",
+    "WA",
+    "WI",
+    "WV"
    ],
    "official_ids": {
     "hios_issuer": [
@@ -5829,7 +6235,45 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
-    "AZ"
+    "AR",
+    "AZ",
+    "CA",
+    "CO",
+    "CT",
+    "DC",
+    "DE",
+    "FL",
+    "GA",
+    "IL",
+    "IN",
+    "KS",
+    "KY",
+    "LA",
+    "MA",
+    "MD",
+    "ME",
+    "MI",
+    "MN",
+    "MO",
+    "MS",
+    "NC",
+    "NH",
+    "NJ",
+    "NV",
+    "NY",
+    "OH",
+    "OK",
+    "OR",
+    "PA",
+    "SC",
+    "TN",
+    "TX",
+    "UT",
+    "VA",
+    "VT",
+    "WA",
+    "WI",
+    "WV"
    ],
    "official_ids": {}
   },
@@ -6836,6 +7280,19 @@
    "official_ids": {}
   },
   {
+   "id": "contra-costa.commercial",
+   "parent_id": "contra-costa",
+   "level": "line",
+   "name": "Contra Costa Health Plan — Commercial",
+   "insurer": "Contra Costa Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "contra-costa.medicaid",
    "parent_id": "contra-costa",
    "level": "line",
@@ -6921,8 +7378,8 @@
    "id": "coordinated",
    "parent_id": null,
    "level": "insurer",
-   "name": "Coordinated Care",
-   "insurer": "Coordinated Care",
+   "name": "Coordinated Care Indiana",
+   "insurer": "Coordinated Care Indiana",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -6940,8 +7397,8 @@
    "id": "coordinated.commercial",
    "parent_id": "coordinated",
    "level": "line",
-   "name": "Coordinated Care — Commercial",
-   "insurer": "Coordinated Care",
+   "name": "Coordinated Care Indiana — Commercial",
+   "insurer": "Coordinated Care Indiana",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -6954,8 +7411,8 @@
    "id": "coordinated.medicaid",
    "parent_id": "coordinated",
    "level": "line",
-   "name": "Coordinated Care — Medicaid",
-   "insurer": "Coordinated Care",
+   "name": "Coordinated Care Indiana — Medicaid",
+   "insurer": "Coordinated Care Indiana",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
@@ -7076,6 +7533,34 @@
    "kind": "carrier",
    "states": [
     "MO"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "curative",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Curative Insurance Company",
+   "insurer": "Curative Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "FL",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "curative.commercial",
+   "parent_id": "curative",
+   "level": "line",
+   "name": "Curative Insurance Company — Commercial",
+   "insurer": "Curative Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "FL",
+    "TX"
    ],
    "official_ids": {}
   },
@@ -7818,6 +8303,19 @@
    }
   },
   {
+   "id": "emblemhealth.commercial",
+   "parent_id": "emblemhealth",
+   "level": "line",
+   "name": "EmblemHealth — Commercial",
+   "insurer": "EmblemHealth",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NY"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "emblemhealth.medicare",
    "parent_id": "emblemhealth",
    "level": "line",
@@ -8333,6 +8831,58 @@
    "official_ids": {}
   },
   {
+   "id": "first-priority",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "First Priority Health",
+   "insurer": "First Priority Health",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "first-priority.commercial",
+   "parent_id": "first-priority",
+   "level": "line",
+   "name": "First Priority Health — Commercial",
+   "insurer": "First Priority Health",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "first-priority-life",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "First Priority Life",
+   "insurer": "First Priority Life",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "first-priority-life.commercial",
+   "parent_id": "first-priority-life",
+   "level": "line",
+   "name": "First Priority Life — Commercial",
+   "insurer": "First Priority Life",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "firstcare",
    "parent_id": null,
    "level": "insurer",
@@ -8355,6 +8905,32 @@
    "kind": "carrier",
    "states": [
     "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "firstcarolinacare",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "FirstCarolinaCare Insurance Company",
+   "insurer": "FirstCarolinaCare Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "NC"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "firstcarolinacare.commercial",
+   "parent_id": "firstcarolinacare",
+   "level": "line",
+   "name": "FirstCarolinaCare Insurance Company — Commercial",
+   "insurer": "FirstCarolinaCare Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NC"
    ],
    "official_ids": {}
   },
@@ -8405,6 +8981,19 @@
      "H5434"
     ]
    }
+  },
+  {
+   "id": "florida-blue.commercial",
+   "parent_id": "florida-blue",
+   "level": "line",
+   "name": "Florida Blue — Commercial",
+   "insurer": "Florida Blue",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "FL"
+   ],
+   "official_ids": {}
   },
   {
    "id": "florida-blue.medicare",
@@ -8712,6 +9301,19 @@
    }
   },
   {
+   "id": "globalhealth.commercial",
+   "parent_id": "globalhealth",
+   "level": "line",
+   "name": "GlobalHealth — Commercial",
+   "insurer": "GlobalHealth",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "OK"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "globalhealth.medicare",
    "parent_id": "globalhealth",
    "level": "line",
@@ -8734,6 +9336,32 @@
    "kind": "carrier",
    "states": [
     "OK"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "gms-reinsurance",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "GMS Reinsurance Company",
+   "insurer": "GMS Reinsurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "MI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "gms-reinsurance.commercial",
+   "parent_id": "gms-reinsurance",
+   "level": "line",
+   "name": "GMS Reinsurance Company — Commercial",
+   "insurer": "GMS Reinsurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "MI"
    ],
    "official_ids": {}
   },
@@ -8836,6 +9464,68 @@
    "states": [
     "AZ",
     "FL"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "golden-rule",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Golden Rule Insurance Company",
+   "insurer": "Golden Rule Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "AR",
+    "AZ",
+    "CO",
+    "FL",
+    "IA",
+    "IL",
+    "IN",
+    "MD",
+    "MI",
+    "MO",
+    "MS",
+    "NE",
+    "OH",
+    "PA",
+    "SC",
+    "TN",
+    "TX",
+    "VA",
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "golden-rule.commercial",
+   "parent_id": "golden-rule",
+   "level": "line",
+   "name": "Golden Rule Insurance Company — Commercial",
+   "insurer": "Golden Rule Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "AR",
+    "AZ",
+    "CO",
+    "FL",
+    "IA",
+    "IL",
+    "IN",
+    "MD",
+    "MI",
+    "MO",
+    "MS",
+    "NE",
+    "OH",
+    "PA",
+    "SC",
+    "TN",
+    "TX",
+    "VA",
+    "WI"
    ],
    "official_ids": {}
   },
@@ -9129,6 +9819,8 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "DC",
+    "MD",
     "VA"
    ],
    "official_ids": {
@@ -9146,6 +9838,8 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "DC",
+    "MD",
     "VA"
    ],
    "official_ids": {}
@@ -9355,7 +10049,8 @@
    "states": [
     "MA",
     "ME",
-    "NH"
+    "NH",
+    "RI"
    ],
    "official_ids": {
     "hios_issuer": [
@@ -9376,7 +10071,8 @@
    "states": [
     "MA",
     "ME",
-    "NH"
+    "NH",
+    "RI"
    ],
    "official_ids": {}
   },
@@ -9467,6 +10163,32 @@
    "official_ids": {}
   },
   {
+   "id": "health-advantage",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Health Advantage",
+   "insurer": "Health Advantage",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "AR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "health-advantage.commercial",
+   "parent_id": "health-advantage",
+   "level": "line",
+   "name": "Health Advantage — Commercial",
+   "insurer": "Health Advantage",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "AR"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "health-alliance",
    "parent_id": null,
    "level": "insurer",
@@ -9537,6 +10259,96 @@
    "kind": "carrier",
    "states": [
     "MI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "health-alliance-medical",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Health Alliance Medical Plans",
+   "insurer": "Health Alliance Medical Plans",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "IL"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "health-alliance-medical.commercial",
+   "parent_id": "health-alliance-medical",
+   "level": "line",
+   "name": "Health Alliance Medical Plans — Commercial",
+   "insurer": "Health Alliance Medical Plans",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "IL"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "health-and-life-insurance",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "US Health and Life Insurance Company",
+   "insurer": "US Health and Life Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "KS",
+    "TN",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "health-and-life-insurance.commercial",
+   "parent_id": "health-and-life-insurance",
+   "level": "line",
+   "name": "US Health and Life Insurance Company — Commercial",
+   "insurer": "US Health and Life Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "KS",
+    "TN",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "health-care-service",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Health Care Service Corporation",
+   "insurer": "Health Care Service Corporation",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "IL",
+    "MT",
+    "NM",
+    "OK",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "health-care-service.commercial",
+   "parent_id": "health-care-service",
+   "level": "line",
+   "name": "Health Care Service Corporation — Commercial",
+   "insurer": "Health Care Service Corporation",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "IL",
+    "MT",
+    "NM",
+    "OK",
+    "TX"
    ],
    "official_ids": {}
   },
@@ -10056,7 +10868,10 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "IA",
     "MN",
+    "ND",
+    "SD",
     "WI"
    ],
    "official_ids": {
@@ -10082,7 +10897,10 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "IA",
     "MN",
+    "ND",
+    "SD",
     "WI"
    ],
    "official_ids": {}
@@ -10714,8 +11532,8 @@
    "id": "hip-gny",
    "parent_id": null,
    "level": "insurer",
-   "name": "HIP GNY",
-   "insurer": "HIP GNY",
+   "name": "Hip GNY",
+   "insurer": "Hip GNY",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -10727,12 +11545,38 @@
    "id": "hip-gny.medicaid",
    "parent_id": "hip-gny",
    "level": "line",
-   "name": "HIP GNY — Medicaid",
-   "insurer": "HIP GNY",
+   "name": "Hip GNY — Medicaid",
+   "insurer": "Hip GNY",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
     "NY"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "hmaa",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "HMAA",
+   "insurer": "HMAA",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "HI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "hmaa.commercial",
+   "parent_id": "hmaa",
+   "level": "line",
+   "name": "HMAA — Commercial",
+   "insurer": "HMAA",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "HI"
    ],
    "official_ids": {}
   },
@@ -10745,7 +11589,8 @@
    "line": null,
    "kind": "carrier",
    "states": [
-    "CO"
+    "CO",
+    "NV"
    ],
    "official_ids": {
     "hios_issuer": [
@@ -10762,7 +11607,8 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
-    "CO"
+    "CO",
+    "NV"
    ],
    "official_ids": {}
   },
@@ -10793,6 +11639,32 @@
    "kind": "carrier",
    "states": [
     "LA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "hmo-missouri",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "HMO Missouri",
+   "insurer": "HMO Missouri",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "MO"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "hmo-missouri.commercial",
+   "parent_id": "hmo-missouri",
+   "level": "line",
+   "name": "HMO Missouri — Commercial",
+   "insurer": "HMO Missouri",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "MO"
    ],
    "official_ids": {}
   },
@@ -10857,6 +11729,32 @@
    "official_ids": {}
   },
   {
+   "id": "hmsa",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "HMSA",
+   "insurer": "HMSA",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "HI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "hmsa.commercial",
+   "parent_id": "hmsa",
+   "level": "line",
+   "name": "HMSA — Commercial",
+   "insurer": "HMSA",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "HI"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "hmsa-akamai",
    "parent_id": null,
    "level": "insurer",
@@ -10897,6 +11795,32 @@
    "kind": "carrier",
    "states": [
     "HI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "holman-professional-counseling-centers",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Holman Professional Counseling Centers",
+   "insurer": "Holman Professional Counseling Centers",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "holman-professional-counseling-centers.commercial",
+   "parent_id": "holman-professional-counseling-centers",
+   "level": "line",
+   "name": "Holman Professional Counseling Centers — Commercial",
+   "insurer": "Holman Professional Counseling Centers",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
    ],
    "official_ids": {}
   },
@@ -10956,8 +11880,8 @@
    "id": "hometown",
    "parent_id": null,
    "level": "insurer",
-   "name": "HOMETOWN HEALTH PLAN",
-   "insurer": "HOMETOWN HEALTH PLAN",
+   "name": "Hometown Health Plan",
+   "insurer": "Hometown Health Plan",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -10973,8 +11897,34 @@
    "id": "hometown.commercial",
    "parent_id": "hometown",
    "level": "line",
-   "name": "HOMETOWN HEALTH PLAN — Commercial",
-   "insurer": "HOMETOWN HEALTH PLAN",
+   "name": "Hometown Health Plan — Commercial",
+   "insurer": "Hometown Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NV"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "hometown-health-providers",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Hometown Health Providers Insurance Company",
+   "insurer": "Hometown Health Providers Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "NV"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "hometown-health-providers.commercial",
+   "parent_id": "hometown-health-providers",
+   "level": "line",
+   "name": "Hometown Health Providers Insurance Company — Commercial",
+   "insurer": "Hometown Health Providers Insurance Company",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -10986,8 +11936,8 @@
    "id": "hometown-health-providers-ins",
    "parent_id": null,
    "level": "insurer",
-   "name": "HOMETOWN HEALTH PROVIDERS INS. CO",
-   "insurer": "HOMETOWN HEALTH PROVIDERS INS. CO",
+   "name": "Hometown Health Providers Ins. Co",
+   "insurer": "Hometown Health Providers Ins. Co",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -11003,8 +11953,8 @@
    "id": "hometown-health-providers-ins.commercial",
    "parent_id": "hometown-health-providers-ins",
    "level": "line",
-   "name": "HOMETOWN HEALTH PROVIDERS INS. CO — Commercial",
-   "insurer": "HOMETOWN HEALTH PROVIDERS INS. CO",
+   "name": "Hometown Health Providers Ins. Co — Commercial",
+   "insurer": "Hometown Health Providers Ins. Co",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -11028,6 +11978,19 @@
      "H8298"
     ]
    }
+  },
+  {
+   "id": "horizon-blue-cross-and-blue-shield-of-new-jersey.commercial",
+   "parent_id": "horizon-blue-cross-and-blue-shield-of-new-jersey",
+   "level": "line",
+   "name": "Horizon Blue Cross Blue Shield of New Jersey — Commercial",
+   "insurer": "Horizon Blue Cross Blue Shield of New Jersey",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NJ"
+   ],
+   "official_ids": {}
   },
   {
    "id": "horizon-blue-cross-and-blue-shield-of-new-jersey.medicare",
@@ -11146,8 +12109,10 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "MA",
     "ME",
-    "NH"
+    "NH",
+    "RI"
    ],
    "official_ids": {
     "hios_issuer": [
@@ -11165,8 +12130,10 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "MA",
     "ME",
-    "NH"
+    "NH",
+    "RI"
    ],
    "official_ids": {}
   },
@@ -11714,6 +12681,32 @@
    "official_ids": {}
   },
   {
+   "id": "indiana-university",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Indiana University Health Plans",
+   "insurer": "Indiana University Health Plans",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "IN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "indiana-university.commercial",
+   "parent_id": "indiana-university",
+   "level": "line",
+   "name": "Indiana University Health Plans — Commercial",
+   "insurer": "Indiana University Health Plans",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "IN"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "inland-empire",
    "parent_id": null,
    "level": "insurer",
@@ -11753,6 +12746,32 @@
    "kind": "carrier",
    "states": [
     "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "innovation",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Innovation Health Plan",
+   "insurer": "Innovation Health Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "VA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "innovation.commercial",
+   "parent_id": "innovation",
+   "level": "line",
+   "name": "Innovation Health Plan — Commercial",
+   "insurer": "Innovation Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "VA"
    ],
    "official_ids": {}
   },
@@ -12623,8 +13642,8 @@
    "id": "lifewise",
    "parent_id": null,
    "level": "insurer",
-   "name": "LifeWise Health Plan of WA",
-   "insurer": "LifeWise Health Plan of WA",
+   "name": "LifeWise Assurance Company",
+   "insurer": "LifeWise Assurance Company",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -12640,8 +13659,8 @@
    "id": "lifewise.commercial",
    "parent_id": "lifewise",
    "level": "line",
-   "name": "LifeWise Health Plan of WA — Commercial",
-   "insurer": "LifeWise Health Plan of WA",
+   "name": "LifeWise Assurance Company — Commercial",
+   "insurer": "LifeWise Assurance Company",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -12922,6 +13941,32 @@
    "kind": "carrier",
    "states": [
     "IN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "mapfre-life",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "MAPFRE Life Insurance Company",
+   "insurer": "MAPFRE Life Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "mapfre-life.commercial",
+   "parent_id": "mapfre-life",
+   "level": "line",
+   "name": "MAPFRE Life Insurance Company — Commercial",
+   "insurer": "MAPFRE Life Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PR"
    ],
    "official_ids": {}
   },
@@ -13248,6 +14293,32 @@
    "official_ids": {}
   },
   {
+   "id": "md-individual-practice-association",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "MD-Individual Practice Association",
+   "insurer": "MD-Individual Practice Association",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "DC"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "md-individual-practice-association.commercial",
+   "parent_id": "md-individual-practice-association",
+   "level": "line",
+   "name": "MD-Individual Practice Association — Commercial",
+   "insurer": "MD-Individual Practice Association",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "DC"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "mdwise",
    "parent_id": null,
    "level": "insurer",
@@ -13277,15 +14348,19 @@
    "id": "medica",
    "parent_id": null,
    "level": "insurer",
-   "name": "Medica",
-   "insurer": "Medica",
+   "name": "Medica Insurance Company",
+   "insurer": "Medica Insurance Company",
    "line": null,
    "kind": "carrier",
    "states": [
+    "AZ",
+    "IA",
+    "KS",
     "MN",
     "MO",
     "ND",
     "NE",
+    "OK",
     "SD",
     "WI"
    ],
@@ -13311,15 +14386,19 @@
    "id": "medica.commercial",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica — Commercial",
-   "insurer": "Medica",
+   "name": "Medica Insurance Company — Commercial",
+   "insurer": "Medica Insurance Company",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "AZ",
+    "IA",
+    "KS",
     "MN",
     "MO",
     "ND",
     "NE",
+    "OK",
     "WI"
    ],
    "official_ids": {}
@@ -13328,8 +14407,8 @@
    "id": "medica.medicaid",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica — Medicaid",
-   "insurer": "Medica",
+   "name": "Medica Insurance Company — Medicaid",
+   "insurer": "Medica Insurance Company",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
@@ -13341,8 +14420,8 @@
    "id": "medica.medicare",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica — Medicare",
-   "insurer": "Medica",
+   "name": "Medica Insurance Company — Medicare",
+   "insurer": "Medica Insurance Company",
    "line": "Medicare",
    "kind": "carrier",
    "states": [
@@ -13358,8 +14437,8 @@
    "id": "medica.duals",
    "parent_id": "medica",
    "level": "line",
-   "name": "Medica — Duals",
-   "insurer": "Medica",
+   "name": "Medica Insurance Company — Duals",
+   "insurer": "Medica Insurance Company",
    "line": "Duals",
    "kind": "carrier",
    "states": [
@@ -13372,13 +14451,14 @@
    "id": "medical-associates",
    "parent_id": null,
    "level": "insurer",
-   "name": "Medical Associates Health Plans",
-   "insurer": "Medical Associates Health Plans",
+   "name": "Medical Associates Health Plan",
+   "insurer": "Medical Associates Health Plan",
    "line": null,
    "kind": "carrier",
    "states": [
     "IA",
-    "IL"
+    "IL",
+    "WI"
    ],
    "official_ids": {
     "cms_contract": [
@@ -13394,13 +14474,14 @@
    "id": "medical-associates.commercial",
    "parent_id": "medical-associates",
    "level": "line",
-   "name": "Medical Associates Health Plans — Commercial",
-   "insurer": "Medical Associates Health Plans",
+   "name": "Medical Associates Health Plan — Commercial",
+   "insurer": "Medical Associates Health Plan",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
     "IA",
-    "IL"
+    "IL",
+    "WI"
    ],
    "official_ids": {}
   },
@@ -13408,8 +14489,8 @@
    "id": "medical-associates.medicare",
    "parent_id": "medical-associates",
    "level": "line",
-   "name": "Medical Associates Health Plans — Medicare",
-   "insurer": "Medical Associates Health Plans",
+   "name": "Medical Associates Health Plan — Medicare",
+   "insurer": "Medical Associates Health Plan",
    "line": "Medicare",
    "kind": "carrier",
    "states": [
@@ -13467,6 +14548,32 @@
    "official_ids": {}
   },
   {
+   "id": "medical-health-insuring",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Medical Health Insuring of Ohio",
+   "insurer": "Medical Health Insuring of Ohio",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "medical-health-insuring.commercial",
+   "parent_id": "medical-health-insuring",
+   "level": "line",
+   "name": "Medical Health Insuring of Ohio — Commercial",
+   "insurer": "Medical Health Insuring of Ohio",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "medical-mutual",
    "parent_id": null,
    "level": "insurer",
@@ -13510,6 +14617,32 @@
    "kind": "carrier",
    "states": [
     "OH"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "medico-servicios-de-salud-bella-vista",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Plan Medico Servicios de Salud Bella Vista",
+   "insurer": "Plan Medico Servicios de Salud Bella Vista",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "medico-servicios-de-salud-bella-vista.commercial",
+   "parent_id": "medico-servicios-de-salud-bella-vista",
+   "level": "line",
+   "name": "Plan Medico Servicios de Salud Bella Vista — Commercial",
+   "insurer": "Plan Medico Servicios de Salud Bella Vista",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PR"
    ],
    "official_ids": {}
   },
@@ -13616,6 +14749,19 @@
    }
   },
   {
+   "id": "memorial-hermann.commercial",
+   "parent_id": "memorial-hermann",
+   "level": "line",
+   "name": "Memorial Hermann Health Plan — Commercial",
+   "insurer": "Memorial Hermann Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "memorial-hermann.medicare",
    "parent_id": "memorial-hermann",
    "level": "line",
@@ -13638,6 +14784,58 @@
    "kind": "carrier",
    "states": [
     "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "memorial-hermann-commercial",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Memorial Hermann Commercial Health Plan",
+   "insurer": "Memorial Hermann Commercial Health Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "memorial-hermann-commercial.commercial",
+   "parent_id": "memorial-hermann-commercial",
+   "level": "line",
+   "name": "Memorial Hermann Commercial Health Plan — Commercial",
+   "insurer": "Memorial Hermann Commercial Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "mennonite-general-hospital",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Mennonite General Hospital",
+   "insurer": "Mennonite General Hospital",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "mennonite-general-hospital.commercial",
+   "parent_id": "mennonite-general-hospital",
+   "level": "line",
+   "name": "Mennonite General Hospital — Commercial",
+   "insurer": "Mennonite General Hospital",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PR"
    ],
    "official_ids": {}
   },
@@ -14093,7 +15291,8 @@
     "SC",
     "TX",
     "UT",
-    "WA"
+    "WA",
+    "WI"
    ],
    "official_ids": {}
   },
@@ -14194,7 +15393,8 @@
    "kind": "carrier",
    "states": [
     "ID",
-    "MT"
+    "MT",
+    "WY"
    ],
    "official_ids": {
     "hios_issuer": [
@@ -14213,7 +15413,8 @@
    "kind": "carrier",
    "states": [
     "ID",
-    "MT"
+    "MT",
+    "WY"
    ],
    "official_ids": {}
   },
@@ -14542,6 +15743,19 @@
    "official_ids": {}
   },
   {
+   "id": "nebraska-total.commercial",
+   "parent_id": "nebraska-total",
+   "level": "line",
+   "name": "Nebraska Total Care — Commercial",
+   "insurer": "Nebraska Total Care",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NE"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "nebraska-total.medicaid",
    "parent_id": "nebraska-total",
    "level": "line",
@@ -14851,6 +16065,38 @@
    "official_ids": {}
   },
   {
+   "id": "nippon-life",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Nippon Life Insurance Company of America",
+   "insurer": "Nippon Life Insurance Company of America",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA",
+    "IL",
+    "NJ",
+    "NY"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "nippon-life.commercial",
+   "parent_id": "nippon-life",
+   "level": "line",
+   "name": "Nippon Life Insurance Company of America — Commercial",
+   "insurer": "Nippon Life Insurance Company of America",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA",
+    "IL",
+    "NJ",
+    "NY"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "ny-hotel-trades-council-and-hotel-assn-of-nyc",
    "parent_id": null,
    "level": "insurer",
@@ -14942,8 +16188,8 @@
    "id": "of-san-mateo",
    "parent_id": null,
    "level": "insurer",
-   "name": "HEALTH PLAN OF SAN MATEO",
-   "insurer": "HEALTH PLAN OF SAN MATEO",
+   "name": "Health Plan of San Mateo",
+   "insurer": "Health Plan of San Mateo",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -14956,11 +16202,24 @@
    }
   },
   {
+   "id": "of-san-mateo.commercial",
+   "parent_id": "of-san-mateo",
+   "level": "line",
+   "name": "Health Plan of San Mateo — Commercial",
+   "insurer": "Health Plan of San Mateo",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "of-san-mateo.medicaid",
    "parent_id": "of-san-mateo",
    "level": "line",
-   "name": "HEALTH PLAN OF SAN MATEO — Medicaid",
-   "insurer": "HEALTH PLAN OF SAN MATEO",
+   "name": "Health Plan of San Mateo — Medicaid",
+   "insurer": "Health Plan of San Mateo",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
@@ -14972,8 +16231,8 @@
    "id": "of-san-mateo.medicare",
    "parent_id": "of-san-mateo",
    "level": "line",
-   "name": "HEALTH PLAN OF SAN MATEO — Medicare",
-   "insurer": "HEALTH PLAN OF SAN MATEO",
+   "name": "Health Plan of San Mateo — Medicare",
+   "insurer": "Health Plan of San Mateo",
    "line": "Medicare",
    "kind": "carrier",
    "states": [
@@ -14985,8 +16244,8 @@
    "id": "of-san-mateo.duals",
    "parent_id": "of-san-mateo",
    "level": "line",
-   "name": "HEALTH PLAN OF SAN MATEO — Duals",
-   "insurer": "HEALTH PLAN OF SAN MATEO",
+   "name": "Health Plan of San Mateo — Duals",
+   "insurer": "Health Plan of San Mateo",
    "line": "Duals",
    "kind": "carrier",
    "states": [
@@ -15285,6 +16544,7 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "CT",
     "NJ",
     "NY"
    ],
@@ -15304,6 +16564,7 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "CT",
     "NJ",
     "NY"
    ],
@@ -15320,7 +16581,8 @@
    "states": [
     "ID",
     "MT",
-    "OR"
+    "OR",
+    "WA"
    ],
    "official_ids": {
     "cms_contract": [
@@ -15345,7 +16607,8 @@
    "states": [
     "ID",
     "MT",
-    "OR"
+    "OR",
+    "WA"
    ],
    "official_ids": {}
   },
@@ -15407,12 +16670,13 @@
    "id": "paramount",
    "parent_id": null,
    "level": "insurer",
-   "name": "Paramount Care of Michigan",
-   "insurer": "Paramount Care of Michigan",
+   "name": "Paramount Insurance Company",
+   "insurer": "Paramount Insurance Company",
    "line": null,
    "kind": "carrier",
    "states": [
-    "MI"
+    "MI",
+    "OH"
    ],
    "official_ids": {
     "hios_issuer": [
@@ -15425,12 +16689,13 @@
    "id": "paramount.commercial",
    "parent_id": "paramount",
    "level": "line",
-   "name": "Paramount Care of Michigan — Commercial",
-   "insurer": "Paramount Care of Michigan",
+   "name": "Paramount Insurance Company — Commercial",
+   "insurer": "Paramount Insurance Company",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
-    "MI"
+    "MI",
+    "OH"
    ],
    "official_ids": {}
   },
@@ -15782,6 +17047,19 @@
    "official_ids": {}
   },
   {
+   "id": "pennsylvania-health-and-wellness.commercial",
+   "parent_id": "pennsylvania-health-and-wellness",
+   "level": "line",
+   "name": "Pennsylvania Health & Wellness — Commercial",
+   "insurer": "Pennsylvania Health & Wellness",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "pennsylvania-health-and-wellness.medicaid",
    "parent_id": "pennsylvania-health-and-wellness",
    "level": "line",
@@ -15874,6 +17152,32 @@
    "official_ids": {}
   },
   {
+   "id": "php-or-physicians",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "PHP or Physicians Health Plan",
+   "insurer": "PHP or Physicians Health Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "IN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "php-or-physicians.commercial",
+   "parent_id": "php-or-physicians",
+   "level": "line",
+   "name": "PHP or Physicians Health Plan — Commercial",
+   "insurer": "PHP or Physicians Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "IN"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "physicians-of-northern",
    "parent_id": null,
    "level": "insurer",
@@ -15900,6 +17204,32 @@
    "kind": "carrier",
    "states": [
     "IN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "piedmont-community",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Piedmont Community HealthCare HMO",
+   "insurer": "Piedmont Community HealthCare HMO",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "VA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "piedmont-community.commercial",
+   "parent_id": "piedmont-community",
+   "level": "line",
+   "name": "Piedmont Community HealthCare HMO — Commercial",
+   "insurer": "Piedmont Community HealthCare HMO",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "VA"
    ],
    "official_ids": {}
   },
@@ -15968,6 +17298,7 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "AK",
     "WA"
    ],
    "official_ids": {
@@ -15986,6 +17317,7 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "AK",
     "WA"
    ],
    "official_ids": {}
@@ -16371,6 +17703,20 @@
    }
   },
   {
+   "id": "providence.commercial",
+   "parent_id": "providence",
+   "level": "line",
+   "name": "Providence — Commercial",
+   "insurer": "Providence",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "OR",
+    "WA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "providence.medicare",
    "parent_id": "providence",
    "level": "line",
@@ -16522,11 +17868,37 @@
    "official_ids": {}
   },
   {
+   "id": "qcc",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "QCC Insurance Company",
+   "insurer": "QCC Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "qcc.commercial",
+   "parent_id": "qcc",
+   "level": "line",
+   "name": "QCC Insurance Company — Commercial",
+   "insurer": "QCC Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "qualchoice",
    "parent_id": null,
    "level": "insurer",
-   "name": "QualChoice Life & Health Insurance Company",
-   "insurer": "QualChoice Life & Health Insurance Company",
+   "name": "QualChoice",
+   "insurer": "QualChoice",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -16542,8 +17914,8 @@
    "id": "qualchoice.commercial",
    "parent_id": "qualchoice",
    "level": "line",
-   "name": "QualChoice Life & Health Insurance Company — Commercial",
-   "insurer": "QualChoice Life & Health Insurance Company",
+   "name": "QualChoice — Commercial",
+   "insurer": "QualChoice",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -16851,6 +18223,48 @@
    "official_ids": {}
   },
   {
+   "id": "reliance-standard-life",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Reliance Standard Life Insurance Company",
+   "insurer": "Reliance Standard Life Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "AZ",
+    "FL",
+    "IL",
+    "MI",
+    "MO",
+    "OH",
+    "PA",
+    "TN",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "reliance-standard-life.commercial",
+   "parent_id": "reliance-standard-life",
+   "level": "line",
+   "name": "Reliance Standard Life Insurance Company — Commercial",
+   "insurer": "Reliance Standard Life Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "AZ",
+    "FL",
+    "IL",
+    "MI",
+    "MO",
+    "OH",
+    "PA",
+    "TN",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "riverspring-map",
    "parent_id": null,
    "level": "insurer",
@@ -16907,6 +18321,32 @@
    "official_ids": {}
   },
   {
+   "id": "ryder",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Ryder Health Plan",
+   "insurer": "Ryder Health Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "ryder.commercial",
+   "parent_id": "ryder",
+   "level": "line",
+   "name": "Ryder Health Plan — Commercial",
+   "insurer": "Ryder Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "saint-alphonsus",
    "parent_id": null,
    "level": "insurer",
@@ -16953,6 +18393,19 @@
      "H3811"
     ]
    }
+  },
+  {
+   "id": "samaritan.commercial",
+   "parent_id": "samaritan",
+   "level": "line",
+   "name": "Samaritan Advantage Health Plans — Commercial",
+   "insurer": "Samaritan Advantage Health Plans",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "OR"
+   ],
+   "official_ids": {}
   },
   {
    "id": "samaritan.medicare",
@@ -17030,6 +18483,32 @@
    "name": "San Francisco Health Plan — Duals",
    "insurer": "San Francisco Health Plan",
    "line": "Duals",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "san-francisco-health-authority",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "San Francisco Health Authority",
+   "insurer": "San Francisco Health Authority",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "san-francisco-health-authority.commercial",
+   "parent_id": "san-francisco-health-authority",
+   "level": "line",
+   "name": "San Francisco Health Authority — Commercial",
+   "insurer": "San Francisco Health Authority",
+   "line": "Commercial",
    "kind": "carrier",
    "states": [
     "CA"
@@ -17240,6 +18719,32 @@
    "kind": "carrier",
    "states": [
     "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "scripps-services",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Scripps Health Plan Services",
+   "insurer": "Scripps Health Plan Services",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "scripps-services.commercial",
+   "parent_id": "scripps-services",
+   "level": "line",
+   "name": "Scripps Health Plan Services — Commercial",
+   "insurer": "Scripps Health Plan Services",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
    ],
    "official_ids": {}
   },
@@ -17678,6 +19183,60 @@
    "official_ids": {}
   },
   {
+   "id": "sidecar",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Sidecar Health Insurance Company",
+   "insurer": "Sidecar Health Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "GA",
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "sidecar.commercial",
+   "parent_id": "sidecar",
+   "level": "line",
+   "name": "Sidecar Health Insurance Company — Commercial",
+   "insurer": "Sidecar Health Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "GA",
+    "OH"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "sierra",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Sierra Health and Life Insurance Company",
+   "insurer": "Sierra Health and Life Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "NV"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "sierra.commercial",
+   "parent_id": "sierra",
+   "level": "line",
+   "name": "Sierra Health and Life Insurance Company — Commercial",
+   "insurer": "Sierra Health and Life Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NV"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "sierra-ins",
    "parent_id": null,
    "level": "insurer",
@@ -17704,6 +19263,32 @@
    "kind": "carrier",
    "states": [
     "NV"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "siho-services",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "SIHO Insurance Services",
+   "insurer": "SIHO Insurance Services",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "IN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "siho-services.commercial",
+   "parent_id": "siho-services",
+   "level": "line",
+   "name": "SIHO Insurance Services — Commercial",
+   "insurer": "SIHO Insurance Services",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "IN"
    ],
    "official_ids": {}
   },
@@ -18026,6 +19611,32 @@
    "official_ids": {}
   },
   {
+   "id": "state-farm-mutual-automobile",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "State Farm Mutual Automobile Insurance Company",
+   "insurer": "State Farm Mutual Automobile Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "IL"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "state-farm-mutual-automobile.commercial",
+   "parent_id": "state-farm-mutual-automobile",
+   "level": "line",
+   "name": "State Farm Mutual Automobile Insurance Company — Commercial",
+   "insurer": "State Farm Mutual Automobile Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "IL"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "summa",
    "parent_id": null,
    "level": "insurer",
@@ -18071,6 +19682,19 @@
      "H3660"
     ]
    }
+  },
+  {
+   "id": "summacare.commercial",
+   "parent_id": "summacare",
+   "level": "line",
+   "name": "SummaCare — Commercial",
+   "insurer": "SummaCare",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "OH"
+   ],
+   "official_ids": {}
   },
   {
    "id": "summacare.medicare",
@@ -18144,6 +19768,19 @@
    "name": "Sunshine State Health Plan",
    "insurer": "Sunshine State Health Plan",
    "line": null,
+   "kind": "carrier",
+   "states": [
+    "FL"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "sunshine-state.commercial",
+   "parent_id": "sunshine-state",
+   "level": "line",
+   "name": "Sunshine State Health Plan — Commercial",
+   "insurer": "Sunshine State Health Plan",
+   "line": "Commercial",
    "kind": "carrier",
    "states": [
     "FL"
@@ -18411,6 +20048,72 @@
    "official_ids": {}
   },
   {
+   "id": "the-united-states-life-ins-in-the-city",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "The United States Life Ins. Co. in the City",
+   "insurer": "The United States Life Ins. Co. in the City",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA",
+    "FL",
+    "IL",
+    "NC",
+    "NJ",
+    "NY",
+    "PA",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "the-united-states-life-ins-in-the-city.commercial",
+   "parent_id": "the-united-states-life-ins-in-the-city",
+   "level": "line",
+   "name": "The United States Life Ins. Co. in the City — Commercial",
+   "insurer": "The United States Life Ins. Co. in the City",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA",
+    "FL",
+    "IL",
+    "NC",
+    "NJ",
+    "NY",
+    "PA",
+    "TX"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "trh",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "TRH Health Insurance Company",
+   "insurer": "TRH Health Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "TN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "trh.commercial",
+   "parent_id": "trh",
+   "level": "line",
+   "name": "TRH Health Insurance Company — Commercial",
+   "insurer": "TRH Health Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "TN"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "trillium-community",
    "parent_id": null,
    "level": "insurer",
@@ -18540,6 +20243,32 @@
    "official_ids": {}
   },
   {
+   "id": "triple-s-salud",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Triple-S Salud",
+   "insurer": "Triple-S Salud",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "triple-s-salud.commercial",
+   "parent_id": "triple-s-salud",
+   "level": "line",
+   "name": "Triple-S Salud — Commercial",
+   "insurer": "Triple-S Salud",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PR"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "troy",
    "parent_id": null,
    "level": "insurer",
@@ -18660,12 +20389,51 @@
    "official_ids": {}
   },
   {
+   "id": "u-s-behavioral-ca",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "U.S. Behavioral Health Plan, CA",
+   "insurer": "U.S. Behavioral Health Plan, CA",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "u-s-behavioral-ca.commercial",
+   "parent_id": "u-s-behavioral-ca",
+   "level": "line",
+   "name": "U.S. Behavioral Health Plan, CA — Commercial",
+   "insurer": "U.S. Behavioral Health Plan, CA",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "ucare",
    "parent_id": null,
    "level": "insurer",
    "name": "UCare",
    "insurer": "UCare",
    "line": null,
+   "kind": "carrier",
+   "states": [
+    "MN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "ucare.commercial",
+   "parent_id": "ucare",
+   "level": "line",
+   "name": "UCare — Commercial",
+   "insurer": "UCare",
+   "line": "Commercial",
    "kind": "carrier",
    "states": [
     "MN"
@@ -18712,6 +20480,32 @@
    "kind": "carrier",
    "states": [
     "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "uha",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "UHA",
+   "insurer": "UHA",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "HI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "uha.commercial",
+   "parent_id": "uha",
+   "level": "line",
+   "name": "UHA — Commercial",
+   "insurer": "UHA",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "HI"
    ],
    "official_ids": {}
   },
@@ -18811,6 +20605,32 @@
    "kind": "carrier",
    "states": [
     "OR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "unimerica",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Unimerica Insurance Company",
+   "insurer": "Unimerica Insurance Company",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "unimerica.commercial",
+   "parent_id": "unimerica",
+   "level": "line",
+   "name": "Unimerica Insurance Company — Commercial",
+   "insurer": "Unimerica Insurance Company",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
    ],
    "official_ids": {}
   },
@@ -19078,6 +20898,7 @@
     "CO",
     "CT",
     "DC",
+    "DE",
     "FL",
     "GA",
     "HI",
@@ -19277,6 +21098,34 @@
    "official_ids": {}
   },
   {
+   "id": "unity",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Unity Health Insurance",
+   "insurer": "Unity Health Insurance",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "IL",
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "unity.commercial",
+   "parent_id": "unity",
+   "level": "line",
+   "name": "Unity Health Insurance — Commercial",
+   "insurer": "Unity Health Insurance",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "IL",
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "university",
    "parent_id": null,
    "level": "insurer",
@@ -19285,6 +21134,7 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "MI",
     "UT"
    ],
    "official_ids": {
@@ -19302,6 +21152,7 @@
    "line": "Commercial",
    "kind": "carrier",
    "states": [
+    "MI",
     "UT"
    ],
    "official_ids": {}
@@ -19496,6 +21347,58 @@
    "official_ids": {}
   },
   {
+   "id": "upmc-health-coverage",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "UPMC Health Coverage",
+   "insurer": "UPMC Health Coverage",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "upmc-health-coverage.commercial",
+   "parent_id": "upmc-health-coverage",
+   "level": "line",
+   "name": "UPMC Health Coverage — Commercial",
+   "insurer": "UPMC Health Coverage",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "upmc-health-options",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "UPMC Health Options",
+   "insurer": "UPMC Health Options",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "upmc-health-options.commercial",
+   "parent_id": "upmc-health-options",
+   "level": "line",
+   "name": "UPMC Health Options — Commercial",
+   "insurer": "UPMC Health Options",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "upper-peninsula",
    "parent_id": null,
    "level": "insurer",
@@ -19625,6 +21528,32 @@
    "official_ids": {}
   },
   {
+   "id": "valley",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Valley Health Plan",
+   "insurer": "Valley Health Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "valley.commercial",
+   "parent_id": "valley",
+   "level": "line",
+   "name": "Valley Health Plan — Commercial",
+   "insurer": "Valley Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "valor",
    "parent_id": null,
    "level": "insurer",
@@ -19655,6 +21584,32 @@
    "official_ids": {}
   },
   {
+   "id": "vantage",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Vantage Health Plan of Mississippi",
+   "insurer": "Vantage Health Plan of Mississippi",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "MS"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "vantage.commercial",
+   "parent_id": "vantage",
+   "level": "line",
+   "name": "Vantage Health Plan of Mississippi — Commercial",
+   "insurer": "Vantage Health Plan of Mississippi",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "MS"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "vaya",
    "parent_id": null,
    "level": "insurer",
@@ -19677,6 +21632,32 @@
    "kind": "carrier",
    "states": [
     "NC"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "ventura-county",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Ventura County Health Care Plan",
+   "insurer": "Ventura County Health Care Plan",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "ventura-county.commercial",
+   "parent_id": "ventura-county",
+   "level": "line",
+   "name": "Ventura County Health Care Plan — Commercial",
+   "insurer": "Ventura County Health Care Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
    ],
    "official_ids": {}
   },
@@ -20733,6 +22714,32 @@
    "official_ids": {}
   },
   {
+   "id": "western-sky-community",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Western Sky Community Care",
+   "insurer": "Western Sky Community Care",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "NM"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "western-sky-community.commercial",
+   "parent_id": "western-sky-community",
+   "level": "line",
+   "name": "Western Sky Community Care — Commercial",
+   "insurer": "Western Sky Community Care",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NM"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "whole",
    "parent_id": null,
    "level": "insurer",
@@ -20813,6 +22820,32 @@
    "level": "line",
    "name": "Wisconsin Physicians Svc Insurance — Commercial",
    "insurer": "Wisconsin Physicians Svc Insurance",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "wps",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "WPS Health Insurance",
+   "insurer": "WPS Health Insurance",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "WI"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "wps.commercial",
+   "parent_id": "wps",
+   "level": "line",
+   "name": "WPS Health Insurance — Commercial",
+   "insurer": "WPS Health Insurance",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -22556,7 +24589,7 @@
   {
    "name": "Medica",
    "stands_for": [
-    "Medica"
+    "Medica Insurance Company"
    ],
    "kind": "short_form"
   },

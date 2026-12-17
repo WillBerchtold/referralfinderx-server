@@ -1,4 +1,4 @@
-"""Remake the U.S. insurance list (app/data/insurance/insurance-tree-us-2026.1.json) from public federal files.
+"""Remake the U.S. insurance list (app/data/insurance/insurance-tree-us-2026.2.json) from public federal files.
 
     python3 tools/build_insurers.py --src DIR [--out app/data/insurance]
 
@@ -15,7 +15,10 @@ It says which insurers exist and in which states each sells a line, never who ac
 * Medicaid line: each comprehensive managed care plan of 2024 (Medicaid.gov Managed Care Enrollment by Program and
   Plan; dental, transportation, behavioral-only, PACE and PCCM programs left out), in its state.
 * Commercial line: each company that filed individual or small group rates (CMS Unified Rate Review public use
-  file), in its state, under its "doing business as" name when the filing gives one.
+  file), in its state, under its "doing business as" name when the filing gives one; and each company that reported
+  at least 1,000 covered lives in a state's comprehensive individual, small group or large group market for 2024
+  (CMS Medical Loss Ratio public use file), in that state, under its marketing name when the report gives one.
+  The large group market is where insurers such as Aetna and Cigna sell to employers.
 * Programs: Medicare, each state's Medicaid program ("<State> Medicaid", or the whole program's public name such as
   MassHealth when the federal files use it; programs inside it such as STAR become other names), TRICARE, VA health
   care and Self-pay.
@@ -43,7 +46,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from build_geography import xlsx_rows  # noqa: E402
 
-VERSION = "us-2026.1"
+VERSION = "us-2026.2"
 OUT = ROOT / "app" / "data" / "insurance"
 CMS = "https://www.cms.gov/files/zip/"
 SOURCES = [
@@ -63,7 +66,12 @@ SOURCES = [
      "sha256": "5de41a08f10bf3cb39135d63e224fec77283f502ab0907774263a03a45bf887c"},
     {"name": "rate_review", "file": "urr-puf-2027.zip", "url": CMS + "urr-puf-2027.zip",
      "sha256": "4ede85770aad3f85ceb3c1b038a37dc994f4c80e1ec8a27f2425ca304c79ba94"},
+    {"name": "mlr", "file": "mlr-public-use-file-2024.zip", "url": CMS + "mlr-public-use-file-2024.zip",
+     "sha256": "d2fe4d2e805cf6c6363f3406450019dc134eef23909ac608f169872de679d595"},
 ]
+# Covered lives a company must report in a state's comprehensive individual and group markets to sell there: fewer
+# is a closed book running off (an insurer that left the market still reports its last members).
+MLR_MIN_LIVES = 1000
 
 STATES = {
     "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado",
@@ -118,7 +126,8 @@ MIN_STATE_SHARE = 0.01
 SAME_BRAND = {"kaiser foundation": "kaiser permanente", "kaiser": "kaiser permanente",
               "united healthcare": "unitedhealthcare", "unitedhealth": "unitedhealthcare"}  # applied to a key's start
 DISPLAY = {"kaiser permanente": "Kaiser Permanente", "unitedhealthcare": "UnitedHealthcare", "cigna": "Cigna",
-           "molina": "Molina Healthcare", "ambetter": "Ambetter", "oscar": "Oscar Health"}
+           "molina": "Molina Healthcare", "ambetter": "Ambetter", "oscar": "Oscar Health",
+           "health care service": "Health Care Service Corporation", "anthem": "Anthem"}
 # Multi-state brands whose longer names ("Aetna Better Health", "Humana Healthy Horizons", "UnitedHealthcare of the
 # Midlands") are one insurer with them. No other name is folded into a shorter one.
 FOLD_INTO = {"aetna", "anthem", "anthem blue cross and blue shield", "unitedhealthcare", "wellcare", "humana",
@@ -181,6 +190,10 @@ def display(name: str) -> str:
     if m:
         name = m.group(1)
     name = _qualifier(name)
+    name = re.sub(r",\s*an?\s+(?:mutual|reciprocal)\b.*$", "", name, flags=re.I)   # ", a Mutual Legal Reserve Company"
+    if name.isupper() and len(name) > 6:                                            # "BLUE CROSS & BLUE SHIELD OF ..."
+        name = " ".join(w if w in ("HMO", "PPO", "EPO", "USA") or (w.isalpha() and not re.search("[AEIOU]", w))
+                        else w.lower() if w in ("OF", "AND", "THE", "FOR") else w.capitalize() for w in name.split())
     name = re.sub(r"\(.*?\)", "", name)
     name = re.sub(r",?\s*\b(Inc|Incorporated|Corp|Corporation|LLC|L\.L\.C|Ltd)\b\.?", "", name, flags=re.I)
     short = re.sub(r"\s+(Medicare Advantage Plans?|Medicare Advantage|Medicare Plans?|Medicare|Medicaid)$", "",
@@ -313,6 +326,10 @@ def build(src: Path) -> dict:
         add(brand_key(r["COMPANY"]), shown, "Commercial", [r["STATE"]], "rate_review",
             [("hios_issuer", r["ISSUER_ID"])])
 
+    # Commercial: medical loss ratio reports (individual, small group and large group markets)
+    for shown, st, lives in _mlr_markets(f["mlr"]):
+        add(brand_key(display(shown)), display(shown), "Commercial", [st], "mlr")
+
     _fold_brands(brands)
     nodes = []
     names_used = set()
@@ -436,6 +453,32 @@ def _merge(brands: dict, src: str, dst: str) -> None:
 def _snp_xlsx(path: Path) -> io.BytesIO:
     with zipfile.ZipFile(path) as zf:
         return io.BytesIO(zf.read(next(n for n in zf.namelist() if n.endswith(".xlsx"))))
+
+
+def _mlr_markets(path: Path) -> list[tuple[str, str, int]]:
+    """(name, state, covered lives) for each company reporting at least MLR_MIN_LIVES covered lives in the state's
+    comprehensive individual, small group and large group markets together, sorted. The name is the report's
+    marketing name when it is one plain name (no comma, at most 45 letters), else the company's name."""
+    with zipfile.ZipFile(path) as zf:
+        def rows(suffix):
+            name = next(n for n in zf.namelist() if n.endswith(suffix))
+            return csv.DictReader(io.StringIO(zf.read(name).decode("latin-1")))
+        head = {r["mr_submission_template_id"]: r for r in rows("MR_Submission_Template_Header.csv")}
+        out = Counter()
+        for r in rows("Part1_2_Summary_Data_Premium_Claims.csv"):
+            if r["row_lookup_code"] != "NUMBER_OF_COVERED_LIVES":
+                continue
+            h = head.get(r["mr_submission_template_id"])
+            if h is None or h["business_state"] not in STATES:
+                continue
+            lives = sum(float(r[c] or 0) for c in ("cmm_individual_yearly", "cmm_small_group_yearly",
+                                                    "cmm_large_group_yearly"))
+            if lives >= MLR_MIN_LIVES:
+                dba = " ".join((h["dba_marketing_name"] or "").split())
+                plain = dba and dba.upper() not in ("N/A", "NA", "NONE") and "," not in dba and len(dba) <= 45
+                shown = dba if plain else " ".join(h["company_name"].split())
+                out[(shown, h["business_state"])] += int(lives)
+    return sorted((name, st, n) for (name, st), n in out.items())
 
 
 def _wksh1(path: Path):

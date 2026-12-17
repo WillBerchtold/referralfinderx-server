@@ -64,8 +64,9 @@ upgrade: restore the backup instead.
 
 ## The shared reference data
 
-`python -m app.admin db load-reference` loads each reference set (the insurance tree, the geography) when it is
-absent and skips it when the same version is already loaded. A new version of a set in a later release comes with
+`python -m app.admin db load-reference` loads each reference set (the insurance tree, the geography and its town
+centers) when it is absent and skips it when the same version is already loaded. `db upgrade-reference --apply`
+moves a database that holds an older version of a set to this release's. A new version of a set in a later release comes with
 its own schema revision, which `db upgrade` applies; `load-reference` refuses to swap versions on its own.
 
 ## Going back

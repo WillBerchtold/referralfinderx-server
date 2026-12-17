@@ -178,11 +178,13 @@ The towns, counties, ZIP codes and street names are real; each house number is o
 of its street.
 
 The insurers the sample answers for are invented too: Ashcombe Health, Bramblecote Health Plan, Northfield Health
-Plan (short form NFP), Tarnwell Health and Upland Crest Health, plus Medicare and Medicaid. The insurance tree the
-API ships (`app/data/insurance/`, loaded by `python -m app.admin db load-reference`) holds exactly these: each
-insurer with its Commercial, Medicaid, Medicare or Duals lines, and Medicare and Medicaid as single-line programs.
-The file's `insurers` list names the line each answer is about, so a seed after `db load-reference` gives each
-office the same insurance answers as the web app's sample.
+Plan (short form NFP), Tarnwell Health and Upland Crest Health, plus Medicare and Medicaid. The sample insurance
+list the API ships (`app/data/insurance/insurance-tree-sample.1.json`, loaded by
+`python -m app.admin db load-reference --insurance sample`) holds exactly these: each insurer with its Commercial,
+Medicaid, Medicare or Duals lines, and Medicare and Medicaid as single-line programs. The file's `insurers` list
+names the line each answer is about, so a seed after that command gives each office the same insurance answers as
+the web app's sample. On a database that holds the U.S. list instead, the seed leaves the invented insurers' answers
+out and counts them.
 
 ## Bringing in findings and closures
 

@@ -11,8 +11,9 @@ reads, from the files vendored in `app/data/`:
 
 Each set is loaded when absent and skipped when the same version is already
 there. Another version, or a set left half loaded, is refused with nothing
-changed. Both sets load in one transaction. The geography's town centers are
-loaded on their own, by `db load-town-centers --reference` (docs/map.md).
+changed. Both sets load in one transaction. The command then loads the
+geography's town centers (`town_centers.load`, docs/map.md) unless
+`--without-centers`; `db load-town-centers --reference` loads them later.
 
 `python -m app.admin db upgrade-reference [--apply]` moves a database that
 holds another version of either set to the version this code carries, in one
@@ -83,7 +84,7 @@ def _held_list(db: Session) -> str | None:
     return insurer_reference.list_of(versions[0]) if versions else None
 
 
-def load(engine: Engine, *, dry_run: bool = False, insurance: str = "sample") -> list[str]:
+def load(engine: Engine, *, dry_run: bool = False, insurance: str = "us") -> list[str]:
     """Load what is absent; one plain line per set. Refuses (nothing changed)
     on another version or list, or a half-loaded set."""
     sets, refs = _sets(insurance)

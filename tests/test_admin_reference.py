@@ -68,11 +68,21 @@ def test_load_once_then_skip(built):
     code, out, err = _run(built, "db", "load-reference")
     assert code == 0, err
     nodes, towns, ins, geo = _counts(built)
-    assert nodes == len(insurer_reference.load().rows()) and towns == len(geo_reference.load().town_rows())
-    assert ins == [insurer_reference.PINNED_VERSION] and geo == [geo_reference.PINNED_VERSION]
+    us = insurer_reference.load(insurer_reference.file_of("us"))      # the real list is the default
+    assert nodes == len(us.rows()) and towns == len(geo_reference.load().town_rows())
+    assert ins == [insurer_reference.LISTS["us"][0]] and geo == [geo_reference.PINNED_VERSION]
+    assert f"{towns} town centers loaded ({towns} new" in out           # the centers come with the geography
     code, out, _ = _run(built, "db", "load-reference")
-    assert code == 0 and out.count("already loaded") == 2
+    assert code == 0 and out.count("already loaded") == 2 and "0 town centers loaded" in out
     assert _counts(built)[:2] == (nodes, towns)
+
+
+def test_the_sample_list_is_asked_for(built):
+    code, out, err = _run(built, "db", "load-reference", "--insurance", "sample", "--without-centers")
+    assert code == 0, err
+    nodes, _, ins, _ = _counts(built)
+    assert nodes == len(insurer_reference.load().rows()) and ins == [insurer_reference.PINNED_VERSION]
+    assert "town centers" not in out
 
 
 def test_another_version_is_refused_with_nothing_changed(built):
@@ -80,7 +90,7 @@ def test_another_version_is_refused_with_nothing_changed(built):
     with engine.begin() as conn:
         conn.execute(text("INSERT INTO insurer_reference (version, sha256) VALUES ('2020-01-01.1', 'x')"))
     engine.dispose()
-    code, _, err = _run(built, "db", "load-reference")
+    code, _, err = _run(built, "db", "load-reference", "--insurance", "sample")
     assert code == 2 and "another insurance version (2020-01-01.1)" in err
     assert _counts(built)[:2] == (0, 0)
 

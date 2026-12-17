@@ -81,7 +81,7 @@ def seeded_sample(tmp_path_factory):
     engine = create_engine(f"sqlite:///{tmp_path_factory.mktemp('geo-sample') / 'sample.db'}",
                            connect_args={"check_same_thread": False})
     migrations.upgrade(engine)
-    lines = admin_reference.load(engine)
+    lines = admin_reference.load(engine, insurance="sample")
     assert any(line.startswith(f"geography {geo_reference.PINNED_VERSION}: loaded") for line in lines), lines
     with Session(engine) as db:
         org = _clinic(db)

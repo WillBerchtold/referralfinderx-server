@@ -350,3 +350,49 @@ def test_the_real_list_is_insurers_and_lines_only():
     doc = json.loads(Path(ref.path).read_text(encoding="utf-8"))
     hosts = {s["url"].split("/")[2] for s in doc["sources"]}
     assert hosts <= {"www.cms.gov", "download.medicaid.gov"} and all(len(s["sha256"]) == 64 for s in doc["sources"])
+
+
+# The largest U.S. health insurers (by members) and the lines each sells in at least one state, from their own
+# public descriptions: the list must carry every one of these lines, and no Commercial line for an insurer that
+# left that market.
+LARGEST_INSURERS = {
+    "UnitedHealthcare": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Anthem": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Aetna": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Cigna": {"Commercial"},
+    "Humana": {"Medicaid", "Medicare", "Duals"},
+    "Ambetter": {"Commercial"},
+    "Wellcare": {"Medicare", "Duals"},
+    "Molina Healthcare": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Kaiser Permanente": {"Commercial", "Medicaid", "Medicare"},
+    "Health Care Service Corporation": {"Commercial"},
+    "Blue Cross and Blue Shield of Texas": {"Commercial", "Medicaid", "Medicare"},
+    "Highmark": {"Commercial", "Medicaid", "Medicare"},
+    "Florida Blue": {"Commercial", "Medicare"},
+    "Blue Cross Blue Shield of Michigan": {"Commercial", "Medicare"},
+    "Blue Shield of California": {"Commercial", "Medicare"},
+    "CareSource": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "Independence Blue Cross": {"Commercial", "Medicare"},
+    "Oscar Health": {"Commercial"},
+    "Healthfirst": {"Commercial", "Medicaid", "Medicare", "Duals"},
+    "EmblemHealth": {"Commercial", "Medicare"},
+    "HealthPartners": {"Commercial", "Medicare"},
+    "Blue Cross and Blue Shield of North Carolina": {"Commercial", "Medicare"},
+    "Tufts Health Plan": {"Commercial", "Medicaid", "Medicare"},
+    "Geisinger Health Plan": {"Commercial", "Medicaid", "Medicare"},
+    "Devoted Health": {"Medicare", "Duals"},
+}
+
+
+def test_the_largest_insurers_have_the_lines_they_sell():
+    ref = insurer_reference.reference("us")
+    held = {}
+    for n in ref.nodes.values():
+        if n["level"] == "line" and n["kind"] == "carrier":
+            held.setdefault(n["insurer"], set()).add(n["line"])
+    assert len(LARGEST_INSURERS) == 25
+    for insurer, lines in LARGEST_INSURERS.items():
+        assert lines <= held.get(insurer, set()), (insurer, held.get(insurer))
+    assert "Commercial" not in held["Humana"]                 # left the employer market
+    assert len([n for n in ref.nodes.values() if n["insurer"] in ("Aetna", "Cigna") and n["line"] == "Commercial"
+                and len(n["states"]) >= 30]) == 2          # large group: most states, from the loss ratio reports

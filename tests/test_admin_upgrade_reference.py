@@ -24,7 +24,7 @@ def _older(tmp_path):
     state's towns missing, a label changed, and one town the new version does not have."""
     url = f"sqlite:///{tmp_path / 'old.db'}"
     assert _run(url, "db", "upgrade")[0] == 0
-    assert _run(url, "db", "load-reference")[0] == 0
+    assert _run(url, "db", "load-reference", "--insurance", "sample")[0] == 0
     engine = create_engine(url)
     with engine.begin() as conn:
         conn.execute(text("UPDATE geo_reference SET version = 'census-2020.1', sha256 = 'old'"))
@@ -134,7 +134,7 @@ def test_a_real_clinic_loads_the_us_list_and_the_two_lists_never_mix(tmp_path):
         assert db.scalar(select(func.count()).select_from(InsuranceNode)
                          .where(InsuranceNode.insurer == "Ashcombe Health")) == 0
     # The sample list is not loaded over it, and the move never switches lists.
-    code, out, err = _run(url, "db", "load-reference")
+    code, out, err = _run(url, "db", "load-reference", "--insurance", "sample")
     assert code != 0 and "never mix" in out + err
     code, out, err = _run(url, "db", "upgrade-reference", "--insurance", "sample", "--apply")
     assert code != 0 and "never mix" in out + err
@@ -148,6 +148,7 @@ def test_a_real_clinic_loads_the_us_list_and_the_two_lists_never_mix(tmp_path):
     engine.dispose()
     # A sample database refuses the us list the same way.
     url2 = f"sqlite:///{tmp_path / 'sample.db'}"
-    assert _run(url2, "db", "upgrade")[0] == 0 and _run(url2, "db", "load-reference")[0] == 0
-    code, out, err = _run(url2, "db", "load-reference", "--insurance", "us")
+    assert _run(url2, "db", "upgrade")[0] == 0
+    assert _run(url2, "db", "load-reference", "--insurance", "sample")[0] == 0
+    code, out, err = _run(url2, "db", "load-reference")
     assert code != 0 and "never mix" in out + err
