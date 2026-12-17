@@ -24,7 +24,7 @@ from .test_list_load import OWNER, _body, towns  # noqa: F401  (towns is a fixtu
 
 FIXTURE = Path(__file__).parent / "data" / "plain-answers.json"
 # The same hash is in the web app's test (src/lib/plainAnswers.test.ts): change both copies together.
-FIXTURE_SHA256 = "3f4a87dbde57220f99253955d5d4b3fad29d5447f708760e71ba42adc3759803"
+FIXTURE_SHA256 = "06a5535f5dfbe545c2359b69320b3dce6d3561ef4934114404174f8f3d351015"
 CASES = json.loads(FIXTURE.read_text(encoding="utf-8"))
 OPPOSITE = {"Y": "N", "N": "Y"}
 
@@ -45,12 +45,43 @@ def test_each_cell_is_read_by_the_closed_rule(case):
             "Y": Status.accepted, "N": Status.declined}.get(case["expect"], Status.unknown)
 
 
-@pytest.mark.parametrize("case", [h for h in CASES["headings"] if h["field"] in ("insurer", "insuranceList")],
+@pytest.mark.parametrize("heading", [
+    "Ins NOT accepted", "Not taking Medicaid", "No Medicaid", "Non-participating", "Doesn't take", "Won't accept",
+    "Declined plans", "Excluded insurers", "All except", "Refuses Medicaid", "Medicaid - out of network", "OON plans",
+])
+def test_an_insurer_column_named_for_plans_not_taken_is_never_read(heading):
+    assert says_not(heading)
+
+
+@pytest.mark.parametrize("case", [h for h in CASES["headings"] if h["field"] == "insurer" and h["read"] == "sure"],
                          ids=lambda h: h["heading"])
-def test_an_insurer_heading_with_a_negative_sense_is_never_read(case):
-    # The server reads no heading but an insurer column's name: one the web app would ask about (a negative sense)
-    # is not read, so a Y under it is never stored as taken.
-    assert says_not(case["heading"]) == (case["preselect"] == "none")
+def test_a_plain_plan_heading_is_read(case):
+    assert not says_not(case["heading"])
+
+
+PLAIN = ["Y", "y", "Yes", "YES", "N", "no", "No", "x", "X", "true", "False", "Sí", "si", "S", "accepting", "Open",
+         "closed", "Full", "taken", "Not taken", "accepted", "declined", "In network", "termed", "Kids only",
+         "Adults only", "Spanish", "1", "0", "✓"]
+SEPARATORS = [" - ", "-", " – ", " — ", ": ", ":", ", ", ",", "; ", " (", "(", " / ", "/", " [", " + ", " & ",
+              ". ", "! ", " -- ", "\n"]
+WORDS = ["3 month wait", "18 and up", "dropped 2025", "existing patients only", "solo ingles", "not", "no",
+         "yes", "accepting", "taken", "kids", "adults", "full", "until Feb", "HMO", "except Medicaid", "N", "Y",
+         "open", "closed", "pending", "call", "in network", "0", "1", "only", "ok", "x", "18+", "si", "?", ")"]
+
+
+def test_a_plain_answer_with_anything_after_it_is_never_stored():
+    import random
+    rng = random.Random(20261217)
+    tried = 0
+    for _ in range(4000):
+        cell = rng.choice(PLAIN) + rng.choice(SEPARATORS) + " ".join(rng.sample(WORDS, rng.randint(1, 3)))
+        if rng.random() < 0.3:
+            cell += rng.choice([")", "]", ".", ""])
+        for kind in plain_answers.KINDS:
+            for binary in (False, True):
+                assert plain_answers.answer(cell, kind, binary) == "U", (cell, kind)
+                tried += 1
+    assert tried >= 4000
 
 
 @pytest.mark.parametrize("heading", ["No-Fault", "Plan No.", "Notable Health Example", "Nonesuch Mutual Example",

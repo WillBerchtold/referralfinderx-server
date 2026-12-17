@@ -137,9 +137,9 @@ def test_a_doctor_column_alone_is_enough_and_neither_needs_a_look(client, seeded
 
 # ── Status words ─────────────────────────────────────────────────────────────────────────────────────────────
 
-def test_a_yes_with_a_note_is_a_yes():
-    assert status_of("Y 18+", "new_patients") == Status.accepted
-    assert status_of("N - full", "new_patients") == Status.declined
+def test_a_yes_with_a_note_is_unknown_and_a_plain_word_is_an_answer():
+    assert status_of("Y 18+", "new_patients") == Status.unknown
+    assert status_of("N - full", "new_patients") == Status.unknown
     assert status_of("closed", "new_patients") == Status.declined
 
 

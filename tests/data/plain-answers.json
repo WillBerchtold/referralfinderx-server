@@ -892,82 +892,142 @@
   {
    "cell": "Y - 3 month wait",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "Yes (waitlist)",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "Y: referrals only",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "Yes, 2 week wait",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "Y 18+",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "Accepting - call first",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "Open; new pts by referral",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "yes - limited",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "Y – after intake call",
    "kind": "new_patients",
-   "expect": "Y"
+   "expect": "U"
   },
   {
    "cell": "N - full until Feb",
    "kind": "new_patients",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "No (full)",
    "kind": "new_patients",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "N: panel closed",
    "kind": "new_patients",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "Closed - reopens in spring",
    "kind": "new_patients",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "no, full",
    "kind": "new_patients",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "Not accepting - waitlist only",
    "kind": "new_patients",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "N 3 mo",
    "kind": "new_patients",
-   "expect": "N"
+   "expect": "U"
+  },
+  {
+   "cell": "Open - existing patients only",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes!",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "No-kids",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes - 18 and up",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Y - 18+",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes, adults only",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Y - dropped 2025",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes - inactive",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Y (terminated)",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Si - solo ingles",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Sí - solo inglés",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes - English only",
+   "kind": "spanish",
+   "expect": "U"
   },
   {
    "cell": "Y - not until March",
@@ -1170,16 +1230,6 @@
    "expect": "Y"
   },
   {
-   "cell": "Y - ages 5 and up",
-   "kind": "pedi",
-   "expect": "Y"
-  },
-  {
-   "cell": "Yes (12+)",
-   "kind": "pedi",
-   "expect": "Y"
-  },
-  {
    "cell": "Adults only",
    "kind": "pedi",
    "expect": "N"
@@ -1205,19 +1255,29 @@
    "expect": "N"
   },
   {
-   "cell": "N - adults",
+   "cell": "adult only",
    "kind": "pedi",
    "expect": "N"
+  },
+  {
+   "cell": "Y - ages 5 and up",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes (12+)",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "N - adults",
+   "kind": "pedi",
+   "expect": "U"
   },
   {
    "cell": "No (18+)",
    "kind": "pedi",
-   "expect": "N"
-  },
-  {
-   "cell": "adult only",
-   "kind": "pedi",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "0+",
@@ -1310,11 +1370,6 @@
    "expect": "Y"
   },
   {
-   "cell": "Sí - 2 staff",
-   "kind": "spanish",
-   "expect": "Y"
-  },
-  {
    "cell": "English only",
    "kind": "spanish",
    "expect": "N"
@@ -1325,9 +1380,14 @@
    "expect": "N"
   },
   {
+   "cell": "Sí - 2 staff",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
    "cell": "N - interpreter line",
    "kind": "spanish",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "Interpreter",
@@ -1380,16 +1440,6 @@
    "expect": "Y"
   },
   {
-   "cell": "Accepted - HMO only",
-   "kind": "insurer",
-   "expect": "Y"
-  },
-  {
-   "cell": "Y (all lines)",
-   "kind": "insurer",
-   "expect": "Y"
-  },
-  {
    "cell": "Contracted",
    "kind": "insurer",
    "expect": "Y"
@@ -1425,9 +1475,19 @@
    "expect": "N"
   },
   {
+   "cell": "Accepted - HMO only",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Y (all lines)",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
    "cell": "N - termed 2025",
    "kind": "insurer",
-   "expect": "N"
+   "expect": "U"
   },
   {
    "cell": "Y - except HMO",
@@ -1621,55 +1681,67 @@
    "heading": "New pt status",
    "field": "newPatients",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "Accepting new referrals for new patients",
    "field": "newPatients",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "Open for new pts?",
    "field": "newPatients",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "New patient availability",
    "field": "newPatients",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "Pediatric patients ok?",
    "field": "children",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "Treats children under 12",
    "field": "children",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "Child patients",
    "field": "children",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "Spanish-speaking staff available",
    "field": "spanish",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
   },
   {
    "heading": "Spanish interpreter on site",
    "field": "spanish",
    "read": "asked",
-   "preselect": "plain"
+   "preselect": "none"
+  },
+  {
+   "heading": "Spanish interpreter needed",
+   "field": "spanish",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Interpreter/Spanish",
+   "field": "spanish",
+   "read": "asked",
+   "preselect": "none"
   },
   {
    "heading": "Closed to new patients",
@@ -1870,7 +1942,7 @@
    "preselect": "plain"
   },
   {
-   "heading": "Tufts Example",
+   "heading": "Tufts",
    "field": "insurer",
    "read": "sure",
    "preselect": "plain"
@@ -1892,6 +1964,48 @@
    "field": "insurer",
    "read": "sure",
    "preselect": "plain"
+  },
+  {
+   "heading": "Cigna",
+   "field": "insurer",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Medicaid termed",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Aetna dropped",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Insurance we stopped taking",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Tufts Example",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Aetna 2024",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Cigna (old contract)",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
   },
   {
    "heading": "Insurance accepted",
@@ -2068,6 +2182,31 @@
    "entry": "Cigna - new 2026",
    "name": "Cigna",
    "expect": "U"
+  },
+  {
+   "entry": "Aetna inactive",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna until 2024",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna 2019 only",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Former Aetna",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Glimmer Example Health",
+   "name": "Glimmer Example Health",
+   "expect": "Y"
   }
  ]
 }
