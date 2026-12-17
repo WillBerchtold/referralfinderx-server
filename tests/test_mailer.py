@@ -7,6 +7,7 @@ import email
 import logging
 import os
 import smtplib
+import socket
 import subprocess
 import sys
 from email import policy
@@ -34,6 +35,13 @@ def message(**kw):
                 headers={"Auto-Submitted": "auto-generated"})
     base.update(kw)
     return MailMessage(**base)
+
+
+@pytest.fixture(autouse=True)
+def _a_full_host_name(monkeypatch):
+    """smtplib names this machine in its greeting, and looks the name up when it has no dot, as on some CI runners.
+    tests/no_live.py refuses that lookup, so the tests give a full name."""
+    monkeypatch.setattr(socket, "getfqdn", lambda name="": "tests.example.org")
 
 
 # --- choosing the backend ----------------------------------------------------
