@@ -11,16 +11,17 @@ buy. Prices are in U.S. dollars unless the page gives another currency, and leav
 ## A server
 
 ReferralFinderX needs one Linux server with Docker, 2 GB of memory and 2 processors (the smallest machine it has
-been proven on), and about 10 GB of disk plus the map ([the guide](set-up-your-clinic.md#what-you-need)). Any of
-these, or a machine your clinic already runs, will do.
+been proven on), and about 10 GB of disk plus the map ([the guide](set-up-your-clinic.md#what-you-need)). Every plan
+named below meets that; a plan with less, such as one processor, is left out. Any of these, or a machine your
+clinic already runs, will do.
 
 | Choice | Good for | A plan that fits, as read on 17 Dec 2026 | Source |
 |---|---|---|---|
 | A machine you already have | A clinic with its own server room or a virtual machine host; nothing new to pay for. The machine must be reachable from the internet on ports 80 and 443 for its certificate. | | |
-| Akamai Cloud (Linode) | Simple monthly plans, U.S. data centers. | Shared 2 GB: $12/month (1 CPU, 2 GB, 50 GB disk, 2 TB transfer); Shared 4 GB: $24/month | [akamai.com/cloud/pricing/cpu](https://www.akamai.com/cloud/pricing/cpu) |
-| Amazon Lightsail | A clinic that already uses Amazon Web Services. | 2 GB: $12/month (2 CPUs, 60 GB disk, 3 TB transfer); 4 GB: $24/month | [aws.amazon.com/lightsail/pricing](https://aws.amazon.com/lightsail/pricing/) |
-| DigitalOcean | Simple monthly plans, U.S. data centers, plain documentation. | Basic 2 GB, 2 CPUs: $18/month (60 GB disk, 3 TB transfer); Basic 4 GB: $24/month | [digitalocean.com/pricing/droplets](https://www.digitalocean.com/pricing/droplets) |
-| Hetzner Cloud | Low prices; U.S. locations in Virginia and Oregon. | CPX11 in the U.S.: €17.99/month (2 CPUs, 2 GB, 40 GB disk, 1 TB transfer); CPX21: €32.49/month | [hetzner.com/cloud/regular-performance](https://www.hetzner.com/cloud/regular-performance/) |
+| Akamai Cloud (Linode) | Simple monthly plans, U.S. data centers. | Shared 4 GB: $24/month (2 CPUs, 4 GB, 80 GB disk, 4 TB transfer) | [akamai.com/cloud/pricing/cpu](https://www.akamai.com/cloud/pricing/cpu) |
+| Amazon Lightsail | A clinic that already uses Amazon Web Services. | 2 GB: $12/month (2 CPUs, 60 GB disk, 3 TB transfer); 4 GB: $24/month (2 CPUs, 80 GB disk) | [aws.amazon.com/lightsail/pricing](https://aws.amazon.com/lightsail/pricing/) |
+| DigitalOcean | Simple monthly plans, U.S. data centers, plain documentation. | Basic 2 GB, 2 CPUs: $18/month (60 GB disk, 3 TB transfer); Basic 4 GB, 2 CPUs: $24/month (80 GB disk) | [digitalocean.com/pricing/droplets](https://www.digitalocean.com/pricing/droplets) |
+| Hetzner Cloud | Low prices; U.S. locations in Virginia and Oregon. | CPX11 in the U.S.: €17.99/month (2 CPUs, 2 GB, 40 GB disk, 1 TB transfer); CPX21: €32.49/month (3 CPUs, 4 GB, 80 GB disk) | [hetzner.com/cloud/regular-performance](https://www.hetzner.com/cloud/regular-performance/) |
 
 Choose Ubuntu 24.04 (the system the guide was tested on) or another Linux with Docker. If your clinic needs a
 business associate agreement or a particular data location for its own policies, ask the provider; ReferralFinderX

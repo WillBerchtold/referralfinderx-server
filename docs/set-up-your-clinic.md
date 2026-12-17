@@ -20,7 +20,9 @@ keep it current, by suggesting changes that a reviewer approves.
 
 ## Try it first (optional)
 
-On any computer with Docker, a trial runs with invented offices and nothing to sign up for:
+On any computer with Docker 28 or newer, a trial runs with invented offices and nothing to sign up for. (Older
+Docker versions can let other computers on the same network reach ports meant for this computer only; the trial
+checks and stops if Docker is older.)
 
 ```sh
 git clone https://github.com/WillBerchtold/referralfinderx-server.git
@@ -28,15 +30,16 @@ cd referralfinderx-server
 ./setup try
 ```
 
-It prints a setup link. Open it in a browser on the same computer, choose **Pat Master**, sign in, and look
-around at <http://localhost:8484>. The trial is only for looking: it must never hold real data. End it, and delete
-everything it made, with `./setup try --stop`.
+It ends with a setup link. Open it in a browser on the same computer, choose **Sign in** beside Pat Master on
+the trial's sign-in page (invented people, no password), and look around at <http://localhost:8484>. The trial is
+only for looking: it must never hold real data. End it, and delete everything it made (its data and its own
+images), with `./setup try --stop`.
 
 ## What you need
 
 | | What | Cost |
 |---|---|---|
-| A server | Linux with 2 GB of memory and 2 processors, the smallest machine this was proven on; 10 GB of free disk for the program and its data, plus the map's streets (below). Tested on Ubuntu 24.04. | About $12 to $24 a month from a cloud provider, or a machine you already have ([options.md](options.md#a-server)) |
+| A server | Linux with 2 GB of memory and 2 processors, the smallest machine this was proven on; 10 GB of free disk for the program and its data, plus the map's streets (below). Tested on Ubuntu 24.04. | $12 to $24 a month for the cloud plans that meet the minimum (€17.99 at Hetzner), or a machine you already have ([options.md](options.md#a-server)) |
 | Docker | Docker Engine with its Compose plugin (version 2.24 or newer), and Git. Nothing else is installed on the server itself. | Free |
 | A web address | A name such as `referrals.yourclinic.org` in your DNS, pointing to the server's public address. Ports 80 and 443 must reach the server from the internet: the server gets its own HTTPS certificate from Let's Encrypt and renews it by itself. | Usually nothing: a name under your clinic's domain ([options.md](options.md#a-web-address)) |
 | A sign-in system | Microsoft Entra ID, or another OpenID Connect system such as Okta or Keycloak, and someone who can register applications in it. | Often one you already have ([options.md](options.md#a-sign-in-system)) |
@@ -50,6 +53,10 @@ sudo apt-get update
 sudo apt-get install -y docker.io docker-compose-v2 docker-buildx git
 sudo usermod -aG docker "$USER"
 ```
+
+IPv6 works too: when the server has it, the setup gives the web server's Docker network a private IPv6 range,
+so a visitor over IPv6 is seen with their own address (the sign-in limits and alerts use it), not Docker's. An
+`AAAA` record for the name is then enough.
 
 Mail and an off-site copy of the backups are optional; [options.md](options.md) lists choices for both.
 
@@ -79,7 +86,8 @@ cd referralfinderx-server
 
 It asks the questions below one at a time, each with the reason and, where it can guess, an answer in brackets
 that Enter accepts. Then it builds, starts the database, loads the reference data, makes the first account,
-starts everything and fetches the map. At the end it prints the web address and a **setup link** for the first
+starts everything and fetches the map. The details of each step go to `site/logs/`. At the very end it prints
+the web address and, last and alone, a **setup link** for the first
 person.
 
 If anything stops it, a wrong answer, a lost connection or Ctrl-C, run `./setup install` again: it keeps the
@@ -174,7 +182,7 @@ next `./setup install` goes on from there. To add streets later, or to change th
 |---|---|
 | `./setup status` | Says in plain words whether each part is running, whether the address answers, the database size, the map's age, the last backup and the free disk. It ends with "All is well." or with what needs attention, and exits with 1 when something does. |
 | `./setup backup` | Takes a backup of the database into `site/backups/` and keeps the newest 14. |
-| `./setup restore FILE` | Puts a backup back. It replaces everything in the database, so it asks first. |
+| `./setup restore FILE` | Puts a backup back. It asks first, then checks the file and reads it into a new database beside the one in use, while ReferralFinderX keeps running; only when the copy is whole and at this version does it switch to it. A damaged, cut-short or wrong file, a full disk or a stop part way changes nothing. The data it replaced is kept until the next backup: `./setup restore --undo` goes back to it. |
 | `./setup update` | Takes a backup, then updates to the newest release, and removes the images of the version before. If the update fails, it says exactly how to go back; the version you had keeps running until the new one has been built. It offers fresh map streets once they are more than 6 months old. |
 
 Everything starts again by itself when the server restarts.

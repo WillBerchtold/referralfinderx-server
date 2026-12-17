@@ -9,7 +9,8 @@
 #   ./setup status           is everything healthy, in plain words
 #   ./setup update           take a backup, then update to the newest release
 #   ./setup backup           take a backup of the database now
-#   ./setup restore FILE     put a backup back (replaces everything in the database)
+#   ./setup restore FILE     put a backup back (replaces everything in the database, only once the copy is whole)
+#   ./setup restore --undo   go back to the data a restore replaced (kept until the next backup)
 #
 # Its own files are in site/ beside it (RFX_SITE changes that): settings.env holds your answers, secrets.env the
 # database password (readable by you only), backups/ the backups, map/ the map's streets.
@@ -1081,6 +1082,6 @@ case "$command" in
     if [ "${1:-}" = "--continue" ]; then shift; update_continue "$@"; else update "$@"; fi ;;
   backup) backup ;;
   restore) restore "$@" ;;
-  -h|--help|help|"") sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|help|"") sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) die "Unknown command: $command. ./setup help lists them." ;;
 esac
