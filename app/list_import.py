@@ -5,8 +5,10 @@ sent). This module checks it and writes nothing:
 
 * **The column allow-list.** Exactly these names: `name`, `specialty`, `subspecialty`, `tags`, `town`, `county`,
   `state`, `phone`, `fax`, `new patients`, `children`, `Spanish`, `street`, `postal code`, `website`,
-  and one `insurer:<name>` column per insurer whose cells
-  are Y, N or U (blank is unknown). Any other column is refused (`column_not_accepted`); a column that reads as
+  and one `insurer:<name>` column per insurer. An insurer cell is read by the closed yes or no rule
+  (app/plain_answers.py): a plain yes or no is stored, anything else is unknown and counted for the review, and no
+  cell ever refuses the list. An insurer column whose name says NOT ("Ins NOT accepted") is not read at all: its
+  answers are left unknown and the review names it. Any other column is refused (`column_not_accepted`); a column that reads as
   notes in any spelling (notes, comments, remarks, memo...) is refused with its own sentence. A
   refusal names the column's position, never its header (a header is the clinic's own text).
 * **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell (`MAX_TAGS_CELL` for `tags`, a list of names); the process-wide 1 MB body cap
@@ -36,7 +38,9 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Optional
 
-from . import markup_guard, phi_guard
+from collections import Counter
+
+from . import markup_guard, phi_guard, plain_answers
 
 MAX_ROWS = 5000
 MAX_COLUMNS = 200
@@ -47,7 +51,6 @@ MAX_CELL = 200
 MAX_TAGS_CELL = 400
 INSURER_PREFIX = "insurer:"
 MAX_INSURER_NAME = 120
-INSURER_CELLS = {"Y", "N", "U"}
 
 # The cell columns, in the list's canonical order (the column allow-list below maps its names onto these).
 CELL_COLUMNS = ("name", "specialty", "subspecialty", "town", "state", "phone", "fax", "new_patients", "children",
@@ -102,9 +105,7 @@ CODE_ROWS = "list_too_long"
 CODE_CELL = "cell_too_long"
 CODE_SHAPE = "row_shape"
 CODE_PATIENT = "patient_information"
-CODE_INSURER_CELL = "insurer_cell"
 CODE_NO_NAME = "name_column_missing"
-CODE_NEGATED = "insurer_heading_says_not"
 CODE_EMPTY = "list_empty"
 
 
@@ -174,6 +175,10 @@ class ParsedList:
     locations: int
     fingerprint: str
     insurer_names: list[str] = field(default_factory=list)
+    # Insurer cells that were not a plain yes or no, by their text; and the insurer columns not read because their
+    # name says NOT.
+    unclear: Counter = field(default_factory=Counter)
+    unread_columns: list[str] = field(default_factory=list)
 
 
 def _clean(value) -> str:
@@ -221,15 +226,14 @@ def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
             raise ListRefused(CODE_COLUMN, NOTES_SENTENCE, column=i)
         if insurer_name is not None and insurer_name == _clean(insurer_name) \
                 and 1 <= len(insurer_name) <= MAX_INSURER_NAME:
-            # An insurer column: its cells can only be Y, N or U; its name is screened like a cell.
+            # An insurer column: its cells are read by the yes or no rule; its name is screened like a cell.
             key, insurer = "insurer", insurer_name
             _screen_header(i, insurer)
             if says_not(insurer):
-                # "Ins NOT accepted", "No Medicaid": a Y there is a no. Read as written it would load the
-                # opposite answer, so it is refused, whatever sent it; the web app sends such a column by its
-                # plan's own name, its answers already turned round.
-                raise ListRefused(CODE_NEGATED, f"Column {i} is named for plans that are NOT taken. Choose the "
-                                  "columns again: a plan it names is loaded as not taken.", column=i)
+                # "Ins NOT accepted", "No Medicaid": a Y there would be a no. Its answers are not read (left
+                # unknown), whatever sent it; the web app sends such a column by its plan's own name, read the way
+                # the person chose.
+                key = "unread"
         elif header in COLUMNS:
             key, insurer = COLUMNS[header], None
         else:
@@ -299,7 +303,10 @@ def canonical_bytes(rows: list[dict], columns: list[tuple[str, Optional[str]]], 
     for row in rows:
         obj = {}
         for header, (key, insurer) in zip(headers, columns):
-            obj[header] = (row["insurers"] or {}).get(insurer, "") if key == "insurer" else row[key]
+            if key in ("insurer", "unread"):
+                obj[header] = (row.get("insurer_cells") or {}).get(header, "")
+            else:
+                obj[header] = row[key]
         out.append(obj)
     return json.dumps(out, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
@@ -319,41 +326,56 @@ def parse_list(columns: list, rows: list) -> ParsedList:
     stored: list[dict] = []
     passed: set = set()
     insurer_names = [ins for key, ins in spec if key == "insurer"]
+    unclear: Counter = Counter()
     for i, raw in enumerate(rows, start=1):
         if not isinstance(raw, list) or len(raw) != len(spec):
             raise ListRefused(CODE_SHAPE, f"Row {i} does not have one cell for each column.", row=i)
         row = {c: "" for c in CELL_COLUMNS}
         insurers: dict[str, str] = {}
-        for cell, (key, insurer) in zip(raw, spec):
+        typed: dict[str, str] = {}
+        for header, cell, (key, insurer) in zip(columns, raw, spec):
             if cell is not None and not isinstance(cell, (str, int, float)):
                 raise ListRefused(CODE_SHAPE, f"Row {i} has a cell that is not text.", row=i)
             value = _clean(cell)
             cap = MAX_TAGS_CELL if key == "tags" else MAX_CELL
             if len(value) > cap:
                 raise ListRefused(CODE_CELL, f"Row {i} has a cell longer than {cap} characters.", row=i)
-            if key == "insurer":
-                mark = value.upper()
-                if mark and mark not in INSURER_CELLS:
-                    raise ListRefused(CODE_INSURER_CELL, f"Row {i}: an insurer cell holds something other than "
-                                      "Y, N or U.", row=i)
-                if mark:
-                    insurers[insurer] = mark
+            if key in ("insurer", "unread"):
+                # Read once every row is in (a lone 0 or 1 is an answer only in a column of 0 and 1).
+                if value:
+                    typed[header] = value
+                    if key == "insurer":
+                        insurers[insurer] = value
             else:
                 row[key] = value
-        if not any(row.values()) and not insurers:
+        if not any(row.values()) and not typed:
             continue  # a blank line of the file: not a row
         cells = {k: v for k, v in row.items() if v}
-        cells.update({f"insurer:{k}": v for k, v in insurers.items()})
+        cells.update(typed)
         _screen_row(i, cells, passed)
         row["row_no"] = i
         row["insurers"] = insurers or None
+        row["insurer_cells"] = typed or None
         stored.append(row)
     if not stored:
         raise ListRefused(CODE_EMPTY, "Their list has no rows.")
+    binary = {ins for ins in insurer_names
+              if plain_answers.is_binary((r["insurers"] or {}).get(ins, "") for r in stored)}
+    for r in stored:
+        for ins, value in list((r["insurers"] or {}).items()):
+            mark = plain_answers.answer(value, "insurer", ins in binary)
+            if plain_answers.not_plain(value, "insurer", ins in binary):
+                unclear[value] += 1
+            if mark in ("Y", "N"):
+                r["insurers"][ins] = mark
+            else:
+                r["insurers"][ins] = "U"
+    unread = [ins for key, ins in spec if key == "unread"]
     locations = {(_key(r["name"]), _key(r["town"])) for r in stored if _key(r["name"])}
     headers = list(columns)
     return ParsedList(columns=headers, rows=stored, locations=len(locations),
-                      fingerprint=fingerprint_of(stored, spec, headers), insurer_names=insurer_names)
+                      fingerprint=fingerprint_of(stored, spec, headers), insurer_names=insurer_names,
+                      unclear=unclear, unread_columns=unread)
 
 
 # ---------------------------------------------------------------------------

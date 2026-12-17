@@ -58,6 +58,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from types import SimpleNamespace
@@ -67,7 +68,8 @@ from fastapi import HTTPException
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
-from . import audit, list_import, list_import_add, list_names, snapshots, standard_names, vocabulary
+from . import (audit, list_import, list_import_add, list_names, plain_answers, snapshots, standard_names,
+               vocabulary)
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
 from .models import (GeoTown, InsuranceNode, InsurancePlan, Office, OfficeInsuranceStatus, OfficeProvider,
@@ -95,23 +97,8 @@ PLAN_NOT_FOUND = "One of the chosen plans is no longer there. Reload the page an
 PLAN_NAME_TAKEN = "Another insurance plan in this clinic already has that name."
 NOT_A_CLINIC = "Only a clinic's own directory can take a spreadsheet."
 
-_YES = {"yes", "y", "true", "1", "x", "accepting", "accepts", "open", "taking", "taking new patients"}
-_NO = {"no", "n", "false", "0", "not accepting", "closed", "not taking", "none"}
 _WORDS = re.compile(r"[a-z0-9]+")
 _TOWN_PREFIX = re.compile(r"^(?:town|city|village|borough|township) of\s+", re.I)
-
-
-# Words that answer one column only: "S" and "Si" are yes in a Spanish column ("Sí"); "Kids only" is yes and
-# "Adults only" or "18+" no in a children column.
-_YES_IN = {"spanish": {"s", "si", "se habla", "habla espanol", "se habla espanol"},
-           "pedi": {"kids only", "children only", "child only", "pediatric only", "pediatrics only", "peds only",
-                    "pedi only", "pediatric", "pediatrics", "peds", "all ages"}}
-_NO_IN = {"pedi": {"adults only", "adult only", "18 and over", "18 and up", "18 and older", "over 18",
-                   "21 and over", "no kids", "no children"}}
-_LEADING = re.compile(r"^\s*(yes|no|y|n)\b(?:\s*[-,;:(/]|\s+\d)", re.I)
-# A no said in words: "not now", "not at this time", "no longer", "not accepting until March", "full".
-_NO_LEAD = re.compile(r"^(?:not now|not at this time|not at the moment|not currently|currently not|no longer|"
-                      r"not accepting|not taking|not open|temporarily closed|closed|full)\b")
 
 
 # ---------------------------------------------------------------------------
@@ -184,23 +171,14 @@ def doctors_in(cell: str) -> list[Doctor]:
     return out
 
 
-def status_of(value: str, kind: str = "") -> Status:
-    """A new patients (`kind` "new_patients"), children ("pedi") or Spanish ("spanish") cell as the list says it:
-    yes, no, a word that answers that column, or a yes or no followed by more ("yes - 3 month wait"). Blank or
-    unclear ("Waitlist", "12+", "?", "call") is unknown, never guessed."""
-    raw = (value or "").strip()
-    text = " ".join(_WORDS.findall(raw.casefold()))
-    plus = raw.endswith("+") and text.isdigit()
-    if not plus and (text in _YES or text in _YES_IN.get(kind, ())):
-        return Status.accepted
-    if text in _NO or text in _NO_IN.get(kind, ()) or (plus and kind == "pedi" and int(text) >= 18):
-        return Status.declined
-    if _NO_LEAD.match(text):
-        return Status.declined
-    lead = _LEADING.match(raw)
-    if lead:
-        return Status.accepted if lead.group(1).lower() in ("yes", "y") else Status.declined
-    return Status.unknown
+_STATUS = {"Y": Status.accepted, "N": Status.declined}
+
+
+def status_of(value: str, kind: str = "", binary: bool = False) -> Status:
+    """A new patients (`kind` "new_patients"), children ("pedi") or Spanish ("spanish") cell by the closed yes or
+    no rule (app/plain_answers.py): a plain answer, or a plain answer with a note that does not say the opposite
+    ("Y - 3 month wait"). Anything else ("Not sure", "Closed Saturdays", "0+") is unknown, never guessed."""
+    return _STATUS.get(plain_answers.answer(value, kind, binary), Status.unknown)
 
 
 # Words written short or long in town names; both fold to one spelling ("St Louis", "Saint Louis", "St. Louis").
@@ -311,6 +289,10 @@ class LoadReport:
     # Rows that joined an office above them and added its doctor (not a repeat of it).
     joined: int = 0
     unknown_specialties: list = field(default_factory=list)
+    # Yes or no cells that were not a plain answer, left unknown: [{text, count}]; and insurer columns not read
+    # because their name says NOT.
+    unclear: list = field(default_factory=list)
+    unread_columns: list = field(default_factory=list)
     towns_loaded: bool = True
     snapshot_id: Optional[str] = None
     applied: bool = False
@@ -330,6 +312,7 @@ class LoadReport:
                 "no_town": self.no_town, "state_chosen": self.state_chosen, "unread": self.unread,
                 "combined": self.combined, "disagree": self.disagree, "doctors": self.doctors,
                 "doctors_added": self.doctors_added, "joined": self.joined,
+                "unclear": self.unclear, "unread_columns": self.unread_columns,
                 "fingerprint": self.fingerprint}
 
 
@@ -523,8 +506,28 @@ def _number(text: str) -> str:
     return text if any(c.isdigit() for c in text or "") else ""
 
 
+_STATUS_CELLS = (("new_patients", "new_patients"), ("children", "pedi"), ("spanish", "spanish"))
+
+
+def _binary_columns(parsed) -> set:
+    """The yes or no columns that hold nothing but 0 and 1, where a lone 0 or 1 is an answer."""
+    return {cell for cell, _ in _STATUS_CELLS if plain_answers.is_binary(r[cell] for r in parsed.rows)}
+
+
+def _unclear(parsed) -> list[dict]:
+    """The yes or no cells (insurer cells included) that were not a plain answer and are left unknown."""
+    counter = Counter(parsed.unclear)
+    binary = _binary_columns(parsed)
+    for row in parsed.rows:
+        for cell, kind in _STATUS_CELLS:
+            if plain_answers.not_plain(row[cell], kind, cell in binary):
+                counter[row[cell]] += 1
+    return plain_answers.counted(counter)
+
+
 def _leads(parsed) -> list[LoadLead]:
     out = []
+    binary = _binary_columns(parsed)
     for row in parsed.rows:
         own = list_import.state_code(row["state"]) if row["state"] else ""
         out.append(LoadLead(
@@ -532,9 +535,7 @@ def _leads(parsed) -> list[LoadLead]:
             state=own, specialty=row["specialty"], subspecialty=row["subspecialty"], fax=_number(row["fax"]),
             children=row["children"], spanish=row["spanish"], street=_said(row["street"]),
             postal_code=_said(row["postal_code"]), website=_said(row["website"]), tags=row["tags"], county=" ".join(row["county"].split()),
-            statuses={"new_patients": status_of(row["new_patients"], "new_patients"),
-                      "pedi": status_of(row["children"], "pedi"),
-                      "spanish": status_of(row["spanish"], "spanish")},
+            statuses={kind: status_of(row[cell], kind, cell in binary) for cell, kind in _STATUS_CELLS},
             insurers=dict(row["insurers"] or {}), typed_state=row["state"], doctors=doctors_in(row["doctor"])))
         lead = out[-1]
         if not _fold(lead.provider_name) and lead.doctors:
@@ -725,8 +726,6 @@ def _place(lead: LoadLead, towns: _Towns, choice: str, names: _Names) -> Optiona
 def _clinic_state(db: Session, org_id: str, leads: list, choice: str) -> str:
     """The state an insurance heading is read in: the state most rows give, else the one the person chose for rows
     without one, else the state most of the clinic's towns are in."""
-    from collections import Counter
-
     counted = Counter(lead.state for lead in leads if lead.state)
     if counted:
         return counted.most_common(1)[0][0]
@@ -913,6 +912,8 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
     towns = _Towns(db, org.id)
     report.towns_loaded = towns.loaded
     leads = _leads(parsed)
+    report.unclear = _unclear(parsed)
+    report.unread_columns = list(parsed.unread_columns)
     index = standard_names.insurance_index(db) if parsed.insurer_names else None
     names = _Names(towns, picks, index, _clinic_state(db, org.id, leads, choice))
     found: list[LoadLead] = []

@@ -1,0 +1,2073 @@
+{
+ "about": "Cases for the yes or no rule, read by both test suites. The two copies must stay identical.",
+ "cells": [
+  {
+   "cell": "Y",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "yes",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "YES",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": " Yes. ",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "true",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "TRUE",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "x",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "X",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "✓",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "✔",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "Sí",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "si",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "accepted",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "taken",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "N",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "no",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "No.",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "false",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "FALSE",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "✗",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "not taken",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "declined",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "N/A",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "n/a",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "NA",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Not sure",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "?",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "TBD",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "maybe",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Y/N",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes/No",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "varies",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "call",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "pending",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "0",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "1",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Unknown",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "U",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "--",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "see note",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "",
+   "kind": "insurer",
+   "expect": ""
+  },
+  {
+   "cell": "   ",
+   "kind": "insurer",
+   "expect": ""
+  },
+  {
+   "cell": "Y",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "yes",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "YES",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": " Yes. ",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "true",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "TRUE",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "x",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "X",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "✓",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "✔",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Sí",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "si",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "accepted",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "taken",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "N",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "no",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "No.",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "false",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "FALSE",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "✗",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "not taken",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "declined",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "N/A",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "n/a",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "NA",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Not sure",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "?",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "TBD",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "maybe",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Y/N",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes/No",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "varies",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "call",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "pending",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "0",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "1",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Unknown",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "U",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "--",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "see note",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "",
+   "kind": "new_patients",
+   "expect": ""
+  },
+  {
+   "cell": "   ",
+   "kind": "new_patients",
+   "expect": ""
+  },
+  {
+   "cell": "Y",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "yes",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "YES",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": " Yes. ",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "true",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "TRUE",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "x",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "X",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "✓",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "✔",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "Sí",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "si",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "accepted",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "taken",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "N",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "no",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "No.",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "false",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "FALSE",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "✗",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "not taken",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "declined",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "N/A",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "n/a",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "NA",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Not sure",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "?",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "TBD",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "maybe",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Y/N",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes/No",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "varies",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "call",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "pending",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "0",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "1",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Unknown",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "U",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "--",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "see note",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "",
+   "kind": "pedi",
+   "expect": ""
+  },
+  {
+   "cell": "   ",
+   "kind": "pedi",
+   "expect": ""
+  },
+  {
+   "cell": "Y",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "yes",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "YES",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": " Yes. ",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "true",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "TRUE",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "x",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "X",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "✓",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "✔",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "Sí",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "si",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "accepted",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "taken",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "N",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "no",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "No.",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "false",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "FALSE",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "✗",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "not taken",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "declined",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "N/A",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "n/a",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "NA",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Not sure",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "?",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "TBD",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "maybe",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Y/N",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes/No",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "varies",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "call",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "pending",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "0",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "1",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Unknown",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "U",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "--",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "see note",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "",
+   "kind": "spanish",
+   "expect": ""
+  },
+  {
+   "cell": "   ",
+   "kind": "spanish",
+   "expect": ""
+  },
+  {
+   "cell": "1",
+   "kind": "insurer",
+   "expect": "Y",
+   "binary": true
+  },
+  {
+   "cell": "0",
+   "kind": "insurer",
+   "expect": "N",
+   "binary": true
+  },
+  {
+   "cell": "1",
+   "kind": "new_patients",
+   "expect": "Y",
+   "binary": true
+  },
+  {
+   "cell": "0",
+   "kind": "new_patients",
+   "expect": "N",
+   "binary": true
+  },
+  {
+   "cell": "1",
+   "kind": "pedi",
+   "expect": "Y",
+   "binary": true
+  },
+  {
+   "cell": "0",
+   "kind": "pedi",
+   "expect": "N",
+   "binary": true
+  },
+  {
+   "cell": "1",
+   "kind": "spanish",
+   "expect": "Y",
+   "binary": true
+  },
+  {
+   "cell": "0",
+   "kind": "spanish",
+   "expect": "N",
+   "binary": true
+  },
+  {
+   "cell": "Y - 3 month wait",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Yes (waitlist)",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Y: referrals only",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Yes, 2 week wait",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Y 18+",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Accepting - call first",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Open; new pts by referral",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "yes - limited",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Y – after intake call",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "N - full until Feb",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "No (full)",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "N: panel closed",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "Closed - reopens in spring",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "no, full",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "Not accepting - waitlist only",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "N 3 mo",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "Y - not until March",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes, but not Medicaid",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "N - accepting in March",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "No - open soon",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes/no",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Closed Saturdays",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Full time",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Open 9-5",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Accepting until full",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Not accepting until March",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Waitlist",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Limited",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Some",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Call to ask",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Referral only",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes? ",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Ye",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yess",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Nope not now",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes but doesn't take kids",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Y - can't take HMO",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Not now",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "No longer",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Currently not",
+   "kind": "new_patients",
+   "expect": "U"
+  },
+  {
+   "cell": "Accepting new patients",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "taking new patients",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Open to new patients",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "open panel",
+   "kind": "new_patients",
+   "expect": "Y"
+  },
+  {
+   "cell": "Not accepting new patients",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "closed to new patients",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "Panel full",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "full",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "closed",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "not accepting",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "No new patients",
+   "kind": "new_patients",
+   "expect": "N"
+  },
+  {
+   "cell": "Kids only",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "Children only",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "Pediatrics",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "Peds",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "All ages",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "Y - ages 5 and up",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "Yes (12+)",
+   "kind": "pedi",
+   "expect": "Y"
+  },
+  {
+   "cell": "Adults only",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "18+",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "21+",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "18 and over",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "No kids",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "N - adults",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "No (18+)",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "adult only",
+   "kind": "pedi",
+   "expect": "N"
+  },
+  {
+   "cell": "0+",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Ages 0+",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Ages 5+",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "12+",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "5-17",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Y - 18+",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes - adults",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "No - peds ok",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "teens",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Some",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Ages seen 3+",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "Under 18",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "N - kids with referral",
+   "kind": "pedi",
+   "expect": "U"
+  },
+  {
+   "cell": "S",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "Se habla español",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "Spanish",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "Bilingual",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "habla espanol",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "Sí - 2 staff",
+   "kind": "spanish",
+   "expect": "Y"
+  },
+  {
+   "cell": "English only",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "No Spanish",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "N - interpreter line",
+   "kind": "spanish",
+   "expect": "N"
+  },
+  {
+   "cell": "Interpreter",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Some staff",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Via line",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Spanish/Portuguese?",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "Portuguese",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "S - no, by phone",
+   "kind": "spanish",
+   "expect": "U"
+  },
+  {
+   "cell": "In network",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "in-network",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "PAR",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "participating",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "Accepted - HMO only",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "Y (all lines)",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "Contracted",
+   "kind": "insurer",
+   "expect": "Y"
+  },
+  {
+   "cell": "Out of network",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "OON",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "non-par",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "Non-participating",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "termed",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "Not in network",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "N - termed 2025",
+   "kind": "insurer",
+   "expect": "N"
+  },
+  {
+   "cell": "Y - except HMO",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Yes, pending",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Y - termed",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "N - par soon",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Pending",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Self pay",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Medicaid",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Ref required",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "Y?N",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "credentialing",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "In process",
+   "kind": "insurer",
+   "expect": "U"
+  },
+  {
+   "cell": "N (accepted again?)",
+   "kind": "insurer",
+   "expect": "U"
+  }
+ ],
+ "headings": [
+  {
+   "heading": "New patients",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Accepting new patients",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Taking New Patients?",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "New Pts (Y/N)",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Accepting New Pts",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "New patients Y/N",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Open to new patients",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Accepting NP",
+   "field": "newPatients",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Children",
+   "field": "children",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Pediatric",
+   "field": "children",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Peds",
+   "field": "children",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Sees children",
+   "field": "children",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Kids",
+   "field": "children",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Sees Kids?",
+   "field": "children",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Pedi Y/N",
+   "field": "children",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Spanish",
+   "field": "spanish",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Spanish spoken",
+   "field": "spanish",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Speaks Spanish",
+   "field": "spanish",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Se habla español",
+   "field": "spanish",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Spanish (Y/N)",
+   "field": "spanish",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Español",
+   "field": "spanish",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "New pt status",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Accepting new referrals for new patients",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "NP open?",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "New patient availability",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Pediatric patients ok?",
+   "field": "children",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Treats children under 12",
+   "field": "children",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Child patients",
+   "field": "children",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Spanish-speaking staff available",
+   "field": "spanish",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Spanish interpreter on site",
+   "field": "spanish",
+   "read": "asked",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Closed to new patients",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Not accepting new patients",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "New patients - NOT taking",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "No new patients",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Panel closed (new patients)",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "New patients declined",
+   "field": "newPatients",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Pediatric exclusion",
+   "field": "children",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "No kids",
+   "field": "children",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Children not seen",
+   "field": "children",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Does not see children",
+   "field": "children",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Kids excluded",
+   "field": "children",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Adults only (no children)",
+   "field": "children",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "No Spanish",
+   "field": "spanish",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Spanish not spoken",
+   "field": "spanish",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Doesn't speak Spanish",
+   "field": "spanish",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "No Medicaid",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Not taking Medicaid",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Medicaid - out of network",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Medicaid NOT accepted",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Except Tufts",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Aetna (non-par)",
+   "field": "insurer",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Ins NOT accepted",
+   "field": "insuranceList",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Insurance not accepted",
+   "field": "insuranceList",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Plans excluded",
+   "field": "insuranceList",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Non-par plans",
+   "field": "insuranceList",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Insurances declined",
+   "field": "insuranceList",
+   "read": "asked",
+   "preselect": "none"
+  },
+  {
+   "heading": "Ages seen",
+   "field": null,
+   "read": "not yes/no",
+   "preselect": "none"
+  },
+  {
+   "heading": "Age range",
+   "field": null,
+   "read": "not yes/no",
+   "preselect": "none"
+  },
+  {
+   "heading": "Ages",
+   "field": null,
+   "read": "not yes/no",
+   "preselect": "none"
+  },
+  {
+   "heading": "Hours",
+   "field": null,
+   "read": "not yes/no",
+   "preselect": "none"
+  },
+  {
+   "heading": "Saturday hours",
+   "field": null,
+   "read": "not yes/no",
+   "preselect": "none"
+  },
+  {
+   "heading": "Full time staff",
+   "field": null,
+   "read": "not yes/no",
+   "preselect": "none"
+  },
+  {
+   "heading": "Medicaid",
+   "field": "insurer",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Tufts Example",
+   "field": "insurer",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "BCBS",
+   "field": "insurer",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Takes Medicaid?",
+   "field": "insurer",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Aetna Accepted",
+   "field": "insurer",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Insurance accepted",
+   "field": "insuranceList",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Insurances",
+   "field": "insuranceList",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Plans accepted",
+   "field": "insuranceList",
+   "read": "sure",
+   "preselect": "plain"
+  },
+  {
+   "heading": "Payers",
+   "field": "insuranceList",
+   "read": "sure",
+   "preselect": "plain"
+  }
+ ],
+ "insurance_entries": [
+  {
+   "entry": "Aetna",
+   "name": "Aetna",
+   "expect": "Y"
+  },
+  {
+   "entry": " Aetna ",
+   "name": "Aetna",
+   "expect": "Y"
+  },
+  {
+   "entry": "BCBS PPO",
+   "name": "BCBS PPO",
+   "expect": "Y"
+  },
+  {
+   "entry": "Tarn Example Health",
+   "name": "Tarn Example Health",
+   "expect": "Y"
+  },
+  {
+   "entry": "Medicaid",
+   "name": "Medicaid",
+   "expect": "Y"
+  },
+  {
+   "entry": "No-Fault",
+   "name": "No-Fault",
+   "expect": "Y"
+  },
+  {
+   "entry": "No Medicaid",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "not Medicaid",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid: no",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid - N",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid (not accepted)",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid - termed",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid: non-par",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid N",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid - out of network",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "All except Medicaid",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid: not taken",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Medicaid (declined)",
+   "name": "Medicaid",
+   "expect": "N"
+  },
+  {
+   "entry": "Aetna (no HMO)",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna - pending",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna: some plans",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna except HMO",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna (HMO only)",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna pending",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna - call",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna [verify]",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna: Y/N",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Aetna - accepted?",
+   "name": "Aetna",
+   "expect": "U"
+  },
+  {
+   "entry": "Cigna: credentialing",
+   "name": "Cigna",
+   "expect": "U"
+  },
+  {
+   "entry": "Cigna - new 2026",
+   "name": "Cigna",
+   "expect": "U"
+  }
+ ]
+}
