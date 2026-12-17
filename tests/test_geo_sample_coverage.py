@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app import filter_counts, geo_reference, migrations
+from app import filter_counts, geo_names, geo_reference, migrations
 from app import town_centers as tc
 from app.admin import reference as admin_reference
 from app.models import Office, Organization, Role, Town, User
@@ -25,20 +25,14 @@ NEIGHBORHOODS = {("Whiteaker", "OR"): ("4123850", "Whiteaker (Eugene)"),
                  ("Trevor", "WI"): ("5571163", "Trevor (Salem Lakes)")}
 
 
-def _fold(text: str) -> str:
-    return " ".join((text or "").split()).casefold()
-
-
 def _town_of(name: str, state: str) -> dict | None:
-    """The reference town a sample office's town text names in its state: a town by name, display or label, else
-    the town an other name of that text points to. None when there is none or more than one."""
+    """The reference town a sample office's town text names in its state, as app/geo_names.py settles it with the
+    ZIP and county of the town's first office (Waukesha, WI is both a city and a village, so the ZIP decides).
+    None when it is not settled."""
     ref = geo_reference.reference()
-    hits = {t["geoid"] for t in ref.towns.values()
-            if t["state"] == state and _fold(name) in {_fold(t["name"]), _fold(t["display"]), _fold(t["label"])}}
-    if not hits:
-        hits = {p["geoid"] for p in ref.places.values()
-                if p["state"] == state and p["scope"] == "name" and _fold(name) in {_fold(p["name"]), p["key"]}}
-    return ref.towns[hits.pop()] if len(hits) == 1 else None
+    first = next((o for o in OFFICES if (o["town"], o["state"]) == (name, state)), {})
+    got = geo_names.resolve(name, state, zip5=first.get("zip"), county=first.get("county"))
+    return ref.towns[got.geoid] if got.settled else None
 
 
 def test_every_sample_office_names_a_town_and_county_of_the_reference():
