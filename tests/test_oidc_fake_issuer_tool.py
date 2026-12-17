@@ -184,3 +184,16 @@ class _FrozenDatetime:
     def __getattr__(self, name):
         import datetime as real
         return getattr(real.datetime, name)
+
+
+def test_the_trial_page_reads_as_a_trial_with_one_button_per_person(running):
+    query = {"client_id": "rfx-web", "redirect_uri": REDIRECT, "response_type": "code", "scope": "openid access_as_user",
+             "code_challenge": "x" * 43, "code_challenge_method": "S256", "state": "s1"}
+    running.trial = True
+    page = httpx.get(f"{running.url}/authorize", params=query).text
+    assert "<title>Trial sign-in</title>" in page and "no password is needed" in page
+    assert "Fake identity system" not in page and "Without second step" not in page
+    assert page.count(">Sign in</button>") == len(running.people)
+    running.trial = False
+    page = httpx.get(f"{running.url}/authorize", params=query).text
+    assert "Fake identity system" in page and "Without second step" in page

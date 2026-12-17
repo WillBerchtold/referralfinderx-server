@@ -70,6 +70,7 @@ class Issuer:
         self.key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         self.kid = uuid.uuid4().hex[:16]
         self.people = dict(DEFAULT_PEOPLE)
+        self.trial = bool(getattr(args, "trial", False))
         for entry in args.people or []:
             address, _, name = entry.partition("=")
             self.people[address.strip().lower()] = name.strip() or address
@@ -128,21 +129,27 @@ def _page(issuer: Issuer, query: dict, session: dict | None) -> str:
                      for k, v in query.items())
     note = (f"<p>Signed in in this browser as {html.escape(session['address'])}. The app asked you to sign in "
             "again.</p>" if session else "")
+    trial = getattr(issuer, "trial", False)
+    title = "Trial sign-in" if trial else "Fake identity system"
+    lead = ("These are invented people for the trial; no password is needed. Choose one to sign in."
+            if trial else "Local testing only. Pick an invented person to sign in as.")
     rows = []
     for address, name in issuer.people.items():
+        # In the trial each person signs in with the second step already done, so the app opens.
+        without = ("" if trial else
+                   f'<button class="quiet" name="person" value="{html.escape(address)}|0">Without second step'
+                   '</button>')
         rows.append(
             f'<li><span>{html.escape(name)}<small>{html.escape(address)}</small></span>'
-            f'<button name="person" value="{html.escape(address)}|1">Sign in</button>'
-            f'<button class="quiet" name="person" value="{html.escape(address)}|0">Without second step'
-            f'</button></li>')
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fake identity system</title>
+            f'<button name="person" value="{html.escape(address)}|1">Sign in</button>{without}</li>')
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title>
 <style>body{{font:15px system-ui;margin:0;background:#f3f3f1;color:#1c1c1c}}main{{max-width:520px;margin:64px auto;
 background:#fff;border:1px solid #ddd;border-radius:8px;padding:28px 32px}}h1{{font-size:20px;margin:0 0 4px}}
 p{{color:#555;margin:0 0 20px}}ul{{list-style:none;padding:0;margin:0}}li{{display:flex;gap:8px;align-items:center;
 padding:10px 0;border-top:1px solid #eee}}li span{{flex:1;display:flex;flex-direction:column}}small{{color:#666}}
 button{{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #0b5cad;background:#0b5cad;color:#fff;
 cursor:pointer}}button.quiet{{background:#fff;color:#0b5cad}}</style></head><body><main>
-<h1>Fake identity system</h1><p>Local testing only. Pick an invented person to sign in as.</p>{note}
+<h1>{title}</h1><p>{lead}</p>{note}
 <form method="post" action="/authorize">{hidden}<ul>{''.join(rows)}</ul></form></main></body></html>"""
 
 
@@ -315,6 +322,8 @@ def main(argv=None) -> None:
     p.add_argument("--issuer-url", default=None,
                    help="the issuer as the browser and the API reach it (default http://localhost:PORT), e.g. "
                         "an https address of a proxy in front of it, for testing the setup")
+    p.add_argument("--trial", action="store_true",
+                   help="the wording of ./setup try: a trial sign-in page, one Sign in button per person")
     p.add_argument("--subject-salt", default="fake",
                    help="change it to give every person a new permanent id, as if their accounts were made again")
     args = p.parse_args(argv)

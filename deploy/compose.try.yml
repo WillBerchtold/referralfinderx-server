@@ -70,7 +70,7 @@ services:
     read_only: true
     image: ${RFX_IMAGE_PREFIX}-api:${RFX_VERSION}
     network_mode: "service:api"
-    command: ["python", "tools/fake_oidc_issuer.py", "--listen", "0.0.0.0", "--port", "${RFX_TRY_SIGN_IN_PORT}",
+    command: ["python", "tools/fake_oidc_issuer.py", "--trial", "--listen", "0.0.0.0", "--port", "${RFX_TRY_SIGN_IN_PORT}",
               "--redirect", "http://localhost:${RFX_TRY_PORT}/sign-in/callback",
               "--app-origin", "http://localhost:${RFX_TRY_PORT}"]
     depends_on:
