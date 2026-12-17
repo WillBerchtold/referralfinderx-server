@@ -62,11 +62,13 @@ that is already there.
 
 ### Geography reference
 
-`app/data/geo/geography-census-2025.1.json.gz` (with a `.sha256` file beside it) holds every town of the 50 states
+`app/data/geo/geography-census-2025.2.json.gz` (with a `.sha256` file beside it) holds every town of the 50 states
 and the District of Columbia under its Census GEOID: its county, its center, its other names (villages, post office
 names, neighborhoods) and the ZIPs whose land it holds. Outside New England, New York, New Jersey, Pennsylvania and
 DC, a town is a Census place, incorporated or Census-designated; in eleven Midwest states a township people write as
-their town is one too (shown as "Canton Township" or "Town of Vienna"). Puerto Rico is not included yet. Every row
+their town is one too (shown as "Canton Township" or "Town of Vienna"). A town is shown by the name people use
+("Nashville", "Louisville", "Honolulu", "Boise", "Ventura"), with its official Census name ("Nashville-Davidson",
+"Urban Honolulu") and GEOID kept underneath. Puerto Rico is not included yet. Every row
 comes from public U.S. Census Bureau and USPS files; `tools/build_geography.py` remakes the file from them and the
 file's `sources` list names each one with its checksum.
 
@@ -78,8 +80,12 @@ and towns are not touched. The same command moves an older insurance tree.
 **How a typed town becomes the standard one.** When someone types a town, `app/geo_names.py` compares it with the
 towns and other names of the state, ignoring case, accents, punctuation, "St."/"Saint" and similar shorthands,
 "City of", a type word ("city", "township") and a trailing ", ST". One town found: that is the town, filed under
-its GEOID. Two or more (Springfield, NJ; Washington Township, NJ): the office's ZIP or county decides, and if it
-cannot, the name is reported as not settled and nothing is picked. Nothing found: the town is kept exactly as typed,
+its GEOID. Two or more (Springfield, NJ; Washington Township, NJ): the office's ZIP or county decides; when they do
+not and exactly one of the towns is a city ("Rochester", NY: the city and two towns of Rochester), the city is the
+town; otherwise the name is reported as not settled and nothing is picked. A post office name decides only when no
+town carries the name; without a ZIP, one the Postal Service gives a post office in a single town is that town
+("New York" is the post office of Manhattan, so "New York", NY is filed under Manhattan; New York City itself is
+five towns, its boroughs). "DC" and "Washington" in DC are Washington. Nothing found: the town is kept exactly as typed,
 as the clinic's own text, and it still shows in the directory and its filters. `GET /vocabulary/standard?kind=town`
 gives the same answer to the screens, with close spellings offered as suggestions (`docs/standard-names.md`).
 

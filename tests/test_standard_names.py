@@ -196,6 +196,16 @@ def test_towns_use_the_same_function():
     _check(sn.answer("Springfield", "town", "PA"), G, "Springfield, Delaware County")
     _check(sn.answer("Provdence", "town", "RI"), G, "Providence")
     _check(sn.answer("Nowhere Special", "town", "RI"), N, None)
+    a = sn.answer("St. Pete", "town", "FL")                 # a short form: offered, never changed
+    _check(a, G, "St. Petersburg")
+    assert [t["name"] for t in a.suggestions] == ["St. Pete Beach", "St. Petersburg"]
+    a = sn.answer("Washington Twp", "town", "OH")           # no Washington Township of Ohio is a town
+    _check(a, N, None)
+    assert "No Washington Twp of OH is in the list" in a.reason
+    a = sn.answer("Nashville", "town", "TN")
+    assert a.standard["name"] == "Nashville" and a.standard["official_name"] == "Nashville-Davidson"
+    _check(sn.answer("DC", "town", "DC"), S, "Washington")
+    _check(sn.answer("La Jolla", "town", "CA"), S, "La Jolla (San Diego)")
     with pytest.raises(ValueError):
         sn.answer("x", "planet")
 

@@ -23,12 +23,21 @@ What it builds (the file's "rules" say the same in fewer words):
 * In MI MN WI IL IN OH ND SD NE KS MO, a minor civil division that is an active government is a town too, when no
   Census place of the state carries its name and a USPS post office of that name serves a ZIP whose land it holds
   (at least 5%): the name people write on an address. It shows as "Canton Township" or (WI) "Town of Vienna".
+* Everyday names: a place whose Gazetteer name is an official form is shown by the name people use, kept as its
+  "name" underneath. The forms: a bracketed name ("San Buenaventura (Ventura)"), the city of a consolidated or
+  metro government, urban county or balance ("Nashville-Davidson", "Louisville/Jefferson County", "Macon-Bibb
+  County"), "Urban " before the name ("Urban Honolulu") and " City" after it ("Boise City"). A form is shown when
+  it is the USPS physical city of the delivery areas of the ZIPs in which the place holds more land than any other
+  place, weighted by that land; otherwise the name before the brackets, or the city of a city-county, is shown,
+  and a name that would only drop "Urban " or "City" is kept.
 * Labels: the shown name, plus ", <County>" when it repeats in the state, plus the kind when it repeats in the county.
 * ZIPs: towns and counties of each ZIP by land share (Census 2020 ZCTA relationship files).
 * Other names: a USPS post office name (ZIP Locale Detail, locale types P, S, B and C) that is no town's name is an
   other name of the town holding at least half of each of its ZIPs' land. One such town for all its ZIPs: the
   name alone decides (scope "name"). Two or more: one row per town, and the ZIP decides (scope "zip"). No town
-  holding half of any of its ZIPs: unresolved, with the towns that hold some of its land.
+  holding half of any of its ZIPs: unresolved, with the towns that hold some of its land. A name whose ZIPs hold
+  no land (post office boxes) is an other name of the town holding half the land of the ZIP its post office stands
+  in ("La Jolla" -> San Diego).
 * Puerto Rico is left out: its addresses name a municipio and an urbanization, which needs rules of its own.
 """
 from __future__ import annotations
@@ -53,7 +62,7 @@ sys.path.insert(0, str(ROOT))
 
 from app.geo_names import bare, key  # noqa: E402  (the same spelling rules the app uses)
 
-VERSION = "census-2025.1"
+VERSION = "census-2025.2"
 OUT = ROOT / "app" / "data" / "geo"
 
 GAZ = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer/"
@@ -130,6 +139,13 @@ RULES = {
                        "name is an other name of the town holding at least half of the land of each of its ZIPs: "
                        "scope name when one town does so for every ZIP with land, scope zip (one row per town) when "
                        "two or more do; otherwise it is unresolved and lists the towns holding 5% or more.",
+    "everyday names": "Outside the kept states, a place whose Gazetteer name is an official form (bracketed name, "
+                      "city of a consolidated or metro government, urban county or balance, \"Urban \" before or "
+                      "\" City\" after the name) is shown (display) by the form that is the USPS physical city of "
+                      "the ZIPs in which it holds the most land; else by the name before the brackets or the city of "
+                      "the city-county; its name stays the Gazetteer one.",
+    "post office boxes": "Outside the kept states, a USPS post office name whose ZIPs hold no land is an other name "
+                         "of the town holding at least half the land of the ZIP its post office stands in.",
     "centers": "lat, lon: the internal point the 2025 Gazetteer gives for the town's GEOID (2023 Gazetteer for a "
                "place it no longer lists); a town with neither has none.",
     "puerto rico": "Left out: addresses there name a municipio and an urbanization, which needs rules of its own.",
@@ -274,6 +290,60 @@ def place_name(census: str) -> tuple[str, str]:
     return name, "balance" if balance else "place"
 
 
+GOVERNMENT_KINDS = {"unified government", "consolidated government", "metropolitan government", "metro government",
+                    "urban county", "balance"}
+
+
+def official_forms(t: dict, county_words: set) -> tuple[list[str], str | None]:
+    """(everyday names a place's official Census name may stand for, the plain fallback). The forms: the names in
+    and before its brackets ("El Paso de Robles (Paso Robles)"), the city of a city-county ("Nashville-Davidson",
+    "Louisville/Jefferson County", "Macon-Bibb County", "Lynchburg, Moore County"), the name without "Urban "
+    ("Urban Honolulu") or without " City" ("Boise City"). The fallback, used when the Postal Service confirms no
+    form, is the name before the brackets or the city of a city-county; a name that only drops "Urban " or "City"
+    has none. ([], None) for a name that is already plain."""
+    name, census = t["name"], t["census_name"]
+    out, fallback = [], None
+    m = re.match(r"^(.*?)\s*\((.+)\)$", name)
+    if m:
+        out += [m.group(2).strip(), m.group(1).strip()]
+        name = fallback = m.group(1).strip()
+    parts = re.split(r"\s*[-/,]\s*", name, maxsplit=1)
+    if len(parts) == 2:
+        if (t["kind"] in GOVERNMENT_KINDS or "(balance)" in census
+                or (re.search(r" (County|Parish)$", parts[1])
+                    and key(re.sub(r" (County|Parish)$", "", parts[1])) in county_words)):
+            out.append(parts[0])
+            fallback = fallback or parts[0]
+    if name.startswith("Urban "):
+        out.append(name[len("Urban "):])
+    if name.endswith(" City"):
+        out.append(name[: -len(" City")])
+    return [o for o in out if o and o != t["name"]], fallback
+
+
+def everyday_name(t: dict, county_words: set, zip_place: dict, zip_land: dict, usps: dict) -> str | None:
+    """The name people use for a place whose Census name is an official form: the form that is the city the U.S.
+    Postal Service gives the delivery areas of the ZIPs in which the place holds more land than any other place
+    (its "physical city", weighted by that land), else the plain fallback of `official_forms`. None for a plain
+    name."""
+    forms, fallback = official_forms(t, county_words)
+    if not forms:
+        return fallback
+    weight = Counter()
+    for z, parts in zip_place.items():
+        land = zip_land.get(z) or 0
+        for g, a in parts:
+            if g == t["geoid"] and land and a and a == max(x for _, x in parts):
+                for n in usps.get((t["state"], z), ()):
+                    weight[key(n)] += a
+    if weight:
+        top = weight.most_common(1)[0][0]
+        for f in forms:
+            if key(f) == top:
+                return f
+    return fallback
+
+
 # ------------------------------------------------------------------------------------------------- building
 
 def read_previous(path: Path | None) -> dict:
@@ -409,11 +479,19 @@ def build(src: Path, previous: Path | None) -> tuple[dict, list[str]]:
 
     # -- USPS post office names: (state, zip) -> {printed name}
     usps: dict[tuple, set] = defaultdict(set)
+    usps_city: dict[tuple, set] = defaultdict(set)   # (state, zip) -> {the physical city of its delivery area}
     rows = xlsx_rows(files["usps_locale"])
     head = [h.upper() for h in next(rows)]
     iz, il, it, ist, ic = (head.index(h) for h in ("DELIVERY ZIPCODE", "LOCALE NAME", "LOCALE TYPE",
                                                      "PHYSICAL STATE", "PHYSICAL CITY"))
+    ipz = head.index("PHYSICAL ZIP")
+    phys_zip: dict[tuple, set] = defaultdict(set)    # (state, zip) -> the ZIPs its post offices stand in
     for r in rows:
+        if len(r) > max(iz, ist, ic) and r[ic] and r[iz].zfill(5)[:5].isdigit():
+            z = r[iz].zfill(5)[:5]
+            st = zip_state.get(z) or r[ist].upper()
+            if st in states and st not in KEPT and r[ist].upper() == st:
+                usps_city[(st, z)].add(" ".join(r[ic].split()))
         if len(r) <= max(iz, il, it, ist, ic) or r[it] not in USPS_TYPES or not r[il]:
             continue
         z = r[iz].zfill(5)[:5]
@@ -422,9 +500,12 @@ def build(src: Path, previous: Path | None) -> tuple[dict, list[str]]:
         st = zip_state.get(z) or r[ist].upper()
         if st not in states or st in KEPT:
             continue
+        if len(r) > ipz and r[ipz].strip().isdigit() and r[ist].upper() == st:
+            phys_zip[(st, z)].add(r[ipz].strip().zfill(5)[:5])
         for name in (r[il], r[ic] if r[ist].upper() == st else ""):
             if name:
                 usps[(st, z)].add(" ".join(name.split()).title() if name.isupper() else " ".join(name.split()))
+
 
     # -- townships
     usps_keys: dict[tuple, set] = defaultdict(set)   # (state, key) -> zips
@@ -467,8 +548,19 @@ def build(src: Path, previous: Path | None) -> tuple[dict, list[str]]:
 
     # -- display and label (new states)
     new = [t for t in towns.values() if t["state"] not in KEPT]
+    county_words = defaultdict(set)
+    for c in counties.values():
+        county_words[c["state"]].add(key(re.sub(r" (County|Parish|Borough|Census Area|Municipality)$", "",
+                                                 c["name"])))
+    renamed = []
     for t in new:
         t["display"] = t.pop("mcd_display", t["name"])
+        if len(t["geoid"]) == 7:
+            plain = everyday_name(t, county_words[t["state"]], zip_place, zip_land, usps_city)
+            if plain and plain != t["display"]:
+                renamed.append(f"{t['state']} {t['display']} -> {plain}")
+                t["display"] = plain
+    odd.append(f"official names shown by their everyday name ({len(renamed)}): " + "; ".join(sorted(renamed)))
     in_state = Counter((t["state"], t["display"]) for t in new)
     in_county = Counter((t["county_id"], t["display"]) for t in new)
     for t in new:
@@ -566,6 +658,12 @@ def build(src: Path, previous: Path | None) -> tuple[dict, list[str]]:
                 per_town[top[0][0]][z] = top[0][1]
             else:
                 loose.append(z)
+        if not per_town and not with_land:
+            # Post office boxes only: the post office stands in a ZIP whose land one town holds ("La Jolla").
+            for z in sorted({pz for z in entry["zips"] for pz in phys_zip.get((st, z), ())}):
+                top = [(g, sh) for g, sh in (zip_towns.get(z) or {}).items() if sh >= HALF and towns[g]["state"] == st]
+                if len(top) == 1:
+                    per_town[top[0][0]][z] = top[0][1]
         if not per_town:
             cands = sorted({g for z in entry["zips"] for g, s in (zip_towns.get(z) or {}).items()
                             if s >= SPAN_MIN and towns[g]["state"] == st})

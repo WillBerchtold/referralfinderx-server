@@ -1,6 +1,6 @@
 """The vendored geography reference, read once and checksum verified.
 
-    app/data/geo/geography-census-2025.1.json.gz   (+ .sha256)
+    app/data/geo/geography-census-2025.2.json.gz   (+ .sha256)
 
 It holds Census towns, counties and other names for the 50 states and DC (see the file's "about" and "rules"); it is
 remade by tools/build_geography.py. A .json.gz file (format 2) is gzip-compressed JSON lines: a header line, then
@@ -26,8 +26,8 @@ from functools import lru_cache
 from pathlib import Path
 
 GEO_DIR = Path(__file__).resolve().parent / "data" / "geo"
-PINNED_VERSION = "census-2025.1"
-PINNED_SHA256 = "b0a4993bd98fb1b359018c8094d32731f913349715c674265263835d04a7a925"
+PINNED_VERSION = "census-2025.2"
+PINNED_SHA256 = "358a4f5ee29ab868244b1b6e112cd7aab433cea0753b736bce045f8f73d013c5"
 REFERENCE_FILE = GEO_DIR / f"geography-{PINNED_VERSION}.json.gz"
 
 COUNTY_FIELDS = ("id", "state", "name")
@@ -111,6 +111,7 @@ class Reference:
     zip_state: dict = field(default_factory=dict)   # zip -> state
     place_zips: dict = field(default_factory=dict)  # place id -> frozenset of ZIPs
     centers: dict = field(default_factory=dict)     # geoid -> (lat, lon), when the file gives one
+    post_offices: frozenset = frozenset()           # place ids of other names the USPS gives a post office
 
     def county_rows(self) -> list[dict]:
         return [dict(self.counties[k]) for k in sorted(self.counties)]
@@ -141,6 +142,7 @@ def load(path: str | Path | None = None) -> Reference:
     if version == PINNED_VERSION and got != PINNED_SHA256:
         raise ChecksumMismatch(f"{p.name}: checksum {got} is not the pinned {PINNED_SHA256}")
     counties, towns, centers, places, place_zips, zip_towns, zip_state = {}, {}, {}, {}, {}, {}, {}
+    post_offices = set()
     for name, rows in tables:
         if name == "counties":
             counties = {c["id"]: {k: _i(c[k]) for k in COUNTY_FIELDS} for c in rows}
@@ -157,13 +159,16 @@ def load(path: str | Path | None = None) -> Reference:
                 places[pid] = {"id": pid, **{k: _i(r[k]) for k in PLACE_FIELDS if k != "id"}}
                 if r.get("zips"):
                     place_zips[pid] = frozenset(_i(z) for z in r["zips"])
+                if "usps locale" in (r.get("sources") or ()):
+                    post_offices.add(pid)
         elif name == "zips":
             for z in rows:
                 zip_state[_i(z["zip"])] = _i(z["state"])
                 zip_towns[_i(z["zip"])] = {_i(row[0]): row[1] for row in z["towns"] if row[1] is not None}
         del rows
     return Reference(path=str(p), version=version, sha256=got, counties=counties, towns=towns, places=places,
-                     zip_towns=zip_towns, zip_state=zip_state, place_zips=place_zips, centers=centers)
+                     zip_towns=zip_towns, zip_state=zip_state, place_zips=place_zips, centers=centers,
+                     post_offices=frozenset(post_offices))
 
 
 def _i(value):

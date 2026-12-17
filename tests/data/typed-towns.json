@@ -440,7 +440,7 @@
 "state": "AR",
 "typed": "Sulphur Springs",
 "zip": null,
-"expect": "unsettled",
+"expect": "0567760",
 "gazetteer": "Sulphur Springs city",
 "namesakes": [
 "0567760",
@@ -886,7 +886,7 @@
 "state": "CO",
 "typed": "Glendale",
 "zip": null,
-"expect": "unsettled",
+"expect": "0830340",
 "gazetteer": "Glendale city",
 "namesakes": [
 "0830340",
@@ -1324,7 +1324,7 @@
 "state": "FL",
 "typed": "Plantation",
 "zip": null,
-"expect": "unsettled",
+"expect": "1257425",
 "gazetteer": "Plantation city",
 "namesakes": [
 "1257425",
@@ -2521,7 +2521,7 @@
 "state": "KY",
 "typed": "Fairview",
 "zip": null,
-"expect": "unsettled",
+"expect": "2126236",
 "gazetteer": "Fairview CDP",
 "namesakes": [
 "2126182",
@@ -3398,7 +3398,7 @@
 "state": "MN",
 "typed": "Big Lake",
 "zip": null,
-"expect": "unsettled",
+"expect": "2705752",
 "gazetteer": "Big Lake CDP",
 "namesakes": [
 "2705744",
@@ -5001,7 +5001,7 @@
 "state": "NY",
 "typed": "Middletown",
 "zip": null,
-"expect": "unsettled",
+"expect": "3607147042",
 "gazetteer": "Middletown town",
 "namesakes": [
 "3602547031",
@@ -5314,7 +5314,7 @@
 "state": "OK",
 "typed": "Marietta",
 "zip": null,
-"expect": "unsettled",
+"expect": "4046500",
 "gazetteer": "Marietta CDP",
 "namesakes": [
 "4046488",
@@ -5458,7 +5458,7 @@
 "state": "OR",
 "typed": "Fairview",
 "zip": null,
-"expect": "unsettled",
+"expect": "4124250",
 "gazetteer": "Fairview city",
 "namesakes": [
 "4124250",
@@ -5490,7 +5490,7 @@
 "state": "PA",
 "typed": "reading",
 "zip": null,
-"expect": "unsettled",
+"expect": "4201163624",
 "gazetteer": "Reading city",
 "namesakes": [
 "4200163616",
@@ -5668,7 +5668,7 @@
 "state": "PA",
 "typed": "Washington",
 "zip": null,
-"expect": "unsettled",
+"expect": "4212581328",
 "gazetteer": "Washington township",
 "namesakes": [
 "4200581176",
@@ -6166,7 +6166,7 @@
 "state": "SD",
 "typed": "Clear Lake",
 "zip": null,
-"expect": "unsettled",
+"expect": "4612540",
 "gazetteer": "Clear Lake city",
 "namesakes": [
 "4612540",
@@ -6468,7 +6468,7 @@
 "state": "TX",
 "typed": "Lindsay",
 "zip": null,
-"expect": "unsettled",
+"expect": "4842868",
 "gazetteer": "Lindsay city",
 "namesakes": [
 "4842868",
@@ -6619,7 +6619,7 @@
 "state": "UT",
 "typed": "Enterprise",
 "zip": null,
-"expect": "unsettled",
+"expect": "4923420",
 "gazetteer": "Enterprise CDP",
 "namesakes": [
 "4923310",
@@ -6802,7 +6802,7 @@
 "state": "VT",
 "typed": "Rutland, VT",
 "zip": null,
-"expect": "unsettled",
+"expect": "5002161225",
 "gazetteer": "Rutland city",
 "namesakes": [
 "5002161225",
@@ -6834,7 +6834,7 @@
 "state": "VT",
 "typed": "St. Albans",
 "zip": null,
-"expect": "unsettled",
+"expect": "5001161675",
 "gazetteer": "St. Albans city",
 "namesakes": [
 "5001161675",
@@ -7164,7 +7164,7 @@
 "state": "WI",
 "typed": "waukesha",
 "zip": null,
-"expect": "unsettled",
+"expect": "5584250",
 "gazetteer": "Waukesha village",
 "namesakes": [
 "5584250",
@@ -7217,7 +7217,7 @@
 "state": "WI",
 "typed": "Superior",
 "zip": null,
-"expect": "unsettled",
+"expect": "5578650",
 "gazetteer": "Superior city",
 "namesakes": [
 "5578650",

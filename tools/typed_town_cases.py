@@ -9,7 +9,9 @@ checksums are checked there). The answer for a typed name:
 
 * one Gazetteer town of that name in the state (a place outside New England, NY, NJ, PA and DC; an active county
   subdivision inside them): that town's GEOID;
-* two or more: "unsettled", and a second case gives the ZIP whose land the town holds most of while every other
+* two or more, exactly one of them a city (the rest towns, townships, villages or CDPs): that city's GEOID ("Rochester",
+  NY is the city, not the town of Rochester);
+* two or more otherwise: "unsettled", and a second case gives the ZIP whose land the town holds most of while every other
   town of the name holds less than 1% (and it at least 1%): that town's GEOID.
 
 Towns are picked by 2025 population, largest, middle and smallest, and by a fixed seed; each name is typed one of
@@ -130,8 +132,10 @@ def main(argv=None) -> int:
     for st in sorted(towns):
         rows = towns[st]
         by_name = defaultdict(list)
+        kind_of = {}
         for g, name, census, kind in rows:
             by_name[name.casefold()].append(g)
+            kind_of[g] = kind
         ranked = sorted(rows, key=lambda t: (-pop.get(t[0], 0), t[0]))
         rnd = random.Random(f"typed-towns-{st}")
         picks = ranked[:6]
@@ -151,11 +155,17 @@ def main(argv=None) -> int:
         for i, (g, name, census, kind) in enumerate(picked[:PER_STATE]):
             same = by_name[name.casefold()]
             text = typed(name, census, kind, st, i % 10)
-            if len(same) == 1:
+            cities = [o for o in same if kind_of[o] == "city"]
+            if len(same) > 1 and len(cities) == 1 and not (kind and text.casefold().endswith(" " + kind.casefold())
+                                                           and g != cities[0]):
+                cases.append({"state": st, "typed": text, "zip": None, "expect": cities[0], "gazetteer": census,
+                              "namesakes": sorted(same)})
+            elif len(same) == 1:
                 cases.append({"state": st, "typed": text, "zip": None, "expect": g, "gazetteer": census})
                 continue
-            cases.append({"state": st, "typed": text, "zip": None, "expect": "unsettled", "gazetteer": census,
-                          "namesakes": sorted(same)})
+            else:
+                cases.append({"state": st, "typed": text, "zip": None, "expect": "unsettled", "gazetteer": census,
+                              "namesakes": sorted(same)})
             others = [o for o in same if o != g]
             good = [z for z, s in sorted(land.get(g, {}).items(), key=lambda x: (-x[1], x[0]))
                     if s >= 0.01 and all(land.get(o, {}).get(z, 0) < 0.01 for o in others)]

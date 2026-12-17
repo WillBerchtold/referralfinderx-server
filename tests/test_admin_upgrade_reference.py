@@ -45,7 +45,7 @@ def test_a_dry_run_changes_nothing(tmp_path):
     url, engine = _older(tmp_path)
     code, out, err = _run(url, "db", "upgrade-reference")
     assert code == 0, err
-    assert "geography census-2025.1: would move from census-2020.1" in out and "Dry run" in out
+    assert "geography census-2025.2: would move from census-2020.1" in out and "Dry run" in out
     assert "insurance tree" in out and "already at this version" in out
     with Session(engine) as db:
         assert db.scalars(select(GeoReference.version)).all() == ["census-2020.1"]

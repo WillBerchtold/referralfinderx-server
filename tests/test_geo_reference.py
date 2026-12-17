@@ -1,4 +1,4 @@
-"""The vendored geography reference (`app/data/geo/geography-census-2025.1.json.gz` + `.sha256`) and its
+"""The vendored geography reference (`app/data/geo/geography-census-2025.2.json.gz` + `.sha256`) and its
 reader `app/geo_reference.py`: loaded once, sha256 verified against the side file and the pin, natural-key lookups
 only (typed names are matched in app/geo_names.py, tests/test_geo_names.py).
 """
@@ -15,8 +15,8 @@ from app.geo_reference import ChecksumMismatch
 
 PIN = geo_reference.PINNED_SHA256
 ROOT = Path(__file__).resolve().parent.parent
-VENDORED = ROOT / "app" / "data" / "geo" / "geography-census-2025.1.json.gz"
-COUNTS = (3144, 32919, 13076)   # counties, towns, other names
+VENDORED = ROOT / "app" / "data" / "geo" / "geography-census-2025.2.json.gz"
+COUNTS = (3144, 32919, 13451)   # counties, towns, other names
 # The twelve states version 1 covered in full keep every row: sha256 of their rows (sorted JSON), as version 1 had them.
 KEPT = {"CT", "DC", "DE", "MA", "MD", "ME", "NH", "NJ", "NY", "PA", "RI", "VT"}
 KEPT_DIGESTS = {
@@ -30,7 +30,7 @@ STATES = {"AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI"
 
 
 def test_the_vendored_file_is_the_pinned_reference():
-    assert geo_reference.PINNED_VERSION == "census-2025.1"
+    assert geo_reference.PINNED_VERSION == "census-2025.2"
     assert len(PIN) == 64
     assert geo_reference.REFERENCE_FILE == VENDORED
     assert hashlib.sha256(VENDORED.read_bytes()).hexdigest() == PIN
@@ -41,7 +41,7 @@ def test_the_vendored_file_is_the_pinned_reference():
 def test_the_reference_loads_once_with_its_counts():
     ref = geo_reference.reference()
     assert ref is geo_reference.reference(), "loaded once (cached)"
-    assert ref.version == "census-2025.1" and ref.sha256 == PIN
+    assert ref.version == "census-2025.2" and ref.sha256 == PIN
     assert (len(ref.counties), len(ref.towns), len(ref.places)) == COUNTS
     assert {t["state"] for t in ref.towns.values()} == STATES, "the 50 states and DC; no Puerto Rico"
 

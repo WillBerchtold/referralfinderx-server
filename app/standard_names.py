@@ -322,20 +322,25 @@ def sample_other_names() -> tuple:
 
 # ─── Towns ──────────────────────────────────────────────────────────────
 
-def _town_dict(geoid: str, place_id: str | None = None) -> dict:
+def _town_dict(geoid: str, place_id: str | None = None, plain: bool = False) -> dict:
+    """A town as an answer: "name" is its everyday name when it is the answer (plain), its label among
+    suggestions (the label tells same-named towns apart: "Springfield, Delaware County"); "label", the Census
+    GEOID and the official Census name ("official_name": "Nashville-Davidson") are kept underneath."""
     t = geo_reference.town(geoid) or {}
-    name = t.get("label") or t.get("display") or t.get("name") or geoid
+    label = t.get("label") or t.get("display") or t.get("name") or geoid
+    name = (t.get("display") or label) if plain else label
     if place_id:
         p = geo_reference.place(place_id) or {}
-        if p.get("scope") == "name" and p.get("card"):
-            name = p["card"]
-    return {"name": name, "geoid": geoid, "state": t.get("state"), "county_id": t.get("county_id"), "kind": "town"}
+        if p.get("card"):
+            name = label = p["card"]
+    return {"name": name, "label": label, "official_name": t.get("name"), "geoid": geoid,
+            "state": t.get("state"), "county_id": t.get("county_id"), "kind": "town"}
 
 
 def _town_answer(value: str, state: str | None, zip5: str | None, county: str | None) -> Answer:
     r = geo_names.resolve(value, state or "", zip5=zip5, county=county)
     if r.settled:
-        town = _town_dict(r.geoid, r.place_id)
+        town = _town_dict(r.geoid, r.place_id, plain=True)
         return Answer(value, "town", STANDARD, town, changed=value.strip() != town["name"])
     if r.status == "unsettled" and r.candidates:
         return Answer(value, "town", SUGGESTION,
@@ -358,9 +363,11 @@ def _near_towns(value: str, state: str | None) -> list[str]:
     ix = geo_names._index(state)
     scored: dict[str, float] = {}
     for k, geoids in ix.exact.items():
-        if abs(len(k) - len(probe)) > 3:
+        if abs(len(k) - len(probe)) > 3 and not k.startswith(probe):
             continue
         score = _ratio(probe, k)
+        if len(probe) >= 6 and k.startswith(probe):     # a short form of the name ("St. Pete")
+            score = max(score, TOWN_CLOSE)
         if score >= TOWN_CLOSE:
             for g in geoids:
                 scored[g] = max(scored.get(g, 0), score)

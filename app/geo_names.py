@@ -17,12 +17,16 @@ What a name can match, in this order:
    with or without a type word ("Lebanon" is Lebanon borough and Lebanon Township, so it is not settled);
 2. a name typed with one ("Union City", "Lebanon Township", "Columbus city", "City of Boston") matches the town
    that carries it as typed, and only when none does, the towns of the name without it;
-3. only when no town matched: another name of a town (a village, a post office name, a neighborhood) the reference says the name alone decides
-   (scope "name"), or, with a ZIP, one it says that ZIP decides (scope "zip").
+3. only when no town matched: another name of a town (a village, a post office name, a neighborhood) the reference
+   says the name alone decides (scope "name"), or, with a ZIP, one it says that ZIP decides (scope "zip"); with no
+   ZIP or county, a name of scope "zip" the Postal Service gives a post office in one town only is that town
+   ("New York" is the post office of Manhattan).
 
 Two or more towns found: a ZIP keeps those holding at least 1% of the ZIP's land, a county keeps those in that
-county. One left: settled. Otherwise the answer is "unsettled" with the towns it could be; nothing is ever picked
-for the caller. A ZIP whose land lies wholly outside the one town found makes the answer unsettled too (the ZIP is
+county. One left: settled. Still two or more, and exactly one of them is a city: that city ("Rochester", NY is
+the city, not the town of Rochester; "Mesquite", TX the city, not the CDP). Otherwise the answer is "unsettled"
+with the towns it could be; nothing else is picked for the caller. A state that is one town (DC) answers its code
+or name ("DC") with that town. A ZIP whose land lies wholly outside the one town found makes the answer unsettled too (the ZIP is
 the stronger evidence). Nothing found: "none", and the caller keeps the text as typed.
 
 Reads the vendored reference only; no database, no network, never logs the text.
@@ -144,7 +148,7 @@ class _StateIndex:
             g = t["geoid"]
             self.county_of[g] = t["county_id"]
             for text in (t["name"], t["display"], t["label"], f"{t['name']} {t['kind']}",
-                         f"{t['display']} {t['kind']}"):
+                         f"{t['display']} {t['kind']}", *_official_parts(t["name"])):
                 k = key(text)
                 if k:
                     self.exact.setdefault(k, set()).add(g)
@@ -163,6 +167,12 @@ class _StateIndex:
             k = key(c["name"])
             for form in {k, bare_county(k)}:
                 self.counties.setdefault(form, set()).add(c["id"])
+
+
+def _official_parts(name: str) -> tuple:
+    """The two names of a bracketed Census name ("El Paso de Robles (Paso Robles)"): each finds the town."""
+    m = re.match(r"^(.*?)\s*\((.+)\)$", name or "")
+    return (m.group(1), m.group(2)) if m else ()
 
 
 def bare_county(k: str) -> str:
@@ -216,9 +226,12 @@ def resolve(text: str, state: str, *, zip5: str | None = None, county: str | Non
     if state not in STATE_NAMES:
         return Resolution("none", reason="No state was given.")
     k = key(stripped)
+    ix = _index(state)
+    if len(ix.county_of) == 1 and (not k or k in _whole_state_forms(state)):
+        # A state that is one town (DC): its code or name is that town ("DC", "Washington, D.C.").
+        return Resolution("town", geoid=next(iter(ix.county_of)))
     if not k:
         return Resolution("none", reason="The name is blank.")
-    ix = _index(state)
     county_ids = _county_ids(ix, county)
     zip5 = zip5 if zip5 and re.fullmatch(r"\d{5}", zip5[:5]) else None
 
@@ -247,13 +260,34 @@ def resolve(text: str, state: str, *, zip5: str | None = None, county: str | Non
         if not found:
             return Resolution("unsettled", candidates=tuple(sorted(hits)),
                               reason="No town of that name lies in the county given.")
+        city = _the_one_city(found)
+        if city is not None:
+            return Resolution("town", geoid=city)
         return Resolution("unsettled", candidates=tuple(sorted(found)),
                           reason="Two or more towns carry that name; a ZIP or county settles it.")
 
     via = _by_place(ix, forms, zip5, county_ids)
     if via is not None:
         return via
+    if b != k and k.endswith(" township"):
+        return Resolution("none", reason=f"No {stripped.strip()} of {state} is in the list: a township is listed "
+                                         "only where people write it as their town and no place carries its name.")
     return Resolution("none", reason="No town or other name of the state carries that name.")
+
+
+def _the_one_city(geoids) -> str | None:
+    """The one city among towns that share a name, when the others are not cities: "Rochester" in New York is the
+    city of Rochester, not the town of Rochester; "Mesquite" in Texas is the city, not the CDP. None when no city or
+    two cities carry the name."""
+    cities = [g for g in geoids if (geo_reference.town(g) or {}).get("kind") == "city"]
+    return cities[0] if len(cities) == 1 else None
+
+
+def _whole_state_forms(state: str) -> set:
+    forms = {key(state), key(STATE_NAMES[state])}
+    if state == "DC":
+        forms |= {"d c", "washington dc", "washington d c", "washington district of columbia"}
+    return forms
 
 
 def _by_place(ix: _StateIndex, forms: list, zip5: str | None, county_ids: set | None) -> Resolution | None:
@@ -267,6 +301,13 @@ def _by_place(ix: _StateIndex, forms: list, zip5: str | None, county_ids: set | 
     for p in rows:
         if p["scope"] == "name" or (zip5 and zip5 in zips.get(p["id"], ())):
             usable.append(p)
+    if not usable and not zip5 and not county_ids:
+        # Without a ZIP: when the Postal Service gives the name a post office in one town only, that town is the
+        # one the name means ("New York" is the post office of Manhattan; elsewhere the name is the city's).
+        posts = {p["geoid"]: p for p in rows if p["id"] in geo_reference.reference().post_offices}
+        if len(posts) == 1:
+            g, p = next(iter(posts.items()))
+            return Resolution("town", geoid=g, place_id=p["id"])
     if not usable:
         return Resolution("unsettled", candidates=tuple(sorted({p["geoid"] for p in rows})),
                           reason="That name belongs to part of a town; its ZIP settles which.")

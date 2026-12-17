@@ -91,8 +91,11 @@ def test_a_name_with_and_without_its_type_word():
     assert _town("Lebanon Township", "NJ") == "3401939660"
     assert _town("Lebanon borough", "NJ") == "3401939630"
     assert _town("Union City", "NJ") == "3401774630"
-    assert _unsettled("Waukesha", "WI") == {"5584250", "5584275"}             # a city and a village
+    assert _town("Waukesha", "WI") == "5584250"           # a city and a village: the one city
+    assert _town("Waukesha village", "WI") == "5584275"
     assert _town("Waukesha", "WI", zip5="53186") == "5584250"
+    assert _town("Rochester", "NY") == "3605563000"       # the city, not the towns of Rochester
+    assert _unsettled("Springfield", "PA")                 # townships only: no city decides
 
 
 # --- other names ---------------------------------------------------------------------------------------------------
@@ -105,9 +108,29 @@ def test_an_other_name_files_into_its_town():
 
 
 def test_a_post_office_name_of_several_towns_waits_for_a_zip():
-    assert "4752006" in _unsettled("Nashville", "TN")
-    got = resolve("Nashville", "TN", zip5="37203")
-    assert got.geoid == "4752006" and got.place_id == "4752006:nashville"
+    assert _unsettled("Fort Lowell", "AZ") == {"0411230", "0472000", "0477000"}
+    got = resolve("Fort Lowell", "AZ", zip5="85750")
+    assert got.status == "town"
+
+
+def test_a_city_is_found_by_its_everyday_name_before_any_post_office_name():
+    for text, state, geoid in (("Nashville", "TN", "4752006"), ("Louisville", "KY", "2148006"),
+                               ("Augusta", "GA", "1304204"), ("Athens", "GA", "1303440"),
+                               ("Butte", "MT", "3011397"), ("Honolulu", "HI", "1571550"),
+                               ("Lexington", "KY", "2146027"), ("Macon", "GA", "1349008"),
+                               ("Ventura", "CA", "0665042"), ("Boise", "ID", "1608830"),
+                               ("Nashville-Davidson", "TN", "4752006"), ("Paso Robles", "CA", "0622300"),
+                               ("El Paso de Robles", "CA", "0622300")):
+        assert _town(text, state) == geoid, text
+
+
+def test_dc_and_the_post_office_of_new_york():
+    for text in ("DC", "D.C.", "Washington", "Washington, DC", "District of Columbia"):
+        assert _town(text, "DC") == "1100150000", text
+    got = resolve("New York", "NY")                       # the post office name of Manhattan
+    assert got.geoid == "3606144919" and got.place_id == "3606144919:new-york"
+    assert resolve("New York", "NY", zip5="11201").geoid == "3604710022"   # a Brooklyn ZIP: Brooklyn
+    assert _town("La Jolla", "CA") == "0666000"           # a post office of box ZIPs, standing in San Diego
 
 
 def test_a_township_people_write_as_their_town():
