@@ -1,6 +1,6 @@
 """The vendored insurance lists, read once and checksum verified. There are two, and a database holds one:
 
-    app/data/insurance/insurance-tree-us-2026.2.json  (+ .sha256)  the "us" list, for a real clinic
+    app/data/insurance/insurance-tree-us-2026.3.json  (+ .sha256)  the "us" list, for a real clinic
     app/data/insurance/insurance-tree-sample.1.json   (+ .sha256)  the "sample" list, for the sample directory
 
 The "us" list is built from public CMS and Medicaid.gov files by tools/build_insurers.py (its sources and
@@ -19,6 +19,9 @@ node's parent is an insurer node. `id` is a stable slug, never reused. A LINE no
 LINES or null for a single-line program, `name` the display name a clinic's plan carries exactly (office answers
 stay keyed by plan name), `kind` carrier | program. The shipped file holds 7 insurer nodes and 16 line nodes; it
 has no network or product nodes.
+
+`successors` (optional) maps an id an earlier version had to the id of this version that took its place (an insurer
+renamed or merged); `db upgrade-reference` moves a clinic's plan along it.
 
 The file is refused (ChecksumMismatch) when its sha256 is not the first word of its .sha256 side file, when it has no
 side file, when its inner "version" is not the version in its name, when it is the pinned version and its sha256 is
@@ -46,12 +49,12 @@ REFERENCE_FILE = INSURANCE_DIR / f"{FILE_PREFIX}{PINNED_VERSION}.json"
 # (list_of says which list a loaded version belongs to).
 LISTS = {
     "sample": (PINNED_VERSION, PINNED_SHA256),
-    "us": ("us-2026.2", "ba8e7f3d9475783133038b0bebb4b7fff007b9a3d461d53de7b805640cf7ea0c"),
+    "us": ("us-2026.3", "b7d41d49161dcb89b79ab8ac389f139de47ee837fcaf50ea8126efda5e40d463"),
 }
 
 
 def list_of(version: str) -> str:
-    """The list a version belongs to: "us-2026.2" -> "us"; any other version ("sample.1", or a deployment's own
+    """The list a version belongs to: "us-2026.3" -> "us"; any other version ("sample.1", or a deployment's own
     tree of the sample's shape) -> "sample"."""
     return "us" if (version or "").startswith("us-") else "sample"
 
@@ -95,6 +98,11 @@ class Reference:
     sha256: str
     nodes: dict     # id -> node, in the file's order (parents first)
     other_names: tuple = ()  # {name, stands_for[], kind} (the "us" list; the sample's are in vocabulary_sources)
+    successors: dict = None  # {id an earlier version had: the id of this one that took its place}
+
+    def __post_init__(self):
+        if self.successors is None:
+            object.__setattr__(self, "successors", {})
 
     @property
     def entries(self) -> dict:
@@ -192,7 +200,12 @@ def load(path: str | Path | None = None) -> Reference:
         if not set(o["stands_for"]) <= insurers:
             raise ChecksumMismatch(f"{p.name}: the other name {o['name']!r} stands for an insurer the list lacks")
         others.append({"name": o["name"], "stands_for": list(o["stands_for"]), "kind": o.get("kind", "")})
-    return Reference(path=str(p), version=version, sha256=got, nodes=nodes, other_names=tuple(others))
+    successors = (doc.get("successors") or {}) if isinstance(doc, dict) else {}
+    if not isinstance(successors, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) and k not in nodes and v in nodes for k, v in successors.items()):
+        raise ChecksumMismatch(f"{p.name}: a successor names an id this list holds, or one it lacks")
+    return Reference(path=str(p), version=version, sha256=got, nodes=nodes, other_names=tuple(others),
+                     successors=dict(successors))
 
 
 @lru_cache(maxsize=4)

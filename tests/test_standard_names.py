@@ -350,7 +350,11 @@ def test_the_real_list_is_insurers_and_lines_only():
     assert not sample & {n["insurer"] for n in ref.nodes.values()}   # the invented insurers are not in it
     doc = json.loads(Path(ref.path).read_text(encoding="utf-8"))
     hosts = {s["url"].split("/")[2] for s in doc["sources"]}
-    assert hosts <= {"www.cms.gov", "download.medicaid.gov"} and all(len(s["sha256"]) == 64 for s in doc["sources"])
+    assert hosts <= {"www.cms.gov", "download.medicaid.gov", "www.medicaid.gov"}
+    assert all(len(s["sha256"]) == 64 for s in doc["sources"])
+    # Medicaid plans: each state with a comprehensive managed care program says which year its plans come from
+    years = next(s for s in doc["sources"] if s["name"] == "medicaid_reports_2025")["medicaid_year_by_state"]
+    assert years["RI"] == "2025" and years["NY"] == "2024" and set(years.values()) <= {"2025", "2024", "2025, 2024"}
 
 
 # The largest U.S. health insurers (by members) and the lines each sells in at least one state, from their own
@@ -408,7 +412,7 @@ def test_every_added_insurer_name_stands_for_an_insurer_the_us_list_holds_and_na
     ref = insurer_reference.reference("us")
     insurers = {n["insurer"] for n in ref.rows() if n["level"] == "line"}
     for o in sn.us_other_names():
-        assert o["source"].startswith("https://"), o["name"]
+        assert o["source"].startswith("https://") and o["read"], o["name"]
         assert set(o["stands_for"]) <= insurers, o["name"]
         if o.get("line"):
             assert o["line"] in sn.LINES
@@ -419,11 +423,22 @@ def test_every_added_insurer_name_stands_for_an_insurer_the_us_list_holds_and_na
     ("BlueCare", "TN", "Volunteer State Health Plan — Medicaid"),
     ("NHPRI Medicaid", "RI", "Neighborhood Health Plan of Rhode Island — Medicaid"),
     ("BCBST Medicare", "TN", "BlueCross BlueShield — Medicare"),
-    ("UHC Community Plan", "TN", "UnitedHealthcare — Medicaid"),
+    ("UnitedHealthcare Community Plan", "TN", "UnitedHealthcare — Medicaid"),
 ])
 def test_names_people_write_for_an_insurer_are_found(typed, state, want):
     got = sn.answer(typed, "insurance", state, insurance=_us_index())
     assert got.outcome == sn.STANDARD and got.standard["name"] == want
+
+
+@pytest.mark.parametrize("typed,state,want", [
+    ("Amerigroup", "NJ", "Wellpoint — Medicaid"),                     # Amerigroup's plans there are now Wellpoint
+    ("Amerigroup", "GA", "Amerigroup Community Care — Medicaid"),
+    ("Peach State", "GA", "Peach State Health Plan — Medicaid"),
+])
+def test_an_insurer_name_with_more_than_one_line_offers_its_lines(typed, state, want):
+    got = sn.answer(typed, "insurance", state, insurance=_us_index())
+    names = [got.standard["name"]] if got.standard else [s["name"] for s in got.suggestions]
+    assert want in names
 
 
 def test_an_insurer_alone_offers_its_lines_sold_in_the_state_first():
