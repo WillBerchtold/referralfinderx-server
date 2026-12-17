@@ -170,7 +170,7 @@ next `./setup install` goes on from there. To add streets later, or to change th
    first; the app matches the columns, asks about the ones it is not sure of, and shows what it will load before
    it loads it ([list-import.md](list-import.md)).
 3. **Turn on the map.** **Master settings > Map**, one switch. When it is on, the street addresses of your offices
-   (never names) are sent to the U.S. Census Bureau to place them on the map ([map.md](map.md)). Offices it
+   (not the names of offices or doctors) are sent to the U.S. Census Bureau to place them on the map ([map.md](map.md)). Offices it
    cannot place are listed there, to fix or to place by hand.
 4. **Add people.** **Master settings > Users > Add user**, with each person's name, work address and role (Lite,
    Basic, Advanced or Master). Each person gets their own setup link to pass on, the same way as the first.
