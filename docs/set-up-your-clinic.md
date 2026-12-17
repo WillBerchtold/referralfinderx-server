@@ -175,21 +175,26 @@ next `./setup install` goes on from there. To add streets later, or to change th
 | `./setup status` | Says in plain words whether each part is running, whether the address answers, the database size, the map's age, the last backup and the free disk. It ends with "All is well." or with what needs attention, and exits with 1 when something does. |
 | `./setup backup` | Takes a backup of the database into `site/backups/` and keeps the newest 14. |
 | `./setup restore FILE` | Puts a backup back. It replaces everything in the database, so it asks first. |
-| `./setup update` | Takes a backup, then updates to the newest release. If the update fails, it says exactly how to go back; the version you had keeps running until the new one has been built. It offers fresh map streets once they are more than 6 months old. |
+| `./setup update` | Takes a backup, then updates to the newest release, and removes the images of the version before. If the update fails, it says exactly how to go back; the version you had keeps running until the new one has been built. It offers fresh map streets once they are more than 6 months old. |
 
 Everything starts again by itself when the server restarts.
 
-**A daily backup, and who is told when something breaks.** Nothing tells anyone by itself. Add one line to the
-crontab of the user who installed it (`crontab -e`), with your own folder and address:
+**Who is told when something breaks.** Nothing tells anyone by itself. Point an uptime monitor (your clinic's
+own, or any free one) at `https://<your address>/api/health`: it answers `{"status": "ok"}` while ReferralFinderX
+is up, and the monitor tells you when it does not.
+
+**A daily backup.** The install takes the first backup. For one every night, add one line to the crontab of the
+user who installed it (`crontab -e`), with your own folder and address:
 
 ```
 MAILTO=it@yourclinic.org
 30 2 * * * cd /home/you/referralfinderx-server && ./setup backup >/dev/null && ./setup status >/dev/null || ./setup status
 ```
 
-Every night it takes a backup and checks the server; if either fails, cron mails what `./setup status` says, if
-the server can send mail. If it cannot, also point any uptime monitor at `https://<your address>/api/health`, which
-answers `{"status": "ok"}` while the program is up. Copy `site/backups/` somewhere off the server now and then
+Every night it takes a backup and checks the server; if either fails, cron mails what `./setup status` says. Cron
+can mail only if the server has a mail program, and a new cloud server usually has none (`command -v sendmail`
+prints nothing): then nothing is mailed, the backups are still taken, and `./setup status` says when the last one
+is more than a day old. Copy `site/backups/` somewhere off the server now and then
 ([options.md](options.md#a-copy-of-the-backups-somewhere-else-optional-recommended)): a backup holds every
 account and office, so keep it where only the people who look after the server can read it.
 
@@ -202,7 +207,8 @@ mail, put the mail settings from [mail.md](mail.md) in a file `site/api.env`, ma
 ## When something goes wrong
 
 - Run `./setup status`. Each line that is not "ok" says what is wrong.
-- The full output of each step is in `site/logs/`; when a step fails, the setup shows its last lines.
+- The full output of the build and of each start is in `site/logs/`; when a step fails, the setup shows its last
+  lines either way.
 - A step that stopped part way: run the same command again.
 - The address does not answer: check that DNS points to this server and that ports 80 and 443 are open to it.
   The certificate needs port 80 to be reachable from the internet.
@@ -218,8 +224,12 @@ mail, put the mail settings from [mail.md](mail.md) in a file `site/api.env`, ma
    docker compose --project-name referralfinderx down --volumes --rmi all
    ```
 
-3. Delete the folder itself (it holds your answers, the database password and the backups).
-4. Remove the DNS record and, in your sign-in system, the two registrations you made for ReferralFinderX.
+3. Delete the folder itself (it holds your answers, the database password and the backups), and the backup line
+   from the crontab (`crontab -e`), if you added it.
+4. Docker keeps the official images it downloaded for the build and the map (postgres, python, node, caddy,
+   go-pmtiles) and its build cache. If this server runs nothing else in Docker, `docker image prune --all` and
+   `docker builder prune --all` remove them; if it does, leave them.
+5. Remove the DNS record and, in your sign-in system, the two registrations you made for ReferralFinderX.
 
 ## Going further
 

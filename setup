@@ -239,8 +239,8 @@ q_sign_in() {
       "ReferralFinderX keeps no passwords: people sign in with your organization's own system, with its second step.
     1  Microsoft Entra ID (Microsoft 365 work accounts)
     2  Another OpenID Connect system (for example Okta or Keycloak)
-    3  We don't have one" "1"
-    case "$kind" in 1|2|3) break ;; esac
+    3  We don't have one" "$(get RFX_SIGN_IN_KIND | grep . || echo 1)"
+    case "$kind" in 1|2) put RFX_SIGN_IN_KIND "$kind"; break ;; 3) break ;; esac
     bad "Answer 1, 2 or 3."
   done
   if [ "$kind" = 3 ]; then
@@ -564,6 +564,11 @@ install() { # install [--states RI,MA]
 
   map_step
 
+  if [ -z "$(ls "$site/backups" 2>/dev/null)" ]; then
+    step "A first backup"
+    backup
+  fi
+
   step "Done"
   say "  ReferralFinderX is at $(get RFX_WEB_ADDRESS)"
   say "  Next: docs/set-up-your-clinic.md, \"Your first day\", and set up the daily backup it describes."
@@ -738,6 +743,7 @@ update_continue() {
     exit 1
   }
   step "Building $RFX_VERSION"
+  was_built=$(get RFX_BUILT_VERSION)
   quietly build dc build --pull api web || fail "the build failed (above)."
   put RFX_BUILT_VERSION "$RFX_VERSION"
   db_touched=1
@@ -747,6 +753,10 @@ update_continue() {
   quietly start dc up -d --wait --remove-orphans || fail "the new version did not start (above)."
   site_check || true
   good "Updated to $RFX_VERSION."
+  if [ -n "$was_built" ] && [ "$was_built" != "$RFX_VERSION" ]; then
+    # The images of the version before, by their exact names; going back rebuilds them.
+    docker image rm "$project-api:$was_built" "$project-web:$was_built" >/dev/null 2>&1 || true
+  fi
   if [ -f "$site/map/streets.pmtiles" ]; then
     age=$(( ($(date -u +%s) - $(map_info Fetched-epoch)) / 86400 ))
     if [ "$age" -gt "$map_max_age_days" ] && [ -t 0 ]; then
