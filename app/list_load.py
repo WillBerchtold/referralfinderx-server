@@ -510,15 +510,28 @@ def _plans_for(db: Session, org: Organization, chosen: dict, at: datetime, repor
 # The load.
 # ---------------------------------------------------------------------------
 
+_NOTHING = {"n/a", "na", "none", "nil", "null", "tbd", "unknown", "-", "--", "x", "?"}
+
+
+def _said(text: str) -> str:
+    """A cell as typed, or empty when it only says there is nothing ("n/a", "none", "-")."""
+    return "" if (text or "").strip().casefold() in _NOTHING else text
+
+
+def _number(text: str) -> str:
+    """A phone or fax as typed; a cell with no digit in it ("n/a", "none") is no number."""
+    return text if any(c.isdigit() for c in text or "") else ""
+
+
 def _leads(parsed) -> list[LoadLead]:
     out = []
     for row in parsed.rows:
         own = list_import.state_code(row["state"]) if row["state"] else ""
         out.append(LoadLead(
-            row_no=row["row_no"], provider_name=row["name"], location=row["town"], phone=row["phone"],
-            state=own, specialty=row["specialty"], subspecialty=row["subspecialty"], fax=row["fax"],
-            children=row["children"], spanish=row["spanish"], street=row["street"], postal_code=row["postal_code"],
-            website=row["website"], tags=row["tags"], county=" ".join(row["county"].split()),
+            row_no=row["row_no"], provider_name=row["name"], location=row["town"], phone=_number(row["phone"]),
+            state=own, specialty=row["specialty"], subspecialty=row["subspecialty"], fax=_number(row["fax"]),
+            children=row["children"], spanish=row["spanish"], street=_said(row["street"]),
+            postal_code=_said(row["postal_code"]), website=_said(row["website"]), tags=row["tags"], county=" ".join(row["county"].split()),
             statuses={"new_patients": status_of(row["new_patients"], "new_patients"),
                       "pedi": status_of(row["children"], "pedi"),
                       "spanish": status_of(row["spanish"], "spanish")},

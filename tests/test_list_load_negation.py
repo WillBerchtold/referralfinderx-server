@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from app.list_import import says_not
-from app.list_load import status_of
+from app.list_load import _number, _said, status_of
 from app.models import Status
 
 from .test_list_load import OWNER, _body, towns  # noqa: F401  (towns is a fixture)
@@ -49,3 +49,14 @@ def test_a_no_in_words_is_a_no(value):
 @pytest.mark.parametrize("value", ["not sure", "?", "call", "Waitlist"])
 def test_unclear_stays_unknown(value):
     assert status_of(value, "new_patients") == Status.unknown
+
+
+@pytest.mark.parametrize("value", ["n/a", "N/A", "none", "-", "no fax", ""])
+def test_a_phone_or_fax_with_no_digit_is_blank(value):
+    assert _number(value) == ""
+
+
+def test_a_number_or_a_street_is_kept_as_typed():
+    assert _number("904-555-0107 ext 12") == "904-555-0107 ext 12"
+    assert _said("5 Example Rd") == "5 Example Rd"
+    assert _said(" N/A ") == ""
