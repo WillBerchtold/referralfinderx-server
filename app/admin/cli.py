@@ -23,9 +23,14 @@ def _parser() -> argparse.ArgumentParser:
     up.add_argument("--dry-run", action="store_true", help="list what would be applied; change nothing")
     ref = dbsub.add_parser("load-reference", help="load the vendored insurance tree and geography")
     ref.add_argument("--dry-run", action="store_true", help="say what would be loaded; change nothing")
+    upr = dbsub.add_parser("upgrade-reference",
+                           help="move a database holding an older insurance tree or geography to this version")
+    upr.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
     tc = dbsub.add_parser("load-town-centers", help="load where the map measures each town from (docs/map.md)")
-    tc.add_argument("--file", required=True,
-                    help="a town centers JSON file or a Census Gazetteer places file (docs/map.md)")
+    tc_from = tc.add_mutually_exclusive_group(required=True)
+    tc_from.add_argument("--file", help="a town centers JSON file or a Census Gazetteer places file (docs/map.md)")
+    tc_from.add_argument("--reference", action="store_true",
+                         help="every town's center, from the vendored geography reference")
     tc.add_argument("--states", help="only these states, e.g. OH,WI (default: every state in the file)")
     tc.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
 
@@ -166,6 +171,12 @@ def _db(args, engine, out: TextIO) -> int:
         raise Refused(str(exc).replace("Refusing to start: ", "")) from None
     if args.db_command == "load-town-centers":
         return _town_centers(args, engine, out)
+    if args.db_command == "upgrade-reference":
+        for line in reference.upgrade(engine, apply=args.apply):
+            _say(out, line)
+        if not args.apply:
+            _say(out, "Dry run: nothing changed. Add --apply to make this change.")
+        return OK
     for line in reference.load(engine, dry_run=args.dry_run):
         _say(out, line)
     if args.dry_run:
@@ -178,7 +189,15 @@ def _town_centers(args, engine, out: TextIO) -> int:
 
     states = args.states.split(",") if args.states else None
     try:
-        centers = town_centers.read_file(args.file, states=states)
+        if args.reference:
+            from .. import geo_reference
+
+            centers = town_centers.from_reference(geo_reference.reference())
+            if states is not None:
+                wanted = {s.strip().upper() for s in states}
+                centers = [c for c in centers if c.state in wanted]
+        else:
+            centers = town_centers.read_file(args.file, states=states)
     except town_centers.TownCentersError as exc:
         raise Refused(str(exc)) from None
     with Session(engine) as db:
