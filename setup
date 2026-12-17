@@ -535,7 +535,7 @@ install() { # install [--states RI,MA]
     if admin recover status --org "$slug" 2>/dev/null | grep -q ': enabled'; then
       say "  The first account was made before the setup stopped. Here is a new setup link for it:"
       dc run --rm --no-deps api python -m app.admin recover setup-link --org "$slug" --username "$user" \
-        --reason "The setup stopped before it finished" --actor "./setup install" --apply \
+        --reason "The setup stopped before it finished" --actor "ReferralFinderX setup" --apply \
         || die "No new setup link could be made (above)."
     else
       dc run --rm --no-deps api python -m app.admin bootstrap --org "$slug" --org-name "$(get RFX_CLINIC_NAME)" \
@@ -552,7 +552,7 @@ install() { # install [--states RI,MA]
     if yes_no "  Make a new setup link for them? The one given before stops working." n; then
       dc run --rm --no-deps api python -m app.admin recover setup-link --org "$(get RFX_CLINIC_SLUG)" \
         --username "$(get RFX_USERNAME)" --reason "The first setup link was lost or ran out" \
-        --actor "./setup install" --apply || die "No new setup link could be made (above)."
+        --actor "ReferralFinderX setup" --apply || die "No new setup link could be made (above)."
       say "  It works once, for $(get RFX_PERSON_EMAIL), for 72 hours."
     fi
   fi
