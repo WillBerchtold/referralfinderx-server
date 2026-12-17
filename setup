@@ -677,7 +677,7 @@ update() {
   old=$(version)
   backup
   backup_file=$last_backup
-  if command -v git >/dev/null 2>&1 && git -C "$here" rev-parse --git-dir >/dev/null 2>&1 && [ -z "${RFX_APP_SOURCE:-}" ]; then
+  if command -v git >/dev/null 2>&1 && git -C "$here" rev-parse --git-dir >/dev/null 2>&1; then
     git -C "$here" fetch --tags --quiet origin || die "The new version could not be fetched. Nothing was changed."
     target=${1:-$(git -C "$here" tag --list 'v*' --sort=-version:refname | head -n 1)}
     if [ -n "$target" ] && [ "$(git -C "$here" rev-parse "$target^{commit}")" != "$(git -C "$here" rev-parse HEAD)" ]; then
