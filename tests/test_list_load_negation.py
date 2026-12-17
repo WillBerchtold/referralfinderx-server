@@ -24,7 +24,7 @@ from .test_list_load import OWNER, _body, towns  # noqa: F401  (towns is a fixtu
 
 FIXTURE = Path(__file__).parent / "data" / "plain-answers.json"
 # The same hash is in the web app's test (src/lib/plainAnswers.test.ts): change both copies together.
-FIXTURE_SHA256 = "bea57ee9a96ceeacf1d240b11032dfda26d44a3c29c5a6156f3f96e4fab7084d"
+FIXTURE_SHA256 = "3f4a87dbde57220f99253955d5d4b3fad29d5447f708760e71ba42adc3759803"
 CASES = json.loads(FIXTURE.read_text(encoding="utf-8"))
 OPPOSITE = {"Y": "N", "N": "Y"}
 

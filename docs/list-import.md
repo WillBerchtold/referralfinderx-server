@@ -101,19 +101,48 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   unknown. A ZIP or website that cannot be read is left blank and said.
 - **Patient information** refuses the whole spreadsheet, naming the row (or the insurance column), never the value.
 
-## A heading or a cell that says no
+## Yes or no answers: one closed rule
 
-- A heading that says not ("Ins NOT accepted", "Not taking new patients", "No kids", "out of network") is read the
-  other way round: a plan it names is not taken, a Y is a no. The columns step says so in plain words and asks;
-  such a column is never folded among the matched ones. The server refuses an insurer column still named that
-  way, so it can never load the opposite answer.
-- In a list of plans, "No Medicaid", "not Medicaid", "All except Medicaid", "Aetna - out of network" and
-  "Medicaid: no" record the plan as not taken; "BCBS (no HMO)" leaves BCBS unknown, with a note. A plan taken in
-  one column and not in another is unknown on that row, and listed.
-- A new patients, children or Spanish cell that says no in words ("N - full until Feb", "not now", "not at this
-  time", "no longer") is a no.
-- A column that names a doctor on some rows and a facility on others ("Dr. / Facility") is read row by row: a
-  doctor loads under the doctor, with the doctor listed; a facility as an office.
+An answer of taken or not taken (an insurance plan, new patients, children, Spanish) is stored only from a plain
+answer. Nothing is guessed from a cell's first words, in the browser or on the server; both read cells by the same
+rule (`app/plain_answers.py`, the web app's `src/lib/plainAnswers.ts`) and test it against one shared file of
+cases.
+
+- **Plain answers** are whole cells: Y, Yes, True, X, a check mark, Sí, Accepting, Open, Taken, Accepted, and
+  similar phrases for yes; N, No, False, Closed, Full, Not accepting, Not taken and similar for no. Some answer one
+  field only: "Kids only" and "Pediatrics" are a children yes, "Adults only" and "18+" a no; "S" and "Se habla
+  español" a Spanish yes; "In network" and "PAR" a plan taken, "Out of network", "Non-par" and "Termed" not taken.
+- **A plain answer with a note** ("Y - 3 month wait", "N - full until Feb", "Yes (waitlist)") keeps the answer,
+  unless the note says the opposite ("Y - not until March", "Yes, but not Medicaid"): then it is unknown.
+- **Everything else is unknown**: "N/A", "Not sure", "Closed Saturdays", "Full time", "0+", "Ages 0+", a cell with
+  a question mark. The review counts them and shows the most common: "14 answers were not a plain yes or no and
+  are left unknown: 'N/A', 'Not sure', ...". A cell never refuses the load.
+- **A lone 0 or 1** is an answer only in a column that holds nothing but 0 and 1.
+
+Headings:
+
+- A yes or no field is matched without asking only by a plain heading of its own closed list ("New patients",
+  "Accepting new pts?", "Peds", "Spanish (Y/N)"). Any other heading that points to the field is asked: the
+  question shows what a Y will be loaded as ("Y is loaded as: taking new patients") with the reverse as the other
+  choice. When the heading has a negative or doubtful sense ("Closed to new patients", "Pediatric exclusion",
+  "Ins NOT accepted", "No Medicaid") nothing is chosen until the person answers.
+- A column is read the other way round only when the person says so, and then only a plain yes or no is turned
+  round; blank, unknown and "N/A" stay unknown.
+- "Ages seen" and other age headings are not a children yes or no column.
+- The server reads no heading but an insurer column's name: one whose name says NOT is not read at all, its answers
+  left unknown and named in the review (`unread_columns`), whatever sent it.
+
+Lists of plans in one cell:
+
+- An entry is taken only when the whole entry is a plan's name ("Aetna", "BCBS PPO", a name of the clinic's own).
+- An entry with a qualifier (a colon, dash or brackets and more words, "except", "pending", "termed", "non-par",
+  "N") is not taken when the qualifier is a plain no ("Medicaid: no", "No Medicaid", "All except Medicaid",
+  "Medicaid - termed"), and unknown otherwise ("Aetna (no HMO)", "Aetna - pending"), with the plan's name cleaned
+  and a note in the review.
+- A plan taken in one column and not in another is unknown on that row, and listed.
+
+A column that names a doctor on some rows and a facility on others ("Dr. / Facility") is read row by row: a doctor
+loads under the doctor, with the doctor listed; a facility as an office.
 
 ## Lists kept by doctor
 
@@ -160,7 +189,8 @@ heading, one per line), `{column, plan_id}` (one of the clinic's plans), `{colum
 `towns_added`, `plans_added`, `insurance_answers`), the rows behind them (`adding`, `already`, `look`, `blanked`,
 `no_town`, each with its row number), `names` (each typed value with its kind, state, office count, outcome,
 standard name, suggestions, the answer applied and its `ref`; an insurer heading that asks its lines has
-`ask_lines` and each suggestion `in_state`), `new_plans` and, after a load, `added` and `snapshot_id`.
+`ask_lines` and each suggestion `in_state`), `new_plans`, `unclear` (the yes or no cells that were not a plain
+answer, `[{text, count}]`), `unread_columns` and, after a load, `added` and `snapshot_id`.
 
 The outcomes come from one function, `app/list_names.py`'s `suggest`, which reads `app/standard_names.py` with the
 row's state, ZIP and county and the database's insurance list; the clinic's own towns are found first.

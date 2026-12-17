@@ -1630,7 +1630,7 @@
    "preselect": "plain"
   },
   {
-   "heading": "NP open?",
+   "heading": "Open for new pts?",
    "field": "newPatients",
    "read": "asked",
    "preselect": "plain"
