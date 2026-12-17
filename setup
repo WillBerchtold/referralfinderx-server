@@ -508,7 +508,8 @@ install() { # install [--states RI,MA]
   secrets_step
   compose_env
 
-  if ! done_step built || [ "$(get RFX_BUILT_VERSION)" != "$RFX_VERSION" ]; then
+  was_built=$(get RFX_BUILT_VERSION)
+  if ! done_step built || [ "$was_built" != "$RFX_VERSION" ]; then
     root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)
     free_mb=$(df -Pk "${root:-/}" 2>/dev/null | awk 'NR==2 { print int($4/1024) }')
     if [ -n "$free_mb" ] && [ "$free_mb" -lt 6144 ]; then
@@ -561,6 +562,9 @@ install() { # install [--states RI,MA]
   quietly start dc up -d --wait --remove-orphans || die "Not everything started (above). ./setup status says what is wrong."
   mark started
   site_check
+  if [ -n "$was_built" ] && [ "$was_built" != "$RFX_VERSION" ]; then
+    docker image rm "$project-api:$was_built" "$project-web:$was_built" >/dev/null 2>&1 || true
+  fi
 
   map_step
 
