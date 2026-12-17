@@ -15,12 +15,13 @@ A provider owns three jobs, and only these:
    temporary password, move a sign-in name, clear second factors, look an
    account up, delete it.
 
-Tokens from outside identity providers are refused here, once, for every
-provider (`refuse_outside_identity`). A provider that signs people in through
-an outside identity provider (a generic OpenID Connect provider, say) also
-needs a rule for linking such an identity to an existing account; until one
-exists, such tokens answer 403 `provider_sign_in_refused` before any account
-is looked up.
+Tokens a sign-in service issued after an outside identity provider vouched
+for the person (Supabase's `oauth`, `id_token`, `sso/saml` sign-in methods)
+are refused here, once, for every provider (`refuse_outside_identity`): such
+a token never names a rule for linking that identity to an account. The
+OpenID Connect provider (`oidc.py`) is the identity system itself, checked
+directly, and links an identity to an account only through a single-use
+setup link (app/sign_in_links.py).
 """
 from __future__ import annotations
 
@@ -203,6 +204,16 @@ class AuthProvider:
     is_development = False
     #: Whether the provider keeps passwords the admin command can reset.
     has_passwords = True
+    #: Whether a first sign-in may claim a legacy account by its sign-in
+    #: address (the one-time bind in app/auth.py). Never for an outside
+    #: identity system: there, only a setup link links an account.
+    binds_by_email = True
+    #: Whether people are added and recovered with single-use setup links
+    #: (app/sign_in_links.py) instead of passwords.
+    uses_setup_links = False
+    #: Whether the second step is the identity system's own, checked on the
+    #: token by the provider (the app's authenticator screens do not appear).
+    second_step_at_provider = False
 
     # --- who is calling ----------------------------------------------------
 

@@ -946,6 +946,7 @@ NO_FREE_TEXT_WRITES: dict[tuple[str, str], str] = {
     ("post", "/saved-filters"): "a filter name and JSON, read under the name rules (tests/test_phi_coverage_sweep.py)",
     ("post", "/sign-in-address"): "an identifier, never stored",
     ("post", "/auth/forgot-password"): "an identifier and a captcha token, never stored or echoed",
+    ("post", "/auth/oidc/link"): "a setup link's code, hashed for lookup, never stored or echoed",
     ("post", "/snapshots/{snapshot_id}/restore"): "stored text, covered by its own test",
     ("post", "/specialties"): "a vocabulary name, read under the name rules (tests/test_phi_coverage_sweep.py)",
     ("post", "/specialties/merge"): "a vocabulary merge; the target name read under the name rules (tests/test_phi_coverage_sweep.py)",

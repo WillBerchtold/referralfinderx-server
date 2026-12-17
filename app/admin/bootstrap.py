@@ -9,7 +9,9 @@ its own); the sign-in provider invites the person (Supabase mails the invite
 link; the development sign-in needs nothing); then, in one transaction, the
 clinic (when new), its Master triage team, the Master's account, a
 `user.created` row in the clinic's Logs, and the `admin_actions` row marked
-completed.
+completed. With the clinic's own identity system (`AUTH_PROVIDER=oidc`) the
+same transaction issues a single-use setup link (app/sign_in_links.py), which
+the command prints once, on a terminal, to hand to the Master.
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from .. import audit, ticket_flow
+from .. import audit, sign_in_links, ticket_flow
 from ..models import AdminAction, Organization, Role, User
 from .common import EMAIL_RE, Failed, Refused, USERNAME_RE, check_slug, mailable, _screen
 from ..auth_provider import AuthProvider as Provider, ProviderError
@@ -72,12 +74,17 @@ def prepare(db: Session, req: Request) -> Organization | None:
 
 def describe(req: Request, org: Organization | None, provider: Provider) -> str:
     clinic = f"the existing clinic {org.name}" if org is not None else f"a new clinic {req.org_name} ({req.org})"
-    invite = ("asks Supabase to mail the invite to that address" if provider.sends_mail
-              else "signs in locally with that address (development sign-in)")
+    if getattr(provider, "uses_setup_links", False):
+        invite = ("prints a single-use setup link here, once, for the Master to open and sign in with "
+                  "their organization's account at that address")
+    elif provider.sends_mail:
+        invite = "asks Supabase to mail the invite to that address"
+    else:
+        invite = "signs in locally with that address (development sign-in)"
     return f"Creates {clinic} with the Master {req.username} <{req.email}>, and {invite}."
 
 
-def apply(db: Session, req: Request, org: Organization | None, provider: Provider) -> User:
+def apply(db: Session, req: Request, org: Organization | None, provider: Provider, show_link=None) -> User:
     try:
         intent = AdminAction(org_id=org.id if org is not None else None, target_username=req.username,
                              command=COMMAND, action=COMMAND, actor="", reason=f"first Master of {req.org}",
@@ -109,6 +116,10 @@ def apply(db: Session, req: Request, org: Organization | None, provider: Provide
         db.flush()
         audit.record(db, master, "user.created", subject_id=master.id, username=master.username,
                      role=master.role.value, source="admin_command")
+        link = None
+        if getattr(provider, "uses_setup_links", False):
+            link = sign_in_links.issue(db, master, issued_by=None, frontend_url=provider.settings.frontend_url,
+                                       hours=provider.settings.setup_link_hours)
         row = db.get(AdminAction, intent_id)
         row.org_id, row.target_user_id, row.outcome = org.id, master.id, "completed"
         db.commit()
@@ -119,4 +130,6 @@ def apply(db: Session, req: Request, org: Organization | None, provider: Provide
         db.commit()
         sent = " The invite was already sent; it signs in to nothing until this succeeds." if subject else ""
         raise Failed(f"The clinic and its Master could not be saved ({type(exc).__name__}).{sent}") from None
+    if link is not None and show_link is not None:
+        show_link(link)
     return master

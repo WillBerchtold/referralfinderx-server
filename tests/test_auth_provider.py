@@ -50,7 +50,7 @@ def test_the_setting_chooses_the_provider(environ, kind):
 
 
 @pytest.mark.parametrize("environ, words", [
-    ({**SQLITE, "AUTH_PROVIDER": "oidc"}, "not a sign-in provider this API knows"),
+    ({**SQLITE, "AUTH_PROVIDER": "saml"}, "not a sign-in provider this API knows"),
     ({**SQLITE, "AUTH_PROVIDER": "supabase"}, "needs SUPABASE_URL"),
     ({**SQLITE, "AUTH_PROVIDER": "supabase", "SUPABASE_SERVICE_ROLE_KEY": "k"}, "needs SUPABASE_URL"),
     (SQLITE, "No sign-in provider is configured"),
@@ -98,7 +98,7 @@ def test_the_admin_command_needs_the_service_key_as_well():
     with pytest.raises(Refused, match="SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY"):
         select_admin_provider(SQLITE)
     with pytest.raises(Refused, match="not a sign-in provider"):
-        select_admin_provider({**SQLITE, "AUTH_PROVIDER": "oidc"})
+        select_admin_provider({**SQLITE, "AUTH_PROVIDER": "saml"})
     chosen = select_admin_provider({**SQLITE, "SUPABASE_URL": "https://signin.example.test",
                                     "SUPABASE_SERVICE_ROLE_KEY": "k"})
     assert isinstance(chosen, SupabaseProvider)
@@ -118,7 +118,7 @@ def _boot(tmp_path, **settings):
 
 
 @pytest.mark.parametrize("settings, words", [
-    ({"AUTH_PROVIDER": "oidc"}, "not a sign-in provider this API knows"),
+    ({"AUTH_PROVIDER": "saml"}, "not a sign-in provider this API knows"),
     ({}, "No sign-in provider is configured"),
     ({"AUTH_PROVIDER": "supabase"}, "needs SUPABASE_URL"),
     ({"AUTH_PROVIDER": "dev"}, "also needs AUTH_DEV_MODE=1"),

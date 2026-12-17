@@ -33,7 +33,7 @@ from typing import Callable
 
 from sqlalchemy.orm import Session
 
-from .. import alerts, audit, emailer, engine_user, teams_access, ticket_flow, user_sessions
+from .. import alerts, audit, emailer, engine_user, sign_in_links, teams_access, ticket_flow, user_sessions
 from ..clinic_people import clinic_people
 from ..models import AdminAction, Organization, Role, User
 from .common import Failed, Refused, check_actor, check_reason, check_slug, db_now, mailable
@@ -41,10 +41,12 @@ from ..auth_provider import AuthProvider as Provider, ProviderError
 
 COMMAND = "recover"
 DISABLE = "disable"
-ACTIONS = ("reset-password", "reset-mfa", "enable", DISABLE, "promote-master")
+SETUP_LINK = "setup-link"
+ACTIONS = ("reset-password", "reset-mfa", "enable", DISABLE, "promote-master", SETUP_LINK)
 #: The audit row's `action`, which `app/alerts.py` turns into words.
 ACTION_ATTR = {"reset-password": "password_reset", "reset-mfa": "mfa_reset",
-               "enable": "enabled", DISABLE: "disabled", "promote-master": "promoted_master"}
+               "enable": "enabled", DISABLE: "disabled", "promote-master": "promoted_master",
+               SETUP_LINK: "setup_link"}
 EVENT = "user.breakglass"
 AUDIT_SOURCE = "admin_command"
 
@@ -112,7 +114,7 @@ def check_not_last_master(db: Session, action: str, target: User, *, lock: bool 
 def check_action_allowed(req: Request, target: User) -> None:
     if req.action not in ACTIONS:
         raise Refused(f"{req.action!r} is not a recover action: one of {', '.join(ACTIONS)}.")
-    if req.action in ("reset-password", "reset-mfa") and target.disabled_at is not None:
+    if req.action in ("reset-password", "reset-mfa", SETUP_LINK) and target.disabled_at is not None:
         raise Refused(f"{target.username!r} is disabled. Enable it first.")
     if req.action == DISABLE and target.disabled_at is not None:
         raise Refused(f"{target.username!r} is already disabled.")
@@ -149,6 +151,9 @@ def describe(req: Request, target: User, org: Organization, provider: Provider, 
         what = f"Switches sign-in back on for {who}"
     elif req.action == DISABLE:
         what = f"Turns off sign-in for {who} and signs them out everywhere"
+    elif req.action == SETUP_LINK:
+        what = (f"Shows a single-use setup link for {who} here, once, which links the account to whoever opens it "
+                f"signed in with their organization's account at {target.auth_email}; signs them out everywhere")
     else:
         what = f"Makes {who} a Master"
     return f"{what}; {alerted_line(org, alerted)}."
@@ -222,7 +227,11 @@ def apply(db: Session, req: Request, org: Organization, target: User, provider: 
 
     # 3. The user change, the audit row and the alert, in one transaction.
     try:
-        if req.action in ("reset-password", "reset-mfa"):
+        if req.action == SETUP_LINK:
+            link = sign_in_links.issue(db, target, issued_by=None, frontend_url=provider.settings.frontend_url,
+                                       hours=provider.settings.setup_link_hours)
+            target.sessions_valid_from = db_now(db)
+        elif req.action in ("reset-password", "reset-mfa"):
             target.sessions_valid_from = db_now(db)
         elif req.action == DISABLE:
             check_not_last_master(db, req.action, target, lock=True)
@@ -247,7 +256,7 @@ def apply(db: Session, req: Request, org: Organization, target: User, provider: 
                      "recorded as failed.") from None
     result.alerted = len(recipients)
 
-    if req.action in ("reset-password", "reset-mfa", DISABLE):
+    if req.action in ("reset-password", "reset-mfa", DISABLE, SETUP_LINK):
         user_sessions.sign_out_everywhere(db, target)
 
     # 4. Mail: the same sentence the alert shows, to everyone it reached.
@@ -292,6 +301,16 @@ def prepare(db: Session, req: Request) -> tuple[Organization, User]:
 
 def preview(db: Session, req: Request, org: Organization, target: User, provider: Provider) -> str:
     """What `--apply` would do; refused up front when the provider cannot do it at all."""
+    setup_links = getattr(provider, "uses_setup_links", False)
+    if req.action == SETUP_LINK and not setup_links:
+        raise Refused("setup-link is for an installation that signs in with its own identity system "
+                      "(AUTH_PROVIDER=oidc). Use reset-password or reset-mfa.")
+    if req.action == SETUP_LINK and not target.auth_email:
+        raise Refused(f"{target.username!r} has no work address to link. Ask a Master to add one.")
+    if setup_links and req.action in ("reset-password", "reset-mfa"):
+        raise Refused("This installation signs in with its own identity system: there is no password or second "
+                      "factor here to reset. Use setup-link to give the person a new setup link; the second step "
+                      "is reset at your organization's identity system.")
     if req.action == "reset-password" and not provider.has_passwords:
         raise Refused(f"{provider.name[:1].upper()}{provider.name[1:]} keeps no passwords, so there is no "
                       "password to reset. Use reset-password with a sign-in service.")

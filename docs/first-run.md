@@ -11,10 +11,15 @@ it is reachable over HTTP.
   versions are not tested.
 - `DATABASE_URL`: an empty Postgres database (or, on your own machine, a
   SQLite file path such as `sqlite:///./local.db`).
-- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`: the Supabase project that
-  signs people in. The key stays on the server; the command never prints it.
-- `AUTH_PROVIDER` (optional): `supabase`, chosen anyway when `SUPABASE_URL`
-  is set. See `docs/auth-providers.md`.
+- A sign-in provider, one of:
+  - `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`: the Supabase project that
+    signs people in. The key stays on the server; the command never prints
+    it. `AUTH_PROVIDER=supabase` is chosen anyway when `SUPABASE_URL` is set.
+  - `AUTH_PROVIDER=oidc` and the `OIDC_` settings: the clinic's own identity
+    system, such as Microsoft Entra ID
+    ([sign-in-with-microsoft-entra.md](sign-in-with-microsoft-entra.md)).
+
+  See `docs/auth-providers.md`.
 - `FRONTEND_URL` (optional): where the invite link sends the person. Add it to
   the Supabase project's allowed redirect addresses. It is also allowed as a
   browser origin (CORS).
@@ -39,7 +44,7 @@ of a production server.
    python -m app.admin db upgrade
    ```
 
-   It prints `Applied: 0001_baseline`. Running it again prints `Nothing to
+   It prints `Applied: 0001_baseline, 0002_sign_in_setup_links`. Running it again prints `Nothing to
    do`. `python -m app.admin db status` tells you where the database stands at
    any time and changes nothing.
 
@@ -59,9 +64,14 @@ of a production server.
        --username pat.master --email pat@example.org
    ```
 
-   Then the same line with `--apply`. Supabase mails the invite to that
-   address; the link in it lets the person set their own password. Nobody
-   else ever sees or sets it.
+   Then the same line with `--apply`. With Supabase, Supabase mails the
+   invite to that address; the link in it lets the person set their own
+   password. Nobody else ever sees or sets it.
+
+   With `AUTH_PROVIDER=oidc`, run it on a terminal: it prints a single-use
+   setup link, once, for you to hand to the person. They open it, sign in with
+   their own identity system at that same address, and the account is theirs.
+   The link is never stored (only a hash of it), logged or mailed.
 
 4. Start the API. It refuses to start, and says why, if the database is not
    at the current revision.

@@ -775,6 +775,30 @@ class UserSession(Base):
     end_reason = Column(String, nullable=True)
 
 
+class SignInSetupLink(Base):
+    """A single-use setup link: how an account is linked to a person's identity
+    at the clinic's own identity system (`AUTH_PROVIDER=oidc`; app/sign_in_links.py).
+
+    Issued by a Master (adding a person, or a new link for one) or by the server's
+    admin command (`bootstrap`, `recover setup-link`). Only the SHA-256 of the
+    code is kept, never the code. `address` is the address the account was
+    added with: the token that redeems the link must carry the same one.
+    `used_at` is set once, by one conditional update, so two people racing
+    one link have one winner. A newer link for the same account ends the
+    older ones (`expires_at` moved to the moment it was issued).
+    """
+    __tablename__ = "sign_in_setup_links"
+    id = Column(String, primary_key=True, default=_uuid)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    org_id = Column(String, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    code_hash = Column(String, nullable=False, unique=True)
+    address = Column(String, nullable=False)
+    issued_by_id = Column(String, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    used_at = Column(DateTime(timezone=True), nullable=True)
+
+
 class InsurancePlan(Base):
     __tablename__ = "insurance_plans"
     id = Column(Integer, primary_key=True, autoincrement=True)

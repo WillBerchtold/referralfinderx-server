@@ -225,7 +225,7 @@ def get_current_user(
     if identity.from_token:
         subject, auth_email = identity.subject, identity.email
         user = _account(db, subject=subject)
-        if (user is None and auth_email
+        if (user is None and auth_email and auth_provider.current().binds_by_email
                 and not auth_email.lower().endswith(OPERATOR_EMAIL_DOMAIN)):
             # auth_email is the provider's actual identity for this account (real
             # or synthetic) -- not the optional contact `email` field, which
@@ -274,6 +274,8 @@ def get_current_user(
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, SESSION_SIGNED_OUT)
         # The password sign-in's time, for the routes that need a recent one (PATCH /me's email).
         request.state.signed_in_at = signed_in_at
+        # The session as the provider reads it, for sign-out (app/routers/sign_out.py).
+        request.state.session_id = identity.session_id
         user = _usable_account(user, identity.issued_at, signed_in_at, identity.session_id)
         # One computer and one phone per person (app/user_sessions.py), ordered
         # by when the sign-in was finished (the second factor, else the

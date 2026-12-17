@@ -91,6 +91,9 @@ def _guard_for(route) -> str:
                 return f"require_role({call.__closure__[0].cell_contents.value})"
             except (AttributeError, IndexError, TypeError):
                 return "require_role(?)"
+    if any("require_provider_identity" in n for n in names):
+        # A full token check with no account lookup (POST /auth/oidc/link).
+        return "require_provider_identity"
     if any("require_verified_user" in n for n in names):
         return "require_verified_user"
     if any("get_current_user" in n for n in names):

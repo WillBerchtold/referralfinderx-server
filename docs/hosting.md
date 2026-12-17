@@ -9,7 +9,7 @@ setting. This page covers what a server needs on top of that.
 |---|---|
 | The API | This repository: one Python process (or several) behind a TLS proxy. |
 | Postgres | Holds every organization's directory, accounts and logs. PostgreSQL 17 is the version the tests run on. |
-| A sign-in provider | Proves who is calling. The shipped provider is Supabase Auth (`docs/auth-providers.md`). |
+| A sign-in provider | Proves who is calling: Supabase Auth, or the clinic's own identity system over OpenID Connect such as Microsoft Entra ID (`docs/auth-providers.md`, `docs/sign-in-with-microsoft-entra.md`). |
 | A mail service | Optional. Sends invites, password-reset links and account notices (`docs/mail.md`). |
 | The web app | The screens people use, built and served as static files from its own repository, [referralfinderx-app](https://github.com/WillBerchtold/referralfinderx-app). |
 
@@ -21,7 +21,7 @@ Set at least these (`docs/configuration.md` has the rest):
 |---|---|
 | `APP_ENV=production` | Keeps the development sign-in from starting, sends Turnstile test secrets to Cloudflare like any other secret, and drops the local dev server from the allowed browser origins. |
 | `DATABASE_URL` | Your Postgres database. |
-| `AUTH_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Sign-in and account work. Leave `AUTH_DEV_MODE` unset. |
+| `AUTH_PROVIDER=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, or `AUTH_PROVIDER=oidc` and the `OIDC_` settings | Sign-in and account work. Leave `AUTH_DEV_MODE` unset. |
 | `FRONTEND_URL` | The web app's address: setup and recovery links point there, and it is allowed as a browser origin. Add it to the sign-in provider's allowed redirect addresses. |
 | `CORS_ORIGINS` | Any other origin that calls the API from a browser. Never list a host name you do not own. |
 | `API_ALLOWED_HOSTS` | The API's public host name, so the platform's own address for the service is not a way around your proxy or CDN. |

@@ -30,12 +30,21 @@ See `docs/auth-providers.md` for how a provider is chosen and how to add one.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `AUTH_PROVIDER` | chosen for you | `supabase` or `dev` (which also needs `AUTH_DEV_MODE=1` and `APP_ENV=development`). Unset: `supabase` when `SUPABASE_URL` or `SUPABASE_JWT_SECRET` is set, otherwise `dev` when `AUTH_DEV_MODE=1`. An unknown name, a missing setting, or nothing chosen at all stops the start. |
+| `AUTH_PROVIDER` | chosen for you | `supabase`, `oidc` (the clinic's own identity system; never chosen for you) or `dev` (which also needs `AUTH_DEV_MODE=1` and `APP_ENV=development`). Unset: `supabase` when `SUPABASE_URL` or `SUPABASE_JWT_SECRET` is set, otherwise `dev` when `AUTH_DEV_MODE=1`. An unknown name, a missing setting, or nothing chosen at all stops the start. |
 | `AUTH_DEV_MODE` | unset | `1` turns on the development sign-in: a request acts as an existing account by sending its address in `X-Dev-User-Email`. Refused, and the API does not start, unless `APP_ENV=development` is set as well, the database is a local SQLite file and no Supabase setting is present. Never on a server. |
 | `SUPABASE_URL` | unset | The Supabase project that signs people in. Tokens are checked against its public signing keys. |
 | `SUPABASE_JWT_SECRET` | unset | Only for older Supabase projects that still sign tokens with a shared secret. |
 | `SUPABASE_SERVICE_ROLE_KEY` | unset | The project's service key, for account work: adding people, setup and recovery links, clearing second factors, and the admin command's `bootstrap` and `recover`. Read on each use. It stays on the server; nothing prints or logs it. |
 | `SUPABASE_EMAIL_PROVISIONING` | unset | `1` makes adding a person use Supabase's own email invite, which needs a real email address for them. Unset, the API makes the account itself and either mails a setup link through its own mail backend or shows the link or a temporary password to the Master who added the person. |
+| `OIDC_ISSUER` | unset | With `AUTH_PROVIDER=oidc`: the issuer, exactly as its tokens' `iss` reads. Microsoft Entra ID: `https://login.microsoftonline.com/<tenant id>/v2.0`; `common`, `organizations`, `consumers`, a domain name, the personal-account tenant and the v1 issuer stop the start. Must be https (http only for `localhost` with `APP_ENV=development`). Its discovery document must name the same issuer. See `docs/sign-in-with-microsoft-entra.md`. |
+| `OIDC_CLIENT_ID` | unset | The web app's client id. A token requested by any other client (`azp`, or `client_id`) is refused. |
+| `OIDC_AUDIENCE` | unset | This API's identifier, exactly as the token's `aud` reads (Entra v2.0: the API's application id). |
+| `OIDC_SCOPE` | unset | The scope a token must carry (`scp` or `scope`), e.g. `access_as_user`; a full `api://.../access_as_user` is read as its last part. |
+| `OIDC_SECOND_STEP` | unset (required) | `token`: each access token must show the second step (`amr` holds `mfa` or `ngcmfa`). `provider`: the identity system itself requires it for this app (Entra: a Conditional Access policy). |
+| `OIDC_ALGORITHMS` | `RS256` | Comma-separated signing algorithms accepted; only `RS`, `PS` and `ES` 256 to 512. |
+| `OIDC_EMAIL_CLAIM` | `preferred_username` (Entra), `email` (others) | The claim holding the person's address, compared with the address a Master entered when a setup link is used: `email`, `preferred_username` or `upn`. |
+| `OIDC_ALLOW_GUESTS` | `0` | Entra only: `1` lets a guest in the tenant link an account (a Master still adds them). |
+| `OIDC_SETUP_LINK_HOURS` | `72` | How long a setup link works, 1 to 168 hours. |
 | `MFA_ENFORCED` | unset | `1` requires a second factor: a sign-in without one is refused (403 `mfa_required`) on every route but `GET /me` and signing out, until the person completes it. |
 | `CLINIC_SESSION_MAX_HOURS` | `12` | A sign-in ends this many hours after the password was entered, however active. Match it to the sign-in provider's own session setting. |
 | `CLINIC_SESSION_IDLE_MINUTES` | `60` | A sign-in ends after this many minutes with no request. |

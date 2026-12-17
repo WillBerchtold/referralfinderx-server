@@ -87,7 +87,11 @@ def _verified_claims(request: Request) -> dict | None:
 
 
 def _calling_session_id(request: Request) -> str | None:
-    """The `session_id` of the token this request was verified with; None in dev mode."""
+    """The `session_id` of the token this request was verified with; None in dev mode. The provider's own
+    reading of it when the signed-in dependency left one (an OpenID Connect token's `sid`, app/auth.py)."""
+    stated = getattr(request.state, "session_id", None)
+    if isinstance(stated, str) and stated:
+        return stated
     claims = _verified_claims(request)
     if claims is None:
         return None
@@ -169,6 +173,10 @@ def _locked_and_still_usable(db: Session, user: User, claims: dict | None) -> Us
 def password_changed(
     request: Request, db: Session = Depends(get_db), user: User = Depends(require_verified_user),
 ) -> Response:
+    if auth_provider.current().uses_setup_links:
+        # No passwords here (AUTH_PROVIDER=oidc): a plain answer, nothing changed.
+        raise HTTPException(409, {"code": "no_passwords",
+                                  "message": "This installation has no passwords; nothing was changed."})
     authorization = request.headers.get("authorization")
     claims = _verified_claims(request)
     # Asked before the row lock is taken, so no lock is ever held across a network call.

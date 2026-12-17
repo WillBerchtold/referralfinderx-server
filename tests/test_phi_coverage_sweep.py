@@ -115,6 +115,8 @@ EXEMPT: dict[tuple[str, str], str] = {
     ("ForgotPasswordIn", "identifier"): "lookup, never stored",
     ("ForgotPasswordIn", "captcha_token"): "verified with the captcha provider, never stored",
     ("SignInAddressIn", "identifier"): "lookup, never stored",
+    # A setup link's single-use code: hashed and compared, never stored as sent.
+    ("SignInLinkIn", "code"): "a setup link's code, hashed for lookup, never stored or echoed",
 }
 
 # A valid body for each model the `model` entries name, without the field under test.

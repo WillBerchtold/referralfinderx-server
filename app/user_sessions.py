@@ -244,9 +244,13 @@ def _check(db, request, user: User, session_id: str | None, signed_in_at: dateti
         return
     # Read for every clinic account (not only the limited ones): a signed-out row ends any session.
     row = db.execute(select(UserSession.user_id, UserSession.device_kind, UserSession.ended_at,
-                            UserSession.end_reason, UserSession.last_seen_at)
+                            UserSession.end_reason, UserSession.last_seen_at, UserSession.signed_in_at)
                      .where(UserSession.session_id == session_id)).first()
     if row is not None:
+        # The recorded sign-in time counts as well: a token whose own sign-in time moves with each refresh (an
+        # OpenID Connect access token's `iat`) still ends 12 hours after the session was first recorded. Never
+        # earlier than the token's own time for a Supabase session (its row holds that time or a later one).
+        too_old = too_old or now - _aware(row.signed_in_at) > max_age()
         if row.user_id != user.id:
             _mark_refused(request)
             raise _refuse(row.device_kind)

@@ -412,6 +412,9 @@ def world(client, db_session, seeded):
 SKIPPED_GUARDS = {
     "": "Unauthenticated by design (route_audit.UNAUTHENTICATED_ALLOWLIST): no clinic session; fixed "
         "shapes that read no directory row (test_every_unauthenticated_route_is_allow_listed checks).",
+    "require_provider_identity": "Using a setup link (POST /auth/oidc/link): a caller with no account here yet; "
+        "answers only the linked username or a fixed refusal, and reads no directory row "
+        "(tests/test_oidc_accounts.py).",
 }
 
 

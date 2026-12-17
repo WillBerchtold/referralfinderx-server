@@ -14,8 +14,9 @@ parameters private.
 `python route_audit.py`, and `python route_audit.py --check` fails if any route lacks an authorization
 check.
 
-Every route but `GET /health`, `POST /sign-in-address` and `POST /auth/forgot-password` needs a signed-in
-account. Each answer covers the caller's own organization only (`docs/data-model.md`).
+Every route but `GET /health`, `POST /sign-in-address`, `POST /auth/forgot-password` and `POST /auth/oidc/link`
+needs a signed-in account. (`POST /auth/oidc/link` needs a valid access token from the clinic's own identity system,
+but no account yet: it uses a setup link to link one; `docs/sign-in-with-microsoft-entra.md`.) Each answer covers the caller's own organization only (`docs/data-model.md`).
 
 ## Calling it
 
@@ -117,6 +118,12 @@ the person who filed a request may withdraw it.
 | Method | Path | Least role |
 |---|---|---|
 | POST | `/auth/forgot-password` | None |
+
+### Setup links (`AUTH_PROVIDER=oidc` only)
+
+| Method | Path | Least role |
+|---|---|---|
+| POST | `/auth/oidc/link` | None (a valid access token, no account yet) |
 
 ### History
 

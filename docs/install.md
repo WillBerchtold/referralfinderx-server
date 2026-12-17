@@ -10,8 +10,10 @@ on a server with Postgres. `docs/hosting.md` covers running it for real people.
 - **Git.**
 - **A database.** A SQLite file on your own machine (nothing to install), or PostgreSQL on a server. The tests run
   on PostgreSQL 17.
-- **On a server, a sign-in provider.** The API keeps no passwords. The shipped provider is Supabase Auth
-  (`docs/auth-providers.md`). On your own machine the development sign-in needs nothing.
+- **On a server, a sign-in provider.** The API keeps no passwords. Either Supabase Auth, or the clinic's own
+  identity system over OpenID Connect, such as Microsoft Entra ID, with no Supabase at all
+  (`docs/auth-providers.md`, `docs/sign-in-with-microsoft-entra.md`). On your own machine the development
+  sign-in needs nothing.
 
 ## Get the code and its packages
 
@@ -41,7 +43,7 @@ uvicorn app.main:app --reload
 
 What each step does:
 
-1. `db upgrade` builds the schema in the empty file. It prints `Applied: 0001_baseline`.
+1. `db upgrade` builds the schema in the empty file. It prints `Applied: 0001_baseline, 0002_sign_in_setup_links`.
 2. `db load-reference` loads the shared reference data: the insurance tree and the geography.
 3. `bootstrap` makes the first clinic and its first Master. With `AUTH_DEV_MODE=1`, `APP_ENV=development` and
    SQLite it uses the development sign-in, so no mail is sent. Without `--apply` it only says what it would do

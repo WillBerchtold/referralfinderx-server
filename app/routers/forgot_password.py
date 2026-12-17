@@ -67,6 +67,8 @@ router = APIRouter(tags=["auth"])
 PATH = "/auth/forgot-password"
 EVENT = "user.password_reset_requested"
 NEUTRAL_MESSAGE = "If that account exists, we've emailed a reset link."
+PASSWORDS_OFF = ("This installation signs in with your organization's account, so there is no password to reset "
+                 "here. Ask a Master for a new setup link.")
 
 ACCOUNT_COOLDOWN = timedelta(minutes=15)
 ACCOUNT_DAILY_MAX = 3
@@ -287,6 +289,9 @@ async def forgot_password(
     """Public by necessity (the person cannot sign in). See the module
     docstring for the contract; the short form is: one answer, no account
     work before it, the link only to a real mailbox."""
+    if auth_provider.current().uses_setup_links:
+        # No passwords here (AUTH_PROVIDER=oidc): one plain answer, no account work.
+        raise HTTPException(409, {"code": "no_passwords", "message": PASSWORDS_OFF})
     if not body.identifier.strip():
         raise HTTPException(422, "Type a username or email")
     if turnstile.configured():

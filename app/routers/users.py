@@ -29,7 +29,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import (audit, auth_provider, emailer, engine_user, markup_guard, teams_access, ticket_flow,
+from .. import (audit, auth_provider, emailer, engine_user, markup_guard, sign_in_links, teams_access, ticket_flow,
                user_sessions)
 from ..auth import require_role
 from ..auth_provider.supabase import IDENTITY_HELD, SIGN_IN_SERVICE_FAILED  # noqa: F401 -- the routes' fixed words
@@ -253,7 +253,18 @@ def create_user(
     if not teams_access.rank_at_least(body.role, Role.owner) and not wanted_teams             and teams_access.clinic_uses_teams(db, user.org_id):
         raise HTTPException(422, "Choose at least one team. Everyone below Master is on a team.")
 
-    if SUPABASE_EMAIL_PROVISIONING:
+    provider = auth_provider.current()
+    if provider.uses_setup_links:
+        # The clinic's own identity system (AUTH_PROVIDER=oidc): the account is kept with no identity linked,
+        # and a single-use setup link (issued below, once the row exists) links the person who opens it --
+        # signed in with this very address -- to it. No password, no account at the identity system to create.
+        if body.provisioning not in ("link", "email"):
+            raise HTTPException(422, auth_provider.oidc.PASSWORDS_OFF)
+        if not body.email:
+            raise HTTPException(422, "Add the person's work address: they sign in with their organization's "
+                                     "account at that address.")
+        auth_email = body.email.strip().lower()
+    elif SUPABASE_EMAIL_PROVISIONING:
         if not body.email:
             raise HTTPException(400, "A real email address is required while SUPABASE_EMAIL_PROVISIONING is enabled")
         auth_email = body.email
@@ -277,6 +288,9 @@ def create_user(
     try:
         db.add(new_user)
         db.flush()  # so the audit record can name the account it created
+        if provider.uses_setup_links:
+            setup_link = sign_in_links.issue(db, new_user, issued_by=user, frontend_url=provider.settings.frontend_url,
+                                             hours=provider.settings.setup_link_hours)
         audit.record(db, user, "user.created",
                      subject_id=new_user.id, username=new_user.username, role=new_user.role.value)
         if wanted_teams:
@@ -551,6 +565,8 @@ def reset_user_mfa(
         raise HTTPException(404, "User not found")
     if engine_user.is_engine_account(target):
         raise HTTPException(403, "engine_identity")
+    if auth_provider.current().second_step_at_provider:
+        raise HTTPException(409, auth_provider.oidc.SECOND_STEP_AT_ORGANIZATION)
     if not target.auth_subject:
         raise HTTPException(400, "This account has no linked Supabase identity yet.")
 
@@ -592,6 +608,9 @@ def reset_user_password(
         )
     if engine_user.is_engine_account(target):
         raise HTTPException(403, "engine_identity")
+    provider = auth_provider.current()
+    if provider.uses_setup_links:
+        return _new_setup_link(db, user, target, body, provider)
     if not target.auth_subject:
         raise HTTPException(
             400,
@@ -643,6 +662,31 @@ def reset_user_password(
         result.email_sent = emailer.send_setup_email(
             target.email, result.setup_link, kind="recovery", **_mail_sender(db, user, target.username),
         )
+    return result
+
+
+def _new_setup_link(db: Session, user: User, target: User, body: ResetPasswordIn, provider) -> ResetPasswordOut:
+    """AUTH_PROVIDER=oidc: a new single-use setup link in place of a password
+    reset. Whoever opens it, signed in at the identity system with the
+    account's address, becomes the account's link (a different identity than
+    before replaces the old one). Every session the account has ends now,
+    every older link with it, in the same commit as the audit row."""
+    if body.provisioning not in ("link", "email"):
+        raise HTTPException(422, auth_provider.oidc.PASSWORDS_OFF)
+    if body.provisioning == "email" and not target.email:
+        raise HTTPException(400, "This user has no email on record. Add one on their row first, or use a setup "
+                                 "link instead.")
+    link = sign_in_links.issue(db, target, issued_by=user, frontend_url=provider.settings.frontend_url,
+                               hours=provider.settings.setup_link_hours)
+    target.sessions_valid_from = datetime.now(timezone.utc)
+    audit.record(db, user, "user.password_reset", subject_id=target.id, username=target.username,
+                 method="setup_link" if body.provisioning == "link" else "setup_link_email")
+    db.commit()
+    user_sessions.sign_out_everywhere(db, target)
+    result = ResetPasswordOut(setup_link=link)
+    if body.provisioning == "email":
+        result.email_sent = emailer.send_setup_email(
+            target.email, link, kind="invite", **_mail_sender(db, user, target.username))
     return result
 
 

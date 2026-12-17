@@ -197,7 +197,7 @@ def test_a_fresh_database_is_built_bootstrapped_and_serves_its_master(served, si
     assert client.get("/health").status_code == 200
 
     up = admin(url, "db", "upgrade")
-    assert up.code == 0 and f"Applied: {migrations.HEAD}" in up.out
+    assert up.code == 0 and "Applied: " + ", ".join(migrations.REVISIONS) in up.out
     assert admin(url, "db", "upgrade").out.startswith("Nothing to do")
 
     dry = admin(url, *BOOT)

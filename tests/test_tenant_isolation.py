@@ -411,6 +411,10 @@ ALLOW_LISTED = {
         "one account up by exact username or contact email, answers the same 202 "
         "whatever it finds, and mails a recovery link only to that account's own "
         "contact email. tests/test_forgot_password.py covers it.",
+    ("POST", "/auth/oidc/link"):
+        "Using a setup link (AUTH_PROVIDER=oidc only). The caller has no account here yet, so no tenant to "
+        "scope by; the link itself names the one account it may link, in the link's own organization, and "
+        "only when the signed-in address equals that account's. tests/test_oidc_accounts.py covers it.",
     ("GET", "/me"):
         "The caller's own account row. Accepts no identifier, so there is nothing to scope.",
     ("PATCH", "/me"):

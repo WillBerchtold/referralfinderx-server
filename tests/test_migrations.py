@@ -76,7 +76,7 @@ def test_the_baseline_builds_what_the_models_declare_sqlite(tmp_path):
     base = create_engine(f"sqlite:///{tmp_path / 'baseline.db'}")
     models = create_engine(f"sqlite:///{tmp_path / 'models.db'}")
     try:
-        assert migrations.upgrade(base) == [migrations.HEAD]
+        assert migrations.upgrade(base) == list(migrations.REVISIONS)
         for md in _models_metadata():
             md.create_all(bind=models)
         _compare(base, models)
@@ -121,7 +121,7 @@ def test_the_baseline_builds_what_the_models_declare_postgres(pg_database):
     base = create_engine(pg_database())
     models = create_engine(pg_database())
     try:
-        assert migrations.upgrade(base) == [migrations.HEAD]
+        assert migrations.upgrade(base) == list(migrations.REVISIONS)
         with models.begin() as conn:
             for ext in ("pg_trgm", "citext", "unaccent"):
                 conn.execute(text(f"CREATE EXTENSION IF NOT EXISTS {ext}"))
@@ -159,13 +159,13 @@ def test_upgrade_is_idempotent_and_status_reads_head(tmp_path):
     try:
         empty = migrations.status(engine)
         assert not empty.at_head and "empty" in empty.describe()
-        assert migrations.upgrade(engine, dry_run=True) == [migrations.HEAD]
+        assert migrations.upgrade(engine, dry_run=True) == list(migrations.REVISIONS)
         assert inspect(engine).get_table_names() == []  # a dry run changes nothing
-        assert migrations.upgrade(engine) == [migrations.HEAD]
+        assert migrations.upgrade(engine) == list(migrations.REVISIONS)
         assert migrations.upgrade(engine) == []
         assert migrations.status(engine).at_head
         with engine.connect() as conn:
-            assert conn.execute(text("SELECT count(*) FROM schema_migrations")).scalar_one() == 1
+            assert conn.execute(text("SELECT count(*) FROM schema_migrations")).scalar_one() == len(migrations.REVISIONS)
     finally:
         engine.dispose()
 
@@ -219,7 +219,7 @@ def test_an_unsupported_database_is_refused():
 def test_upgrade_is_idempotent_postgres(pg_database):
     engine = create_engine(pg_database())
     try:
-        assert migrations.upgrade(engine) == [migrations.HEAD]
+        assert migrations.upgrade(engine) == list(migrations.REVISIONS)
         assert migrations.upgrade(engine) == []
         migrations.check_at_head(engine)
     finally:
@@ -249,7 +249,7 @@ def test_the_app_starts_after_db_upgrade(tmp_path):
     up = subprocess.run([sys.executable, "-m", "app.admin", "db", "upgrade"], cwd=str(ROOT), env=env,
                         capture_output=True, text=True, timeout=120)
     assert up.returncode == 0, up.stderr
-    assert f"Applied: {migrations.HEAD}" in up.stdout
+    assert "Applied: " + ", ".join(migrations.REVISIONS) in up.stdout
     again = subprocess.run([sys.executable, "-m", "app.admin", "db", "status"], cwd=str(ROOT), env=env,
                            capture_output=True, text=True, timeout=120)
     assert again.returncode == 0 and "current revision" in again.stdout
@@ -274,3 +274,65 @@ def test_the_test_suite_schema_is_the_baseline(db_session):
     """The suite copies a schema built from the models (tests/_schema_template.py) and records the baseline in it;
     this holds the two together: what the suite runs on is what `db upgrade` builds."""
     assert migrations.status(db_session.get_bind()).at_head
+
+
+# --- (d) 0002_sign_in_setup_links on a database at the public baseline --------------------------------------------
+
+
+def _at_baseline(engine) -> None:
+    """A database as the public baseline left it: 0001 applied, nothing after."""
+    with engine.begin() as conn:
+        migrations._module("0001_baseline").upgrade(conn)
+        migrations.record(conn, "0001_baseline")
+
+
+def _upgrade_keeps_rows_and_adds_the_links(engine) -> None:
+    _at_baseline(engine)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO organizations (id, name, slug, kind) VALUES ('o1', 'Invented', 'invented', "
+                          "'tenant')"))
+        conn.execute(text("INSERT INTO users (id, org_id, username, role, auth_subject, analytics_excluded) "
+                          "VALUES ('u1', 'o1', 'pat', 'owner', 'supabase-id', false)"))
+    status = migrations.status(engine)
+    assert not status.at_head and status.pending == ["0002_sign_in_setup_links"]
+    assert migrations.upgrade(engine) == ["0002_sign_in_setup_links"]
+    assert migrations.status(engine).at_head
+    with engine.begin() as conn:
+        assert conn.execute(text("SELECT auth_subject FROM users WHERE id = 'u1'")).scalar_one() == "supabase-id"
+        conn.execute(text("INSERT INTO sign_in_setup_links (id, user_id, org_id, code_hash, address, expires_at) "
+                          "VALUES ('l1', 'u1', 'o1', 'h1', 'pat@example.org', CURRENT_TIMESTAMP)"))
+    with pytest.raises(Exception):
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO sign_in_setup_links (id, user_id, org_id, code_hash, address, "
+                              "expires_at) VALUES ('l2', 'u1', 'o1', 'h1', 'pat@example.org', CURRENT_TIMESTAMP)"))
+
+
+def test_a_database_at_the_public_baseline_upgrades_to_the_setup_links_sqlite(tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path / 'db.db'}")
+    try:
+        _upgrade_keeps_rows_and_adds_the_links(engine)
+    finally:
+        engine.dispose()
+
+
+@needs_pg
+def test_a_database_at_the_public_baseline_upgrades_to_the_setup_links_postgres(pg_database):
+    engine = create_engine(pg_database())
+    try:
+        _upgrade_keeps_rows_and_adds_the_links(engine)
+        with engine.connect() as conn:
+            assert conn.execute(text("SELECT relrowsecurity FROM pg_class WHERE relname = 'sign_in_setup_links'"))\
+                .scalar_one() is True
+    finally:
+        engine.dispose()
+
+
+def test_the_baseline_files_are_unchanged():
+    """The public baseline is frozen; a schema change is a new revision."""
+    import hashlib
+    digests = {d: hashlib.sha256((migrations.SQL_DIR / f"0001_baseline.{d}.sql").read_bytes()).hexdigest()
+               for d in migrations.DIALECTS}
+    assert digests == BASELINE_DIGESTS
+
+
+BASELINE_DIGESTS = {'sqlite': '0cb1717db5f6bb594538275c62594ed1db9551648c3c535aea4dced55e02db27', 'postgresql': 'c12f3d7823a4e2a58923ef19bacae7614b745b80c8bcd09e0d22ee225d4a1e51'}

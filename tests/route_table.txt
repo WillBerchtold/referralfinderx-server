@@ -90,6 +90,9 @@ POST   /saved-filters                             create_saved_filter        req
 DELETE /saved-filters/{saved_filter_id}           delete_saved_filter        require_verified_user
 PATCH  /saved-filters/{saved_filter_id}           update_saved_filter        require_verified_user
 
+--- sign_in_link ---
+POST   /auth/oidc/link                            link                       require_provider_identity
+
 --- sign_out ---
 POST   /me/sign-out                               sign_out                   get_current_user
 POST   /me/sign-out-everywhere                    sign_out_everywhere        require_verified_user
@@ -160,7 +163,7 @@ GET    /vocabulary/library                        list_library               req
 POST   /vocabulary/library/add                    add_from_library           require_role(steward)
 GET    /vocabulary/suggest                        suggest_vocabulary         require_role(lite)
 
-115 routes.
+116 routes.
 Unauthenticated by design: GET /health -- Liveness probe. Returns {'status': 'ok'} and nothing else.
 Unauthenticated by design: POST /auth/forgot-password -- Self-service password reset: identifier and Turnstile token in, one fixed 202 sentence out whatever the account's state, with every account lookup and send done after the response. A recovery link goes only to an eligible account's own contact email. Dedicated rate bucket in main.py; per-account cooldown, per-account and daily caps in routers/forgot_password.py.
 Unauthenticated by design: POST /sign-in-address -- Pre-auth resolution for the sign-in form: it runs before the person holds a token, so no auth dependency can guard it. Identifier in, one fixed shape out -- a stored sign-in address for a known contact email, else null, never any of the input. Dedicated rate bucket in main.py.

@@ -1,5 +1,5 @@
-"""Sign-in providers: one interface (`AuthProvider`), two implementations
-(`SupabaseProvider`, `DevProvider`), chosen by the `AUTH_PROVIDER` setting.
+"""Sign-in providers: one interface (`AuthProvider`), three implementations
+(`SupabaseProvider`, `OidcProvider`, `DevProvider`), chosen by the `AUTH_PROVIDER` setting.
 See docs/auth-providers.md.
 
 The API selects its provider once, when `app.auth` is imported, and refuses to
@@ -17,6 +17,7 @@ from .base import (
     ProviderUnreachable, refuse_outside_identity, token_session_id, token_signed_in_at, token_totp_at,
 )
 from .dev import DevProvider, dev_mode_boot_refusal
+from .oidc import OidcProvider
 from .select import PROVIDERS, provider_name, select_provider
 from .supabase import SupabaseProvider
 
@@ -40,7 +41,7 @@ def current() -> AuthProvider:
 __all__ = [
     "AAL_MULTI_FACTOR", "AAL_PASSWORD_ONLY", "OUTSIDE_IDENTITY_METHODS", "PROVIDER_SIGN_IN_REFUSED",
     "PROVIDERS", "SESSION_SIGNED_OUT", "AuthProvider", "DevProvider", "Identity", "ProviderConfigError",
-    "ProviderError", "ProviderNoCredential", "ProviderNotConfigured", "ProviderRefused", "ProviderUnreachable", "SupabaseProvider",
+    "OidcProvider", "ProviderError", "ProviderNoCredential", "ProviderNotConfigured", "ProviderRefused", "ProviderUnreachable", "SupabaseProvider",
     "configure", "current", "dev_mode_boot_refusal", "provider_name", "refuse_outside_identity",
     "select_provider", "token_session_id", "token_signed_in_at", "token_totp_at",
 ]

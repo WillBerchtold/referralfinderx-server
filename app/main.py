@@ -42,6 +42,7 @@ from .routers import (
 from .routers import forgot_password as forgot_password_router
 from .routers import password_changed as password_changed_router
 from .routers import sign_out as sign_out_router
+from .routers import sign_in_link as sign_in_link_router
 from . import user_sessions
 from .routers.users import AUTH_EMAIL_DOMAIN, _email_in_use
 from . import training as training_router
@@ -1589,6 +1590,10 @@ app.include_router(addition_requests_router.router)
 # Self-service password reset: the one public route in its own
 # module, POST /auth/forgot-password. Allow-listed in route_audit.py.
 app.include_router(forgot_password_router.router)
+# POST /auth/oidc/link: a setup link redeemed with a fresh access token from the clinic's own identity system
+# (AUTH_PROVIDER=oidc; app/sign_in_links.py). 404 with any other provider.
+app.add_api_route(sign_in_link_router.ROUTE, sign_in_link_router.link, methods=["POST"],
+                  response_model=sign_in_link_router.SignInLinkOut, tags=["auth"])
 # The Master's training
 # reads (prefix /training; app/training.py carries the router and its models).
 app.include_router(training_router.router)
@@ -1670,7 +1675,9 @@ def _me_payload(user: User, db: Session | None = None) -> MeOut:
     # row). Loaded first, so this is the one organization read `/me`
     # already paid for; `org` below reuses it.
     org = clinic_tags.org_row(db, user.org_id) if db is not None else None
-    update = {"mfa_required": MFA_ENFORCED}
+    # With the identity system's own second step (AUTH_PROVIDER=oidc), checked on every token, the app's
+    # authenticator screens never appear.
+    update = {"mfa_required": MFA_ENFORCED and not auth_provider.current().second_step_at_provider}
     update["org"] = MeOrgOut(code=org.access_code, name=org.name) if org is not None else None
     # The contract is UTC with an offset, or null. SQLite hands back naive datetimes even for
     # timezone-aware columns; Postgres hands them back in the database

@@ -11,8 +11,9 @@ left. Whoever runs the server fixes it from a shell on the server, with
 - Confirm who is asking, through a channel you already trust (a call back to
   the clinic's known number, not a reply to an email). Write down who asked
   and why: that goes in `--reason`, and the clinic will see it in its Logs.
-- The command needs the server's `DATABASE_URL`, `SUPABASE_URL` and
-  `SUPABASE_SERVICE_ROLE_KEY` (on your own machine, `AUTH_DEV_MODE=1` and
+- The command needs the server's `DATABASE_URL` and its sign-in settings:
+  `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, or `AUTH_PROVIDER=oidc`
+  and the `OIDC_` settings (on your own machine, `AUTH_DEV_MODE=1` and
   `APP_ENV=development` with a SQLite database instead).
 
 ## See where things stand
@@ -41,6 +42,12 @@ python -m app.admin recover reset-password --org eastside-health --username pat.
 | `disable` | Turns off sign-in for the account and signs it out everywhere. Refused if it would leave the clinic with no enabled Master. |
 | `enable` | Turns sign-in back on. |
 | `promote-master` | Makes the account a Master. Use it when the only Master is gone: promote a trusted Advanced person. |
+| `setup-link` | With `AUTH_PROVIDER=oidc` only: prints a new single-use setup link on your terminal, once, and signs the account out everywhere. The person opens it and signs in with the clinic's identity system at the account's address; the account is then linked to that identity. Use it for a lost or changed identity, and when moving an installation from Supabase. |
+
+With `AUTH_PROVIDER=oidc` there are no passwords and the second step belongs to
+the clinic's identity system: `reset-password` and `reset-mfa` are refused and
+point to `setup-link` (a lost phone is reset by the identity system's
+administrator). See [sign-in-with-microsoft-entra.md](sign-in-with-microsoft-entra.md).
 
 `--actor` is your plain name. `--reason` is required. Neither may hold patient
 details; the command refuses text that looks like it does. The organization's

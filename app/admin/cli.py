@@ -38,7 +38,7 @@ def _parser() -> argparse.ArgumentParser:
 
     rec = sub.add_parser("recover", help="get a clinic back into an account it cannot unlock")
     rec.add_argument("action", choices=("status", "reset-password", "reset-mfa", "enable", "disable",
-                                        "promote-master"))
+                                        "promote-master", "setup-link"))
     rec.add_argument("--org", required=True, help="the clinic's short name")
     rec.add_argument("--username", help="the account to recover (not needed for status)")
     rec.add_argument("--reason", help="who asked, and why, in a few words (kept in the clinic's Logs)")
@@ -131,7 +131,7 @@ def _run(args, environ, out: TextIO, err: TextIO, link_to_non_terminal: bool) ->
         redirect_to = (environ.get("FRONTEND_URL") or "").rstrip("/") or None
         with Session(engine) as db:
             if args.command == "bootstrap":
-                return _bootstrap(args, db, provider, redirect_to, out)
+                return _bootstrap(args, db, provider, redirect_to, out, link_to_non_terminal)
             return _recover(args, db, provider, redirect_to, out, link_to_non_terminal)
     finally:
         engine.dispose()
@@ -199,7 +199,20 @@ def _org(args, db: Session, out: TextIO) -> int:
     return OK
 
 
-def _bootstrap(args, db: Session, provider, redirect_to, out: TextIO) -> int:
+def _link_to_terminal_only(out: TextIO, link_to_non_terminal: bool) -> None:
+    if not (out.isatty() or link_to_non_terminal):
+        raise Refused("This prints a live setup link, so it runs only with the output on a terminal (not a file, "
+                      "a pipe or a log).")
+
+
+def _show_setup_link(out: TextIO):
+    def show(link: str) -> None:
+        _say(out, "Single-use setup link (shown once, kept nowhere; hand it over in person):")
+        _say(out, link)
+    return show
+
+
+def _bootstrap(args, db: Session, provider, redirect_to, out: TextIO, link_to_non_terminal: bool = False) -> int:
     from . import bootstrap
 
     req = bootstrap.Request(org=args.org, org_name=args.org_name, username=args.username, email=args.email,
@@ -209,7 +222,10 @@ def _bootstrap(args, db: Session, provider, redirect_to, out: TextIO) -> int:
     if not req.apply:
         _say(out, "Dry run: nothing changed. Add --apply to make this change.")
         return OK
-    master = bootstrap.apply(db, req, org, provider)
+    setup_links = getattr(provider, "uses_setup_links", False)
+    if setup_links:
+        _link_to_terminal_only(out, link_to_non_terminal)
+    master = bootstrap.apply(db, req, org, provider, show_link=_show_setup_link(out) if setup_links else None)
     _say(out, f"Done. {master.username} is the Master of {req.org_name if org is None else org.name}.")
     if provider.sends_mail:
         _say(out, "The invite is in their mailbox; the link in it sets their password.")
@@ -230,6 +246,8 @@ def _recover(args, db: Session, provider, redirect_to, out: TextIO, link_to_non_
         return OK
     if not args.username:
         raise Refused("--username is required.")
+    if args.action == "setup-link":
+        _link_to_terminal_only(out, link_to_non_terminal)
     if args.show_link_once:
         if args.action != "reset-password":
             raise Refused("--show-link-once goes with reset-password only.")
@@ -251,11 +269,13 @@ def _recover(args, db: Session, provider, redirect_to, out: TextIO, link_to_non_
         _say(out, "One-time recovery link (shown once, kept nowhere; hand it over in person):")
         _say(out, link)
 
-    result = recovery.apply(db, req, org, target, provider, show_link=show)
+    result = recovery.apply(db, req, org, target, provider,
+                            show_link=_show_setup_link(out) if req.action == "setup-link" else show)
     words = {"reset-password": ("The link is shown above." if req.show_link_once
                                 else f"{provider.name} is mailing the recovery link."),
              "reset-mfa": f"{result.factors_removed} second factor(s) removed.",
-             "enable": "Sign-in is back on.", "disable": "Sign-in is off.", "promote-master": "They are a Master."}
+             "enable": "Sign-in is back on.", "disable": "Sign-in is off.", "promote-master": "They are a Master.",
+             "setup-link": "The setup link is shown above; they are signed out everywhere."}
     _say(out, f"Done. {words[req.action]} Recorded in the clinic's Logs; {result.alerted} alerted, "
               f"{result.mailed} mailed.")
     return OK

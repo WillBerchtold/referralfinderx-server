@@ -235,6 +235,7 @@ _BREAKGLASS_ACTION_LABELS = {
     "enabled": "switched the account back on",
     "disabled": "turned off sign-in",
     "promoted_master": "made Master",
+    "setup_link": "issued a new setup link",
 }
 
 
