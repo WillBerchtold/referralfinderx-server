@@ -752,6 +752,8 @@ backup() {
   for kept in $(kept_dbs); do
     pg -c "DROP DATABASE IF EXISTS $kept WITH (FORCE)" >/dev/null 2>&1 && note "Removed $kept, the data from before a restore: this backup is newer."
   done
+  # A copy left half-made by a restore that was cut off (the server lost power, say) only takes disk.
+  pg -c 'DROP DATABASE IF EXISTS rfx_restore WITH (FORCE)' >/dev/null 2>&1 || true
   # Keep the newest ones here; older ones go. Copy them off this server too (docs/set-up-your-clinic.md).
   # shellcheck disable=SC2012 # the backup names are ours: no spaces or new lines
   ls -t "$site/backups/"*.dump 2>/dev/null | tail -n +$((keep_backups + 1)) | while IFS= read -r old; do rm -f "$old"; done
