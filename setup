@@ -912,6 +912,8 @@ restore_undo() {
     die "Not on a terminal: add --yes to confirm. Nothing was changed."
   fi
   trap restore_stopped INT TERM
+  pg -c "ALTER DATABASE $back WITH ALLOW_CONNECTIONS true" >>"$site/logs/restore.log" 2>&1 \
+    || restore_failed "the data from before could not be opened."
   admin_on "$back" db status || restore_failed "the data from before is not at this version of ReferralFinderX."
   swap_in "$back"
   trap stopped INT TERM
