@@ -7,7 +7,7 @@ list. This page covers what the API sends for it, where the points come from, an
 
 The map is off for every clinic until it is turned on. A Master turns it on in the web app: **Master settings >
 Map**, one switch. Beside it one sentence says what happens: the street addresses of the clinic's offices are sent
-to the U.S. Census Bureau to place them on the map, with no names. Nothing is sent before the switch is on. Turning
+to the U.S. Census Bureau to place them on the map, without the office's or any doctor's name. Nothing is sent before the switch is on. Turning
 it on turns on the map (`organizations.map_view`) and the address lookups together; turning it off turns both off.
 After a spreadsheet load, the done page offers the same switch.
 
@@ -122,7 +122,9 @@ pages state no terms of use or rate limit; the pass sends one file at a time, at
 
 **What is sent.** Exactly five fields a line, and only what can be recognized as an address (`address_of` in
 `app/map_places.py`, `app/street_line.py`). The parts are built up from what is recognized, never by taking words
-out, so a name, note or title typed into the street or town field is not sent:
+out, so a name, note or title typed before, after or beside the street is not sent. One thing it cannot tell apart: a
+person's name typed between the house number and the street type ("593 Jane Roe Eddy St") reads as the street's name,
+as streets are often named after people:
 
 - **A row number**: 1, 2, 3 within the file, never an office's id.
 - **The street**: from the house number ("100", "100A", "100-102", "W204N11509", with "1/2" if typed) through
