@@ -7,10 +7,15 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
 ## What happens
 
 1. The person chooses the file. The web app reads it on their own computer; the file itself is never sent.
-2. They see each of their columns beside the directory field it will fill, already chosen when the header is
-   recognizable (Name, Town, Phone, Fax, ZIP...). When every column was recognized this is one quick confirmation;
-   otherwise each column is shown with sample values and can be changed or set to "Do not load". Notes columns are
-   never taken. A heading is read by its words (abbreviations, punctuation, questions such as "Accepting New Pts?",
+2. They see each of their columns beside the directory field it will fill. A column is decided by its heading and
+   its cells together: credentials (MD, DO, NP, LCSW, DPM) and "Last, First" mark a column of doctors; of two
+   name columns the one whose names repeat is the office (a group with several doctors); dates are not loaded. The
+   columns it is sure of fold into one line ("14 columns matched", opened to see or change each). Above them come
+   only the columns it is not sure of, each as a question with sample values and the likeliest answer first
+   ("Type of Doctor: is this the specialty?"); a full column it cannot match is always asked about. A list with
+   no office-name (or doctor) column, or no specialty column, is asked for one ("This file has no specialty
+   column" is an answer) before the review. A file with no column names at all is read from its cells, every row
+   an office. Notes columns are never taken. A heading is read by its words (abbreviations, punctuation, questions such as "Accepting New Pts?",
    Spanish such as "Habla Español", line breaks), and then by its cells: a column whose cells are mostly insurers
    is a list of plans, mostly known tags a tags list, whatever it is called. Each place cell (a town, "Key West FL",
    "Tampa, FL 33602", a whole address with a suite) is split on its own into street, town, state and ZIP; a part
@@ -19,19 +24,24 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
    phone numbers are written one way. A workbook with one sheet per specialty (or region) is read as one list,
    each sheet's name filling the specialty when no sheet has a specialty column. Two header rows (an insurer
    above its lines, often merged) are read together ("Aetna Commercial").
-3. Each insurance column (Y/N cells) becomes the clinic's own plan by its heading; it can instead answer one of
+3. A Y/N column is an insurance plan only when its heading names a known insurer or program, has a word of
+   insurance in it, or stands in a run of such columns; any other Y/N column ("Referral needed?") is asked about
+   and not loaded until answered. Each insurance column becomes the clinic's own plan by its heading; it can instead answer one of
    the clinic's plans, or be left out. A heading asked as a question ("Takes Medicaid?") is read by its plain
    words. One "Insurance" column listing plans by name ("Aetna; Medicaid") becomes one plan per name, yes where a
    row names it; words that name no plan ("All major", "Self pay only") are left out and said. Two columns that
    answer one plan are said in this step and loaded as one: where they agree on a row that answer is kept, where
    they differ it is left unknown.
 4. The app checks every cell for patient information first and names the rows; the server checks again.
-5. **Review**: rows with no state are asked once at the top, with the state most rows give already chosen ("Use
-   Florida for 3 rows with no state"). Then how many offices will be added, which rows need a look (each with its
-   row number in the file and the reason: no name, a totals row, the column names again, a name alone, a place
-   that cannot be split), the columns with data that are not loaded ("Not loaded: Wait time, Comments"), and how
-   the values were read (below). Each answer shows at once and the counts follow; nothing is written yet, and the
-   review takes no lock.
+5. **Review**, in the order a busy person reads it: the counts (offices, doctors, towns, insurance answers) and,
+   for rows with no state, one question with the state most rows give already chosen ("Use Florida for 3 rows
+   with no state"); then the Load button. Below it: "Your choice" (only values with a real decision: a close
+   spelling or shared town name, and one compact row per insurer with a tick for each line, the most common
+   first, the rest behind "Show the rest"); "Tidied" (one closed line by kind, "7 specialties, 5 tags, 1 town",
+   opened to see or change them); "Need a look" (each row with its row number in the file and the reason: no
+   name and no doctor, a totals row, the column names again, a name alone, a place that cannot be split); and
+   "Not loaded" (columns with data that are not loaded). Each answer shows at once and the counts follow; nothing
+   is written yet, and the review takes no lock.
 6. **Load**: one press. Afterwards the person can download the rows that were left out, with the reason beside each,
    fix them and load the file again; rows already in the directory are in that file too, marked as such. Offices
    already added are found as already there, so a second load adds only the fixed rows.
@@ -41,7 +51,7 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
 - **Master only, own clinic only.** No route takes an organization.
 - **Only the chosen columns are sent**, under the list's own names (`name`, `town`, `state`, `phone`, `fax`,
   `county`, `specialty`, `subspecialty`, `tags`, `street`, `postal code`, `website`, `new patients`, `children`,
-  `Spanish`, `insurer:<name>`). At most 5,000 rows and 200 characters a cell (400 for `tags` and the
+  `Spanish`, `doctor`, `insurer:<name>`). A list needs a `name` or a `doctor` column. At most 5,000 rows and 200 characters a cell (400 for `tags` and the
   subspecialty together, the office editor's cap), inside the API's 1 MB request limit. The browser reads only
   filled rows and columns (at most 50,000 and 300), so a cell far out or a very wide line never freezes it, and a
   workbook part that declares entities is refused. At most 400 different values of a kind are read one by one in
@@ -90,6 +100,21 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   "?") is unknown, never a guessed yes. Insurance cells: Y and N are kept against the chosen plan; blank or U is
   unknown. A ZIP or website that cannot be read is left blank and said.
 - **Patient information** refuses the whole spreadsheet, naming the row (or the insurance column), never the value.
+
+## Lists kept by doctor
+
+A `doctor` cell names one or more people (separated by ; or a line break), written any common way: "Ames, Rita
+MD", "Dr. Sam Bowen, D.O.", "Kim Diaz LCSW". Each is stored as the office editor stores people: a provider of the
+clinic (first and last name and credentials), linked to the office, so the "Office or doctor" search finds them
+and the office page lists them. One person at three offices is one provider linked three times.
+
+- With a group or practice column as well, the group is the office and each doctor a provider at it. Rows with
+  the same office name, town and specialty, and no phone, fax or street that differs, are one office with all
+  their doctors. Their tags join; their insurance answers join, and where the doctors of one office differ on a
+  plan the review says so and that answer is left unknown.
+- With only a doctor column, each office is named after its doctor, as when an office is added by hand.
+- A row with no office name but a doctor is loaded under the doctor. Only a row with neither needs a look.
+- Undo of a load removes the doctors that load added, never one who was already there or is linked elsewhere.
 
 ## Undo
 
