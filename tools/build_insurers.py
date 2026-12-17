@@ -1,4 +1,4 @@
-"""Remake the U.S. insurance list (app/data/insurance/insurance-tree-us-2026.4.json) from public federal files.
+"""Remake the U.S. insurance list (app/data/insurance/insurance-tree-us-2026.5.json) from public federal files.
 
     python3 tools/build_insurers.py --src DIR [--out app/data/insurance]
 
@@ -50,7 +50,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from build_geography import xlsx_rows  # noqa: E402
 
-VERSION = "us-2026.4"
+VERSION = "us-2026.5"
 # An id an earlier version listed and this one no longer does -> the id that took its place (renamed or merged), with
 # the source that says so. `db upgrade-reference` moves a clinic's plan from the old line to the new one. Kept
 # across versions: an id is never reused. A dropped id with no successor here simply ended.
@@ -66,7 +66,7 @@ SUCCESSORS = {
                               "2024 Florida table: 'Simply dba Clear Health Alliance'; 2025 lists Simply only"),
     "clear-health-alliance.medicaid": ("simply-healthcare-plans.medicaid", "the same"),
 }
-# us-2026.4: filings of one brand are one insurer under its everyday name (tools/sources/insurer-brands.json gives the
+# us-2026.4 and later: filings of one brand are one insurer under its everyday name (tools/sources/insurer-brands.json gives the
 # source of each). Each id below became part of the insurer after it; its lines move to that insurer's same lines.
 # Ids of a Blue name for several states ("Blue Cross and Blue Shield of IL, NM, OK, TX") have no one successor: each
 # state's part went to that state's own plan, so a clinic's plan on one is kept as the clinic's own.
@@ -111,8 +111,16 @@ DOUBLES = {
     "healthy-u-integrated": "healthy-u", "selecthealth": "select-health", "select-health-integrated": "select-health",
     "metroplushealth": "metroplus", "prime-west": "primewest", "superior-health-plan": "superior-healthplan",
     "the-health-plan-of-west-virginia": "the-health-plan",
+    # us-2026.5: plans each insurer's own site names as its own (the brands table gives the page read).
+    "the-health-plan-of-wv": "the-health-plan", "iehp-dualchoice": "inland-empire",
+    "local-initiative-health-authority-for-los-angeles-county": "l-a", "hip-combined": "emblemhealth",
+    "hip-gny": "emblemhealth", "health-partners": "jefferson", "health-partners-of-philadelphia": "jefferson",
+    "bluecare-plus": "volunteer-state", "excellus-community": "excellus",
+    "alohacare-quest-integration": "alohacare",
 }
+
 MERGED.update(DOUBLES)
+MERGED["health-of-greater"] = "emblemhealth"     # Health Insurance Plan of Greater New York (HIP)
 MERGED.update({"independent-health-association": "independent",
                "hawaii-medical-service-association-quest-integration": "hmsa",
                # MassHealth ACO plans run by one health plan, and Puerto Rico's plans without "Government Health Plan"

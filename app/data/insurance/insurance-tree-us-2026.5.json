@@ -1,6 +1,6 @@
 {
  "about": "U.S. insurers and their lines (Commercial, Medicaid, Medicare, Duals), with the states where each sells a line, and the public programs (Medicare, each state's Medicaid, TRICARE, VA health care, Self-pay), from CMS and Medicaid.gov public files (see sources and tools/build_insurers.py). It says which insurers exist, never who accepts them. No individual plan products.",
- "version": "us-2026.4",
+ "version": "us-2026.5",
  "sources": [
   {
    "name": "ma_contracts",
@@ -1001,6 +1001,19 @@
    }
   },
   {
+   "id": "alohacare.medicaid",
+   "parent_id": "alohacare",
+   "level": "line",
+   "name": "AlohaCare — Medicaid",
+   "insurer": "AlohaCare",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "HI"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "alohacare.medicare",
    "parent_id": "alohacare",
    "level": "line",
@@ -1020,32 +1033,6 @@
    "name": "AlohaCare — Duals",
    "insurer": "AlohaCare",
    "line": "Duals",
-   "kind": "carrier",
-   "states": [
-    "HI"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "alohacare-quest-integration",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "AlohaCare QUEST Integration",
-   "insurer": "AlohaCare QUEST Integration",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "HI"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "alohacare-quest-integration.medicaid",
-   "parent_id": "alohacare-quest-integration",
-   "level": "line",
-   "name": "AlohaCare QUEST Integration — Medicaid",
-   "insurer": "AlohaCare QUEST Integration",
-   "line": "Medicaid",
    "kind": "carrier",
    "states": [
     "HI"
@@ -4288,49 +4275,6 @@
    "kind": "carrier",
    "states": [
     "CA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "bluecare-plus",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "BlueCare Plus Tennessee",
-   "insurer": "BlueCare Plus Tennessee",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "TN"
-   ],
-   "official_ids": {
-    "cms_contract": [
-     "H3259"
-    ]
-   }
-  },
-  {
-   "id": "bluecare-plus.medicare",
-   "parent_id": "bluecare-plus",
-   "level": "line",
-   "name": "BlueCare Plus Tennessee — Medicare",
-   "insurer": "BlueCare Plus Tennessee",
-   "line": "Medicare",
-   "kind": "carrier",
-   "states": [
-    "TN"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "bluecare-plus.duals",
-   "parent_id": "bluecare-plus",
-   "level": "line",
-   "name": "BlueCare Plus Tennessee — Duals",
-   "insurer": "BlueCare Plus Tennessee",
-   "line": "Duals",
-   "kind": "carrier",
-   "states": [
-    "TN"
    ],
    "official_ids": {}
   },
@@ -7654,6 +7598,9 @@
     "cms_contract": [
      "H3330",
      "H5991"
+    ],
+    "hios_issuer": [
+     "88582"
     ]
    }
   },
@@ -7664,6 +7611,19 @@
    "name": "EmblemHealth — Commercial",
    "insurer": "EmblemHealth",
    "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "NY"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "emblemhealth.medicaid",
+   "parent_id": "emblemhealth",
+   "level": "line",
+   "name": "EmblemHealth — Medicaid",
+   "insurer": "EmblemHealth",
+   "line": "Medicaid",
    "kind": "carrier",
    "states": [
     "NY"
@@ -7807,7 +7767,8 @@
    "official_ids": {
     "cms_contract": [
      "H3335",
-     "H3351"
+     "H3351",
+     "H7524"
     ],
     "hios_issuer": [
      "78124"
@@ -7854,41 +7815,11 @@
    "official_ids": {}
   },
   {
-   "id": "excellus-community",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Excellus Health Plan Community Care",
-   "insurer": "Excellus Health Plan Community Care",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "NY"
-   ],
-   "official_ids": {
-    "cms_contract": [
-     "H7524"
-    ]
-   }
-  },
-  {
-   "id": "excellus-community.medicare",
-   "parent_id": "excellus-community",
+   "id": "excellus.duals",
+   "parent_id": "excellus",
    "level": "line",
-   "name": "Excellus Health Plan Community Care — Medicare",
-   "insurer": "Excellus Health Plan Community Care",
-   "line": "Medicare",
-   "kind": "carrier",
-   "states": [
-    "NY"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "excellus-community.duals",
-   "parent_id": "excellus-community",
-   "level": "line",
-   "name": "Excellus Health Plan Community Care — Duals",
-   "insurer": "Excellus Health Plan Community Care",
+   "name": "Excellus BlueCross BlueShield — Duals",
+   "insurer": "Excellus BlueCross BlueShield",
    "line": "Duals",
    "kind": "carrier",
    "states": [
@@ -9564,92 +9495,6 @@
    "official_ids": {}
   },
   {
-   "id": "health-of-greater",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Health Insurance Plan of Greater New York",
-   "insurer": "Health Insurance Plan of Greater New York",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "NY"
-   ],
-   "official_ids": {
-    "hios_issuer": [
-     "88582"
-    ]
-   }
-  },
-  {
-   "id": "health-of-greater.commercial",
-   "parent_id": "health-of-greater",
-   "level": "line",
-   "name": "Health Insurance Plan of Greater New York — Commercial",
-   "insurer": "Health Insurance Plan of Greater New York",
-   "line": "Commercial",
-   "kind": "carrier",
-   "states": [
-    "NY"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "health-partners",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Health Partners Plan",
-   "insurer": "Health Partners Plan",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "PA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "health-partners.medicaid",
-   "parent_id": "health-partners",
-   "level": "line",
-   "name": "Health Partners Plan — Medicaid",
-   "insurer": "Health Partners Plan",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "PA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "health-partners-of-philadelphia",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Health Partners of Philadelphia",
-   "insurer": "Health Partners of Philadelphia",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "PA"
-   ],
-   "official_ids": {
-    "hios_issuer": [
-     "93909"
-    ]
-   }
-  },
-  {
-   "id": "health-partners-of-philadelphia.commercial",
-   "parent_id": "health-partners-of-philadelphia",
-   "level": "line",
-   "name": "Health Partners of Philadelphia — Commercial",
-   "insurer": "Health Partners of Philadelphia",
-   "line": "Commercial",
-   "kind": "carrier",
-   "states": [
-    "PA"
-   ],
-   "official_ids": {}
-  },
-  {
    "id": "health-plan-of-nevada",
    "parent_id": null,
    "level": "insurer",
@@ -10345,58 +10190,6 @@
     "DE",
     "PA",
     "WV"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "hip-combined",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "HIP Combined",
-   "insurer": "HIP Combined",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "NY"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "hip-combined.medicaid",
-   "parent_id": "hip-combined",
-   "level": "line",
-   "name": "HIP Combined — Medicaid",
-   "insurer": "HIP Combined",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "NY"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "hip-gny",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Hip GNY",
-   "insurer": "Hip GNY",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "NY"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "hip-gny.medicaid",
-   "parent_id": "hip-gny",
-   "level": "line",
-   "name": "Hip GNY — Medicaid",
-   "insurer": "Hip GNY",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "NY"
    ],
    "official_ids": {}
   },
@@ -11117,49 +10910,6 @@
    "official_ids": {}
   },
   {
-   "id": "iehp-dualchoice",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "IEHP DualChoice",
-   "insurer": "IEHP DualChoice",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "CA"
-   ],
-   "official_ids": {
-    "cms_contract": [
-     "H8894"
-    ]
-   }
-  },
-  {
-   "id": "iehp-dualchoice.medicare",
-   "parent_id": "iehp-dualchoice",
-   "level": "line",
-   "name": "IEHP DualChoice — Medicare",
-   "insurer": "IEHP DualChoice",
-   "line": "Medicare",
-   "kind": "carrier",
-   "states": [
-    "CA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "iehp-dualchoice.duals",
-   "parent_id": "iehp-dualchoice",
-   "level": "line",
-   "name": "IEHP DualChoice — Duals",
-   "insurer": "IEHP DualChoice",
-   "line": "Duals",
-   "kind": "carrier",
-   "states": [
-    "CA"
-   ],
-   "official_ids": {}
-  },
-  {
    "id": "imperial",
    "parent_id": null,
    "level": "insurer",
@@ -11389,6 +11139,9 @@
     "CA"
    ],
    "official_ids": {
+    "cms_contract": [
+     "H8894"
+    ],
     "hios_issuer": [
      "51396"
     ]
@@ -11414,6 +11167,32 @@
    "name": "Inland Empire Health Plan — Medicaid",
    "insurer": "Inland Empire Health Plan",
    "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "inland-empire.medicare",
+   "parent_id": "inland-empire",
+   "level": "line",
+   "name": "Inland Empire Health Plan — Medicare",
+   "insurer": "Inland Empire Health Plan",
+   "line": "Medicare",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "inland-empire.duals",
+   "parent_id": "inland-empire",
+   "level": "line",
+   "name": "Inland Empire Health Plan — Duals",
+   "insurer": "Inland Empire Health Plan",
+   "line": "Duals",
    "kind": "carrier",
    "states": [
     "CA"
@@ -11683,8 +11462,37 @@
      "H1619",
      "H3124",
      "H9207"
+    ],
+    "hios_issuer": [
+     "93909"
     ]
    }
+  },
+  {
+   "id": "jefferson.commercial",
+   "parent_id": "jefferson",
+   "level": "line",
+   "name": "Jefferson Health Plans — Commercial",
+   "insurer": "Jefferson Health Plans",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "jefferson.medicaid",
+   "parent_id": "jefferson",
+   "level": "line",
+   "name": "Jefferson Health Plans — Medicaid",
+   "insurer": "Jefferson Health Plans",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "PA"
+   ],
+   "official_ids": {}
   },
   {
    "id": "jefferson.medicare",
@@ -12074,8 +11882,24 @@
    "official_ids": {
     "cms_contract": [
      "H1224"
+    ],
+    "hios_issuer": [
+     "92815"
     ]
    }
+  },
+  {
+   "id": "l-a.commercial",
+   "parent_id": "l-a",
+   "level": "line",
+   "name": "L.A. Care Health Plan — Commercial",
+   "insurer": "L.A. Care Health Plan",
+   "line": "Commercial",
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
   },
   {
    "id": "l-a.medicaid",
@@ -12293,36 +12117,6 @@
    "official_ids": {}
   },
   {
-   "id": "local-initiative-health-authority-for-los-angeles-county",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Local Initiative Health Authority for Los Angeles County",
-   "insurer": "Local Initiative Health Authority for Los Angeles County",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "CA"
-   ],
-   "official_ids": {
-    "hios_issuer": [
-     "92815"
-    ]
-   }
-  },
-  {
-   "id": "local-initiative-health-authority-for-los-angeles-county.commercial",
-   "parent_id": "local-initiative-health-authority-for-los-angeles-county",
-   "level": "line",
-   "name": "Local Initiative Health Authority for Los Angeles County — Commercial",
-   "insurer": "Local Initiative Health Authority for Los Angeles County",
-   "line": "Commercial",
-   "kind": "carrier",
-   "states": [
-    "CA"
-   ],
-   "official_ids": {}
-  },
-  {
    "id": "longevity",
    "parent_id": null,
    "level": "insurer",
@@ -12426,8 +12220,8 @@
    "id": "maine-community-health-options",
    "parent_id": null,
    "level": "insurer",
-   "name": "Maine Community Health Options",
-   "insurer": "Maine Community Health Options",
+   "name": "Community Health Options",
+   "insurer": "Community Health Options",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -12443,8 +12237,8 @@
    "id": "maine-community-health-options.commercial",
    "parent_id": "maine-community-health-options",
    "level": "line",
-   "name": "Maine Community Health Options — Commercial",
-   "insurer": "Maine Community Health Options",
+   "name": "Community Health Options — Commercial",
+   "insurer": "Community Health Options",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -13870,8 +13664,8 @@
    "id": "mvp",
    "parent_id": null,
    "level": "insurer",
-   "name": "MVP Health Plan",
-   "insurer": "MVP Health Plan",
+   "name": "MVP Health Care",
+   "insurer": "MVP Health Care",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -13894,8 +13688,8 @@
    "id": "mvp.commercial",
    "parent_id": "mvp",
    "level": "line",
-   "name": "MVP Health Plan — Commercial",
-   "insurer": "MVP Health Plan",
+   "name": "MVP Health Care — Commercial",
+   "insurer": "MVP Health Care",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -13908,8 +13702,8 @@
    "id": "mvp.medicaid",
    "parent_id": "mvp",
    "level": "line",
-   "name": "MVP Health Plan — Medicaid",
-   "insurer": "MVP Health Plan",
+   "name": "MVP Health Care — Medicaid",
+   "insurer": "MVP Health Care",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
@@ -13921,8 +13715,8 @@
    "id": "mvp.medicare",
    "parent_id": "mvp",
    "level": "line",
-   "name": "MVP Health Plan — Medicare",
-   "insurer": "MVP Health Plan",
+   "name": "MVP Health Care — Medicare",
+   "insurer": "MVP Health Care",
    "line": "Medicare",
    "kind": "carrier",
    "states": [
@@ -13934,8 +13728,8 @@
    "id": "mvp.duals",
    "parent_id": "mvp",
    "level": "line",
-   "name": "MVP Health Plan — Duals",
-   "insurer": "MVP Health Plan",
+   "name": "MVP Health Care — Duals",
+   "insurer": "MVP Health Care",
    "line": "Duals",
    "kind": "carrier",
    "states": [
@@ -14584,8 +14378,8 @@
    "id": "ohana-quest-integration",
    "parent_id": null,
    "level": "insurer",
-   "name": "Ohana Health Plan QUEST Integration",
-   "insurer": "Ohana Health Plan QUEST Integration",
+   "name": "'Ohana Health Plan",
+   "insurer": "'Ohana Health Plan",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -14597,8 +14391,8 @@
    "id": "ohana-quest-integration.medicaid",
    "parent_id": "ohana-quest-integration",
    "level": "line",
-   "name": "Ohana Health Plan QUEST Integration — Medicaid",
-   "insurer": "Ohana Health Plan QUEST Integration",
+   "name": "'Ohana Health Plan — Medicaid",
+   "insurer": "'Ohana Health Plan",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
@@ -16389,8 +16183,8 @@
    "id": "rocky-mountain",
    "parent_id": null,
    "level": "insurer",
-   "name": "Rocky Mountain HMO",
-   "insurer": "Rocky Mountain HMO",
+   "name": "Rocky Mountain Health Plans",
+   "insurer": "Rocky Mountain Health Plans",
    "line": null,
    "kind": "carrier",
    "states": [
@@ -16406,8 +16200,8 @@
    "id": "rocky-mountain.commercial",
    "parent_id": "rocky-mountain",
    "level": "line",
-   "name": "Rocky Mountain HMO — Commercial",
-   "insurer": "Rocky Mountain HMO",
+   "name": "Rocky Mountain Health Plans — Commercial",
+   "insurer": "Rocky Mountain Health Plans",
    "line": "Commercial",
    "kind": "carrier",
    "states": [
@@ -17943,6 +17737,19 @@
    "official_ids": {}
   },
   {
+   "id": "the-health-plan.medicaid",
+   "parent_id": "the-health-plan",
+   "level": "line",
+   "name": "The Health Plan — Medicaid",
+   "insurer": "The Health Plan",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "WV"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "the-health-plan.medicare",
    "parent_id": "the-health-plan",
    "level": "line",
@@ -17952,32 +17759,6 @@
    "kind": "carrier",
    "states": [
     "OH",
-    "WV"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "the-health-plan-of-wv",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "The Health Plan of WV",
-   "insurer": "The Health Plan of WV",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "WV"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "the-health-plan-of-wv.medicaid",
-   "parent_id": "the-health-plan-of-wv",
-   "level": "line",
-   "name": "The Health Plan of WV — Medicaid",
-   "insurer": "The Health Plan of WV",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
     "WV"
    ],
    "official_ids": {}
@@ -19863,9 +19644,26 @@
    "id": "volunteer-state",
    "parent_id": null,
    "level": "insurer",
-   "name": "Volunteer State Health Plan",
-   "insurer": "Volunteer State Health Plan",
+   "name": "BlueCare Tennessee",
+   "insurer": "BlueCare Tennessee",
    "line": null,
+   "kind": "carrier",
+   "states": [
+    "TN"
+   ],
+   "official_ids": {
+    "cms_contract": [
+     "H3259"
+    ]
+   }
+  },
+  {
+   "id": "volunteer-state.medicaid",
+   "parent_id": "volunteer-state",
+   "level": "line",
+   "name": "BlueCare Tennessee — Medicaid",
+   "insurer": "BlueCare Tennessee",
+   "line": "Medicaid",
    "kind": "carrier",
    "states": [
     "TN"
@@ -19873,12 +19671,25 @@
    "official_ids": {}
   },
   {
-   "id": "volunteer-state.medicaid",
+   "id": "volunteer-state.medicare",
    "parent_id": "volunteer-state",
    "level": "line",
-   "name": "Volunteer State Health Plan — Medicaid",
-   "insurer": "Volunteer State Health Plan",
-   "line": "Medicaid",
+   "name": "BlueCare Tennessee — Medicare",
+   "insurer": "BlueCare Tennessee",
+   "line": "Medicare",
+   "kind": "carrier",
+   "states": [
+    "TN"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "volunteer-state.duals",
+   "parent_id": "volunteer-state",
+   "level": "line",
+   "name": "BlueCare Tennessee — Duals",
+   "insurer": "BlueCare Tennessee",
+   "line": "Duals",
    "kind": "carrier",
    "states": [
     "TN"
@@ -22771,6 +22582,13 @@
    "kind": "everyday_name"
   },
   {
+   "name": "IEHP",
+   "stands_for": [
+    "Inland Empire Health Plan"
+   ],
+   "kind": "everyday_name"
+  },
+  {
    "name": "Medical Mutual of Ohio",
    "stands_for": [
     "Medical Mutual"
@@ -22788,6 +22606,13 @@
    "name": "MedMutual",
    "stands_for": [
     "Medical Mutual"
+   ],
+   "kind": "everyday_name"
+  },
+  {
+   "name": "MVP",
+   "stands_for": [
+    "MVP Health Care"
    ],
    "kind": "everyday_name"
   },
@@ -22862,6 +22687,13 @@
    "kind": "everyday_name"
   },
   {
+   "name": "RMHP",
+   "stands_for": [
+    "Rocky Mountain Health Plans"
+   ],
+   "kind": "everyday_name"
+  },
+  {
    "name": "Sunshine State Health Plan",
    "stands_for": [
     "Sunshine Health"
@@ -22886,6 +22718,20 @@
    "name": "UHC",
    "stands_for": [
     "UnitedHealthcare"
+   ],
+   "kind": "everyday_name"
+  },
+  {
+   "name": "BlueCare Plus",
+   "stands_for": [
+    "BlueCare Tennessee"
+   ],
+   "kind": "everyday_name"
+  },
+  {
+   "name": "BlueCare Plus Tennessee",
+   "stands_for": [
+    "BlueCare Tennessee"
    ],
    "kind": "everyday_name"
   },
@@ -23362,6 +23208,13 @@
    "name": "Allina Health and Aetna Insurance Company",
    "stands_for": [
     "Allina Health Aetna"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "AlohaCare QUEST Integration",
+   "stands_for": [
+    "AlohaCare"
    ],
    "kind": "legal_name"
   },
@@ -26221,9 +26074,16 @@
    "kind": "legal_name"
   },
   {
+   "name": "Excellus Health Plan Community Care",
+   "stands_for": [
+    "Excellus BlueCross BlueShield"
+   ],
+   "kind": "legal_name"
+  },
+  {
    "name": "Excellus Health Plan Community Care LLC",
    "stands_for": [
-    "Excellus Health Plan Community Care"
+    "Excellus BlueCross BlueShield"
    ],
    "kind": "legal_name"
   },
@@ -26725,6 +26585,13 @@
    "kind": "legal_name"
   },
   {
+   "name": "Health Insurance Plan of Greater New York",
+   "stands_for": [
+    "EmblemHealth"
+   ],
+   "kind": "legal_name"
+  },
+  {
    "name": "Health Net Community Solutions, Inc",
    "stands_for": [
     "Health Net Community Solutions"
@@ -26837,16 +26704,23 @@
    "kind": "legal_name"
   },
   {
+   "name": "Health Partners of Philadelphia",
+   "stands_for": [
+    "Jefferson Health Plans"
+   ],
+   "kind": "legal_name"
+  },
+  {
    "name": "Health Partners of Philadelphia Inc",
    "stands_for": [
-    "Health Partners of Philadelphia"
+    "Jefferson Health Plans"
    ],
    "kind": "legal_name"
   },
   {
    "name": "Health Partners Plans",
    "stands_for": [
-    "Health Partners Plan"
+    "Jefferson Health Plans"
    ],
    "kind": "legal_name"
   },
@@ -27260,6 +27134,20 @@
    "name": "Highmark Wholecare Medicare Assured",
    "stands_for": [
     "Highmark"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "HIP Combined",
+   "stands_for": [
+    "EmblemHealth"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "HIP GNY",
+   "stands_for": [
+    "EmblemHealth"
    ],
    "kind": "legal_name"
   },
@@ -27722,6 +27610,13 @@
    "name": "HUMANA WI HEALTH ORGANIZATION INSURANCE CORP",
    "stands_for": [
     "Humana"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "IEHP DualChoice",
+   "stands_for": [
+    "Inland Empire Health Plan"
    ],
    "kind": "legal_name"
   },
@@ -28216,6 +28111,13 @@
    "kind": "legal_name"
   },
   {
+   "name": "Local Initiative Health Authority for Los Angeles County",
+   "stands_for": [
+    "L.A. Care Health Plan"
+   ],
+   "kind": "legal_name"
+  },
+  {
    "name": "Longevity Health",
    "stands_for": [
     "Longevity Health Plan"
@@ -28317,6 +28219,13 @@
    "name": "Louisiana Health Service & Indemnity Company",
    "stands_for": [
     "Blue Cross and Blue Shield of Louisiana"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "Maine Community Health Options",
+   "stands_for": [
+    "Community Health Options"
    ],
    "kind": "legal_name"
   },
@@ -29042,30 +28951,30 @@
    "kind": "legal_name"
   },
   {
-   "name": "MVP HEALTH CARE",
+   "name": "MVP Health Plan",
    "stands_for": [
-    "MVP Health Plan"
+    "MVP Health Care"
    ],
    "kind": "legal_name"
   },
   {
    "name": "MVP Health Plan, Inc",
    "stands_for": [
-    "MVP Health Plan"
+    "MVP Health Care"
    ],
    "kind": "legal_name"
   },
   {
    "name": "MVP Health Services",
    "stands_for": [
-    "MVP Health Plan"
+    "MVP Health Care"
    ],
    "kind": "legal_name"
   },
   {
    "name": "MVP Health Services Corp",
    "stands_for": [
-    "MVP Health Plan"
+    "MVP Health Care"
    ],
    "kind": "legal_name"
   },
@@ -29164,6 +29073,13 @@
    "name": "OH CHS SNP INC",
    "stands_for": [
     "Communicare Advantage"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "Ohana Health Plan QUEST Integration",
+   "stands_for": [
+    "'Ohana Health Plan"
    ],
    "kind": "legal_name"
   },
@@ -29891,21 +29807,21 @@
   {
    "name": "Rocky Mountain Health Maintenance Organization",
    "stands_for": [
-    "Rocky Mountain HMO"
+    "Rocky Mountain Health Plans"
    ],
    "kind": "legal_name"
   },
   {
    "name": "Rocky Mountain Health Maintenance Organization, Inc",
    "stands_for": [
-    "Rocky Mountain HMO"
+    "Rocky Mountain Health Plans"
    ],
    "kind": "legal_name"
   },
   {
-   "name": "Rocky Mountain Health Plans",
+   "name": "Rocky Mountain HMO",
    "stands_for": [
-    "Rocky Mountain HMO"
+    "Rocky Mountain Health Plans"
    ],
    "kind": "legal_name"
   },
@@ -30317,6 +30233,13 @@
   },
   {
    "name": "The Health Plan of West Virginia, Inc",
+   "stands_for": [
+    "The Health Plan"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "The Health Plan of WV",
    "stands_for": [
     "The Health Plan"
    ],
@@ -31299,6 +31222,13 @@
    "name": "VNS Health Medicare",
    "stands_for": [
     "VNS Health"
+   ],
+   "kind": "legal_name"
+  },
+  {
+   "name": "Volunteer State Health Plan",
+   "stands_for": [
+    "BlueCare Tennessee"
    ],
    "kind": "legal_name"
   },
@@ -39751,6 +39681,10 @@
   "allina-health-and-aetna": "allina-health-aetna",
   "allina-health-and-aetna.commercial": "allina-health-aetna.commercial",
   "allina-health-and-aetna.medicare": "allina-health-aetna.medicare",
+  "alohacare-quest-integration": "alohacare",
+  "alohacare-quest-integration.duals": "alohacare.duals",
+  "alohacare-quest-integration.medicaid": "alohacare.medicaid",
+  "alohacare-quest-integration.medicare": "alohacare.medicare",
   "amerigroup": "wellpoint",
   "amerigroup.medicaid": "wellpoint.medicaid",
   "arkansas-blue": "arkansas-blue-cross-and-blue-shield",
@@ -39799,6 +39733,10 @@
   "blue-shield-of-california-promise.duals": "blue-shield-of-california.duals",
   "blue-shield-of-california-promise.medicaid": "blue-shield-of-california.medicaid",
   "blue-shield-of-california-promise.medicare": "blue-shield-of-california.medicare",
+  "bluecare-plus": "volunteer-state",
+  "bluecare-plus.duals": "volunteer-state.duals",
+  "bluecare-plus.medicaid": "volunteer-state.medicaid",
+  "bluecare-plus.medicare": "volunteer-state.medicare",
   "buckeye-community-solutions": "ambetter",
   "buckeye-community-solutions.commercial": "ambetter.commercial",
   "celtic": "ambetter",
@@ -39822,6 +39760,11 @@
   "compcare.duals": "anthem.duals",
   "compcare.medicaid": "anthem.medicaid",
   "compcare.medicare": "anthem.medicare",
+  "excellus-community": "excellus",
+  "excellus-community.commercial": "excellus.commercial",
+  "excellus-community.duals": "excellus.duals",
+  "excellus-community.medicaid": "excellus.medicaid",
+  "excellus-community.medicare": "excellus.medicare",
   "fallon-365": "fallon",
   "fallon-365.commercial": "fallon.commercial",
   "fallon-365.duals": "fallon.duals",
@@ -39875,9 +39818,24 @@
   "hawaii-medical-service-association.medicare": "hmsa.medicare",
   "health-choice-integrated": "health-choice",
   "health-choice-integrated.medicaid": "health-choice.medicaid",
+  "health-of-greater": "emblemhealth",
+  "health-of-greater.commercial": "emblemhealth.commercial",
+  "health-of-greater.duals": "emblemhealth.duals",
+  "health-of-greater.medicaid": "emblemhealth.medicaid",
+  "health-of-greater.medicare": "emblemhealth.medicare",
   "health-options": "florida-blue",
   "health-options.commercial": "florida-blue.commercial",
   "health-options.medicare": "florida-blue.medicare",
+  "health-partners": "jefferson",
+  "health-partners-of-philadelphia": "jefferson",
+  "health-partners-of-philadelphia.commercial": "jefferson.commercial",
+  "health-partners-of-philadelphia.duals": "jefferson.duals",
+  "health-partners-of-philadelphia.medicaid": "jefferson.medicaid",
+  "health-partners-of-philadelphia.medicare": "jefferson.medicare",
+  "health-partners.commercial": "jefferson.commercial",
+  "health-partners.duals": "jefferson.duals",
+  "health-partners.medicaid": "jefferson.medicaid",
+  "health-partners.medicare": "jefferson.medicare",
   "healthkeepers": "anthem",
   "healthkeepers.commercial": "anthem.commercial",
   "healthkeepers.duals": "anthem.duals",
@@ -39890,6 +39848,16 @@
   "healthy-alliance-life.medicare": "anthem.medicare",
   "healthy-u-integrated": "healthy-u",
   "healthy-u-integrated.medicaid": "healthy-u.medicaid",
+  "hip-combined": "emblemhealth",
+  "hip-combined.commercial": "emblemhealth.commercial",
+  "hip-combined.duals": "emblemhealth.duals",
+  "hip-combined.medicaid": "emblemhealth.medicaid",
+  "hip-combined.medicare": "emblemhealth.medicare",
+  "hip-gny": "emblemhealth",
+  "hip-gny.commercial": "emblemhealth.commercial",
+  "hip-gny.duals": "emblemhealth.duals",
+  "hip-gny.medicaid": "emblemhealth.medicaid",
+  "hip-gny.medicare": "emblemhealth.medicare",
   "hmo-colorado": "anthem",
   "hmo-colorado.commercial": "anthem.commercial",
   "hmo-colorado.duals": "anthem.duals",
@@ -39918,6 +39886,11 @@
   "horizon-healthcare-services.commercial": "horizon-blue-cross-and-blue-shield-of-new-jersey.commercial",
   "horizon-healthcare-services.duals": "horizon-blue-cross-and-blue-shield-of-new-jersey.duals",
   "horizon-healthcare-services.medicare": "horizon-blue-cross-and-blue-shield-of-new-jersey.medicare",
+  "iehp-dualchoice": "inland-empire",
+  "iehp-dualchoice.commercial": "inland-empire.commercial",
+  "iehp-dualchoice.duals": "inland-empire.duals",
+  "iehp-dualchoice.medicaid": "inland-empire.medicaid",
+  "iehp-dualchoice.medicare": "inland-empire.medicare",
   "independence": "independence-blue-cross",
   "independence.commercial": "independence-blue-cross.commercial",
   "independence.medicare": "independence-blue-cross.medicare",
@@ -39931,6 +39904,11 @@
   "keystone-east": "independence-blue-cross",
   "keystone-east.commercial": "independence-blue-cross.commercial",
   "keystone-east.medicare": "independence-blue-cross.medicare",
+  "local-initiative-health-authority-for-los-angeles-county": "l-a",
+  "local-initiative-health-authority-for-los-angeles-county.commercial": "l-a.commercial",
+  "local-initiative-health-authority-for-los-angeles-county.duals": "l-a.duals",
+  "local-initiative-health-authority-for-los-angeles-county.medicaid": "l-a.medicaid",
+  "local-initiative-health-authority-for-los-angeles-county.medicare": "l-a.medicare",
   "louisiana-health-service-and-indemnity": "blue-cross-and-blue-shield-of-louisiana",
   "louisiana-health-service-and-indemnity.commercial": "blue-cross-and-blue-shield-of-louisiana.commercial",
   "louisiana-health-service-and-indemnity.duals": "blue-cross-and-blue-shield-of-louisiana.duals",
@@ -40019,7 +39997,12 @@
   "superior-health-plan.medicaid": "superior-healthplan.medicaid",
   "the-health-plan-of-west-virginia": "the-health-plan",
   "the-health-plan-of-west-virginia.commercial": "the-health-plan.commercial",
+  "the-health-plan-of-west-virginia.medicaid": "the-health-plan.medicaid",
   "the-health-plan-of-west-virginia.medicare": "the-health-plan.medicare",
+  "the-health-plan-of-wv": "the-health-plan",
+  "the-health-plan-of-wv.commercial": "the-health-plan.commercial",
+  "the-health-plan-of-wv.medicaid": "the-health-plan.medicaid",
+  "the-health-plan-of-wv.medicare": "the-health-plan.medicare",
   "uhc": "unitedhealthcare",
   "uhc.commercial": "unitedhealthcare.commercial",
   "uhc.duals": "unitedhealthcare.duals",
