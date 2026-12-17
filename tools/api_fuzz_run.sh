@@ -21,7 +21,7 @@ set -uo pipefail
 REPORT_DIR=${1:?usage: tools/api_fuzz_run.sh REPORT_DIR}
 FUZZ_URL=${FUZZ_URL:-http://127.0.0.1:8790}
 mkdir -p "$REPORT_DIR"
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 status=0
 CHECKS=not_a_server_error
@@ -31,6 +31,7 @@ fi
 # The exact part first: every integer parameter of every GET route past Postgres's range.
 # FUZZ_SKIP_EDGES skips it.
 if [[ -z "${FUZZ_SKIP_EDGES:-}" ]]; then
+  # shellcheck disable=SC2086 # the accounts are a space-separated list, split on purpose
   python tools/api_fuzz_edges.py ${FUZZ_ACCOUNTS:-owner@example.org lite@example.org} || status=1
 fi
 
