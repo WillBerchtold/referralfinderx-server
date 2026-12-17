@@ -224,9 +224,12 @@ q_person() {
   put RFX_USERNAME "$user"
 }
 
-check_sign_in() { # values in the environment; prints the checks; returns the checker's exit code
-  py -e RFX_OIDC_ISSUER="$1" -e RFX_OIDC_CLIENT_ID="$2" -e RFX_OIDC_API_SCOPE="$3" -e RFX_WEB_ADDRESS="$(get RFX_WEB_ADDRESS)" \
-    "$RFX_PYTHON_IMAGE" python -I /deploy/check_sign_in.py | sed 's/^/  /'
+check_sign_in() { # check_sign_in ISSUER CLIENT_ID SCOPE: prints the checks; returns the checker's exit code
+  checked=$(py -e RFX_OIDC_ISSUER="$1" -e RFX_OIDC_CLIENT_ID="$2" -e RFX_OIDC_API_SCOPE="$3" \
+    -e RFX_WEB_ADDRESS="$(get RFX_WEB_ADDRESS)" "$RFX_PYTHON_IMAGE" python -I /deploy/check_sign_in.py 2>&1)
+  rc=$?
+  printf '%s\n' "$checked" | sed 's/^/  /'
+  return $rc
 }
 
 q_sign_in() {
