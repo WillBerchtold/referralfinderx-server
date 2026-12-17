@@ -75,7 +75,7 @@ On the API registration, **Manage** > **Expose an API**:
    - **State:** **Enabled**
    - Select **Add scope**.
 
-## 3. Ask for v2.0 access tokens with `auth_time`
+## 3. Ask for v2.0 access tokens with `auth_time` and `amr`
 
 Still on the API registration (access tokens belong to the API, so both
 settings go here, not on the web app):
@@ -86,6 +86,21 @@ settings go here, not on the web app):
    `https://login.microsoftonline.com/<tenant id>/v2.0`).
 2. **Manage** > **Token configuration** > **Add optional claim**. Token type
    **Access**, tick **auth_time**, select **Add**.
+3. Back in **Manage** > **Manifest**, find `optionalClaims` and add `amr` to
+   its `accessToken` list, beside `auth_time`, then **Save**:
+
+   ```json
+   {"name": "amr", "essential": false, "additionalProperties": [], "source": null},
+   ```
+
+   The **Add optional claim** list does not offer `amr`, so it has to be added
+   here. **Token configuration** then shows it with a warning mark ("If STS
+   does not support this claim, it will not be returned in the token"); Entra
+   does send it.
+
+`amr` says how the person signed in, and holds `mfa` after a second step. Entra
+leaves it out of v2.0 access tokens unless the API asks for it, and
+`OIDC_SECOND_STEP=token` (step 6) refuses every token without it.
 
 `auth_time` is when the person last proved who they are at Entra. The API
 needs it to tell a new sign-in from a renewal of an old one: a session that
@@ -104,12 +119,14 @@ did not say when you signed in", naming this step.
 4. Select **Register**. On the **Overview** screen, copy the **Application
    (client) ID**. This is the **web app id**.
 5. **Manage** > **Authentication**:
-   - Under **Single-page application**, add a second redirect address,
-     `https://<web app address>/`, used after signing out.
-   - Under **Implicit grant and hybrid flows**, leave **Access tokens** and
-     **ID tokens** cleared. The web app uses the code flow with PKCE only.
-   - Under **Advanced settings**, leave **Allow public client flows** at
-     **No**.
+   - On the **Redirect URI configuration** tab, select **Edit** beside
+     **Single-page application** and add a second redirect address,
+     `https://<web app address>/`, used after signing out. Select
+     **Configure**.
+   - On the **Settings** tab, leave **Access tokens** and **ID tokens**
+     cleared under **Implicit grant and hybrid flows**. The web app uses the
+     code flow with PKCE only.
+   - On the same tab, leave **Allow public client flows** at **Disabled**.
 6. Add no client secret or certificate. The web app is a public client and
    the API never calls Entra with a secret.
 
@@ -118,8 +135,12 @@ did not say when you signed in", naming this step.
 1. On the **web app** registration, **Manage** > **API permissions** > **Add a
    permission** > **APIs my organization uses** > **ReferralFinderX API** >
    **Delegated permissions** > tick `access_as_user` > **Add permissions**.
-2. Select **Grant admin consent for <your organization>** and confirm.
-3. Optional: on the **API** registration, **Expose an API** > **Authorized
+2. Entra adds one permission of its own to every new registration, Microsoft
+   Graph's `User.Read`. ReferralFinderX does not use it: open its **...** menu
+   and select **Remove permission**, so that consent covers `access_as_user`
+   only.
+3. Select **Grant admin consent for <your organization>** and confirm.
+4. Optional: on the **API** registration, **Expose an API** > **Authorized
    client applications** > **Add a client application**, enter the web app id
    and tick `access_as_user`.
 
@@ -158,14 +179,13 @@ one signs in here without the second step.
 **Without Conditional Access** (for example Security defaults),
 `OIDC_SECOND_STEP=token`: the API refuses every access token whose `amr` claim
 does not include `mfa` (or `ngcmfa`), and the person sees "Your
-organization's sign-in did not include its second step". Microsoft lists `amr`
-among the access token claims, but also says an application should not depend
-on a claim being present. Prove it before you hand out links: sign in once
-with a real second step (step 10) and check that you get in. If you are
-refused with that sentence after a real second step, `amr` is not arriving:
-use a Conditional Access policy and `provider` instead, or add `amr` as an
-optional access token claim on the API registration (**Token configuration**)
-and try again.
+organization's sign-in did not include its second step". `amr` arrives only if
+the API registration asks for it (step 3, the manifest). Microsoft also says an
+application should not depend on a claim being present, so prove it before you
+hand out links: sign in once with a real second step (step 10) and check that
+you get in. If you are refused with that sentence after a real second step,
+check step 3 first; if `amr` still does not arrive, use a Conditional Access
+policy and `provider` instead.
 
 ## 7. Guests
 
