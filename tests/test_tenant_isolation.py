@@ -392,6 +392,17 @@ VALUE_ROUTES = {
 # create *does* accept an object id in its body, the entry names the test that
 # covers it -- a body reference is not something this walk can see.
 ALLOW_LISTED = {
+    ("GET", "/list-import"):
+        "A Master's own clinic: its open office count, its towns' states and whether the town list is loaded "
+        "(org_id = the caller's). Accepts no identifier.",
+    ("POST", "/list-import/preview"):
+        "A Master's own spreadsheet against the caller's own directory (org_id from the account row, never the "
+        "request); writes nothing. A plan named in the body is looked up in the caller's organization only. "
+        "tests/test_list_load.py::test_a_load_reaches_only_the_masters_own_organization covers another clinic.",
+    ("POST", "/list-import/apply"):
+        "A create: offices added to the caller's own directory (org_id from the account row). A plan named in the "
+        "body is looked up in the caller's organization only. "
+        "tests/test_list_load.py::test_a_load_reaches_only_the_masters_own_organization covers another clinic.",
     ("GET", "/offices/points"):
         "The map's pins: GET /offices' own query (org_id = the caller's, app/routers/offices.py "
         "_directory_query) answered as integer ids and points only, so this walk's marker and uuid scan "

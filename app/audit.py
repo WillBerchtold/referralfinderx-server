@@ -181,6 +181,9 @@ ADMIN_EVENT_TYPES = frozenset({
     # details are counts (and the seed's snapshot id) only.
     "directory.seeded",
     "directory.source_synced",
+    # A Master loading the clinic's own spreadsheet of offices (POST /list-import/apply, app/list_load.py). Details
+    # are counts and the load's snapshot id only: never a cell, a column name or a file name.
+    "directory.list_loaded",
     # The map's switch (organizations.map_view) turned on or off by `python -m app.admin org map` from the server's
     # shell; no route changes it. The actor is the clinic's system account; details: `map_view` (the new value),
     # `was` (the old one) and `source` ("admin_command").

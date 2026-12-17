@@ -742,6 +742,10 @@ NOT_ALERTED |= {
     "directory.source_synced",
 }
 
+# A Master loading the clinic's own spreadsheet: directory maintenance, like the seed. Each added office is in the
+# clinic's history with an Undo point, and the audit trail records the counts.
+NOT_ALERTED |= {"directory.list_loaded"}
+
 # The map's switch and the specialty links switch turned on or off from the server's shell (`python -m app.admin org
 # map`, `org specialty-links`): what the clinic's pages show changes, not who can sign in or what they may do.
 # Recorded in the clinic's Logs; not alerted.

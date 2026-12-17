@@ -1123,6 +1123,12 @@ from .models import Base, ChangeRequest  # noqa: E402
 # The seed's snapshot action and the history type of each office it adds.
 SOURCE_SEED_ACTION = "directory_seed"
 SOURCE_SEED_TYPE = "directory_seed"
+# A spreadsheet loaded from the app (app/list_load.py): its snapshot action, and the history type of each office it
+# adds (list_import_add.CLINIC_LIST).
+LIST_LOAD_ACTION = "clinic_list"
+LIST_LOAD_TYPE = "clinic_list"
+# The snapshot actions whose restore removes the offices the run added, each with its offices' history type.
+_ADDING_ACTIONS = {SOURCE_SEED_ACTION: SOURCE_SEED_TYPE, LIST_LOAD_ACTION: LIST_LOAD_TYPE}
 # The rows a seeded office may hold that the seed itself wrote, by their `office_id`: its specialty and tag links,
 # its insurance answers and its closed state. A person's change to any of them stamps the office (app/touch.py), so
 # an untouched office's rows are still the seed's. Any other row pointing at an office means someone used or
@@ -1144,18 +1150,20 @@ def _office_reference_columns():
 
 
 def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
-    """For a seed's own snapshot (`SOURCE_SEED_ACTION`): remove the offices that seed run added, so restoring the
-    snapshot undoes it. Every other restore keeps every office (the module docstring); this one removes only an
+    """For a seed's own snapshot (`SOURCE_SEED_ACTION`) or a spreadsheet load's (`LIST_LOAD_ACTION`): remove the
+    offices that run added, so restoring the snapshot undoes it. Below, "seed row" means the history row of the
+    action's own type (`directory_seed` or `clinic_list`). Every other restore keeps every office (the module docstring); this one removes only an
     office of `org_id` that is not in the snapshot, whose own history row is a `directory_seed` row, and that
     nothing has touched since: no other history row or request, no custom value or any other row pointing at it
     (a closure that stays naming it as successor included), no edit stamp and no verification. Such an office goes
     with its seed row and the rows the seed wrote for it (`_SEED_LINK_TABLES`: specialty and tag links, insurance
     answers, closed state). An office used since stays. Returns how many were removed."""
-    if snapshot.action != SOURCE_SEED_ACTION:
+    change_type = _ADDING_ACTIONS.get(snapshot.action)
+    if change_type is None:
         return 0
     kept = {row["id"] for row in (snapshot.payload or {}).get("offices", [])}
     seeded = {oid for (oid,) in db.query(ChangeRequest.office_id).filter(
-        ChangeRequest.org_id == org_id, ChangeRequest.change_type == SOURCE_SEED_TYPE,
+        ChangeRequest.org_id == org_id, ChangeRequest.change_type == change_type,
         ChangeRequest.office_id.isnot(None))}
     candidates = {oid for (oid,) in db.query(Office.id).filter(
         Office.org_id == org_id, Office.id.in_(seeded or [-1]), Office.touched_at.is_(None),
@@ -1175,7 +1183,7 @@ def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
             continue
         query = select(column).where(column.in_(ids))
         if table.name == "change_requests":
-            query = query.where(table.c.change_type != SOURCE_SEED_TYPE)
+            query = query.where(table.c.change_type != change_type)
         used |= {oid for (oid,) in db.execute(query)}
     # A request covering several offices names them in a JSON list, not a key.
     for (office_ids,) in db.query(ChangeRequest.office_ids).filter(
@@ -1196,7 +1204,7 @@ def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
     for name in sorted(_SEED_LINK_TABLES):
         table = tables[name]
         db.execute(sa_delete(table).where(table.c.office_id.in_(gone)))
-    db.query(ChangeRequest).filter(ChangeRequest.org_id == org_id, ChangeRequest.change_type == SOURCE_SEED_TYPE,
+    db.query(ChangeRequest).filter(ChangeRequest.org_id == org_id, ChangeRequest.change_type == change_type,
                                    ChangeRequest.office_id.in_(gone)).delete(synchronize_session="fetch")
     db.query(Office).filter(Office.org_id == org_id, Office.id.in_(gone)).delete(synchronize_session="fetch")
     db.flush()

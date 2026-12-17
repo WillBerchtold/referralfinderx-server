@@ -79,6 +79,10 @@ of a production server.
 After this, the Master adds everyone else in the app. `bootstrap` refuses a
 clinic that already has a Master.
 
+The Master can then load the clinic's own spreadsheet of offices from the app
+(Master settings > Load a spreadsheet): see `docs/list-import.md`. Its towns
+come from the geography loaded in step 2.
+
 ## Specialty links
 
 A new clinic starts with specialty links off: an office save writes no

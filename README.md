@@ -57,6 +57,7 @@ python route_audit.py --check         # every route has an authorization check
 - [docs/api.md](docs/api.md): the API reference: conventions, roles and every route
 - [docs/auth-providers.md](docs/auth-providers.md): sign-in providers and how to add one
 - [docs/sign-in-with-microsoft-entra.md](docs/sign-in-with-microsoft-entra.md): signing in with the clinic's own Microsoft Entra ID (or another OpenID Connect system), with no Supabase
+- [docs/list-import.md](docs/list-import.md): loading a clinic's own spreadsheet of offices from the app
 - [docs/directory-source.md](docs/directory-source.md): bringing your own directory data
 - [docs/mail.md](docs/mail.md): mail backends
 - [docs/map.md](docs/map.md): the map and its points

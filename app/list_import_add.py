@@ -90,6 +90,8 @@ class MatchReport:
     # The leads no office of the organization matched, in lead order, for `add_list_offices`. Never part of
     # `counts()`.
     excluded_leads: list = field(default_factory=list)
+    # Each lead with its outcome, in lead order (for a caller that lists them). Never part of `counts()`.
+    outcomes: list = field(default_factory=list)
 
     def counts(self) -> dict:
         return {"leads": self.leads, "current": self.current, "updated": self.updated,
@@ -148,6 +150,7 @@ def match(db: Session, org: Organization, leads: list) -> MatchReport:
         setattr(report, outcome, getattr(report, outcome) + 1)
         if outcome == "excluded":
             report.excluded_leads.append(lead)
+        report.outcomes.append((lead, outcome))
         if office_id is not None:
             landed[office_id] = landed.get(office_id, 0) + 1
     # Two rows of their list for one practice at one place.
@@ -187,6 +190,8 @@ class ListAdded:
     checks_accepted: int = 0
     # Each added office's state, in the order of `added` (for the source's check request).
     added_states: list = field(default_factory=list, repr=False)
+    # The lead each added office came from, in the order of `added`.
+    added_leads: list = field(default_factory=list, repr=False)
 
     @property
     def count(self) -> int:
@@ -377,7 +382,9 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
 
     A lead may carry, beyond a `ListLead`'s cells: `ref` (the source's id, stored as `source_ref`), `lat` and
     `lon` (the map point, both or neither), `statuses` ({"new_patients" | "pedi" | "spanish": Status}, used
-    as given) and `booking_delay`. `find(candidate)` (a source's `find_office`) is asked about each lead that
+    as given), `booking_delay`, and a town the caller already placed: `town_id` (the organization's towns row; the
+    lead's `state` is then its state), `place_id` (the town's other name the office is known by) and
+    `location_text` (the location shown on the office). `find(candidate)` (a source's `find_office`) is asked about each lead that
     carries no `ref`; a match whose id no office of `org` holds yet gives the office that id and, when the lead
     has no point, the match's point. Only a `clinic_list` row carries the list's own keys (state, ZIP, the
     specialty as typed); any other type holds the office's shown fields only."""
@@ -392,7 +399,11 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
     seen: set[tuple[str, str, str]] = set()
     used_refs: Optional[set] = None  # the source ids `org`'s offices hold, read on first need
     for lead in leads:
-        state, placed = _lead_state(lead, wanted, towns)
+        fixed_town = getattr(lead, "town_id", None)
+        if fixed_town is not None:
+            state, placed = (getattr(lead, "state", "") or "").upper(), True
+        else:
+            state, placed = _lead_state(lead, wanted, towns)
         if state and state not in wanted:
             result.outside += 1
             continue
@@ -456,8 +467,9 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
             specialty=specialty,
             specialty_id=specialty_id,
             subspecialty=(getattr(lead, "subspecialty", "") or "").strip(),
-            location=_town_text(lead),
-            town_id=_town_id(lead, state, towns),
+            location=getattr(lead, "location_text", None) or _town_text(lead),
+            town_id=fixed_town if fixed_town is not None else _town_id(lead, state, towns),
+            place_alias_id=getattr(lead, "place_id", None),
             phone=(lead.phone or "").strip(),
             fax=(getattr(lead, "fax", "") or "").strip(),
             address_line=(getattr(lead, "street", "") or "").strip(),
@@ -501,6 +513,7 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
         ))
         result.added.append(office)
         result.added_states.append(state)
+        result.added_leads.append(lead)
     db.flush()
     result.unknown_specialties = unknown
     result.split_proposals = split_proposals(unknown)

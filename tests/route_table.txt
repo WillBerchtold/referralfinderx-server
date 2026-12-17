@@ -43,6 +43,11 @@ POST   /auth/forgot-password                      forgot_password            UNA
 GET    /history                                   directory_history          require_role(steward)
 GET    /offices/{office_id}/history               office_history             require_role(steward)
 
+--- list_load ---
+GET    /list-import                               list_import_state          require_role(owner)
+POST   /list-import/apply                         apply_list                 require_role(owner)
+POST   /list-import/preview                       preview_list               require_role(owner)
+
 --- logs ---
 GET    /logs                                      list_logs                  require_role(owner)
 GET    /logs/event-types                          list_event_types           require_role(owner)
@@ -163,7 +168,7 @@ GET    /vocabulary/library                        list_library               req
 POST   /vocabulary/library/add                    add_from_library           require_role(steward)
 GET    /vocabulary/suggest                        suggest_vocabulary         require_role(lite)
 
-116 routes.
+119 routes.
 Unauthenticated by design: GET /health -- Liveness probe. Returns {'status': 'ok'} and nothing else.
 Unauthenticated by design: POST /auth/forgot-password -- Self-service password reset: identifier and Turnstile token in, one fixed 202 sentence out whatever the account's state, with every account lookup and send done after the response. A recovery link goes only to an eligible account's own contact email. Dedicated rate bucket in main.py; per-account cooldown, per-account and daily caps in routers/forgot_password.py.
 Unauthenticated by design: POST /sign-in-address -- Pre-auth resolution for the sign-in form: it runs before the person holds a token, so no auth dependency can guard it. Identifier in, one fixed shape out -- a stored sign-in address for a known contact email, else null, never any of the input. Dedicated rate bucket in main.py.

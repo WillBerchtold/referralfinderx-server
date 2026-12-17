@@ -136,6 +136,17 @@ first. A made-up sign-in address (`…@users.referralfinderx.internal`) gets no 
 | GET | `/history` | Advanced |
 | GET | `/offices/{office_id}/history` | Advanced |
 
+### Loading a spreadsheet
+
+| Method | Path | Least role |
+|---|---|---|
+| GET | `/list-import` | Master |
+| POST | `/list-import/preview` | Master |
+| POST | `/list-import/apply` | Master |
+
+A Master's own spreadsheet of offices, read in the browser; only the chosen columns are sent. The preview writes
+nothing; the load is one transaction with an undo point first. See `docs/list-import.md`.
+
 ### Logs
 
 | Method | Path | Least role |

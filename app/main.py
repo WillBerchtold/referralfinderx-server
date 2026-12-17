@@ -1587,6 +1587,9 @@ app.include_router(teams.router)
 # POST /requests/addition (steward and up for text, staff and up for names; files a support ticket in one commit).
 from .routers import addition_requests as addition_requests_router  # noqa: E402
 app.include_router(addition_requests_router.router)
+# A Master's own spreadsheet of offices, loaded into the clinic's own directory (/list-import).
+from .routers import list_load as list_load_router  # noqa: E402
+app.include_router(list_load_router.router)
 # Self-service password reset: the one public route in its own
 # module, POST /auth/forgot-password. Allow-listed in route_audit.py.
 app.include_router(forgot_password_router.router)
