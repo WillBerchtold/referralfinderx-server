@@ -1,0 +1,3 @@
+# Findings that were looked at and are not secrets, one a line (commit:file:rule:line).
+# Line 327 sets two columns of a database row from variables; it holds no value.
+d10a88fc4461e09701cda0c38b82effd4a69a0e8:app/map_places.py:generic-api-key:327
