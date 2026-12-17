@@ -382,24 +382,29 @@ web app); see the top of that file.
 
 ## What a real Entra tenant must confirm
 
-The tests use a local fake issuer. Before relying on this mode, a first real
-tenant should confirm:
+The automated tests use a local fake issuer. In December 2026 this mode was
+also tried by hand with one real tenant (Entra ID, `OIDC_SECOND_STEP=token`, a
+passkey, one computer). The ticked lines held there; the others have not been
+tried with a real tenant yet. Check all of them in yours before you rely on it.
 
-- [ ] A sign-in yields a v2.0 access token with `aud` = the API id, `azp` =
+- [x] A sign-in yields a v2.0 access token with `aud` = the API id, `azp` =
       the web app id, `scp` = `access_as_user`, `tid`, `oid`, `sid`,
       `ver` = `2.0`, `nbf`.
-- [ ] `auth_time` is in that access token; it stays the same after a silent
+- [x] `auth_time` is in that access token; it stays the same after a silent
       renewal; and it is newer after a sign-in the app started with
       `prompt=login` (an ended session, or a setup link).
-- [ ] `preferred_username` holds the person's work address (or set
+- [x] `preferred_username` holds the person's work address (or set
       `OIDC_EMAIL_CLAIM`).
+- [x] With `OIDC_SECOND_STEP=token`, `amr` holds `mfa` after a real second
+      step, and a token without it is refused.
 - [ ] With the Conditional Access policy on, a sign-in without the second
-      step is stopped by Entra; with `OIDC_SECOND_STEP=token`, `amr` holds
-      `mfa` after a real second step.
-- [ ] `sid` stays the same across a silent renewal and a later single
+      step is stopped by Entra.
+- [x] Two tabs of one browser share one session; neither signs the other out.
+- [x] `sid` stays the same across a silent renewal and a later single
       sign-on, and a sign-in after Entra's sign-out page gets a new one.
-- [ ] **Sign out** in ReferralFinderX ends the session here (the next request
-      with the old token is refused) and reaches Entra's sign-out page. (Entra
+- [ ] After **Sign out**, a request with the old token is refused.
+- [x] **Sign out** in ReferralFinderX ends the session here and reaches
+      Entra's sign-out page. (Entra
       may still sign the person in again without a password if another
       Microsoft session remains; that is Entra's choice, not a failure.)
 - [ ] After an idle hour, the next sign-in shows Entra's sign-in screen once
