@@ -1,0 +1,16 @@
+# Added by ./setup when this server has IPv6. Without it, Docker passes a visitor who comes over IPv6 to the web
+# server through its own proxy, and the web server (and so the API's rate limits, sessions and sign-in alerts)
+# sees the network's gateway for every such visitor. With IPv6 on the web server's network, Docker forwards the
+# connection itself and the visitor's own address arrives. RFX_EDGE_SUBNET6 is a private (ULA) range made for
+# this server.
+services:
+  api:
+    environment:
+      TRUSTED_PROXY_PEERS: ${RFX_EDGE_SUBNET},${RFX_EDGE_SUBNET6}
+networks:
+  edge:
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: ${RFX_EDGE_SUBNET}
+        - subnet: ${RFX_EDGE_SUBNET6}

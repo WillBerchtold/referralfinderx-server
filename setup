@@ -47,6 +47,7 @@ die() { printf '\n%s%s%s\n' "$red" "$*" "$off" >&2; exit 1; }
 
 stopped() {
   printf '\n\n%s\n' "Stopped. Nothing is lost: run ./setup ${command:-install} again and it goes on from where it stopped." >&2
+  show_link
   exit 130
 }
 trap stopped INT TERM
@@ -94,6 +95,7 @@ get() {
 }
 
 put() {
+  plain_value "$2" 1 || die "Internal error: a value for $1 holds a character settings cannot keep. Nothing was saved."
   mkdir -p "$site"
   touch "$settings"
   grep -v "^$1=" "$settings" >"$settings.new" || true
@@ -106,6 +108,8 @@ mark() { done_step "$1" || printf '%s\n' "$1" >>"$progress"; }
 unmark() { [ -f "$progress" ] && { grep -vx "$1" "$progress" >"$progress.new" || true; mv "$progress.new" "$progress"; }; }
 
 compose_env() {
+  ipv6_file=""
+  case "$(get RFX_EDGE_SUBNET6)" in ""|none) ;; *) ipv6_file="$deploy/compose.ipv6.yml" ;; esac
   export RFX_SITE="$site" RFX_IMAGE_PREFIX="$project" RFX_VERSION
   RFX_VERSION=$(version)
   export RFX_POSTGRES_IMAGE RFX_APP_SOURCE
@@ -114,7 +118,7 @@ compose_env() {
 
 dc() {
   docker compose --project-name "$project" --project-directory "$deploy" --env-file "$settings" \
-    -f "$deploy/compose.yml" ${RFX_COMPOSE_OVERRIDE:+-f "$RFX_COMPOSE_OVERRIDE"} "$@"
+    -f "$deploy/compose.yml" ${ipv6_file:+-f "$ipv6_file"} ${RFX_COMPOSE_OVERRIDE:+-f "$RFX_COMPOSE_OVERRIDE"} "$@"
 }
 
 # Run a small Python job from deploy/ in the pinned Python image, as this account, with site/ at /site.
@@ -136,13 +140,31 @@ pmtiles_run() {
 
 person=""; kind=""; tenant=""; api_id=""; web_id=""; answer=""
 
-ask() { # ask VAR "question" "why" "default"
+# A typed value goes into site/settings.env, which Docker Compose reads: quotes, $, `, \ or a control character
+# there could change other settings, so no answer may hold them. Only names (and the list of states) may hold
+# spaces.
+plain_value() { # plain_value VALUE spaces-allowed(1|0)
+  case "$1" in *[\"\$\`\\]*) return 1 ;; esac
+  ! printf '%s' "$1" | LC_ALL=C grep -q '[[:cntrl:]]' || return 1
+  [ "$2" = 1 ] || case "$1" in *[[:space:]]*) return 1 ;; esac
+  return 0
+}
+
+ask() { # ask VAR "question" "why" "default" [spaces]
   printf '\n%s%s%s\n' "$bold" "$2" "$off"
   [ -z "$3" ] || printf '  %s%s%s\n' "$dim" "$3" "$off"
-  if [ -n "$4" ]; then printf '  [%s] > ' "$4"; else printf '  > '; fi
-  IFS= read -r answer || die "No answer (the input ended). Run ./setup install in a terminal."
-  answer=$(printf '%s' "$answer" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-  [ -n "$answer" ] || answer=$4
+  while :; do
+    if [ -n "$4" ]; then printf '  [%s] > ' "$4"; else printf '  > '; fi
+    IFS= read -r answer || die "No answer (the input ended). Run ./setup install in a terminal."
+    answer=$(printf '%s' "$answer" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+    [ -n "$answer" ] || answer=$4
+    if plain_value "$answer" "$([ "${5:-}" = spaces ] && echo 1 || echo 0)"; then break; fi
+    if [ "${5:-}" = spaces ]; then
+      bad "This answer cannot hold quotes (\"), \$, \` or \\. Type it again without them."
+    else
+      bad "This answer cannot hold spaces, quotes (\"), \$, \` or \\. Copy the value again, with nothing around it."
+    fi
+  done
   eval "$1=\$answer"
 }
 
@@ -192,7 +214,7 @@ q_address() {
 q_clinic() {
   [ -z "$(get RFX_CLINIC_NAME)" ] || return 0
   while :; do
-    ask name "2. Your clinic's name" "Shown in the app and in its records. Letters, digits, spaces and . , ' & ( ) - only." ""
+    ask name "2. Your clinic's name" "Shown in the app and in its records. Letters, digits, spaces and . , ' & ( ) - only." "" spaces
     if ! safe_text "$name"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
     slug=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | sed "s/&/and/g; s/[^a-z0-9]\\{1,\\}/-/g; s/^-//; s/-\$//" | cut -c1-40 | sed 's/-$//')
     [ "${#slug}" -ge 2 ] || slug="clinic"
@@ -206,7 +228,7 @@ q_clinic() {
 q_person() {
   [ -z "$(get RFX_PERSON_EMAIL)" ] || return 0
   while :; do
-    ask person "3. The first person's name" "They get the first account, the Master, and add everyone else in the app." ""
+    ask person "3. The first person's name" "They get the first account, the Master, and add everyone else in the app." "" spaces
     if ! safe_text "$person"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
     break
   done
@@ -308,7 +330,7 @@ q_states() { # q_states [answer given with --states]
       states=$1; set --
     else
       ask states "7. Which states do you refer patients to?" \
-        "Two-letter codes, separated by commas (RI, MA). The map gets street detail there, fetched into this server; the rest of the country is shown zoomed out. \"none\" for no streets." "none"
+        "Two-letter codes, separated by commas (RI, MA). The map gets street detail there, fetched into this server; the rest of the country is shown zoomed out. \"none\" for no streets." "none" spaces
     fi
     states=$(printf '%s' "$states" | tr '[:lower:]' '[:upper:]' | tr -d ' ')
     [ "$states" = NONE ] && { put RFX_MAP_STATES none; return 0; }
@@ -449,6 +471,7 @@ secrets_step() {
 }
 
 subnet_step() {
+  subnet6_step
   [ -z "$(get RFX_EDGE_SUBNET)" ] || return 0
   # A private network for the web server and the API, that no other Docker network on this machine uses.
   # shellcheck disable=SC2046 # one argument per network id
@@ -461,11 +484,59 @@ subnet_step() {
   die "No free private network was found for the web server and the API. Set RFX_EDGE_SUBNET in $settings."
 }
 
-admin() {
-  dc run --rm -T --no-deps api python -m app.admin "$@"
+# With IPv6 on this server, the web server's network gets an IPv6 range of its own (deploy/compose.ipv6.yml), so
+# that visitors over IPv6 keep their own address. A random private (ULA) range, made once.
+subnet6_step() {
+  [ -z "$(get RFX_EDGE_SUBNET6)" ] || return 0
+  if [ ! -f /proc/net/if_inet6 ]; then put RFX_EDGE_SUBNET6 none; return 0; fi
+  id=$(od -An -N5 -tx1 /dev/urandom | tr -d ' \n')
+  put RFX_EDGE_SUBNET6 "fd$(printf '%s' "$id" | cut -c1-2):$(printf '%s' "$id" | cut -c3-6):$(printf '%s' "$id" | cut -c7-10)::/64"
+  # A network made before had no IPv6: the next start makes it again (the data is kept).
+  if docker network inspect "${project}_edge" >/dev/null 2>&1; then
+    compose_env
+    quietly stop dc down || die "The services could not be stopped to add IPv6 to their network (above)."
+  fi
+}
+
+# The admin command, inside the API's image. Its words, and Docker's, go to site/logs/admin.log; on a failure the
+# last lines are shown.
+admin() { quietly "admin-$1${2:+-$2}" dc run --rm -T --no-deps api python -m app.admin "$@"; }
+
+# The same, when its answer is needed: what it prints comes back; Docker's words go to the log.
+admin_read() {
+  mkdir -p "$site/logs"
+  dc run --rm -T --no-deps api python -m app.admin "$@" 2>>"$site/logs/admin.log"
+}
+
+# The admin commands that make a setup link show it only on a terminal, so that it never lands in a file. They
+# run here on a terminal of their own inside the container; their words go to site/logs/account.log without the
+# link, and the link is kept in memory only, to be shown last, alone (show_link).
+setup_link=""; setup_link_for=""
+admin_link() { # admin_link RUNNER admin-arguments...   (RUNNER: dc, or dctry for the trial)
+  runner=$1; shift
+  mkdir -p "$site/logs"
+  out=$($runner run --rm -T --no-deps api python -c \
+    'import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' \
+    python -m app.admin "$@" </dev/null 2>>"$site/logs/account.log")
   rc=$?
+  out=$(printf '%s\n' "$out" | tr -d '\r')
+  link=$(printf '%s\n' "$out" | grep -Eo 'https?://[^[:space:]]*/sign-in/link#code=[A-Za-z0-9_-]+' | tail -n 1)
+  printf '%s\n' "$out" | grep -v '/sign-in/link#code=' >>"$site/logs/account.log"
   [ $rc -ne 130 ] || stopped
-  return $rc
+  if [ $rc -ne 0 ] || [ -z "$link" ]; then
+    say ""
+    printf '%s\n' "$out" | grep -v '/sign-in/link#code=' | tail -n 15 | sed 's/^/  | /'
+    note "(all of it: $site/logs/account.log)"
+    return 1
+  fi
+  setup_link=$link
+}
+
+show_link() {
+  [ -n "$setup_link" ] || return 0
+  say ""
+  say "${bold}$setup_link_for${off}"
+  say "$setup_link"
 }
 
 # Run a long, noisy command with its output in site/logs/NAME.log; on failure show its last lines.
@@ -492,7 +563,7 @@ install() { # install [--states RI,MA]
   need_docker
   mkdir -p "$site/map" "$site/backups"
   chmod 700 "$site"
-  [ -t 0 ] || die "Run ./setup install in a terminal: it asks questions."
+  [ -t 0 ] && [ -t 1 ] || die "Run ./setup install in a terminal, with its output on the screen (not into a file or a pipe): it asks questions and shows a setup link."
   step "ReferralFinderX: install"
   if done_step started; then
     say "  It is installed at $(get RFX_WEB_ADDRESS). ./setup status says how it is."
@@ -533,30 +604,28 @@ install() { # install [--states RI,MA]
   if ! done_step account; then
     step "The first account"
     slug=$(get RFX_CLINIC_SLUG); user=$(get RFX_USERNAME); email=$(get RFX_PERSON_EMAIL)
-    if admin recover status --org "$slug" 2>/dev/null | grep -q ': enabled'; then
-      say "  The first account was made before the setup stopped. Here is a new setup link for it:"
-      dc run --rm --no-deps api python -m app.admin recover setup-link --org "$slug" --username "$user" \
+    if admin_read recover status --org "$slug" | grep -q ': enabled'; then
+      admin_link dc recover setup-link --org "$slug" --username "$user" \
         --reason "The setup stopped before it finished" --actor "ReferralFinderX setup" --apply \
         || die "No new setup link could be made (above)."
     else
-      dc run --rm --no-deps api python -m app.admin bootstrap --org "$slug" --org-name "$(get RFX_CLINIC_NAME)" \
+      admin_link dc bootstrap --org "$slug" --org-name "$(get RFX_CLINIC_NAME)" \
         --username "$user" --email "$email" --apply || die "The first account could not be made (above)."
     fi
     mark account
-    say ""
-    say "  Give this link to $(get RFX_PERSON_NAME) in person or over a channel you trust. It works once, for"
-    say "  $email, for 72 hours. It is not kept anywhere: if it is lost, run ./setup install again for a new one."
-  elif admin recover status --org "$(get RFX_CLINIC_SLUG)" 2>/dev/null \
+    good "made for $(get RFX_PERSON_NAME); the setup link is shown at the end"
+  elif admin_read recover status --org "$(get RFX_CLINIC_SLUG)" \
        | grep -q "^$(get RFX_USERNAME): enabled;.*signed in here: not yet"; then
     say ""
     say "  $(get RFX_PERSON_NAME) has not signed in yet."
     if yes_no "  Make a new setup link for them? The one given before stops working." n; then
-      dc run --rm --no-deps api python -m app.admin recover setup-link --org "$(get RFX_CLINIC_SLUG)" \
+      admin_link dc recover setup-link --org "$(get RFX_CLINIC_SLUG)" \
         --username "$(get RFX_USERNAME)" --reason "The first setup link was lost or ran out" \
         --actor "ReferralFinderX setup" --apply || die "No new setup link could be made (above)."
-      say "  It works once, for $(get RFX_PERSON_EMAIL), for 72 hours."
+      good "a new setup link is shown at the end"
     fi
   fi
+  setup_link_for="The setup link for $(get RFX_PERSON_NAME). It works once, for $(get RFX_PERSON_EMAIL), for 72 hours; hand it over in person or over a channel you trust:"
 
   step "Starting"
   quietly start dc up -d --wait --remove-orphans || die "Not everything started (above). ./setup status says what is wrong."
@@ -576,6 +645,7 @@ install() { # install [--states RI,MA]
   step "Done"
   say "  ReferralFinderX is at $(get RFX_WEB_ADDRESS)"
   say "  Next: docs/set-up-your-clinic.md, \"Your first day\", and set up the daily backup it describes."
+  show_link
 }
 
 # Does the web address answer, with a valid certificate? Asked from the API's container.
@@ -641,6 +711,8 @@ status() {
   else
     bad "No backup yet: run ./setup backup, and set up the daily one"; problems=$((problems + 1))
   fi
+  kept=$(kept_dbs | head -n 1)
+  [ -z "$kept" ] || note "Kept until the next backup: $kept, the data from before a restore (./setup restore --undo puts it back)"
   free_mb=$(df -Pk "$site" | awk 'NR==2 { print int($4/1024) }')
   if [ "$free_mb" -gt 2048 ]; then good "Disk: $free_mb MB free"; else bad "Disk: only $free_mb MB free"; problems=$((problems + 1)); fi
   note "Version: $RFX_VERSION"
@@ -671,37 +743,179 @@ backup() {
   fi
   mv "$file.part" "$file"
   good "Backup: $file ($(du -k "$file" | awk '{ print $1 }') KB)"
+  for kept in $(kept_dbs); do
+    pg -c "DROP DATABASE IF EXISTS $kept WITH (FORCE)" >/dev/null 2>&1 && note "Removed $kept, the data from before a restore: this backup is newer."
+  done
   # Keep the newest ones here; older ones go. Copy them off this server too (docs/set-up-your-clinic.md).
   # shellcheck disable=SC2012 # the backup names are ours: no spaces or new lines
   ls -t "$site/backups/"*.dump 2>/dev/null | tail -n +$((keep_backups + 1)) | while IFS= read -r old; do rm -f "$old"; done
   last_backup=$file
 }
 
+# ---------------------------------------------------------------------------------------------------------------
+# restore: a backup goes into a new database beside the live one while ReferralFinderX keeps running on the live
+# one. Only when it has been read to the end, brought to this version and checked, do the two swap names, in one
+# transaction; the API then restarts on it. The database it replaced is kept, as rfx_before_<date>, until the
+# next backup. A stop at any point leaves the live data served: the old data before the swap, the new after.
+
+pg() { dc exec -T db psql -U rfx -d postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
+db_exists() { [ "$(pg -c "SELECT 1 FROM pg_database WHERE datname = '$1'" 2>/dev/null)" = 1 ]; }
+kept_dbs() { pg -c "SELECT datname FROM pg_database WHERE datname LIKE 'rfx\_before\_%' ORDER BY 1 DESC" 2>/dev/null; }
+
+# The admin command against another database on the same server (the password stays inside the container).
+admin_on() { # admin_on DATABASE admin-arguments...
+  on=$1; shift
+  # shellcheck disable=SC2016 # expanded by the container's shell, not here
+  dc run --rm -T --no-deps api sh -c 'DATABASE_URL="${DATABASE_URL%/*}/$0"; export DATABASE_URL; exec python -m app.admin "$@"' \
+    "$on" "$@" >>"$site/logs/restore.log" 2>&1
+}
+
+# After a stop or a failure at any point: drop the half-made copy and make sure the live database serves.
+restore_settle() {
+  trap '' INT TERM
+  {
+    dc up -d --wait db
+    if ! db_exists rfx; then
+      # Not reachable through the one-transaction swap; kept for safety: the newest kept database comes back.
+      back=$(kept_dbs | head -n 1)
+      [ -z "$back" ] || pg -c "ALTER DATABASE $back RENAME TO rfx"
+    fi
+    pg -c 'DROP DATABASE IF EXISTS rfx_restore WITH (FORCE)'
+    pg -c 'ALTER DATABASE rfx WITH ALLOW_CONNECTIONS true'
+    dc up -d --wait
+  } >>"$site/logs/restore.log" 2>&1
+}
+
+restore_failed() { # restore_failed "what went wrong"
+  restore_settle
+  say ""
+  bad "The restore stopped: $1"
+  if [ "${swapped:-0}" = 1 ]; then
+    say "  The restored data is in place and ReferralFinderX is running with it. ./setup status says how it is."
+  else
+    say "  Your data was not changed, and ReferralFinderX is running with it as before."
+  fi
+  note "(all of it: $site/logs/restore.log)"
+  exit 1
+}
+
+restore_stopped() {
+  restore_settle
+  if [ "${swapped:-0}" = 1 ]; then
+    printf '\n\n%s\n' "Stopped. The restored data is in place and ReferralFinderX is running with it." >&2
+  else
+    printf '\n\n%s\n' "Stopped. Your data was not changed, and ReferralFinderX is running with it as before." >&2
+  fi
+  exit 130
+}
+
+# Put database NEW in the place of rfx, in one transaction; keep the one it replaces as rfx_before_<now>.
+swap_in() { # swap_in NEW
+  keep="rfx_before_$(date +%Y%m%d_%H%M%S)"
+  step "Switching to it"
+  pg -c "ALTER DATABASE rfx WITH ALLOW_CONNECTIONS false" \
+     -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname IN ('rfx', '$1') AND pid <> pg_backend_pid()" \
+     >>"$site/logs/restore.log" 2>&1 || restore_failed "the live database could not be set aside."
+  if ! pg -c "BEGIN; ALTER DATABASE rfx RENAME TO $keep; ALTER DATABASE $1 RENAME TO rfx; ALTER DATABASE rfx WITH ALLOW_CONNECTIONS true; COMMIT;" \
+       >>"$site/logs/restore.log" 2>&1; then
+    restore_failed "the databases could not be switched."
+  fi
+  swapped=1
+  dc restart api sweep >>"$site/logs/restore.log" 2>&1
+  if ! quietly start dc up -d --wait; then
+    # Back to the data from before.
+    pg -c "ALTER DATABASE rfx WITH ALLOW_CONNECTIONS false" \
+       -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'rfx' AND pid <> pg_backend_pid()" \
+       -c "BEGIN; ALTER DATABASE rfx RENAME TO rfx_restore; ALTER DATABASE $keep RENAME TO rfx; ALTER DATABASE rfx WITH ALLOW_CONNECTIONS true; COMMIT;" \
+       >>"$site/logs/restore.log" 2>&1 && swapped=0
+    dc restart api sweep >>"$site/logs/restore.log" 2>&1
+    restore_failed "ReferralFinderX did not start on the restored data (above), so it went back to the data from before."
+  fi
+  site_check || true
+}
+
 restore() {
   need_docker
   [ -f "$settings" ] || die "Nothing is installed here: run ./setup install first (it can stop after the questions)."
+  compose_env
+  mkdir -p "$site/logs"
+  : >"$site/logs/restore.log"
+  swapped=0
+  if [ "${1:-}" = --undo ]; then restore_undo "${2:-}"; return; fi
   file=${1:-}
   [ -n "$file" ] || die "Say which backup: ./setup restore $site/backups/<file>.dump (./setup status names the newest)."
-  [ -f "$file" ] || die "No backup at $file."
-  compose_env
+  [ -f "$file" ] || die "No backup at $file. Nothing was changed."
+  [ -s "$file" ] || die "$file is empty: it is not a backup. Nothing was changed."
   step "Restore"
   say "  This replaces everything in the database (every account, office and log) with the backup"
   say "  $file, taken $(date -r "$file" '+%Y-%m-%d %H:%M' 2>/dev/null || stat -c %y "$file" | cut -c1-16)."
+  say "  ReferralFinderX keeps running on the data it has until the backup has been read and checked."
   if [ -t 0 ]; then
     yes_no "  Go on?" n || die "Nothing was changed."
   elif [ "${2:-}" != --yes ]; then
     die "Not on a terminal: add --yes after the file to confirm. Nothing was changed."
   fi
-  dc stop web api sweep >/dev/null 2>&1 || true
-  quietly start-db dc up -d --wait db || die "The database did not start (above). Nothing was changed."
-  dc exec -T db psql -U rfx -d postgres -v ON_ERROR_STOP=1 -qc 'DROP DATABASE IF EXISTS rfx WITH (FORCE)' -c 'CREATE DATABASE rfx' \
-    || die "The database could not be emptied (above)."
-  if ! dc exec -T db pg_restore -U rfx -d rfx --no-owner --exit-on-error <"$file"; then
-    die "The backup could not be read back (above). The database is empty now: run ./setup restore with another backup."
+  trap restore_stopped INT TERM
+  quietly start-db dc up -d --wait db || restore_failed "the database server did not start (above)."
+
+  step "Checking the backup"
+  list=$(dc exec -T db pg_restore --list <"$file" 2>>"$site/logs/restore.log") \
+    || restore_failed "$(basename "$file") is not a backup this setup can read."
+  if ! printf '%s\n' "$list" | grep -q ' TABLE public schema_migrations ' \
+     || ! printf '%s\n' "$list" | grep -q ' TABLE public organizations '; then
+    restore_failed "$(basename "$file") is a database backup, but not of ReferralFinderX."
   fi
-  admin db upgrade || die "The restored database could not be brought to this version (above)."
-  quietly start dc up -d --wait || die "Not everything started (above)."
+  file_kb=$(du -k "$file" | awk '{ print $1 }')
+  live_kb=$(pg -c "SELECT pg_database_size('rfx') / 1024" 2>/dev/null)
+  free_kb=$(dc exec -T db df -Pk /var/lib/postgresql/data | awk 'NR==2 { print $4 }')
+  need_kb=$(( (live_kb > file_kb * 8 ? live_kb : file_kb * 8) * 2 + 200 * 1024 ))
+  [ "${free_kb:-0}" -ge "$need_kb" ] \
+    || restore_failed "not enough free disk for the database to hold a second copy beside the live one (about $((need_kb / 1024)) MB needed, $((${free_kb:-0} / 1024)) MB free)."
+  good "a ReferralFinderX backup, $file_kb KB"
+
+  step "Reading it into a new database, beside the live one"
+  pg -c 'DROP DATABASE IF EXISTS rfx_restore WITH (FORCE)' -c 'CREATE DATABASE rfx_restore OWNER rfx' \
+    >>"$site/logs/restore.log" 2>&1 || restore_failed "a new database could not be made beside the live one."
+  dc exec -T db pg_restore -U rfx -d rfx_restore --no-owner --single-transaction --exit-on-error <"$file" \
+    >>"$site/logs/restore.log" 2>&1 \
+    || restore_failed "$(basename "$file") could not be read to the end: it is damaged or cut short (or the disk filled)."
+  good "read to the end"
+
+  step "Checking it"
+  if ! admin_on rfx_restore db upgrade; then
+    if grep -q "does not know" "$site/logs/restore.log"; then
+      restore_failed "$(basename "$file") comes from a newer version of ReferralFinderX than this copy. Update first (./setup update)."
+    fi
+    restore_failed "the backup's database could not be brought to this version."
+  fi
+  admin_on rfx_restore db upgrade-reference --apply || restore_failed "the backup's reference data could not be brought to this version."
+  admin_on rfx_restore db status || restore_failed "the backup's database is not at this version after the upgrade."
+  orgs=$(dc exec -T db psql -U rfx -d rfx_restore -qtAc 'SELECT count(*) FROM organizations' 2>>"$site/logs/restore.log")
+  [ "${orgs:-0}" -ge 1 ] 2>/dev/null || restore_failed "the backup holds no clinic."
+  good "at this version, with $orgs clinic(s)"
+
+  swap_in rfx_restore
+  trap stopped INT TERM
   good "Restored from $(basename "$file")."
+  say "  The data from before is kept until the next backup. To go back to it: ./setup restore --undo"
+}
+
+# Put back the data a restore replaced (kept until the next backup).
+restore_undo() {
+  back=$(kept_dbs | head -n 1)
+  [ -n "$back" ] || die "There is no data from before a restore to go back to (the next backup after a restore removes it)."
+  step "Going back to the data from before the restore ($back)"
+  if [ -t 0 ]; then
+    yes_no "  This replaces the data now in use. Go on?" n || die "Nothing was changed."
+  elif [ "${1:-}" != --yes ]; then
+    die "Not on a terminal: add --yes to confirm. Nothing was changed."
+  fi
+  trap restore_stopped INT TERM
+  admin_on "$back" db status || restore_failed "the data from before is not at this version of ReferralFinderX."
+  swap_in "$back"
+  trap stopped INT TERM
+  good "Back to the data from before the restore."
+  say "  The data it replaced is kept until the next backup: ./setup restore --undo switches again."
 }
 
 update() {
@@ -786,11 +1000,24 @@ try() {
   if [ "${1:-}" = "--stop" ]; then
     [ -f "$settings" ] || { say "No trial is running here."; return 0; }
     compose_env_try
-    dctry down --volumes --remove-orphans || die "The trial could not be stopped (above)."
+    built=$(get RFX_BUILT_VERSION)
+    quietly stop dctry down --volumes --remove-orphans || die "The trial could not be stopped (above)."
+    # Its own images, by their exact names (the official images it was built from stay).
+    for v in $built $RFX_VERSION; do
+      docker image rm "$project-api:$v" "$project-web-trial:$v" >/dev/null 2>&1 || true
+    done
     rm -rf "$site"
     good "The trial is stopped and its data deleted."
     return 0
   fi
+  # The trial's ports are published on 127.0.0.1 only. Before Docker 28, a machine next to this one on the same
+  # network could still reach such ports by sending its packets straight here; Docker 28 closes that.
+  dv=$(docker version --format '{{.Server.Version}}' 2>/dev/null)
+  case "${dv%%.*}" in
+    ''|*[!0-9]*) die "Could not read Docker's version, which the trial needs to know (28 or newer)." ;;
+    *) [ "${dv%%.*}" -ge 28 ] || die "The trial needs Docker 28 or newer; this is Docker $dv. Older versions can let other computers on your network reach ports meant for this computer only (127.0.0.1). Update Docker, then run ./setup try again." ;;
+  esac
+  [ -t 1 ] || die "Run ./setup try with its output on the screen (not into a file or a pipe): it shows a setup link."
   mkdir -p "$site"; chmod 700 "$site"
   touch "$settings"
   secrets_step
@@ -798,9 +1025,13 @@ try() {
   step "ReferralFinderX: a trial on this computer"
   say "  ${bold}This is a trial. It must never hold real data:${off} it runs with a stand-in sign-in that lets anyone"
   say "  on this computer in, and an invented sample directory. Reachable from this computer only."
-  if ! done_step built; then
+  if ! done_step built || [ "$(get RFX_BUILT_VERSION)" != "$RFX_VERSION" ]; then
     step "Building (5 to 15 minutes the first time)"
+    was_built=$(get RFX_BUILT_VERSION)
     quietly build dctry build api web || die "The build failed (above)."
+    [ -z "$was_built" ] || [ "$was_built" = "$RFX_VERSION" ] \
+      || docker image rm "$project-api:$was_built" "$project-web-trial:$was_built" >/dev/null 2>&1 || true
+    put RFX_BUILT_VERSION "$RFX_VERSION"
     mark built
   fi
   step "Starting"
@@ -808,19 +1039,23 @@ try() {
   tadmin db upgrade || die "The database could not be set up (above)."
   if ! done_step sample; then
     tadmin db load-reference --insurance sample || die "The reference data could not be loaded (above)."
-    dctry run --rm --no-deps api python -m app.admin bootstrap --org eastside-health \
-      --org-name "Eastside Community Health" --username pat.master --email pat.master@eastside.example.org --apply \
+    admin_link dctry bootstrap --org eastside-health --org-name "Eastside Community Health" \
+      --username pat.master --email pat.master@eastside.example.org --apply \
       || die "The sample clinic could not be made (above)."
-    tadmin seed --org eastside-health --source sample-data --apply >/dev/null || die "The sample directory could not be loaded."
-    tadmin org map --org eastside-health on --apply >/dev/null || die "The map could not be turned on."
+    tadmin seed --org eastside-health --source sample-data --apply || die "The sample directory could not be loaded (above)."
+    tadmin org map --org eastside-health on --apply || die "The map could not be turned on (above)."
     mark sample
-    say "  (The link above signs in Pat Master, the sample clinic's Master. It works once.)"
+  elif admin_read_try recover status --org eastside-health | grep -q '^pat.master: enabled;.*signed in here: not yet'; then
+    admin_link dctry recover setup-link --org eastside-health --username pat.master \
+      --reason "A new trial link" --actor "ReferralFinderX setup" --apply || die "No setup link could be made (above)."
   fi
+  good "the sample clinic is ready"
   quietly start dctry up -d --wait || die "Not everything started (above)."
   step "Ready"
-  say "  Open the setup link above in a browser on this computer, choose Pat Master, and sign in"
-  say "  with the second step. Then: http://localhost:$try_port"
-  say "  The map has streets around Milwaukee only. End the trial with: ./setup try --stop"
+  say "  Open http://localhost:$try_port in a browser on this computer and sign in with the link below,"
+  say "  as Pat Master. The map has streets around Milwaukee only. End the trial with: ./setup try --stop"
+  setup_link_for="The setup link for Pat Master, the sample clinic's Master (it works once):"
+  show_link
 }
 
 compose_env_try() {
@@ -831,7 +1066,8 @@ compose_env_try() {
 }
 
 dctry() { docker compose --project-name "$project" --project-directory "$deploy" -f "$deploy/compose.try.yml" "$@"; }
-tadmin() { dctry run --rm -T --no-deps api python -m app.admin "$@"; }
+tadmin() { quietly "admin-$1${2:+-$2}" dctry run --rm -T --no-deps api python -m app.admin "$@"; }
+admin_read_try() { dctry run --rm -T --no-deps api python -m app.admin "$@" 2>>"$site/logs/admin.log"; }
 
 # ---------------------------------------------------------------------------------------------------------------
 
