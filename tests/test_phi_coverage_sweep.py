@@ -104,6 +104,11 @@ EXEMPT: dict[tuple[str, str], str] = {
     ("ListLoadIn", "state"): "a state, held to the state list",
     ("ListLoadIn", "plans.column"): "must equal a sent insurance column name, already screened",
     ("ListLoadIn", "plans.ref_id"): "a reference id, looked up in the insurance list",
+    # An answer in the review: `typed` only names a value of the sent rows (already screened) and is never stored;
+    # `choice` is applied only when it equals one of the server's own suggestions (or "keep").
+    ("ListLoadIn", "answers.typed"): "a key naming a sent, screened value; never stored",
+    ("ListLoadIn", "answers.choice"): "applied only when it is one of the server's suggestions, or 'keep'",
+    ("ListLoadIn", "answers.state"): "a state, held to the state list",
     # Ids of rows the caller can reach, looked up, never stored as typed text.
     ("UserCreate", "team_ids"): "ids",
     ("UserUpdate", "team_ids"): "ids",

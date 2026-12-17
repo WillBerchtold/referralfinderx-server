@@ -80,8 +80,8 @@ After this, the Master adds everyone else in the app. `bootstrap` refuses a
 clinic that already has a Master.
 
 The Master can then load the clinic's own spreadsheet of offices from the app
-(Master settings > Load a spreadsheet): see `docs/list-import.md`. Its towns
-come from the geography loaded in step 2.
+(Master settings > Load a spreadsheet): see `docs/list-import.md`. A town the
+geography from step 2 holds is linked to it; any other is kept as typed.
 
 ## Specialty links
 

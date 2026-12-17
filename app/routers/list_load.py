@@ -5,7 +5,7 @@ no route takes an organization, so a load can only ever reach the signed-in pers
     POST /list-import/preview  what a load would do; writes nothing
     POST /list-import/apply    the load: one transaction, a snapshot first, one audit row with counts only
 """
-from typing import Optional, Union
+from typing import Literal, Optional, Union
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -26,6 +26,17 @@ class PlanChoice(BaseModel):
     column: str = Field(max_length=list_import.MAX_INSURER_NAME)
     plan_id: Optional[int] = None
     ref_id: Optional[str] = Field(default=None, max_length=80)
+    # The lines a column headed by an insurer alone covers; each is its own plan ("Aetna Medicaid"). None or empty:
+    # not said, and the column is one plan under its heading.
+    lines: list[Literal["commercial", "medicaid", "medicare", "duals"]] = Field(default_factory=list, max_length=4)
+
+
+class NameChoice(BaseModel):
+    """The person's answer for one typed value: one of the review's suggestions, or "keep" (as typed)."""
+    kind: Literal["town", "specialty", "subspecialty"]
+    typed: str = Field(max_length=list_import.MAX_CELL)
+    state: str = Field(default="", max_length=40)
+    choice: str = Field(max_length=list_import.MAX_CELL)
 
 
 class ListLoadIn(BaseModel):
@@ -35,12 +46,15 @@ class ListLoadIn(BaseModel):
     # The state of the rows that give none, when the spreadsheet has no state column.
     state: str = Field(default="", max_length=40)
     plans: list[PlanChoice] = Field(default_factory=list, max_length=list_import.MAX_COLUMNS)
+    # The person's answers in the review's list of typed values (towns, specialties, subspecialties).
+    answers: list[NameChoice] = Field(default_factory=list, max_length=list_import.MAX_ROWS)
 
 
 def _run(body: ListLoadIn, db: Session, user: User, *, apply: bool) -> dict:
     touch.refuse_core_write(db, user.org_id)
     report = list_load.load(db, user, body.columns, body.rows, state=body.state,
-                            plans=[p.model_dump() for p in body.plans], apply=apply)
+                            plans=[p.model_dump() for p in body.plans],
+                            answers=[a.model_dump() for a in body.answers], apply=apply)
     return report.out()
 
 

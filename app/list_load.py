@@ -9,16 +9,24 @@ column names (app/list_import.py: `name`, `town`, `state`, ..., `insurer:<name>`
 2. the clinic's list lock (`snapshots.lock_clinic_list`), so a load never interleaves an Undo, another load or a
    catalog change;
 3. each row placed: its state (its own cell, a ", ST" ending on its town, or the one state the person chose for
-   rows without one), then its town, found among the clinic's own towns or in the loaded geography (`geo_towns`,
-   `geo_places`: a town's name, the name it is shown by, or one of its other names). A town that is not found, or
-   that more than one town of the state is called, is never guessed: the row "needs a look", with its reason;
+   rows without one), then its town and specialty names. The spreadsheet's own values define the clinic's lists.
+   Each typed value (a town, a specialty, a subspecialty, an insurance heading) gets one outcome from
+   `list_names.suggest`, covering every row with that value: a known spelling becomes the standard name (a town
+   of the clinic, or the one Census town the loaded geography gives it, shown by its standard name); a close
+   spelling, or a town name several Census towns share, is offered and applied only if the person accepts it;
+   anything else is kept as typed (a town as the clinic's own town of that state). The person's answers come
+   back in `answers` ("keep" keeps a standard spelling as typed). Spellings are merged only when clearly the same
+   (case, spacing, punctuation, a trailing ", ST", "Town of", "Saint"/"St"). A row with no town is added without
+   one, as an office added by hand may be. Only a row with no name, or whose state cannot be read, "needs a
+   look";
 4. the rows matched against the clinic's own open offices (`list_import_add.match`); an office already there is
-   never changed, only counted and listed. Two rows for one name and town make one office;
+   never changed, only counted. Two rows for one name and town make one office;
 5. when anything is to be added: a snapshot first (action `clinic_list`, so the Undo in Undo history removes what
-   this load added, app/snapshots.py), a town row for each town the clinic does not have yet (from the geography,
-   with its id), the offices (`list_import_add.add_offices`, history type `clinic_list`), and each office's answer
-   for every insurance column the person kept, against the plan they matched it to (an existing plan of the
-   clinic, or a line of the insurance list added the way the catalog adds one);
+   this load added, app/snapshots.py), a town row for each town the clinic does not have yet, the offices
+   (`list_import_add.add_offices`, history type `clinic_list`), and each office's answer for every insurance
+   column, against plans of the clinic: by default the clinic's own plan named by the column heading (found by
+   name, or added with no link to the shipped insurance list; one per line when the person said which of
+   Commercial, Medicaid, Medicare and Duals a column headed by an insurer alone covers), or a plan they chose;
 6. one audit row, `directory.list_loaded`, with counts only.
 
 The preview runs every step and rolls back, so its counts are the ones the load gives. A load of the same file
@@ -29,6 +37,7 @@ else (blank, "call", "?") is unknown.
 """
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -36,10 +45,10 @@ from types import SimpleNamespace
 from typing import Optional
 
 from fastapi import HTTPException
-from sqlalchemy import text
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
-from . import audit, list_import, list_import_add, snapshots
+from . import audit, list_import, list_import_add, list_names, snapshots
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
 from .models import (GeoPlace, GeoTown, InsuranceNode, InsurancePlan, Office, OfficeInsuranceStatus, Organization,
@@ -53,12 +62,9 @@ NO_NAME = "No office name."
 NO_STATE = "No state. Add a state column, or choose the state for rows without one."
 UNKNOWN_STATE = "The state is not one we know. Use a two-letter state such as RI."
 NO_TOWN = "No town."
-TOWN_NOT_FOUND = "The town was not found in {state}. Check its spelling."
-TOWN_TWICE = "More than one town in {state} has this name. Write it the way the town list shows it, with its county."
 SAME_AS_ROW = "Same office as row {row} of this spreadsheet."
 ALREADY_HERE = "Already in your directory (same name and town, or same phone). It was not changed."
 
-PLAN_MISSING = "Choose a plan for each insurance column, or leave the column out."
 PLAN_TWICE = "Two insurance columns are matched to the same plan. Match each to its own plan, or leave one out."
 PLAN_NOT_FOUND = "One of the chosen plans is no longer there. Reload the page and choose again."
 PLAN_NAME_TAKEN = "Another insurance plan in this clinic already has that name."
@@ -81,8 +87,18 @@ def status_of(value: str) -> Status:
     return Status.unknown
 
 
+# Words written short or long in town names; both fold to one spelling ("St Louis", "Saint Louis", "St. Louis").
+_SHORT = {"saint": "st", "sainte": "ste", "mount": "mt", "fort": "ft", "north": "n", "south": "s", "east": "e",
+          "west": "w"}
+
+
 def _fold(text: str) -> str:
     return " ".join(_WORDS.findall((text or "").casefold()))
+
+
+def _town_key(text: str) -> str:
+    """A town's spelling with case, spacing, punctuation and the usual short words set aside."""
+    return " ".join(_SHORT.get(w, w) for w in _WORDS.findall((text or "").casefold()))
 
 
 @dataclass
@@ -98,6 +114,30 @@ class LoadLead(ListLead):
     geoid: Optional[str] = None
     # The state cell as typed ('' when blank), for its reason only.
     typed_state: str = ""
+    # A town neither the clinic nor the geography names alone: added as written (this text).
+    written: Optional[str] = None
+    # No town at all: the office is added without one.
+    no_town: bool = False
+
+
+@dataclass
+class TownAnswer:
+    """What one typed town is (`_Towns.find`): `own` (a town of the clinic), `linked` (the one Census town the
+    geography gives it), `choose` (several: `choices`), or `none` (`suggestions`, the closest names)."""
+    kind: str
+    written: str
+    standard: Optional[str]
+    town_id: Optional[int] = None
+    geoid: Optional[str] = None
+    place_id: Optional[str] = None
+    card: Optional[str] = None
+    choices: list = field(default_factory=list)
+    suggestions: list = field(default_factory=list)
+
+
+KEEP = "keep"
+# Insurance is insurer x line: a column headed by an insurer alone can be said to cover any of these.
+LINES = {"commercial": "Commercial", "medicaid": "Medicaid", "medicare": "Medicare", "duals": "Duals"}
 
 
 @dataclass
@@ -108,7 +148,14 @@ class LoadReport:
     look: list = field(default_factory=list)        # [{row, reason}]
     blanked: list = field(default_factory=list)     # [{row, field}]: added, that cell left blank
     towns_added: int = 0
+    # The typed values the review lists, one per value (app/list_names.py): [{kind, typed, state, offices, outcome,
+    # standard, suggestions, chosen}] (`chosen`: the accepted value, "keep", or None).
+    names: list = field(default_factory=list)
     plans_added: int = 0
+    # The plans this load added, by name.
+    new_plans: list = field(default_factory=list)
+    # Rows added with no town: [row].
+    no_town: list = field(default_factory=list)
     insurance_answers: int = 0
     unknown_specialties: list = field(default_factory=list)
     towns_loaded: bool = True
@@ -126,6 +173,8 @@ class LoadReport:
         return {**self.counts(), "added": self.added, "applied": self.applied, "snapshot_id": self.snapshot_id,
                 "adding": self.to_add, "already": self.already, "look": self.look, "blanked": self.blanked,
                 "unknown_specialties": self.unknown_specialties, "towns_loaded": self.towns_loaded,
+                "names": self.names, "new_plans": self.new_plans,
+                "no_town": self.no_town,
                 "fingerprint": self.fingerprint}
 
 
@@ -144,8 +193,9 @@ class _Towns:
         self._own: dict = {}
         for town_id, name, state, geoid in db.query(Town.id, Town.name, Town.state, Town.geoid).filter(
                 Town.org_id == org_id):
-            self._own.setdefault(((state or "").upper(), _fold(name)), []).append((town_id, geoid))
+            self._own.setdefault(((state or "").upper(), _town_key(name)), []).append((town_id, name, geoid))
         self._states: dict = {}
+        self._found: dict = {}
 
     def _state_index(self, state: str):
         if state not in self._states:
@@ -154,57 +204,83 @@ class _Towns:
             for geoid, name, display, label, kind in self.db.query(
                     GeoTown.geoid, GeoTown.name, GeoTown.display, GeoTown.label, GeoTown.kind).filter(
                     GeoTown.state == state):
-                names[geoid] = name
-                for key in {_fold(name), _fold(display), _fold(label), _fold(f"{name} {kind}"),
-                            _fold(f"{display} {kind}")}:
+                names[geoid] = (name, display, label)
+                for key in {_town_key(name), _town_key(display), _town_key(label), _town_key(f"{name} {kind}"),
+                            _town_key(f"{display} {kind}")}:
                     if key:
                         towns.setdefault(key, set()).add(geoid)
             places: dict = {}
             for pid, name, card, geoid in self.db.query(GeoPlace.id, GeoPlace.name, GeoPlace.card,
                                                          GeoPlace.geoid).filter(GeoPlace.state == state,
                                                                                 GeoPlace.scope == "name"):
-                for key in {_fold(name), _fold(card)}:
+                for key in {_town_key(name), _town_key(card)}:
                     if key:
                         places.setdefault(key, {})[geoid] = (pid, card)
             self._states[state] = (towns, places, names)
         return self._states[state]
 
-    def find(self, typed: str, state: str):
-        """(town row id or None, geoid or None, place id or None, location text, reason or None)."""
-        text = _TOWN_PREFIX.sub("", (typed or "").strip())
-        tail = list_import_add._STATE_TAIL.search(text)
-        if tail and tail.group(1).upper() in STATE_NAMES:
-            text = text[:tail.start()].strip()
-        key = _fold(text)
-        if not key:
-            return None, None, None, "", NO_TOWN
+    def find(self, typed: str, state: str) -> "TownAnswer":
+        key = (state, _town_key(_Towns.written(typed)))
+        if key not in self._found:
+            self._found[key] = self._find(typed, state)
+        return self._found[key]
+
+    def _find(self, typed: str, state: str) -> "TownAnswer":
+        """What a typed town of `state` is: the clinic's own town of that spelling; else the one Census town (or
+        other name) the geography gives it; else several (the person picks, with their counties); else none (the
+        closest names of the state are offered). The last two are added as written unless the person picks."""
+        text = _Towns.written(typed)
+        key = _town_key(text)
         own = self._own.get((state, key), [])
         if len(own) == 1:
-            town_id, geoid = own[0]
-            return town_id, geoid, None, None, None
+            town_id, name, geoid = own[0]
+            return TownAnswer("own", text, name, town_id=town_id, geoid=geoid)
         towns, places, names = self._state_index(state)
         hits = set(towns.get(key, set()))
         bracket = _BRACKET.search(text)
         if not hits and bracket:
             # "Jamaica Plain (Boston)": the other name and its town.
-            inner = _fold(bracket.group(1))
-            outer = _fold(text[:bracket.start()])
+            inner = _town_key(bracket.group(1))
+            outer = _town_key(text[:bracket.start()])
             for geoid, (pid, card) in places.get(outer, {}).items():
-                if _fold(names.get(geoid, "")) == inner:
-                    return None, geoid, pid, card, None
+                if _town_key(names.get(geoid, ("",))[0]) == inner:
+                    return TownAnswer("linked", text, card, geoid=geoid, place_id=pid, card=card)
             hits = set(towns.get(outer, set()))
-        state_name = STATE_NAMES.get(state, state)
         if len(hits) == 1:
-            return None, hits.pop(), None, None, None
-        if len(hits) > 1:
-            return None, None, None, "", TOWN_TWICE.format(state=state_name)
-        found = places.get(key, {})
+            geoid = hits.pop()
+            return TownAnswer("linked", text, names[geoid][1], geoid=geoid)
+        found = places.get(key, {}) if not hits else {}
         if len(found) == 1:
             geoid, (pid, card) = next(iter(found.items()))
-            return None, geoid, pid, card, None
-        if len(found) > 1:
-            return None, None, None, "", TOWN_TWICE.format(state=state_name)
-        return None, None, None, "", TOWN_NOT_FOUND.format(state=state_name)
+            return TownAnswer("linked", text, card, geoid=geoid, place_id=pid, card=card)
+        if hits or len(found) > 1:
+            ids = sorted(hits or found)
+            return TownAnswer("choose", text, None, choices=[
+                {"geoid": g, "name": names[g][1], "label": names[g][2]} for g in ids][:8])
+        if not names:
+            return TownAnswer("none", text, None, suggestions=[])
+        close = difflib.get_close_matches(key, list(towns), n=8, cutoff=0.75)
+        picks: list = []
+        for k in close:
+            for g in sorted(towns[k]):
+                if g not in [p["geoid"] for p in picks]:
+                    picks.append({"geoid": g, "name": names[g][1], "label": names[g][2]})
+        return TownAnswer("none", text, None, suggestions=picks[:3])
+
+    def geo(self, geoid: str, state: str) -> Optional[tuple]:
+        """(name shown) of a Census town of `state`, or None: a pick the person sent is checked here."""
+        _towns, _places, names = self._state_index(state)
+        got = names.get(geoid)
+        return got[1] if got else None
+
+    @staticmethod
+    def written(typed: str) -> str:
+        """The town as it will be added when written: "Town of", a ", ST" ending and extra spaces taken off."""
+        text = _TOWN_PREFIX.sub("", " ".join((typed or "").split()))
+        tail = list_import_add._STATE_TAIL.search(text)
+        if tail and tail.group(1).upper() in STATE_NAMES:
+            text = text[:tail.start()].strip()
+        return text.strip(" ,")
 
 
 # ---------------------------------------------------------------------------
@@ -212,8 +288,8 @@ class _Towns:
 # ---------------------------------------------------------------------------
 
 def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list) -> dict:
-    """{insurer column name: ("plan", InsurancePlan) | ("line", InsuranceNode)}; 422 when a kept column has no
-    plan, or two columns share one."""
+    """{insurer column name: ("plan", InsurancePlan) | ("line", InsuranceNode) | ("own", name)}. A column with no
+    choice is the clinic's own plan named by its heading. 422 when two columns would answer one plan."""
     chosen: dict = {}
     for item in plans or []:
         name = item.get("column")
@@ -223,14 +299,22 @@ def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list
     seen: set = set()
     for name in insurer_names:
         item = chosen.get(name)
-        if item is None:
-            raise HTTPException(422, {"code": "plan_missing", "message": PLAN_MISSING})
-        if item.get("plan_id") is not None:
+        if item is None or (item.get("plan_id") is None and not item.get("ref_id")):
+            lines = [ln for ln in LINES if ln in ((item or {}).get("lines") or [])]
+            plan_names = [f"{name} {LINES[ln]}" for ln in lines] or [name]
+            for plan_name in plan_names:
+                marker = ("name", plan_name.casefold())
+                if marker in seen:
+                    raise HTTPException(422, {"code": "plan_twice", "message": PLAN_TWICE})
+                seen.add(marker)
+            out[name] = ("own", plan_names)
+            continue
+        elif item.get("plan_id") is not None:
             plan = db.query(InsurancePlan).filter(InsurancePlan.org_id == org_id,
                                                   InsurancePlan.id == item["plan_id"]).first()
             if plan is None:
                 raise HTTPException(409, {"code": "plan_not_found", "message": PLAN_NOT_FOUND})
-            marker = ("line", plan.insurance_node_id) if plan.insurance_node_id is not None else ("plan", plan.id)
+            marker = ("name", plan.name.casefold())
             out[name] = ("plan", plan)
         else:
             node = db.query(InsuranceNode).filter(InsuranceNode.level == "line",
@@ -245,23 +329,44 @@ def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list
     return out
 
 
+def _own_plan(db: Session, org: Organization, name: str, at: datetime, report: LoadReport) -> InsurancePlan:
+    """The clinic's plan of this name (any case; a hidden one is shown again), or a new plan of its own with no
+    link to the shipped insurance list, after the clinic's other plans."""
+    plan = db.query(InsurancePlan).filter(InsurancePlan.org_id == org.id,
+                                          func.lower(InsurancePlan.name) == name.casefold()).first()
+    if plan is not None:
+        plan.hidden = False
+        return plan
+    last = db.query(func.max(InsurancePlan.sort_order)).filter(InsurancePlan.org_id == org.id).scalar() or 0
+    plan = InsurancePlan(org_id=org.id, name=name, sort_order=last + 1, insurance_node_id=None, added_at=at)
+    db.add(plan)
+    db.flush()
+    report.plans_added += 1
+    report.new_plans.append(name)
+    return plan
+
+
 def _plans_for(db: Session, org: Organization, chosen: dict, at: datetime, report: LoadReport) -> dict:
-    """{insurer column name: InsurancePlan}, each found or added the way the catalog does (a hidden plan is shown
-    again; a line's plan is the clinic's own, a same-named plan typed before the lists, or a new one)."""
+    """{insurer column name: [InsurancePlan]}: the clinic's own plans by the heading (one, or one per line the
+    person said the column covers; found or added), a plan it chose, or a line of the insurance list added the way
+    the catalog adds one."""
     from .sources.seed import _org_plan
 
     counter = SimpleNamespace(plans_added=0)
     out: dict = {}
     for name, (kind, row) in chosen.items():
+        if kind == "own":
+            out[name] = [_own_plan(db, org, plan_name, at, report) for plan_name in row]
+            continue
         if kind == "plan":
             row.hidden = False
-            out[name] = row
+            out[name] = [row]
             continue
         plan = _org_plan(db, org, row, at, counter)
         if plan is None:
             raise HTTPException(409, {"code": "plan_name_taken", "message": PLAN_NAME_TAKEN})
-        out[name] = plan
-    report.plans_added = counter.plans_added
+        out[name] = [plan]
+    report.plans_added += counter.plans_added
     return out
 
 
@@ -284,8 +389,47 @@ def _leads(parsed) -> list[LoadLead]:
     return out
 
 
-def _place(lead: LoadLead, towns: _Towns, choice: str) -> Optional[str]:
-    """Sets the lead's state and town; returns the reason it needs a look, or None."""
+class _Names:
+    """The review's one list of typed values (towns, specialties, subspecialties): each value's outcome from
+    `list_names.suggest`, its office count, and the person's answer for it, which covers every row with that value.
+    `answers` is {(kind, state, key): value or "keep"}."""
+
+    def __init__(self, towns: "_Towns", answers: dict):
+        self.towns = towns
+        self.answers = answers
+        self.entries: dict = {}
+
+    def note(self, kind: str, typed: str, state: str = "") -> tuple[dict, Optional[str]]:
+        """(the value's entry, the person's answer or None)."""
+        written = _Towns.written(typed) if kind == "town" else " ".join(typed.split())
+        key = (kind, state, _town_key(written) if kind == "town" else written.casefold())
+        entry = self.entries.get(key)
+        if entry is None:
+            got = list_names.suggest(kind, written, state=state, towns=self.towns)
+            entry = self.entries[key] = {"kind": kind, "typed": written, "state": state, "offices": 0,
+                                         "outcome": got.outcome, "standard": got.standard,
+                                         "suggestions": got.suggestions, "chosen": None}
+        entry["offices"] += 1
+        answer = self.answers.get(key)
+        if answer == KEEP and entry["outcome"] != "own":
+            entry["chosen"] = KEEP
+            return entry, KEEP
+        if answer and answer in [o["value"] for o in entry["suggestions"]]:
+            entry["chosen"] = answer
+            return entry, answer
+        return entry, None
+
+    def shown(self) -> list:
+        """The values the review lists: a standard name other than the one typed, every suggestion, every value
+        kept as the clinic's own; in kind order, then by office count."""
+        order = {k: i for i, k in enumerate(list_names.KINDS)}
+        out = [e for e in self.entries.values()
+               if e["outcome"] != "standard" or e["standard"] != e["typed"] or e["chosen"]]
+        return sorted(out, key=lambda e: (order[e["kind"]], -e["offices"], e["typed"].casefold()))
+
+
+def _place(lead: LoadLead, towns: _Towns, choice: str, names: _Names) -> Optional[str]:
+    """Sets the lead's state, town and specialty names; returns the reason it needs a look, or None."""
     if not _fold(lead.provider_name):
         return NO_NAME
     state = lead.state
@@ -293,18 +437,40 @@ def _place(lead: LoadLead, towns: _Towns, choice: str) -> Optional[str]:
         return UNKNOWN_STATE
     if not state:
         state = list_import_add._tail_state(lead.location) or choice
-    if not state:
+    if not state and _fold(lead.location):
         return NO_STATE
     lead.state = state
-    if not (lead.location or "").strip():
-        return NO_TOWN
-    town_id, geoid, place_id, card, reason = towns.find(lead.location, state)
-    if reason:
-        return reason
-    lead.town_id = town_id
-    lead.geoid = geoid
-    lead.place_id = place_id
-    lead.location_text = card or None
+    for column, mark in (lead.insurers or {}).items():
+        if mark in ("Y", "N"):
+            names.note("insurance", column)
+    for kind in ("specialty", "subspecialty"):
+        typed = (getattr(lead, kind) or "").strip()
+        if not typed:
+            continue
+        entry, answer = names.note(kind, typed)
+        if answer and answer != KEEP:
+            setattr(lead, kind, answer)
+        elif entry["outcome"] == "standard" and kind == "subspecialty":
+            lead.subspecialty = entry["standard"]
+    if not _fold(lead.location):
+        lead.no_town = True
+        lead.location = ""
+        return None
+    found = towns.find(lead.location, state)
+    entry, answer = names.note("town", lead.location, state)
+    if answer == KEEP:
+        lead.written = found.written
+        return None
+    if answer:
+        lead.geoid = answer
+        return None
+    if found.kind in ("choose", "none"):
+        lead.written = found.written
+        return None
+    lead.town_id = found.town_id
+    lead.geoid = found.geoid
+    lead.place_id = found.place_id
+    lead.location_text = found.card or None
     return None
 
 
@@ -318,7 +484,7 @@ def _lock(db: Session, org_id: str) -> None:
 
 
 def load(db: Session, user: User, columns: list, rows: list, *, state: str = "", plans: Optional[list] = None,
-         apply: bool, at: Optional[datetime] = None) -> LoadReport:
+         answers: Optional[list] = None, apply: bool, at: Optional[datetime] = None) -> LoadReport:
     """The preview (`apply=False`: every step, then a rollback) or the load (`apply=True`: committed)."""
     at = at or datetime.now(timezone.utc)
     org = db.get(Organization, user.org_id)
@@ -335,15 +501,28 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
     try:
         _lock(db, org.id)
         chosen = _check_plans(db, org.id, parsed.insurer_names, plans or [])
+        picks = {}
+        for item in answers or []:
+            kind, typed, choice_ = item.get("kind"), item.get("typed", ""), item.get("choice")
+            if kind not in list_names.KINDS or not choice_:
+                continue
+            if kind == "town":
+                st = list_import.state_code(item.get("state", ""))
+                if st:
+                    picks[(kind, st, _town_key(_Towns.written(typed)))] = choice_
+            else:
+                picks[(kind, "", " ".join(typed.split()).casefold())] = choice_
         towns = _Towns(db, org.id)
         report.towns_loaded = towns.loaded
+        names = _Names(towns, picks)
         found: list[LoadLead] = []
         for lead in _leads(parsed):
-            reason = _place(lead, towns, choice)
+            reason = _place(lead, towns, choice, names)
             if reason:
                 report.look.append({"row": lead.row_no, "reason": reason})
             else:
                 found.append(lead)
+        report.names = names.shown()
         # The match and the add read the town by name: the town row's own name (an other name's town included).
         # A town of the geography is shown by its display name, an other name by its card.
         geo_names = {g: (n, d) for g, n, d in db.query(GeoTown.geoid, GeoTown.name, GeoTown.display).filter(
@@ -353,7 +532,11 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
         placed: list[LoadLead] = []
         first_row: dict = {}
         for lead in found:
-            if lead.town_id is not None:
+            if lead.no_town:
+                pass
+            elif lead.written is not None:
+                lead.location = lead.written
+            elif lead.town_id is not None:
                 lead.location = own_names.get(lead.town_id) or lead.location
             else:
                 name, display = geo_names[lead.geoid]
@@ -378,6 +561,9 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
         for lead in adding:
             report.to_add.append({"row": lead.row_no, "name": lead.provider_name,
                                   "town": lead.location_text or lead.location, "state": lead.state})
+            if lead.no_town:
+                report.no_town.append(lead.row_no)
+
             if lead.postal_code and not list_import_add._kept_zip(lead.postal_code):
                 report.blanked.append({"row": lead.row_no, "field": "ZIP code"})
             if lead.website and not list_import_add._kept_website(lead.website):
@@ -386,7 +572,23 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
             snap = snapshots.create_snapshot(db, org.id, snapshots.LIST_LOAD_ACTION,
                                              SNAPSHOT_DESCRIPTION.format(n=len(adding)), user.id)
             report.snapshot_id = snap.id
+            made: dict = {}
             for lead in adding:
+                if lead.written is not None:
+                    # The clinic's own town, as written; one row per spelling clearly the same.
+                    key = (lead.state, _town_key(lead.written))
+                    if key not in made:
+                        town = db.query(Town).filter(Town.org_id == org.id, Town.state == lead.state,
+                                                     Town.geoid.is_(None),
+                                                     func.lower(Town.name) == lead.written.casefold()).first()
+                        if town is None:
+                            town = Town(org_id=org.id, name=lead.written, state=lead.state, county="", geoid=None)
+                            db.add(town)
+                            db.flush()
+                            report.towns_added += 1
+                        made[key] = town.id
+                    lead.town_id = made[key]
+                    continue
                 if lead.town_id is None and lead.geoid:
                     before = db.query(Town.id).filter(Town.org_id == org.id, Town.geoid == lead.geoid).first()
                     town = find_or_make_town(db, org.id, lead.geoid)
@@ -406,12 +608,12 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
             report.unknown_specialties = list(added.unknown_specialties)
             for office, lead in zip(added.added, added.added_leads):
                 for name, mark in (lead.insurers or {}).items():
-                    plan = plan_of.get(name)
-                    if plan is None or mark not in ("Y", "N"):
+                    if mark not in ("Y", "N"):
                         continue
-                    db.add(OfficeInsuranceStatus(office_id=office.id, plan_id=plan.id,
-                                                 status=Status.accepted if mark == "Y" else Status.declined))
-                    report.insurance_answers += 1
+                    for plan in plan_of.get(name, []):
+                        db.add(OfficeInsuranceStatus(office_id=office.id, plan_id=plan.id,
+                                                     status=Status.accepted if mark == "Y" else Status.declined))
+                        report.insurance_answers += 1
             db.flush()
             audit.record(db, user, LOAD_EVENT, **report.counts(), snapshot_id=snap.id)
             if apply:

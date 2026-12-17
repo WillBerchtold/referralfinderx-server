@@ -192,6 +192,8 @@ class ListAdded:
     added_states: list = field(default_factory=list, repr=False)
     # The lead each added office came from, in the order of `added`.
     added_leads: list = field(default_factory=list, repr=False)
+    # Specialties written another way and kept under the name the vocabulary gives them ({typed, kept}), once each.
+    tidied: list = field(default_factory=list)
 
     @property
     def count(self) -> int:
@@ -275,6 +277,10 @@ def _lead_state(lead, states: set[str], towns: dict) -> tuple[str, bool]:
     if len(found) == 1:
         return found.pop(), True
     return "", False
+
+
+def _fold_case(text: str) -> str:
+    return " ".join((text or "").casefold().split())
 
 
 def _town_id(lead, state: str, towns: dict) -> Optional[int]:
@@ -400,7 +406,7 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
     used_refs: Optional[set] = None  # the source ids `org`'s offices hold, read on first need
     for lead in leads:
         fixed_town = getattr(lead, "town_id", None)
-        if fixed_town is not None:
+        if fixed_town is not None or getattr(lead, "no_town", False):
             state, placed = (getattr(lead, "state", "") or "").upper(), True
         else:
             state, placed = _lead_state(lead, wanted, towns)
@@ -433,6 +439,9 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
             specialty_id = row.id if row is not None else None
         if typed and not vocabulary.lookup("specialty", typed) and typed not in unknown:
             unknown.append(typed)  # kept as typed; the caller lists it
+        if typed and specialty and _fold_case(typed) != _fold_case(specialty) and not any(
+                t["typed"] == typed for t in result.tidied):
+            result.tidied.append({"typed": typed, "kept": specialty})
         typed_zip = (getattr(lead, "postal_code", "") or "").strip()
         typed_site = (getattr(lead, "website", "") or "").strip()
         postal_code = _kept_zip(typed_zip)
@@ -467,7 +476,8 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
             specialty=specialty,
             specialty_id=specialty_id,
             subspecialty=(getattr(lead, "subspecialty", "") or "").strip(),
-            location=getattr(lead, "location_text", None) or _town_text(lead),
+            location="" if getattr(lead, "no_town", False) else (
+                getattr(lead, "location_text", None) or _town_text(lead)),
             town_id=fixed_town if fixed_town is not None else _town_id(lead, state, towns),
             place_alias_id=getattr(lead, "place_id", None),
             phone=(lead.phone or "").strip(),
