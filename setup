@@ -329,6 +329,7 @@ map_info() { [ -f "$site/map/streets.txt" ] && sed -n "s/^$1: //p" "$site/map/st
 map_step() { # map_step [offer-only-if-missing]
   states=$(get RFX_MAP_STATES)
   mkdir -p "$site/map/parts"
+  chmod 755 "$site/map"   # the web server's ordinary user reads the street file from here
   if [ "$states" = none ] || [ -z "$states" ]; then
     if [ -f "$site/map/streets.pmtiles" ]; then return 0; fi
     states=""
@@ -390,7 +391,8 @@ map_step() { # map_step [offer-only-if-missing]
       if [ $rc -ne 0 ] || [ ! -s "$site/map/parts/$name.part" ]; then
         rm -f "$site/map/parts/$name.part"
         [ $rc -ne 130 ] && [ $rc -ne 2 ] || stopped
-        bad "The download stopped ($(tail -n 1 "$site/map/parts/$name.log" | cut -c1-160))."
+        why=$(tr '\r' '\n' <"$site/map/parts/$name.log" | grep -i 'fail\|error\|refused\|timed out' | tail -n 1 | sed 's/^.*main.go:[0-9]*: //' | cut -c1-200)
+        bad "The download stopped: ${why:-no answer from the build of the map (is this server online?)}"
         note "The parts already done are kept."
         map_later; return 0
       fi
@@ -551,7 +553,8 @@ site_check() {
 import ssl, sys, urllib.request
 ctx = ssl.create_default_context() if sys.argv[2] == "1" else ssl._create_unverified_context()
 urllib.request.urlopen(sys.argv[1] + "/api/health", timeout=10, context=ctx)' "$(get RFX_WEB_ADDRESS)" "$verify" >/dev/null 2>&1; then
-      good "$(get RFX_WEB_ADDRESS) answers, with a valid certificate"
+      if [ "$verify" = 1 ]; then good "$(get RFX_WEB_ADDRESS) answers, with a valid certificate"
+      else good "$(get RFX_WEB_ADDRESS) answers (with a local certificate, not a public one)"; fi
       return 0
     fi
     i=$((i + 1)); sleep 6
