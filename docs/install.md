@@ -103,7 +103,8 @@ Everything that sets up or repairs an installation runs from a shell on the serv
 | `python -m app.admin db status` | Where the schema stands. Changes nothing. |
 | `python -m app.admin db upgrade` | Applies every pending schema revision, in one transaction. |
 | `python -m app.admin db load-reference` | Loads the insurance tree and the geography, each once. |
-| `python -m app.admin db load-town-centers --file <file>` | Loads where the map measures each town from (`docs/map.md`). |
+| `python -m app.admin db load-town-centers --reference --apply` | Loads where the map measures each town from, for every town (`docs/map.md`). |
+| `python -m app.admin db upgrade-reference --apply` | Moves a database loaded with an older geography or insurance tree to the version this release carries (`docs/data-model.md`). |
 | `python -m app.admin bootstrap ...` | The first clinic and its first Master (`docs/first-run.md`). |
 | `python -m app.admin recover ...` | Gets a clinic back into an account it cannot unlock (`docs/locked-out.md`). |
 | `python -m app.admin seed ...` | Adds a directory source's offices to a clinic (`docs/directory-source.md`). |
