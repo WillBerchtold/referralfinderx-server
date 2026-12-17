@@ -123,7 +123,8 @@ READ_OBJECT_ROUTES = sorted(path for (method, path) in OBJECT_ROUTES if method =
 READ_LIST_ROUTES = sorted(path for (method, path) in LIST_ROUTES if method == "GET" and path != POINTS)
 READ_VALUE_ROUTES = sorted(path for (method, path) in VALUE_ROUTES if method == "GET")
 # The two vocabulary reads the tenancy walk allow-lists (they read the shipped vocabulary file, no clinic row).
-READ_OTHER_ROUTES = {"/vocabulary/library": {}, "/vocabulary/suggest": {"q": "Card", "kind": "specialty"}}
+READ_OTHER_ROUTES = {"/vocabulary/library": {}, "/vocabulary/suggest": {"q": "Card", "kind": "specialty"},
+                     "/vocabulary/standard": {"value": "Cardio", "kind": "specialty"}}
 
 
 def test_the_walk_covers_every_read_route_but_the_points_route():

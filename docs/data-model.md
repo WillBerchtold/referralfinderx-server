@@ -49,9 +49,10 @@ server.
 A few tables belong to no organization. They hold public reference data, loaded by the admin command, and nothing
 a clinic typed:
 
-- **The insurance tree** (`insurance_nodes`, `insurer_reference`): insurers and their lines, which an organization's
-  own insurance plans point at. The repository ships an invented tree, `app/data/insurance/`, for the sample
-  directory; load your own in the same format for real insurers.
+- **The insurance list** (`insurance_nodes`, `insurer_reference`): insurers and their lines, which an organization's
+  own insurance plans point at. The repository ships two lists in `app/data/insurance/`: U.S. insurers from public
+  CMS and Medicaid.gov files for a real clinic (`db load-reference --insurance us`), and an invented list for the
+  sample directory (the default). A database holds one of them; see `docs/standard-names.md`.
 - **The geography** (`geo_counties`, `geo_towns`, `geo_places`, `geo_reference`): towns, counties and their other
   names, from public Census and USPS files (see below and `NOTICE`).
 - **Town centers** (`town_centers`): where the map measures each town from (`docs/map.md`).
@@ -79,7 +80,8 @@ towns and other names of the state, ignoring case, accents, punctuation, "St."/"
 "City of", a type word ("city", "township") and a trailing ", ST". One town found: that is the town, filed under
 its GEOID. Two or more (Springfield, NJ; Washington Township, NJ): the office's ZIP or county decides, and if it
 cannot, the name is reported as not settled and nothing is picked. Nothing found: the town is kept exactly as typed,
-as the clinic's own text, and it still shows in the directory and its filters.
+as the clinic's own text, and it still shows in the directory and its filters. `GET /vocabulary/standard?kind=town`
+gives the same answer to the screens, with close spellings offered as suggestions (`docs/standard-names.md`).
 
 To ship your own geography, write a file in the same format, name it `geography-<version>.json.gz` with that
 version inside it, put its sha256 in the `.sha256` file, and point `PINNED_VERSION` and `PINNED_SHA256` in

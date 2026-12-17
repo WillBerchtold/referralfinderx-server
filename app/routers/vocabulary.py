@@ -10,10 +10,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .. import snapshots, specialty_links, touch, vocabulary
+from .. import insurer_reference, snapshots, specialty_links, standard_names, touch, vocabulary
 from ..auth import require_role
 from ..db import get_db
-from ..models import Role, Specialty, Subspecialty, Tag, User
+from ..models import InsuranceNode, InsurerReference, Role, Specialty, Subspecialty, Tag, User
 from ..normalize_office import _find_or_create_tag, _key_or_create_specialty, _key_or_create_subspecialty
 from ..schemas import LibraryAddIn, LibraryAddOut, LibraryOut
 from ..snapshots import ADD_STANDARD_NAMES, create_snapshot
@@ -27,6 +27,64 @@ _KIND_MESSAGE = (
 _Q_MESSAGE = "Type 1 to 80 characters"
 _LIMIT_MESSAGE = "limit must be between 1 and 20"
 _DEFAULT_LIMIT = 8
+
+
+_STANDARD_KIND = "kind must be one of: " + ", ".join(standard_names.KINDS)
+_VALUE_MESSAGE = "Type 1 to 200 characters"
+_STATE_MESSAGE = "state must be a two-letter state code"
+_ZIP_MESSAGE = "zip must be five digits"
+_insurance_cache: dict = {}
+
+
+def _insurance_index(db: Session) -> standard_names.InsuranceIndex | None:
+    """The insurance list the database holds, as an index; built once per loaded version."""
+    versions = db.query(InsurerReference.version, InsurerReference.sha256).all()
+    if not versions:
+        return None
+    stamp = tuple(sorted(versions))
+    if stamp not in _insurance_cache:
+        rows = [{c: getattr(n, c) for c in ("id", "level", "name", "insurer", "line", "kind", "states")}
+                for n in db.query(InsuranceNode).all()]
+        version, sha = stamp[0]
+        if insurer_reference.list_of(version) == "us":
+            us = insurer_reference.LISTS["us"]
+            others = insurer_reference.reference("us").other_names if (version, sha) == us else ()
+        else:
+            others = standard_names.sample_other_names()
+        _insurance_cache.clear()
+        _insurance_cache[stamp] = standard_names.InsuranceIndex.from_rows(rows, others)
+    return _insurance_cache[stamp]
+
+
+@router.get("/standard")
+def standard_name(
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_role(Role.lite)),
+):
+    """The standard name for a typed value: `{outcome: standard | suggestion | none, standard, changed,
+    suggestions, reason}` (app/standard_names.py). `kind` is specialty, subspecialty, tag, insurance or town;
+    `state` (two letters) settles towns and insurers; `zip` and `county` settle towns. The answer comes from the
+    vocabulary file, the insurance list the database holds and the geography reference only, so it is the same
+    for every clinic. The add and edit screens and the spreadsheet load read the same function."""
+    _ = user
+    params = request.query_params
+    kind = params.get("kind", "")
+    if kind not in standard_names.KINDS:
+        raise HTTPException(status_code=400, detail=_STANDARD_KIND)
+    value = params.get("value", "") or ""
+    if not 1 <= len(value.strip()) <= 200:
+        raise HTTPException(status_code=400, detail=_VALUE_MESSAGE)
+    state = (params.get("state", "") or "").strip().upper()
+    if state and (len(state) != 2 or not state.isalpha()):
+        raise HTTPException(status_code=400, detail=_STATE_MESSAGE)
+    zip5 = (params.get("zip", "") or "").strip()
+    if zip5 and not (len(zip5) == 5 and zip5.isdigit()):
+        raise HTTPException(status_code=400, detail=_ZIP_MESSAGE)
+    county = (params.get("county", "") or "").strip()[:80] or None
+    index = _insurance_index(db) if kind == "insurance" else None
+    return standard_names.answer(value, kind, state or None, zip5=zip5 or None, county=county,
+                                 insurance=index).as_dict()
 
 
 @router.get("/suggest")

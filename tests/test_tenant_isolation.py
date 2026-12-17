@@ -509,6 +509,9 @@ ALLOW_LISTED = {
         "Answers from the shared vocabulary file only (app/vocabulary.json): "
         "no table, no org, no id; the file holds no clinic marks (IMT and THAT are not in it). "
         "Org-free by design.",
+    ("GET", "/vocabulary/standard"):
+        "Answers from the shared vocabulary file, the shared insurance list (insurance_nodes, no org_id) and the "
+        "shared geography reference only: no clinic table, no org, no id. Org-free by design.",
 
 }
 

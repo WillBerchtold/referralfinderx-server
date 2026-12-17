@@ -44,7 +44,9 @@ uvicorn app.main:app --reload
 What each step does:
 
 1. `db upgrade` builds the schema in the empty file. It prints `Applied: 0001_baseline, 0002_sign_in_setup_links`.
-2. `db load-reference` loads the shared reference data: the insurance tree and the geography.
+2. `db load-reference` loads the shared reference data: the insurance list and the geography. This loads the
+   invented insurance list the sample directory uses; a real clinic loads the U.S. list with
+   `db load-reference --insurance us` instead (`docs/standard-names.md`).
 3. `bootstrap` makes the first clinic and its first Master. With `AUTH_DEV_MODE=1`, `APP_ENV=development` and
    SQLite it uses the development sign-in, so no mail is sent. Without `--apply` it only says what it would do
    (`docs/first-run.md`).
@@ -78,7 +80,7 @@ origin the API allows off production. Its own README covers it.
 
    ```sh
    python -m app.admin db upgrade
-   python -m app.admin db load-reference
+   python -m app.admin db load-reference --insurance us
    python -m app.admin bootstrap --org <slug> --org-name "<clinic name>" --username <username> --email <address>
    python -m app.admin bootstrap --org <slug> --org-name "<clinic name>" --username <username> --email <address> --apply
    ```
@@ -102,7 +104,7 @@ Everything that sets up or repairs an installation runs from a shell on the serv
 |---|---|
 | `python -m app.admin db status` | Where the schema stands. Changes nothing. |
 | `python -m app.admin db upgrade` | Applies every pending schema revision, in one transaction. |
-| `python -m app.admin db load-reference` | Loads the insurance tree and the geography, each once. |
+| `python -m app.admin db load-reference [--insurance us]` | Loads the insurance list (the sample one, or the U.S. one with `--insurance us`) and the geography, each once. |
 | `python -m app.admin db load-town-centers --reference --apply` | Loads where the map measures each town from, for every town (`docs/map.md`). |
 | `python -m app.admin db upgrade-reference --apply` | Moves a database loaded with an older geography or insurance tree to the version this release carries (`docs/data-model.md`). |
 | `python -m app.admin bootstrap ...` | The first clinic and its first Master (`docs/first-run.md`). |

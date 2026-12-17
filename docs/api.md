@@ -299,6 +299,7 @@ first. A made-up sign-in address (`…@users.referralfinderx.internal`) gets no 
 |---|---|---|
 | GET | `/vocabulary/library` | Advanced |
 | POST | `/vocabulary/library/add` | Advanced |
+| GET | `/vocabulary/standard` | Lite |
 | GET | `/vocabulary/suggest` | Lite |
 
 ## Routes the web app does not call
