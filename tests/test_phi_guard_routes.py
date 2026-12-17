@@ -914,6 +914,10 @@ FREE_TEXT_WRITES: frozenset[tuple[str, str]] = frozenset({
     # A team's name and description.
     ("post", "/teams"),
     ("patch", "/teams/{team_id}"),
+    # A spreadsheet's rows and insurance column names: every cell and name goes through phi_guard and the
+    # list's patient-information screen, a refusal naming the row only (tests/test_list_load.py, each column).
+    ("post", "/list-import/preview"),
+    ("post", "/list-import/apply"),
 })
 
 # (method, path) -> why this write route carries no prose field of the kind

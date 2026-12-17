@@ -95,6 +95,15 @@ EXEMPT: dict[tuple[str, str], str] = {
     ("PUT /ticket-routes", "body"): "ticket category -> team id; both checked against fixed lists",
     ("InsurancePlanCreate", "ref_id"): "a reference id, held to a fixed pattern",
     ("LibraryAddIn", "keys"): "keys of the built-in standard list; any other key is refused",
+    # A spreadsheet's rows and column names: list_import.parse_list runs phi_guard on every cell and name, then the
+    # list's patient-information screen, and a refusal names the row (or column) number only, never the value
+    # (tests/test_list_load.py walks each column). The state is held to the state list, a plan's column must name
+    # one of the sent insurance columns, and a reference id is looked up in the insurance list.
+    ("ListLoadIn", "rows"): "every cell read by list_import.parse_list's screens",
+    ("ListLoadIn", "columns"): "fixed column names; insurance column names read by list_import.parse_list's screens",
+    ("ListLoadIn", "state"): "a state, held to the state list",
+    ("ListLoadIn", "plans.column"): "must equal a sent insurance column name, already screened",
+    ("ListLoadIn", "plans.ref_id"): "a reference id, looked up in the insurance list",
     # Ids of rows the caller can reach, looked up, never stored as typed text.
     ("UserCreate", "team_ids"): "ids",
     ("UserUpdate", "team_ids"): "ids",

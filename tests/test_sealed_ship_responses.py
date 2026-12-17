@@ -534,6 +534,11 @@ def _body(w: dict, method: str, path: str):
         ("POST", "/tickets/{ticket_id}/category"): {"category": "question"},
         ("POST", "/users"): {"username": "probe-user", "role": "staff", "display_name": "Probe User",
                              "team_ids": [w["team"].id]},
+        # A Master's spreadsheet: the preview and the load answer the same shape.
+        **{("POST", f"/list-import/{step}"): {"columns": ["name", "specialty", "town", "state", "phone"],
+                                               "rows": [["Probe Example Office", "Cardiology", "Twin Lakes", "WI",
+                                                         "262-555-0144"]]}
+           for step in ("preview", "apply")},
     }.get((method, path), {})
 
 
