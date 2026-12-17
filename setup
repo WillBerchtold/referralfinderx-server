@@ -384,10 +384,12 @@ map_step() { # map_step [offer-only-if-missing]
       region=$([ "$name" = country ] && echo country || echo states)
       note "$name (zoom ${zooms%%:*} to ${zooms#*:})"
       rm -f "$site/map/parts/$name.part"
-      if ! pmtiles_run extract "$source_url" "parts/$name.part" --region="parts/$region.geojson" \
-          --minzoom="${zooms%%:*}" --maxzoom="${zooms#*:}" --download-threads=2 >"$site/map/parts/$name.log" 2>&1 \
-         || [ ! -s "$site/map/parts/$name.part" ]; then
+      pmtiles_run extract "$source_url" "parts/$name.part" --region="parts/$region.geojson" \
+        --minzoom="${zooms%%:*}" --maxzoom="${zooms#*:}" --download-threads=2 >"$site/map/parts/$name.log" 2>&1
+      rc=$?
+      if [ $rc -ne 0 ] || [ ! -s "$site/map/parts/$name.part" ]; then
         rm -f "$site/map/parts/$name.part"
+        [ $rc -ne 130 ] && [ $rc -ne 2 ] || stopped
         bad "The download stopped ($(tail -n 1 "$site/map/parts/$name.log" | cut -c1-160))."
         note "The parts already done are kept."
         map_later; return 0
@@ -453,13 +455,21 @@ subnet_step() {
   die "No free private network was found for the web server and the API. Set RFX_EDGE_SUBNET in $settings."
 }
 
-admin() { dc run --rm -T --no-deps api python -m app.admin "$@"; }
+admin() {
+  dc run --rm -T --no-deps api python -m app.admin "$@"
+  rc=$?
+  [ $rc -ne 130 ] || stopped
+  return $rc
+}
 
 # Run a long, noisy command with its output in site/logs/NAME.log; on failure show its last lines.
 quietly() {
   name=$1; shift
   mkdir -p "$site/logs"
-  if "$@" >"$site/logs/$name.log" 2>&1; then return 0; fi
+  "$@" >"$site/logs/$name.log" 2>&1
+  rc=$?
+  [ $rc -eq 0 ] && return 0
+  [ $rc -ne 130 ] || stopped
   say ""
   tail -n 25 "$site/logs/$name.log" | sed 's/^/  | /'
   note "(all of it: $site/logs/$name.log)"
