@@ -104,6 +104,7 @@ CODE_SHAPE = "row_shape"
 CODE_PATIENT = "patient_information"
 CODE_INSURER_CELL = "insurer_cell"
 CODE_NO_NAME = "name_column_missing"
+CODE_NEGATED = "insurer_heading_says_not"
 CODE_EMPTY = "list_empty"
 
 
@@ -223,6 +224,12 @@ def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
             # An insurer column: its cells can only be Y, N or U; its name is screened like a cell.
             key, insurer = "insurer", insurer_name
             _screen_header(i, insurer)
+            if says_not(insurer):
+                # "Ins NOT accepted", "No Medicaid": a Y there is a no. Read as written it would load the
+                # opposite answer, so it is refused, whatever sent it; the web app sends such a column by its
+                # plan's own name, its answers already turned round.
+                raise ListRefused(CODE_NEGATED, f"Column {i} is named for plans that are NOT taken. Choose the "
+                                  "columns again: a plan it names is loaded as not taken.", column=i)
         elif header in COLUMNS:
             key, insurer = COLUMNS[header], None
         else:
@@ -237,6 +244,20 @@ def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
     if ("name", None) not in out and ("doctor", None) not in out:
         raise ListRefused(CODE_NO_NAME, "Their list needs its name or doctor column.")
     return out
+
+
+_NEGATION = re.compile(r"\b(?:not|non|no|doesn t|doesnt|don t|dont|won t|wont|isn t|declined|declines|denied|"
+                       r"excluded|excludes|excluding|except|refuses|refused|out of network|oon|never)\b")
+_NOT_NEGATION = re.compile(r"\b(?:yes no|y n|y or n|yes or no|no fault|no of|no number)\b|\bno$")
+
+
+def says_not(heading: str) -> bool:
+    """Whether a column heading says the opposite of what it names ("Ins NOT accepted", "Not taking Medicaid",
+    "No kids", "Medicaid - out of network"). "Y/N", "Yes/No", "No-Fault" and a trailing "No." (a number) are not."""
+    text = re.sub(r"\bno\.\s*(?=of\b|\d)", "number ", heading or "", flags=re.I)
+    folded = " ".join(re.findall(r"[a-z0-9]+", text.casefold().replace("'", "").replace("’", "")))
+    folded = re.sub(r"\b(doesn|don|won|isn) t\b", r"\1 t", folded)
+    return bool(_NEGATION.search(" ".join(_NOT_NEGATION.sub(" ", folded).split())))
 
 
 def _screen_row(row_no: int, cells: dict, passed: Optional[set] = None) -> None:

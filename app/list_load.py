@@ -109,6 +109,9 @@ _YES_IN = {"spanish": {"s", "si", "se habla", "habla espanol", "se habla espanol
 _NO_IN = {"pedi": {"adults only", "adult only", "18 and over", "18 and up", "18 and older", "over 18",
                    "21 and over", "no kids", "no children"}}
 _LEADING = re.compile(r"^\s*(yes|no|y|n)\b(?:\s*[-,;:(/]|\s+\d)", re.I)
+# A no said in words: "not now", "not at this time", "no longer", "not accepting until March", "full".
+_NO_LEAD = re.compile(r"^(?:not now|not at this time|not at the moment|not currently|currently not|no longer|"
+                      r"not accepting|not taking|not open|temporarily closed|closed|full)\b")
 
 
 # ---------------------------------------------------------------------------
@@ -191,6 +194,8 @@ def status_of(value: str, kind: str = "") -> Status:
     if not plus and (text in _YES or text in _YES_IN.get(kind, ())):
         return Status.accepted
     if text in _NO or text in _NO_IN.get(kind, ()) or (plus and kind == "pedi" and int(text) >= 18):
+        return Status.declined
+    if _NO_LEAD.match(text):
         return Status.declined
     lead = _LEADING.match(raw)
     if lead:
@@ -303,6 +308,8 @@ class LoadReport:
     # The doctors the offices added name (each person once), and how many are new to the clinic.
     doctors: int = 0
     doctors_added: int = 0
+    # Rows that joined an office above them and added its doctor (not a repeat of it).
+    joined: int = 0
     unknown_specialties: list = field(default_factory=list)
     towns_loaded: bool = True
     snapshot_id: Optional[str] = None
@@ -322,7 +329,7 @@ class LoadReport:
                 "names": self.names, "new_plans": self.new_plans,
                 "no_town": self.no_town, "state_chosen": self.state_chosen, "unread": self.unread,
                 "combined": self.combined, "disagree": self.disagree, "doctors": self.doctors,
-                "doctors_added": self.doctors_added,
+                "doctors_added": self.doctors_added, "joined": self.joined,
                 "fingerprint": self.fingerprint}
 
 
@@ -944,6 +951,7 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
             new = _join(first, lead, keys, chosen, report)
             reason = (DOCTOR_JOINS.format(row=twin.row, doctor=", ".join(d.full_name for d in new)) if new
                       else SAME_AS_ROW.format(row=twin.row))
+            report.joined += 1 if new else 0
             report.already.append({"row": lead.row_no, "name": lead.provider_name, "reason": reason})
             continue
         kept.setdefault(key, []).append(seen)

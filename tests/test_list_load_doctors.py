@@ -54,6 +54,8 @@ def test_rows_of_one_group_are_one_office_with_all_its_doctors(client, db_sessio
             ["Harbor Heart Example", "Cole, Pat NP (example)", "Cardiology", "Warwick", "RI", "", "", "Y"]]
     seen = _preview(client, GROUP, rows)
     assert seen["to_add"] == 1 and seen["doctors"] == 3 and seen["doctors_added"] == 3
+    # Each joined the office and added its doctor: not a repeat.
+    assert seen["joined"] == 2
     assert [a["reason"] for a in seen["already"]] == [list_load.DOCTOR_JOINS.format(row=1, doctor="Sam Bowen (example)"),
                                                        list_load.DOCTOR_JOINS.format(row=1, doctor="Pat Cole (example)")]
     # The doctors differ on the plan: said in the review, and the answer is left unknown.
