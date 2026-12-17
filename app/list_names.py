@@ -1,27 +1,24 @@
-"""What a value typed in a clinic's spreadsheet is, for the spreadsheet load (app/list_load.py): one function,
-`suggest`, for towns, specialties, subspecialties, tags and insurance names, so that a fuller set of standard lists can
-take its place without the load changing.
+"""What a value typed in a clinic's spreadsheet is, for the spreadsheet load (app/list_load.py).
 
-Each typed value has one of three outcomes:
+One function, `suggest`, for towns, specialties, subspecialties, tags and insurance headings. Its answer is the one
+`GET /vocabulary/standard` gives for the same value (app/standard_names.py), read in the review's words:
 
-* `standard`: a spelling the lists know. The value becomes the standard name (`standard`), and the review shows
-  the change with its office count.
-* `suggest`: a close spelling, or a name that fits more than one standard value. Nothing is applied unless the
-  person accepts one of `suggestions`; left alone, the value is kept as typed.
-* `own`: anything else. The value is kept as typed, as the clinic's own.
+* `standard`: a known spelling of exactly one standard name. The value becomes the standard name (`standard`), and
+  the review shows the change with its office count.
+* `suggest`: a close spelling, or a name that fits more than one standard value (a town two places share, an
+  insurer without its line). Nothing is applied unless the person accepts one of `suggestions`; left alone, the
+  value is kept as typed.
+* `own`: nothing close. The value is kept as typed, as the clinic's own.
 
-Today's lookups: towns, the loaded geography (`list_load._Towns`); specialties and subspecialties, the shipped
-vocabulary (app/vocabulary.py) and close spellings of its names; tags (services, procedures, conditions, tests and
-subspecialties), the same vocabulary read as the office editor reads a tag; insurance names, none (the shipped insurance list
-is sample data, so a clinic's plan names are always its own).
+A town is answered with the row's state, ZIP and county; the clinic's own towns come first (list_load._Towns). An
+insurance heading is answered against the insurance list the database holds, in the clinic's state.
 """
 from __future__ import annotations
 
-import difflib
 from dataclasses import dataclass, field
 from typing import Optional
 
-from . import vocabulary
+from . import standard_names
 
 KINDS = ("town", "specialty", "subspecialty", "tag", "insurance")
 
@@ -30,45 +27,56 @@ KINDS = ("town", "specialty", "subspecialty", "tag", "insurance")
 class NameAnswer:
     outcome: str  # "standard", "suggest" or "own"
     standard: Optional[str] = None
-    # [{value, label}]: `value` is what the load uses when accepted (a town's Census id, a specialty's name).
+    # [{value, label}]: `value` is what the load uses when accepted (a town's Census id, a specialty's name, an
+    # insurance line's id as text).
     suggestions: list = field(default_factory=list)
+    # An insurance heading's standard line, as the list holds it (the load links the clinic's plan to it).
+    node: Optional[dict] = None
+    # An insurance heading that names an insurer the list knows but no line ("Aetna"): its `suggestions` are that
+    # insurer's lines, the ones it sells in the clinic's state first (`in_state`), and the review asks which it covers.
+    ask_lines: bool = False
 
 
 def _vocabulary_answer(kind: str, typed: str) -> NameAnswer:
-    names = []
-    if kind == "tag":
-        # A tag is read as the office editor reads one: the first tag kind with a hit.
-        hits = [(e.key, e.canonical) for e in vocabulary.lookup_token(typed)]
-        kinds = vocabulary.TOKEN_KINDS
-    else:
-        hits = vocabulary.lookup(kind, typed)
-        kinds = (kind,)
-    for key, canonical in hits:
-        entry = vocabulary.entry(key)
-        if (entry is None or not entry.reserved) and canonical not in names:
-            names.append(canonical)
-    if len(names) == 1:
-        return NameAnswer("standard", names[0])
-    if len(names) > 1:
+    got = standard_names.answer(typed, kind)
+    if got.outcome == standard_names.STANDARD:
+        return NameAnswer("standard", got.standard["name"])
+    if got.outcome == standard_names.SUGGESTION:
+        names: list = []
+        for s in got.suggestions:
+            if s["name"] not in names:
+                names.append(s["name"])
         return NameAnswer("suggest", None, [{"value": n, "label": n} for n in names])
-    canon = {e.canonical for e in vocabulary.load().entries if e.kind in kinds and not e.reserved}
-    close = difflib.get_close_matches(typed.strip(), sorted(canon), n=3, cutoff=0.85)
-    if not close:
-        close = difflib.get_close_matches(typed.strip().casefold(), sorted(c.casefold() for c in canon), n=3,
-                                          cutoff=0.85)
-        by_fold = {c.casefold(): c for c in canon}
-        close = [by_fold[c] for c in close]
-    if close:
-        return NameAnswer("suggest", None, [{"value": n, "label": n} for n in close])
     return NameAnswer("own")
 
 
-def suggest(kind: str, typed: str, *, state: str = "", towns=None) -> NameAnswer:
-    """The outcome for one typed value of `kind` (a town needs its `state` and the load's town finder)."""
+def _insurance_answer(typed: str, state: str, index) -> NameAnswer:
+    got = standard_names.answer(typed, "insurance", state or None, insurance=index)
+    if got.outcome == standard_names.STANDARD:
+        return NameAnswer("standard", got.standard["name"], node=got.standard)
+    if got.outcome == standard_names.SUGGESTION:
+        head, line = standard_names._split_line(standard_names.fold(typed))
+        ask = (index is not None and line is None and bool(index.names.get(head))
+               and all(s["insurer"] in index.names[head] for s in got.suggestions))
+        options = []
+        for s in got.suggestions:
+            option = {"value": str(s["id"]), "label": s["name"]}
+            if ask:
+                node = index.full.get(standard_names.fold(s["name"])) or {}
+                option["in_state"] = not state or not node.get("states") or state in node["states"]
+            options.append(option)
+        return NameAnswer("suggest", None, options, ask_lines=ask)
+    return NameAnswer("own")
+
+
+def suggest(kind: str, typed: str, *, state: str = "", zip5: str = "", county: str = "", towns=None,
+            insurance=None) -> NameAnswer:
+    """The outcome for one typed value of `kind`. A town needs its `state` (and its row's `zip5` and `county`) and
+    the load's town finder; an insurance heading the clinic's `state` and the database's insurance list."""
     if kind not in KINDS:
         raise ValueError(kind)
     if kind == "town":
-        answer = towns.find(typed, state)
+        answer = towns.find(typed, state, zip5, county)
         if answer.kind in ("own", "linked"):
             return NameAnswer("standard", answer.standard)
         options = answer.choices if answer.kind == "choose" else answer.suggestions
@@ -76,6 +84,6 @@ def suggest(kind: str, typed: str, *, state: str = "", towns=None) -> NameAnswer
             return NameAnswer("suggest", None, [{"value": o["geoid"], "label": o["label"] or o["name"]}
                                                 for o in options])
         return NameAnswer("own")
-    if kind in ("specialty", "subspecialty", "tag"):
-        return _vocabulary_answer(kind, typed)
-    return NameAnswer("own")
+    if kind == "insurance":
+        return _insurance_answer(typed, state, insurance)
+    return _vocabulary_answer(kind, typed)

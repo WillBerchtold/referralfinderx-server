@@ -4,8 +4,8 @@ The preview writes nothing and gives the counts the load gives; the load is Mast
 transaction with a snapshot first (Undo removes what it added) and one audit row of counts. The spreadsheet's own
 values define the clinic's lists: a town the geography names is linked and shown by its standard name, any other is
 kept as typed (a name several towns share, or a close spelling, only when the person accepts it); a specialty the
-vocabulary knows by another spelling takes its name, any other is kept; each insurance column is the clinic's own
-plan. Offices already there are never changed; a second press adds nothing.
+vocabulary knows by another spelling takes its name, any other is kept; an insurance heading the insurance list
+knows is a plan linked to that line, any other the clinic's own plan. Offices already there are never changed; a second press adds nothing.
 
 Invented offices only: `.example` names and 555 numbers.
 """
@@ -262,7 +262,7 @@ def test_towns_link_to_the_geography_or_are_kept_as_typed_never_guessed(client, 
     assert shown[("town", "Atlantis")]["outcome"] == "own"
     assert shown[("town", "Apponaug")] == {
         "kind": "town", "typed": "Apponaug", "state": "RI", "offices": 1, "outcome": "standard",
-        "standard": "Apponaug (Warwick)", "suggestions": [], "chosen": None}
+        "standard": "Apponaug (Warwick)", "suggestions": [], "chosen": None, "ref": '["town", "RI", "apponaug"]'}
     assert ("town", "Warwick") not in shown  # already its standard name
     assert res["towns_added"] == 4  # Warwick, Providence, Atlantis, Hamilton
 
@@ -331,7 +331,8 @@ def test_a_town_written_with_its_county_or_by_an_other_name_is_found(client, db_
     offices = _offices(db_session, seeded["org"].id)
     assert db_session.get(Town, offices["Mercer Feet Example"].town_id).geoid == "3402129310"
     assert offices["Kingston Ears Example"].location == "Wakefield (South Kingstown)"
-    assert offices["Plain Lungs Example"].place_alias_id == "2502507000:jamaica-plain"
+    # The geography holds Jamaica Plain under two other names with the same card ("JP" too): either is the place.
+    assert offices["Plain Lungs Example"].place_alias_id in ("2502507000:jamaica-plain", "2502507000:jp")
     assert offices["Town Of Example"].location == "Warwick"
 
 
@@ -588,7 +589,11 @@ def test_a_county_column_settles_a_town_two_places_share(client, db_session, see
     assert geoids["Shore Hands Example"] == "3400129280"  # Hamilton, Atlantic County
     assert geoids["Shore Eyes Example"] is None          # no county: offered, kept as typed
     shown = [n for n in res["names"] if n["kind"] == "town"]
-    assert [(n["typed"], n["outcome"]) for n in shown] == [("Hamilton", "suggest")]
+    # Each county-settled Hamilton is a value of its own, shown with the town it is; the one with no county is
+    # offered.
+    assert sorted((n["outcome"], n["standard"]) for n in shown) == [
+        ("standard", "Hamilton, Atlantic County"), ("standard", "Hamilton, Mercer County"),
+        ("suggest", None)]
 
 
 def test_a_county_that_settles_nothing_changes_nothing(client, db_session, seeded, towns):
@@ -641,3 +646,122 @@ def test_the_screen_read_names_the_standard_tags_so_a_yes_no_column_can_be_one(c
     assert {"Sleep Study", "Mohs Surgery", "Acupuncture", "Sleep Medicine"} <= set(tags)
     assert "Cardiology" not in tags  # a specialty is not a tag
     assert tags == sorted(set(tags), key=str.casefold)
+
+
+# ── The load and GET /vocabulary/standard give one answer ───────────────────────────────────────────────────────
+
+def _us_list(db):
+    from app import insurer_reference, standard_names
+    from app.models import InsuranceNode, InsurerReference
+
+    ref = insurer_reference.reference("us")
+    db.execute(InsuranceNode.__table__.insert(), ref.rows())
+    db.add(InsurerReference(version=ref.version, sha256=ref.sha256))
+    db.commit()
+    standard_names._index_cache.clear()
+
+
+def test_a_zip_settles_a_town_two_places_share(client, db_session, seeded, towns):
+    cols = ["name", "town", "state", "postal code"]
+    rows = [["Zip Feet Example", "Hamilton", "NJ", "08619"], ["Zip Hands Example", "Hamilton", "NJ", "08330"]]
+    res = client.post("/list-import/apply", json=_body(cols, rows), headers=OWNER).json()
+    offices = _offices(db_session, seeded["org"].id)
+    assert db_session.get(Town, offices["Zip Feet Example"].town_id).geoid == "3402129310"
+    assert db_session.get(Town, offices["Zip Hands Example"].town_id).geoid == "3400129280"
+    assert all(n["outcome"] == "standard" for n in res["names"] if n["kind"] == "town")
+
+
+def test_every_kind_is_answered_as_the_standard_names_route_answers_it(client, db_session, seeded, towns):
+    _us_list(db_session)
+    typed = {"specialty": "Cardio", "subspecialty": "Peds GI", "tag": "sleep studdy", "town": "Provdence",
+             "insurance": "UHC Medicaid"}
+    cols = ["name", "specialty", "subspecialty", "tags", "town", "state", "insurer:UHC Medicaid"]
+    rows = [["One Answer Example", typed["specialty"], typed["subspecialty"], typed["tag"], typed["town"], "RI", "Y"]]
+    res = client.post("/list-import/preview", json=_body(cols, rows), headers=OWNER).json()
+    names = {n["kind"]: n for n in res["names"]}
+    for kind, value in typed.items():
+        got = client.get("/vocabulary/standard", params={"value": value, "kind": kind, "state": "RI"},
+                         headers=OWNER).json()
+        outcome = {"standard": "standard", "suggestion": "suggest", "none": "own"}[got["outcome"]]
+        entry = names.get(kind)
+        if entry is None:  # a value already written as its standard name is not listed
+            assert outcome == "standard" and got["standard"]["name"] == value, kind
+            continue
+        assert entry["outcome"] == outcome, kind
+        if outcome == "standard":
+            assert entry["standard"] in (got["standard"]["name"], got["standard"].get("label")), kind
+        if outcome == "suggest":
+            labels = {o["label"] for o in entry["suggestions"]}
+            assert labels == {s.get("label") or s["name"] for s in got["suggestions"]}, kind
+
+
+def test_a_suggestion_is_never_applied_without_an_answer(client, db_session, seeded, towns):
+    cols = ["name", "specialty", "town", "state"]
+    rows = [["Close Example", "Cardiolgy", "Provdence", "RI"]]
+    res = client.post("/list-import/preview", json=_body(cols, rows), headers=OWNER).json()
+    entries = {n["kind"]: n for n in res["names"]}
+    assert entries["specialty"]["outcome"] == "suggest" and entries["specialty"]["chosen"] is None
+    # Accepted by the entry's own key, it is applied.
+    answers = [{"kind": n["kind"], "typed": n["typed"], "ref": n["ref"], "choice": n["suggestions"][0]["value"]}
+               for n in res["names"] if n["outcome"] == "suggest"]
+    client.post("/list-import/apply", json=_body(cols, rows, answers=answers), headers=OWNER)
+    office = _offices(db_session, seeded["org"].id)["Close Example"]
+    assert office.specialty == "Cardiology"
+    assert db_session.get(Town, office.town_id).geoid is not None
+
+
+# ── Insurance against the U.S. list ──────────────────────────────────────────────────────────────────────────
+
+def test_an_insurer_alone_asks_its_lines_the_states_first(client, db_session, seeded, towns):
+    _us_list(db_session)
+    cols = ["name", "town", "state", "insurer:Aetna"]
+    rows = [["Lines First Example", "Cranston", "RI", "Y"]]
+    res = client.post("/list-import/preview", json=_body(cols, rows), headers=OWNER).json()
+    entry = next(n for n in res["names"] if n["kind"] == "insurance")
+    assert entry["outcome"] == "suggest" and entry["ask_lines"] is True
+    flags = [o["in_state"] for o in entry["suggestions"]]
+    assert flags == sorted(flags, reverse=True) and flags[0] is True and False in flags
+    # Not answered: the clinic's own plan under the heading.
+    assert res["new_plans"] == ["Aetna"]
+
+
+def test_lines_chosen_for_an_insurer_link_each_plan_to_the_standard_line(client, db_session, seeded, towns):
+    _us_list(db_session)
+    other = Organization(name="Other Example Clinic", slug="other-example-clinic")
+    db_session.add(other)
+    db_session.flush()
+    db_session.add(User(org_id=other.id, username="other-owner", email="other.master@example.org",
+                        auth_email="other.master@example.org", role=Role.owner))
+    db_session.commit()
+    cols = ["name", "town", "state", "insurer:Aetna"]
+    plans = [{"column": "Aetna", "ref_ids": ["aetna.medicare", "aetna.commercial"]}]
+    res = client.post("/list-import/apply", json=_body(cols, [["Linked Example", "Cranston", "RI", "Y"]], plans=plans),
+                      headers=OWNER).json()
+    assert sorted(res["new_plans"]) == ["Aetna — Commercial", "Aetna — Medicare"]
+    client.post("/list-import/apply", json=_body(cols, [["Linked Other Example", "Cranston", "RI", "Y"]], plans=plans),
+                headers=auth_headers("other.master@example.org"))
+    for org_id in (seeded["org"].id, other.id):
+        nodes = {p.insurance_node_id for p in db_session.query(InsurancePlan).filter_by(org_id=org_id)}
+        assert {"aetna.medicare", "aetna.commercial"} <= nodes
+
+
+def test_a_heading_the_list_knows_is_that_line_and_an_unknown_one_stays_the_clinics_own(
+        client, db_session, seeded, towns):
+    _us_list(db_session)
+    cols = ["name", "town", "state", "insurer:Aetna Better Health", "insurer:NHPRI Medicaid",
+            "insurer:Glimmer Example Health"]
+    rows = [["Known Example", "Cranston", "RI", "Y", "Y", "N"]]
+    res = client.post("/list-import/apply", json=_body(cols, rows), headers=OWNER).json()
+    plans = {p.name: p.insurance_node_id for p in db_session.query(InsurancePlan).filter_by(org_id=seeded["org"].id)}
+    assert plans["Aetna — Medicaid"] == "aetna.medicaid"
+    assert plans["Neighborhood Health Plan of Rhode Island — Medicaid"] == "neighborhood.medicaid"
+    assert plans["Glimmer Example Health"] is None
+    own = [n for n in res["names"] if n["kind"] == "insurance" and n["outcome"] == "own"]
+    assert [n["typed"] for n in own] == ["Glimmer Example Health"]
+    # "Keep" makes even a known heading the clinic's own plan.
+    keep = [{"kind": "insurance", "typed": "Aetna Better Health", "ref": n["ref"], "choice": "keep"}
+            for n in res["names"] if n["typed"] == "Aetna Better Health"]
+    again = client.post("/list-import/preview", json=_body(
+        ["name", "town", "state", "insurer:Aetna Better Health"], [["Kept Example", "Cranston", "RI", "Y"]],
+        answers=keep), headers=OWNER).json()
+    assert again["new_plans"] == ["Aetna Better Health"]

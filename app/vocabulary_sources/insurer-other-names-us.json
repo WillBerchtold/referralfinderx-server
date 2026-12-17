@@ -1,0 +1,23 @@
+{
+  "about": "Names people write for an insurer on the U.S. insurance list that the list itself does not carry, each with the public page that uses the name for that insurer. app/standard_names.py adds them to the list's own other names. An entry with a 'line' stands for that one line of the insurer ('Aetna Better Health' is the name Aetna gives its Medicaid plans). 'stands_for' is spelled as the list spells the insurer.",
+  "entries": [
+    {"name": "Aetna Better Health", "stands_for": ["Aetna"], "line": "Medicaid",
+     "source": "https://www.aetnabetterhealth.com/ (Aetna's Medicaid plans)"},
+    {"name": "NHPRI", "stands_for": ["Neighborhood Health Plan of Rhode Island"],
+     "source": "https://www.nhpri.org/ (the plan's own address)"},
+    {"name": "Neighborhood Health Plan", "stands_for": ["Neighborhood Health Plan of Rhode Island"],
+     "source": "https://www.nhpri.org/"},
+    {"name": "BCBST", "stands_for": ["BlueCross BlueShield"],
+     "source": "https://www.bcbst.com/ (BlueCross BlueShield of Tennessee)"},
+    {"name": "BlueCross BlueShield of Tennessee", "stands_for": ["BlueCross BlueShield"],
+     "source": "https://www.bcbst.com/"},
+    {"name": "BlueCare", "stands_for": ["Volunteer State Health Plan"], "line": "Medicaid",
+     "source": "https://bluecare.bcbst.com/ (BlueCare Tennessee, the TennCare plan of Volunteer State Health Plan)"},
+    {"name": "BlueCare Tennessee", "stands_for": ["Volunteer State Health Plan"], "line": "Medicaid",
+     "source": "https://bluecare.bcbst.com/"},
+    {"name": "Amerigroup", "stands_for": ["Amerigroup", "Amerigroup Community Care"],
+     "source": "https://www.myamerigroup.com/ (Amerigroup, including Amerigroup Community Care in Georgia)"},
+    {"name": "Peach State", "stands_for": ["Peach State Health Plan"],
+     "source": "https://www.pshpgeorgia.com/ (Peach State Health Plan)"}
+  ]
+}

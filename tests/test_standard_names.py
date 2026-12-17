@@ -293,7 +293,7 @@ def test_the_route_answers_each_kind_from_the_list_the_database_holds(client, db
     db_session.execute(InsuranceNode.__table__.insert(), ref.rows())
     db_session.add(InsurerReference(version=ref.version, sha256=ref.sha256))
     db_session.commit()
-    route._insurance_cache.clear()
+    sn._index_cache.clear()
     got = _route(client, value="UHC Medicaid", kind="insurance", state="RI").json()
     assert got["outcome"] == S and got["standard"]["name"] == "UnitedHealthcare — Medicaid"
     for bad in ({"value": "x", "kind": "planet"}, {"value": "", "kind": "town"}, {"value": "x" * 201, "kind": "town"},
@@ -397,3 +397,37 @@ def test_the_largest_insurers_have_the_lines_they_sell():
     assert "Commercial" not in held["Humana"]                 # left the employer market
     assert len([n for n in ref.nodes.values() if n["insurer"] in ("Aetna", "Cigna") and n["line"] == "Commercial"
                 and len(n["states"]) >= 30]) == 2          # large group: most states, from the loss ratio reports
+
+
+def _us_index():
+    ref = insurer_reference.reference("us")
+    return sn.InsuranceIndex.from_rows([dict(r) for r in ref.rows()], ref.other_names + sn.us_other_names())
+
+
+def test_every_added_insurer_name_stands_for_an_insurer_the_us_list_holds_and_names_its_source():
+    ref = insurer_reference.reference("us")
+    insurers = {n["insurer"] for n in ref.rows() if n["level"] == "line"}
+    for o in sn.us_other_names():
+        assert o["source"].startswith("https://"), o["name"]
+        assert set(o["stands_for"]) <= insurers, o["name"]
+        if o.get("line"):
+            assert o["line"] in sn.LINES
+
+
+@pytest.mark.parametrize("typed,state,want", [
+    ("Aetna Better Health", "KY", "Aetna — Medicaid"),
+    ("BlueCare", "TN", "Volunteer State Health Plan — Medicaid"),
+    ("NHPRI Medicaid", "RI", "Neighborhood Health Plan of Rhode Island — Medicaid"),
+    ("BCBST Medicare", "TN", "BlueCross BlueShield — Medicare"),
+])
+def test_names_people_write_for_an_insurer_are_found(typed, state, want):
+    got = sn.answer(typed, "insurance", state, insurance=_us_index())
+    assert got.outcome == sn.STANDARD and got.standard["name"] == want
+
+
+def test_an_insurer_alone_offers_its_lines_sold_in_the_state_first():
+    ix = _us_index()
+    got = sn.answer("Aetna", "insurance", "TN", insurance=ix)
+    assert got.outcome == sn.SUGGESTION
+    in_tn = ["TN" in ix.full[sn.fold(s["name"])]["states"] for s in got.suggestions]
+    assert in_tn[0] and in_tn == sorted(in_tn, reverse=True) and len(got.suggestions) == 4

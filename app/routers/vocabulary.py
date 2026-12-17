@@ -10,10 +10,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .. import insurer_reference, snapshots, specialty_links, standard_names, touch, vocabulary
+from .. import snapshots, specialty_links, standard_names, touch, vocabulary
 from ..auth import require_role
 from ..db import get_db
-from ..models import InsuranceNode, InsurerReference, Role, Specialty, Subspecialty, Tag, User
+from ..models import Role, Specialty, Subspecialty, Tag, User
 from ..normalize_office import _find_or_create_tag, _key_or_create_specialty, _key_or_create_subspecialty
 from ..schemas import LibraryAddIn, LibraryAddOut, LibraryOut
 from ..snapshots import ADD_STANDARD_NAMES, create_snapshot
@@ -33,27 +33,11 @@ _STANDARD_KIND = "kind must be one of: " + ", ".join(standard_names.KINDS)
 _VALUE_MESSAGE = "Type 1 to 200 characters"
 _STATE_MESSAGE = "state must be a two-letter state code"
 _ZIP_MESSAGE = "zip must be five digits"
-_insurance_cache: dict = {}
 
 
 def _insurance_index(db: Session) -> standard_names.InsuranceIndex | None:
-    """The insurance list the database holds, as an index; built once per loaded version."""
-    versions = db.query(InsurerReference.version, InsurerReference.sha256).all()
-    if not versions:
-        return None
-    stamp = tuple(sorted(versions))
-    if stamp not in _insurance_cache:
-        rows = [{c: getattr(n, c) for c in ("id", "level", "name", "insurer", "line", "kind", "states")}
-                for n in db.query(InsuranceNode).all()]
-        version, sha = stamp[0]
-        if insurer_reference.list_of(version) == "us":
-            us = insurer_reference.LISTS["us"]
-            others = insurer_reference.reference("us").other_names if (version, sha) == us else ()
-        else:
-            others = standard_names.sample_other_names()
-        _insurance_cache.clear()
-        _insurance_cache[stamp] = standard_names.InsuranceIndex.from_rows(rows, others)
-    return _insurance_cache[stamp]
+    """The insurance list the database holds, as an index (standard_names.insurance_index)."""
+    return standard_names.insurance_index(db)
 
 
 @router.get("/standard")

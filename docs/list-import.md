@@ -31,12 +31,14 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   `Spanish`, `insurer:<name>`). At most 5,000 rows and 200 characters a cell (1,000 for `tags`), inside the API's
   1 MB request limit.
 - **The spreadsheet's own values make the clinic's lists.** Nothing is left out because a value is not on a list
-  the server ships. Each typed town, specialty, subspecialty and tag has one of three outcomes, decided once for every
-  row with that value:
+  the server ships. Each typed town, specialty, subspecialty, tag and insurance heading has one of three outcomes,
+  decided once for every row with that value. They are the answers `GET /vocabulary/standard` gives for the same
+  value (see docs/standard-names.md):
   - *standard*: a known spelling takes its standard name ("St Louis, MO" -> "St. Louis"; "PT" -> "Physical
     Therapy"), shown in the review with its office count. For a town the person can keep their own spelling.
   - *suggest*: a name several towns of the state share (shown with their counties), or a close spelling, is
-    offered and applied only if the person accepts it.
+    offered and applied only if the person accepts it. Every suggestion starts on "Keep ... as written"; when three
+    or more values each have one suggestion, one "Use all suggestions" control accepts them together.
   - *own*: anything else is kept as typed, as the clinic's own town or specialty, and works in search and filters.
 - **Tags** (services, procedures, conditions, tests) come from one column of names separated by ; or , and from
   yes/no columns whose heading is a known tag (the app turns those into the same column: the heading, for each
@@ -44,8 +46,9 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   office editor does: one text with the subspecialty cell ("Sleep Medicine, Sleep Study"), each name once. Where
   the clinic's saves link names to its catalog, a known tag is linked as the editor links it; a tag of the clinic's
   own is kept in the office's text, as the editor keeps one.
-- **County** settles a town name two Census towns of the state share ("Hamilton", Mercer County). When it
-  settles nothing the town is read as if no county were given. A town that is the clinic's own keeps the county.
+- **ZIP and county** settle a town name two Census towns of the state share ("Hamilton", 08619, or Mercer County).
+  Each settled town is its own line in the review, under the town it is. When they settle nothing the town is read
+  as if neither were given. A town that is the clinic's own keeps the county.
 - **Towns** are linked to the geography loaded with `python -m app.admin db load-reference` when it names them
   (a town's name, the name it is shown by, "Name, County", or one of its other names such as a village). In a state
   the geography does not cover, every town is the clinic's own, as typed. A town of the clinic's own works like any
@@ -53,9 +56,14 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   office editor can pick it. Its offices have no map point. Two spellings that differ only in case,
   spacing or "St"/"Saint" are one town. A row with no town is added without one; a row with a town but no state,
   or a state that cannot be read, needs a look.
-- **Insurance is insurer x line.** A column headed by an insurer alone ("Aetna") does not say its line, so the review
-  asks once which lines it covers (Commercial, Medicaid, Medicare, Duals; several allowed). Each line chosen is its
-  own plan ("Aetna Medicaid"); "Not sure" keeps one plan, "Aetna". A plan of the same name already there is used.
+- **Insurance is insurer x line**, read against the insurance list the database holds (the U.S. list by default). A
+  heading the list knows exactly ("Aetna Medicare", "TennCare", "Aetna Better Health") becomes that line, and the
+  plan made is linked to it, so every clinic's plan for it has the same value; the person can keep the heading
+  instead. A heading that names a known insurer alone ("Aetna") asks which lines it covers, the lines that insurer
+  sells in the clinic's state first; each line chosen is a plan linked to it, and none chosen keeps one plan,
+  "Aetna". A heading no insurer on the list is close to stays the clinic's own plan; when it names no line the
+  review asks the same question with Commercial, Medicaid, Medicare and Duals, each its own plan ("Glimmer
+  Medicaid"). A plan of the same name already there is used.
 - **Offices already in the directory are never changed.** A row with the same name and town as an open office, or
   the same phone, is counted and listed as already there. Two rows for one name and town make one office.
 - **Values are kept as the spreadsheet gives them.** New patients, children and Spanish: yes is yes, no is no,
@@ -86,12 +94,14 @@ and the undo point's id. Never a cell, a column name or a file name.
 
 Both POST routes take `{columns, rows, state, plans, answers}`: `state` is the two-letter state for rows that give
 none; `plans` has one entry per `insurer:` column: `{column}` or `{column, lines}` (the clinic's own plan by the
-heading, one per line), `{column, plan_id}` (one of the clinic's plans) or `{column, ref_id}` (a line of the
-insurance list); `answers` is `[{kind, typed, state, choice}]`, where `choice` is `"keep"` or one of the value's
-suggestions (anything else is not applied). They answer the counts (`to_add`, `already_there`, `needs_look`,
+heading, one per line), `{column, plan_id}` (one of the clinic's plans), `{column, ref_ids}` or `{column, ref_id}`
+(lines of the insurance list) or `{column, keep: true}` (the clinic's own plan even for a heading the list knows);
+`answers` is `[{kind, typed, ref, choice}]`, where `ref` is the `names` entry's own key, sent back as it came, and
+`choice` is `"keep"` or one of the value's suggestions (anything else is not applied). They answer the counts (`to_add`, `already_there`, `needs_look`,
 `towns_added`, `plans_added`, `insurance_answers`), the rows behind them (`adding`, `already`, `look`, `blanked`,
 `no_town`, each with its row number), `names` (each typed value with its kind, state, office count, outcome,
-standard name, suggestions and the answer applied), `new_plans` and, after a load, `added` and `snapshot_id`.
+standard name, suggestions, the answer applied and its `ref`; an insurer heading that asks its lines has
+`ask_lines` and each suggestion `in_state`), `new_plans` and, after a load, `added` and `snapshot_id`.
 
-Suggestions come from one function, `app/list_names.py`'s `suggest(kind, typed)`, over today's vocabulary and the
-loaded geography; fuller name lists can replace it without changing the routes.
+The outcomes come from one function, `app/list_names.py`'s `suggest`, which reads `app/standard_names.py` with the
+row's state, ZIP and county and the database's insurance list; the clinic's own towns are found first.

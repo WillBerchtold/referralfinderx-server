@@ -26,6 +26,11 @@ class PlanChoice(BaseModel):
     column: str = Field(max_length=list_import.MAX_INSURER_NAME)
     plan_id: Optional[int] = None
     ref_id: Optional[str] = Field(default=None, max_length=80)
+    # Lines of the insurance list the column covers (one plan each, linked to the line), when the review offered
+    # them for a heading such as "Aetna".
+    ref_ids: list[str] = Field(default_factory=list, max_length=4)
+    # The clinic's own plan under the heading, even when the insurance list knows it.
+    keep: bool = False
     # The lines a column headed by an insurer alone covers; each is its own plan ("Aetna Medicaid"). None or empty:
     # not said, and the column is one plan under its heading.
     lines: list[Literal["commercial", "medicaid", "medicare", "duals"]] = Field(default_factory=list, max_length=4)
@@ -33,11 +38,11 @@ class PlanChoice(BaseModel):
 
 class NameChoice(BaseModel):
     """The person's answer for one typed value: one of the review's suggestions, or "keep" (as typed)."""
-    kind: Literal["town", "specialty", "subspecialty", "tag"]
+    kind: Literal["town", "specialty", "subspecialty", "tag", "insurance"]
     typed: str = Field(max_length=list_import.MAX_CELL)
     state: str = Field(default="", max_length=40)
-    # A town's county, when the review listed the town with one (the county settled it).
-    county: str = Field(default="", max_length=list_import.MAX_CELL)
+    # The review entry's own key (`ref`), sent back as it came.
+    ref: str = Field(default="", max_length=600)
     choice: str = Field(max_length=list_import.MAX_CELL)
 
 

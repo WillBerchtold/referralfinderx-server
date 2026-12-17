@@ -107,7 +107,8 @@ EXEMPT: dict[tuple[str, str], str] = {
     # An answer in the review: `typed` only names a value of the sent rows (already screened) and is never stored;
     # `choice` is applied only when it equals one of the server's own suggestions (or "keep").
     ("ListLoadIn", "answers.typed"): "a key naming a sent, screened value; never stored",
-    ("ListLoadIn", "answers.county"): "a key naming a sent, screened county cell; never stored",
+    ("ListLoadIn", "answers.ref"): "the review entry's own key, sent back; only looked up, never stored",
+    ("ListLoadIn", "plans.ref_ids"): "ids of insurance list lines, looked up, never stored as typed text",
     ("ListLoadIn", "answers.choice"): "applied only when it is one of the server's suggestions, or 'keep'",
     ("ListLoadIn", "answers.state"): "a state, held to the state list",
     # Ids of rows the caller can reach, looked up, never stored as typed text.

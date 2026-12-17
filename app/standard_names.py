@@ -206,6 +206,12 @@ class InsuranceIndex:
                     ix.programs[fold(r["name"])] = r
         for o in other_names:
             held = [n for n in o["stands_for"] if n in ix.lines]
+            if held and o.get("line"):
+                # A name for one line of an insurer ("Aetna Better Health": Aetna's Medicaid plans).
+                nodes = [ix.lines[n][o["line"]] for n in held if o["line"] in ix.lines[n]]
+                if len(nodes) == 1:
+                    ix.full.setdefault(fold(o["name"]), nodes[0])
+                continue
             if held:
                 bucket = ix.names.setdefault(fold(o["name"]), [])
                 bucket.extend(n for n in held if n not in bucket)
@@ -270,8 +276,9 @@ def _insurance_answer(value: str, ix: InsuranceIndex | None, state: str | None) 
         local = [i for i in found if ix.sells_in(i, state)] or found
         if line is None:
             # An insurer with no line named: which line is the person's choice.
-            options = [n for i in local for ln, n in sorted(ix.lines.get(i, {}).items(), key=_line_order)
-                       if _in_state(n, state)] or [n for i in local for n in ix.lines.get(i, {}).values()]
+            # The lines it sells in the clinic's state first, then its others.
+            every = [n for i in local for _, n in sorted(ix.lines.get(i, {}).items(), key=_line_order)]
+            options = [n for n in every if _in_state(n, state)] + [n for n in every if not _in_state(n, state)]
             if len(options) == 1 and options[0].get("line") is None:
                 return Answer(value, kind, STANDARD, _node(options[0]), changed=value.strip() != options[0]["name"])
             return Answer(value, kind, SUGGESTION, suggestions=tuple(_node(n) for n in options[:MAX_SUGGESTIONS]),
@@ -329,6 +336,44 @@ def _near_insurer(head: str, ix: InsuranceIndex, state: str | None) -> list[str]
     return [i for i, _ in sorted(scored.items(), key=lambda t: (-t[1], t[0]))][:MAX_SUGGESTIONS]
 
 
+_index_cache: dict = {}
+
+
+def insurance_index(db) -> InsuranceIndex | None:
+    """The insurance list a database holds, as an index; built once per loaded version (None when none is loaded).
+    The read route and the spreadsheet load share it."""
+    from . import insurer_reference
+    from .models import InsuranceNode, InsurerReference
+
+    versions = db.query(InsurerReference.version, InsurerReference.sha256).all()
+    if not versions:
+        return None
+    stamp = tuple(sorted(versions))
+    if stamp not in _index_cache:
+        rows = [{c: getattr(n, c) for c in ("id", "level", "name", "insurer", "line", "kind", "states")}
+                for n in db.query(InsuranceNode).all()]
+        version, sha = stamp[0]
+        if insurer_reference.list_of(version) == "us":
+            us = insurer_reference.LISTS["us"]
+            others = (insurer_reference.reference("us").other_names + us_other_names()) if (version, sha) == us else ()
+        else:
+            others = sample_other_names()
+        _index_cache.clear()
+        _index_cache[stamp] = InsuranceIndex.from_rows(rows, others)
+    return _index_cache[stamp]
+
+
+US_NAMES_FILE = Path(__file__).resolve().parent / "vocabulary_sources" / "insurer-other-names-us.json"
+
+
+@lru_cache(maxsize=1)
+def us_other_names() -> tuple:
+    """Names people write for insurers of the U.S. list that it does not carry, each with its public source
+    (app/vocabulary_sources/insurer-other-names-us.json)."""
+    doc = json.loads(US_NAMES_FILE.read_text(encoding="utf-8"))
+    return tuple(doc["entries"])
+
+
 @lru_cache(maxsize=1)
 def sample_other_names() -> tuple:
     """The sample list's other names (app/vocabulary_sources/insurer-aliases.json)."""
@@ -349,8 +394,11 @@ def _town_dict(geoid: str, place_id: str | None = None, plain: bool = False) -> 
         p = geo_reference.place(place_id) or {}
         if p.get("card"):
             name = label = p["card"]
-    return {"name": name, "label": label, "official_name": t.get("name"), "geoid": geoid,
-            "state": t.get("state"), "county_id": t.get("county_id"), "kind": "town"}
+    out = {"name": name, "label": label, "official_name": t.get("name"), "geoid": geoid,
+           "state": t.get("state"), "county_id": t.get("county_id"), "kind": "town"}
+    if place_id:
+        out["place_id"] = place_id
+    return out
 
 
 def _town_answer(value: str, state: str | None, zip5: str | None, county: str | None) -> Answer:
