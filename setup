@@ -545,6 +545,16 @@ install() { # install [--states RI,MA]
     say ""
     say "  Give this link to $(get RFX_PERSON_NAME) in person or over a channel you trust. It works once, for"
     say "  $email, for 72 hours. It is not kept anywhere: if it is lost, run ./setup install again for a new one."
+  elif admin recover status --org "$(get RFX_CLINIC_SLUG)" 2>/dev/null \
+       | grep -q "^$(get RFX_USERNAME): enabled;.*signed in here: not yet"; then
+    say ""
+    say "  $(get RFX_PERSON_NAME) has not signed in yet."
+    if yes_no "  Make a new setup link for them? The one given before stops working." n; then
+      dc run --rm --no-deps api python -m app.admin recover setup-link --org "$(get RFX_CLINIC_SLUG)" \
+        --username "$(get RFX_USERNAME)" --reason "The first setup link was lost or ran out" \
+        --actor "./setup install" --apply || die "No new setup link could be made (above)."
+      say "  It works once, for $(get RFX_PERSON_EMAIL), for 72 hours."
+    fi
   fi
 
   step "Starting"
