@@ -1162,9 +1162,16 @@ def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
     if change_type is None:
         return 0
     kept = {row["id"] for row in (snapshot.payload or {}).get("offices", [])}
-    seeded = {oid for (oid,) in db.query(ChangeRequest.office_id).filter(
-        ChangeRequest.org_id == org_id, ChangeRequest.change_type == change_type,
-        ChangeRequest.office_id.isnot(None))}
+    # A spreadsheet load names itself on each office's history row (list_import_add.LOAD_KEY): undoing it removes
+    # only the offices that load added, never one a later load added. A row from before loads named themselves
+    # is any office of that type the snapshot does not hold, as it always was.
+    seeded = set()
+    for oid, payload in db.query(ChangeRequest.office_id, ChangeRequest.payload).filter(
+            ChangeRequest.org_id == org_id, ChangeRequest.change_type == change_type,
+            ChangeRequest.office_id.isnot(None)):
+        load = (payload or {}).get("load") if isinstance(payload, dict) else None
+        if load is None or load == snapshot.id:
+            seeded.add(oid)
     candidates = {oid for (oid,) in db.query(Office.id).filter(
         Office.org_id == org_id, Office.id.in_(seeded or [-1]), Office.touched_at.is_(None),
         Office.verified_at.is_(None))} - kept

@@ -58,6 +58,9 @@ OUTCOMES = ("current", "updated", "identified", "excluded")
 # The payload key of the specialty as typed, when it is not the stored name (app/routers/history.py hides it from
 # the clinic's timeline, with `state` and `postal_code`).
 TYPED_SPECIALTY_KEY = "typed_specialty"
+# The payload key naming the load that added an office (its snapshot's id; app/routers/history.py hides it): undoing
+# one load removes only the offices it added (app/snapshots.py).
+LOAD_KEY = "load"
 
 _WORD = re.compile(r"[a-z0-9]+")
 
@@ -383,7 +386,8 @@ def _seed_payload(office: Office) -> dict:
 
 def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterable[str], *, at: datetime,
                 find: Optional[Callable] = None, change_type: str = CLINIC_LIST,
-                summary: str = CLINIC_LIST_SUMMARY) -> ListAdded:
+                summary: str = CLINIC_LIST_SUMMARY, load_id: Optional[str] = None,
+                repeats_checked: bool = False) -> ListAdded:
     """The add `add_list_offices` makes, with one history row of `change_type` per office.
 
     A lead may carry, beyond a `ListLead`'s cells: `ref` (the source's id, stored as `source_ref`), `lat` and
@@ -393,7 +397,9 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
     `location_text` (the location shown on the office). `find(candidate)` (a source's `find_office`) is asked about each lead that
     carries no `ref`; a match whose id no office of `org` holds yet gives the office that id and, when the lead
     has no point, the match's point. Only a `clinic_list` row carries the list's own keys (state, ZIP, the
-    specialty as typed); any other type holds the office's shown fields only."""
+    specialty as typed, and `load_id`, the load that added it); any other type holds the office's shown fields only.
+    `repeats_checked`: the caller has already decided which rows are one office (app/list_load.py: same name, town
+    and specialty), so two rows of one name and town are both added."""
     from .sources import Candidate
     from .sources.file_source import REF_RE
 
@@ -424,7 +430,8 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
                      "state": _own_state(lead),
                      # The specialty as TYPED ("Pulm / Sleep") when it is not the stored name; "specialty" stays
                      # the stored name, so the clinic's timeline text is the stored one.
-                     **({TYPED_SPECIALTY_KEY: typed} if typed and typed != office.specialty else {})},
+                     **({TYPED_SPECIALTY_KEY: typed} if typed and typed != office.specialty else {}),
+                     **({LOAD_KEY: load_id} if load_id else {})},
             changes_summary=summary, rejection_reason="", status=CLINIC_LIST_STATUS,
             processed_by=None, processed_at=at, created_at=at,
         ))
@@ -445,7 +452,7 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
         if not key[0]:
             result.nameless += 1  # a row with no name is not an office
             continue
-        if key in seen:
+        if key in seen and not repeats_checked:
             result.repeated += 1  # two rows for one practice at one place make one office
             continue
         seen.add(key)

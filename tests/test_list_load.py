@@ -148,12 +148,35 @@ def test_the_list_lock_is_taken_before_the_directory_is_read(db_session, seeded,
     """Two loads at once queue on the clinic's list lock (Postgres: an advisory lock per clinic for the
     transaction), and each reads the directory only after taking it, so the second sees what the first added."""
     calls = []
-    real_match = list_load.list_import_add.match
+    real = list_load._directory_offices
     monkeypatch.setattr(list_load, "_lock", lambda db, org_id: calls.append("lock"))
-    monkeypatch.setattr(list_load.list_import_add, "match",
-                        lambda *a, **k: (calls.append("match"), real_match(*a, **k))[1])
+    monkeypatch.setattr(list_load, "_directory_offices", lambda *a, **k: (calls.append("read"), real(*a, **k))[1])
     list_load.load(db_session, seeded["users"]["owner"], COLUMNS[:-1], [r[:-1] for r in ROWS], apply=True)
-    assert calls == ["lock", "match"]
+    assert calls == ["lock", "read"]
+
+
+def test_the_review_takes_no_lock_and_writes_nothing(db_session, seeded, towns, monkeypatch):
+    """The review (preview) reads only: it never takes the clinic's list lock, which on SQLite is the database's
+    one writer, so a long review never holds up another clinic's saves. The load reads everything again under it."""
+    calls = []
+    monkeypatch.setattr(list_load, "_lock", lambda db, org_id: calls.append("lock"))
+    writes = []
+    from sqlalchemy import event
+
+    engine = db_session.get_bind()
+
+    def watch(conn, cursor, statement, *args):
+        if statement.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE")):
+            writes.append(statement.split()[0])
+
+    event.listen(engine, "before_cursor_execute", watch)
+    try:
+        report = list_load.load(db_session, seeded["users"]["owner"], COLUMNS[:-1], [r[:-1] for r in ROWS],
+                                apply=False)
+    finally:
+        event.remove(engine, "before_cursor_execute", watch)
+    assert calls == [] and writes == []
+    assert report.to_add and report.towns_added >= 0 and not report.applied
 
 
 def test_two_loads_at_once_add_each_office_once_sqlite(db_session, seeded, towns):
@@ -240,7 +263,7 @@ def test_towns_link_to_the_geography_or_are_kept_as_typed_never_guessed(client, 
     res = client.post("/list-import/apply", json=_body(plans=_plan_choice(db_session)), headers=OWNER).json()
     assert res["look"] == [{"row": 5, "reason": "No office name."}]
     assert res["already"] == [{"row": 6, "name": "Bayview Heart Example",
-                               "reason": "Same office as row 1 of this spreadsheet."}]
+                               "reason": list_load.SAME_AS_ROW.format(row=1)}]
     org = seeded["org"]
     offices = _offices(db_session, org.id)
     warwick = db_session.get(Town, offices["Bayview Heart Example"].town_id)
@@ -340,8 +363,7 @@ def test_no_state_column_takes_the_state_asked_once(client, db_session, seeded, 
     cols = ["name", "town", "phone"]
     rows = [["Harbor Lung Example", "Cranston", "401-555-0110"], ["Mill Ears Example", "Pawtucket, RI", "401-555-0111"]]
     without = client.post("/list-import/preview", json=_body(cols, rows), headers=OWNER).json()
-    assert without["to_add"] == 1 and without["look"] == [
-        {"row": 1, "reason": "No state. Add a state column, or choose the state for rows without one."}]
+    assert without["to_add"] == 1 and without["look"] == [{"row": 1, "reason": list_load.NO_STATE}]
     asked = client.post("/list-import/apply", json=_body(cols, rows, state="RI"), headers=OWNER).json()
     assert asked["added"] == 2
     unknown = client.post("/list-import/preview", json=_body(cols, rows, state="Atlantis"), headers=OWNER)
@@ -450,7 +472,9 @@ def test_insurance_choices_are_checked(client, db_session, seeded, towns):
     rows = [r + [""] for r in ROWS]
     choice = _plan_choice(db_session) + _plan_choice(db_session, "Second Example Plan")
     twice = client.post("/list-import/preview", json=_body(cols, rows, plans=choice), headers=OWNER)
-    assert twice.status_code == 422 and twice.json()["detail"]["code"] == "plan_twice"
+    # Two columns matched to one plan are said and combined, never refused.
+    assert twice.status_code == 200 and twice.json()["combined"] == [
+        {"plan": "Ashcombe Health", "columns": ["Harbor Example Plan", "Second Example Plan"]}]
     gone = client.post("/list-import/preview", json=_body(plans=[{"column": "Harbor Example Plan", "plan_id": 99999}]),
                        headers=OWNER)
     assert gone.status_code == 409
@@ -459,7 +483,7 @@ def test_insurance_choices_are_checked(client, db_session, seeded, towns):
 def test_offices_already_there_are_never_changed(client, db_session, seeded, towns):
     org = seeded["org"]
     existing = Office(org_id=org.id, provider_name="Bayview Heart Example", specialty="Cardiology",
-                      location="Warwick", phone="401-555-0199", new_patients=Status.declined, pedi=Status.unknown,
+                      location="Warwick", phone="401-555-0101", new_patients=Status.declined, pedi=Status.unknown,
                       spanish=Status.unknown, notes="", is_closed=False)
     db_session.add(existing)
     db_session.commit()
@@ -467,7 +491,7 @@ def test_offices_already_there_are_never_changed(client, db_session, seeded, tow
     assert {"row": 1, "name": "Bayview Heart Example",
             "reason": list_load.ALREADY_HERE} in res["already"]
     db_session.refresh(existing)
-    assert (existing.phone, existing.new_patients) == ("401-555-0199", Status.declined)
+    assert (existing.phone, existing.new_patients) == ("401-555-0101", Status.declined)
     assert db_session.query(OfficeInsuranceStatus).filter_by(office_id=existing.id).count() == 0
 
 
@@ -565,15 +589,35 @@ def test_tags_join_the_subspecialty_cell_each_once(client, db_session, seeded, t
 
 
 def test_a_tags_cell_may_be_longer_than_other_cells(client, seeded, towns):
-    long_tags = "; ".join(f"Example tag {i}" for i in range(40))
-    assert 200 < len(long_tags) <= 1000
+    long_tags = "; ".join(f"Example tag {i}" for i in range(25))
+    assert 200 < len(long_tags) <= 400
     ok = client.post("/list-import/preview", json=_body(["name", "town", "state", "tags"],
                                                         [["Bay Example", "Warwick", "RI", long_tags]]), headers=OWNER)
     assert ok.status_code == 200
     too_long = client.post("/list-import/preview", json=_body(["name", "town", "state", "tags"],
-                                                              [["Bay Example", "Warwick", "RI", "x" * 1001]]),
+                                                              [["Bay Example", "Warwick", "RI", "x" * 401]]),
                            headers=OWNER)
-    assert too_long.status_code == 422 and "1000" in too_long.json()["detail"]["message"]
+    assert too_long.status_code == 422 and "400" in too_long.json()["detail"]["message"]
+
+
+def test_tags_and_subspecialty_never_pass_the_editors_cap(client, db_session, seeded, towns):
+    """The tags cell is kept with the subspecialty in one text, the one the office editor saves (at most
+    MAX_SUBSPECIALTY characters): a row whose two together pass it needs a look, so no office is added that a
+    later save in the editor would refuse."""
+    from app.schemas import MAX_SUBSPECIALTY
+
+    sub = "; ".join(f"Example part {i}" for i in range(12))
+    tags = "; ".join(f"Example tag {i}" for i in range(20))
+    assert len(sub) <= 200 and len(tags) <= 400 and len(sub) + len(tags) > MAX_SUBSPECIALTY
+    res = client.post("/list-import/apply", json=_body(["name", "town", "state", "subspecialty", "tags"],
+                                                      [["Bay Example", "Warwick", "RI", sub, tags]]),
+                      headers=OWNER).json()
+    assert res["added"] == 0 and res["look"] == [{"row": 1, "reason": list_load.TAGS_TOO_LONG}]
+    short = client.post("/list-import/apply", json=_body(["name", "town", "state", "tags"],
+                                                        [["Bay Example", "Warwick", "RI", tags]]),
+                        headers=OWNER).json()
+    office = _offices(db_session, seeded["org"].id)["Bay Example"]
+    assert short["added"] == 1 and len(office.subspecialty) <= MAX_SUBSPECIALTY
 
 
 def test_a_county_column_settles_a_town_two_places_share(client, db_session, seeded, towns):

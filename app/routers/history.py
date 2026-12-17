@@ -192,7 +192,9 @@ def _live_specialty_names(db: Session, org_id: str, office: Office) -> list[str]
 # insurance plans.
 # The specialty a clinic's list typed, kept in a list row's payload beside the matched name; never shown.
 TYPED_SPECIALTY_KEY = "typed_specialty"
-CLINIC_LIST_HIDDEN_KEYS = frozenset({"state", "postal_code", TYPED_SPECIALTY_KEY})
+# The load that added the office (its snapshot's id): what undoing that load removes (app/snapshots.py).
+LOAD_KEY = "load"
+CLINIC_LIST_HIDDEN_KEYS = frozenset({"state", "postal_code", TYPED_SPECIALTY_KEY, LOAD_KEY})
 
 
 def _changes(

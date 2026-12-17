@@ -42,8 +42,9 @@ MAX_ROWS = 5000
 MAX_COLUMNS = 200
 # The per-cell cap.
 MAX_CELL = 200
-# A tags cell holds several names ("Sleep studies; EMG; Botox").
-MAX_TAGS_CELL = 1000
+# A tags cell holds several names ("Sleep studies; EMG; Botox"). They are kept with the subspecialty in one text, the
+# one the office editor saves, so the cap is the editor's (the load also checks the two together).
+MAX_TAGS_CELL = 400
 INSURER_PREFIX = "insurer:"
 MAX_INSURER_NAME = 120
 INSURER_CELLS = {"Y", "N", "U"}
@@ -235,27 +236,33 @@ def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
     return out
 
 
-def _screen_row(row_no: int, cells: dict) -> None:
+def _screen_row(row_no: int, cells: dict, passed: Optional[set] = None) -> None:
     """phi_guard first, then the patient-information screen, on one row as a dict; refusals name the row number
-    only."""
+    only. Every screen reads one cell (or column name) at a time, so a (column, value) pair in `passed` (the pairs
+    earlier rows already passed) is not read again: a list repeats its towns, Y and N cells and specialties."""
+    fresh = {k: v for k, v in cells.items() if passed is None or (k, v) not in passed}
+    if not fresh:
+        return
     try:
-        phi_guard.check_value("row", cells)
+        phi_guard.check_value("row", fresh)
     except phi_guard.PhiRefused as exc:
         raise ListRefused(CODE_PATIENT, f"Row {row_no}: {phi_guard.refusal_message(exc.labels)}",
                           row=row_no) from None
     except (phi_guard.InvalidText, phi_guard.TextTooLong, phi_guard.PhiPayloadTooDeep):
         raise ListRefused(CODE_CELL, f"Row {row_no} holds text that cannot be stored.", row=row_no) from None
     try:
-        screen_for_patient_information([cells])
+        screen_for_patient_information([fresh])
     except PatientInformationRefused:
         raise ListRefused(
             CODE_PATIENT,
             f"Row {row_no} looks like it holds patient information. Nothing was kept; clean that row and "
             "choose the file again.",
             row=row_no) from None
-    for value in cells.values():
+    for value in fresh.values():
         if isinstance(value, str) and markup_guard.name_refused(value):
             raise ListRefused(CODE_CELL, f"Row {row_no}: {markup_guard.NAME_MESSAGE}", row=row_no)
+    if passed is not None:
+        passed.update(fresh.items())
 
 
 def _key(text: str) -> str:
@@ -286,6 +293,7 @@ def parse_list(columns: list, rows: list) -> ParsedList:
     if len(rows) > MAX_ROWS:
         raise ListRefused(CODE_ROWS, f"Their list has more than {MAX_ROWS:,} rows. Send at most {MAX_ROWS:,}.")
     stored: list[dict] = []
+    passed: set = set()
     insurer_names = [ins for key, ins in spec if key == "insurer"]
     for i, raw in enumerate(rows, start=1):
         if not isinstance(raw, list) or len(raw) != len(spec):
@@ -312,7 +320,7 @@ def parse_list(columns: list, rows: list) -> ParsedList:
             continue  # a blank line of the file: not a row
         cells = {k: v for k, v in row.items() if v}
         cells.update({f"insurer:{k}": v for k, v in insurers.items()})
-        _screen_row(i, cells)
+        _screen_row(i, cells, passed)
         row["row_no"] = i
         row["insurers"] = insurers or None
         stored.append(row)

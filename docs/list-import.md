@@ -10,26 +10,42 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
 2. They see each of their columns beside the directory field it will fill, already chosen when the header is
    recognizable (Name, Town, Phone, Fax, ZIP...). When every column was recognized this is one quick confirmation;
    otherwise each column is shown with sample values and can be changed or set to "Do not load". Notes columns are
-   never taken. A column holding a whole address, "City, ST", or both a phone and a fax number is split in the
-   browser. State names ("Ohio", "Oh."), ZIP codes and phone numbers are written one way.
-3. When the spreadsheet has no state column, they choose the state once. Each insurance column (Y/N cells) becomes
-   the clinic's own plan by its heading; it can instead answer one of the clinic's plans, or be left out. One
-   "Insurance" column listing plans by name ("Aetna; Medicaid") becomes one plan per name, yes where a row names it.
+   never taken. A heading is read by its words (abbreviations, punctuation, questions such as "Accepting New Pts?",
+   Spanish such as "Habla Español", line breaks), and then by its cells: a column whose cells are mostly insurers
+   is a list of plans, mostly known tags a tags list, whatever it is called. Each place cell (a town, "Key West FL",
+   "Tampa, FL 33602", a whole address with a suite) is split on its own into street, town, state and ZIP; a part
+   with a street number or a suite is never a town, and a cell that cannot be split needs a look. A phone and a
+   fax in one cell are split; an extension is kept ("904-555-0107 x12"). State names ("Ohio", "Oh."), ZIP codes and
+   phone numbers are written one way. A workbook with one sheet per specialty (or region) is read as one list,
+   each sheet's name filling the specialty when no sheet has a specialty column. Two header rows (an insurer
+   above its lines, often merged) are read together ("Aetna Commercial").
+3. Each insurance column (Y/N cells) becomes the clinic's own plan by its heading; it can instead answer one of
+   the clinic's plans, or be left out. A heading asked as a question ("Takes Medicaid?") is read by its plain
+   words. One "Insurance" column listing plans by name ("Aetna; Medicaid") becomes one plan per name, yes where a
+   row names it; words that name no plan ("All major", "Self pay only") are left out and said. Two columns that
+   answer one plan are said in this step and loaded as one: where they agree on a row that answer is kept, where
+   they differ it is left unknown.
 4. The app checks every cell for patient information first and names the rows; the server checks again.
-5. **Review**: how many offices will be added, which rows need a look (each with its row number in the file and the
-   reason), and how the values were read (below). On a later load, rows already in the directory are one line.
-   Nothing is written yet.
+5. **Review**: rows with no state are asked once at the top, with the state most rows give already chosen ("Use
+   Florida for 3 rows with no state"). Then how many offices will be added, which rows need a look (each with its
+   row number in the file and the reason: no name, a totals row, the column names again, a name alone, a place
+   that cannot be split), the columns with data that are not loaded ("Not loaded: Wait time, Comments"), and how
+   the values were read (below). Each answer shows at once and the counts follow; nothing is written yet, and the
+   review takes no lock.
 6. **Load**: one press. Afterwards the person can download the rows that were left out, with the reason beside each,
-   fix them and load the file again. Offices already added are found as already there, so a second load adds
-   only the fixed rows.
+   fix them and load the file again; rows already in the directory are in that file too, marked as such. Offices
+   already added are found as already there, so a second load adds only the fixed rows.
 
 ## The rules
 
 - **Master only, own clinic only.** No route takes an organization.
 - **Only the chosen columns are sent**, under the list's own names (`name`, `town`, `state`, `phone`, `fax`,
   `county`, `specialty`, `subspecialty`, `tags`, `street`, `postal code`, `website`, `new patients`, `children`,
-  `Spanish`, `insurer:<name>`). At most 5,000 rows and 200 characters a cell (1,000 for `tags`), inside the API's
-  1 MB request limit.
+  `Spanish`, `insurer:<name>`). At most 5,000 rows and 200 characters a cell (400 for `tags` and the
+  subspecialty together, the office editor's cap), inside the API's 1 MB request limit. The browser reads only
+  filled rows and columns (at most 50,000 and 300), so a cell far out or a very wide line never freezes it, and a
+  workbook part that declares entities is refused. At most 400 different values of a kind are read one by one in
+  the review; the rest are kept as typed and counted.
 - **The spreadsheet's own values make the clinic's lists.** Nothing is left out because a value is not on a list
   the server ships. Each typed town, specialty, subspecialty, tag and insurance heading has one of three outcomes,
   decided once for every row with that value. They are the answers `GET /vocabulary/standard` gives for the same
@@ -64,18 +80,22 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
   "Aetna". A heading no insurer on the list is close to stays the clinic's own plan; when it names no line the
   review asks the same question with Commercial, Medicaid, Medicare and Duals, each its own plan ("Glimmer
   Medicaid"). A plan of the same name already there is used.
-- **Offices already in the directory are never changed.** A row with the same name and town as an open office, or
-  the same phone, is counted and listed as already there. Two rows for one name and town make one office.
-- **Values are kept as the spreadsheet gives them.** New patients, children and Spanish: yes is yes, no is no,
-  blank or anything else is unknown. Insurance cells: Y and N are kept against the chosen plan; blank or U is
+- **Repeats.** Two rows are one office when they have the same name, town and specialty and no phone, fax or street
+  that differs; the repeat is listed with the row it repeats. The same name in two towns, or two departments at one
+  address, stay two offices. The same rule finds offices already in the directory, which are never changed, only
+  counted and listed.
+- **Values are kept as the spreadsheet gives them.** New patients, children and Spanish: yes is yes, no is no;
+  a yes or no followed by more ("yes - 3 month wait") is that, and a word that answers the column ("Sí", "S" for
+  Spanish; "Kids only" for children; "18+" for children is no) is read. Blank or anything else ("Waitlist", "12+",
+  "?") is unknown, never a guessed yes. Insurance cells: Y and N are kept against the chosen plan; blank or U is
   unknown. A ZIP or website that cannot be read is left blank and said.
 - **Patient information** refuses the whole spreadsheet, naming the row (or the insurance column), never the value.
 
 ## Undo
 
 The load takes the clinic's list lock and makes an undo point first, in one transaction. **Advanced settings > Undo
-history** lists it as "Added from a spreadsheet"; restoring it removes the offices that load added, except any
-office someone has changed, verified or used since. Plans the load added are hidden, never deleted; towns it
+history** lists it as "Added from a spreadsheet"; restoring it removes the offices that load added (and only
+those: each load's offices carry its own key), except any office someone has changed, verified or used since. Plans the load added are hidden, never deleted; towns it
 added stay (they hold no office).
 
 ## What is recorded
