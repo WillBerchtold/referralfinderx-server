@@ -786,8 +786,11 @@ restore_settle() {
       back=$(kept_dbs | head -n 1)
       [ -z "$back" ] || pg -c "ALTER DATABASE $back RENAME TO rfx"
     fi
-    pg -c 'DROP DATABASE IF EXISTS rfx_restore WITH (FORCE)'
-    pg -c 'ALTER DATABASE rfx WITH ALLOW_CONNECTIONS true'
+    # Right after the database server restarts it may still refuse for a moment: try for up to half a minute.
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+      pg -c 'DROP DATABASE IF EXISTS rfx_restore WITH (FORCE)' && pg -c 'ALTER DATABASE rfx WITH ALLOW_CONNECTIONS true' && break
+      sleep 2
+    done
     dc up -d --wait
   } >>"$site/logs/restore.log" 2>&1
 }
@@ -886,7 +889,7 @@ restore() {
     >>"$site/logs/restore.log" 2>&1 || restore_failed "a new database could not be made beside the live one."
   dc exec -T db pg_restore -U rfx -d rfx_restore --no-owner --single-transaction --exit-on-error <"$file" \
     >>"$site/logs/restore.log" 2>&1 \
-    || restore_failed "$(basename "$file") could not be read to the end: it is damaged or cut short (or the disk filled)."
+    || restore_failed "$(basename "$file") could not be read to the end: the file is damaged or cut short, or the disk filled, or the database stopped."
   good "read to the end"
 
   step "Checking it"
