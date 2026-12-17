@@ -46,7 +46,12 @@ bad() { printf '  %snot ok%s %s\n' "$red" "$off" "$*"; }
 note() { printf '  %s%s%s\n' "$dim" "$*" "$off"; }
 die() { printf '\n%s%s%s\n' "$red" "$*" "$off" >&2; exit 1; }
 
+# The terminal as the setup started, for words said after a stop: a stop can come while a command's output is
+# going to a log.
+exec 3>&1 4>&2
+
 stopped() {
+  exec 1>&3 2>&4
   printf '\n\n%s\n' "Stopped. Nothing is lost: run ./setup ${command:-install} again and it goes on from where it stopped." >&2
   show_link
   exit 130
@@ -788,6 +793,7 @@ restore_settle() {
 }
 
 restore_failed() { # restore_failed "what went wrong"
+  exec 1>&3 2>&4
   restore_settle
   say ""
   bad "The restore stopped: $1"
@@ -801,6 +807,7 @@ restore_failed() { # restore_failed "what went wrong"
 }
 
 restore_stopped() {
+  exec 1>&3 2>&4
   restore_settle
   if [ "${swapped:-0}" = 1 ]; then
     printf '\n\n%s\n' "Stopped. The restored data is in place and ReferralFinderX is running with it." >&2
