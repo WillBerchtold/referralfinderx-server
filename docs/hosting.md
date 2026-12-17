@@ -1,7 +1,8 @@
 # Hosting
 
-How to run the API for real people. `docs/install.md` gets it running; `docs/configuration.md` lists every
-setting. This page covers what a server needs on top of that.
+How to run the API for real people when you put the pieces together yourself. `docs/install.md` gets it running;
+`docs/configuration.md` lists every setting. This page covers what a server needs on top of that.
+`docs/set-up-your-clinic.md` does all of it with one command (`./setup install`), with these settings already made.
 
 ## The pieces
 

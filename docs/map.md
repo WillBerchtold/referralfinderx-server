@@ -244,6 +244,11 @@ A town with no match gets no center, and its pins are sent without `townCenter`.
 
 ## Map tiles
 
+`./setup install` fetches the street map for the clinic's states into the server and serves it with the app
+(`docs/set-up-your-clinic.md`, "The map's streets", which lists each state's size). The areas it cuts are in
+`deploy/map/states.json`, made from the shipped geography by `python tools/map_states.py`.
+
+
 `tools/map_region.py` cuts a region out of a map tile file, records it in `tools/map_regions.json` and prints the
 command to upload it to your own storage. The list ships empty, and the upload needs `--bucket` and
 `--yes-upload`; nothing is uploaded otherwise.

@@ -1,5 +1,8 @@
 # Upgrades and backups
 
+An installation made with `./setup install` uses `./setup backup`, `./setup restore` and `./setup update`, which do
+these steps for you (`docs/set-up-your-clinic.md`). This page is for an installation run by hand.
+
 ## Back up first
 
 The directory, the accounts and the logs all live in one Postgres database. Back it up on a schedule, and always

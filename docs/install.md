@@ -1,7 +1,8 @@
 # Install
 
-This page takes you from a clone of the repository to a running API, first on your own machine with SQLite, then
-on a server with Postgres. `docs/hosting.md` covers running it for real people.
+This page takes you from a clone of the repository to a running API by hand, first on your own machine with SQLite,
+then on a server with Postgres. `docs/hosting.md` covers running it for real people. To set up a clinic with one
+command that does all of this in containers, see `docs/set-up-your-clinic.md` instead.
 
 ## What you need
 

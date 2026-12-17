@@ -1,6 +1,6 @@
 # Data model and tenant separation
 
-One deployment serves many organizations (clinics). Each organization keeps its own directory, its own people and
+One deployment can hold several organizations, such as the units of one health system. Each organization keeps its own directory, its own people and
 its own logs, in the same tables as every other organization. This page is the map; `TENANCY.md`,
 `SCHEMA-STANDARD.md` and `RETENTION.md` hold the rules in full.
 

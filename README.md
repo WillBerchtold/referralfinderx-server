@@ -2,7 +2,9 @@
 
 ReferralFinderX is a directory of medical offices for the referral teams at clinics. It keeps the details a referral needs in one place: fax and phone numbers, specialties, insurance accepted, ages seen, and whether an office is taking new patients. The people who use it keep it current, by suggesting changes that a reviewer approves. It holds no patient information.
 
-This repository is the API: the server that stores each clinic's directory, its people and its logs, and answers the web app. One installation serves many clinics, each in its own separate directory. People sign in with one of four roles, and every answer covers the caller's own organization only.
+This repository is the API: the server that stores each clinic's directory, its people and its logs, and answers the web app. Each clinic or health system runs its own copy; one copy can keep several units apart, each with its own directory, people and logs. People sign in with one of four roles, and every answer covers the caller's own organization only.
+
+**To set it up for your clinic, start with [docs/set-up-your-clinic.md](docs/set-up-your-clinic.md):** one page and one command, `./setup install`, on a Linux server with Docker. `./setup try` runs a trial with invented data on your own computer.
 
 ## What is not in it
 
@@ -10,32 +12,10 @@ This repository is the API: the server that stores each clinic's directory, its 
 - **The web app.** The screens people use live in the companion web app, in its own repository: [referralfinderx-app](https://github.com/WillBerchtold/referralfinderx-app).
 - **Any real directory data.** The sample directory in `sample-data/` is invented. A team that runs this builds its own directory.
 
-## Try it on your own computer
+## Run it from the code
 
-You need Python 3.13 and Git. This runs the API on a SQLite file with the invented sample directory, with no sign-in service and no mail.
-
-```sh
-git clone https://github.com/WillBerchtold/referralfinderx-server.git && cd referralfinderx-server
-python3.13 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.lock
-export DATABASE_URL=sqlite:///./local.db AUTH_DEV_MODE=1 APP_ENV=development
-python -m app.admin db upgrade
-python -m app.admin db load-reference --insurance sample
-python -m app.admin bootstrap --org eastside-health --org-name "Eastside Community Health" --username pat.master --email pat@example.org --apply
-python -m app.admin seed --org eastside-health --source sample-data --apply
-uvicorn app.main:app --reload
-```
-
-Then, in another terminal:
-
-```sh
-curl http://127.0.0.1:8000/health
-curl -H "X-Dev-User-Email: pat@example.org" "http://127.0.0.1:8000/offices?limit=5"
-```
-
-`AUTH_DEV_MODE=1` is the development sign-in: a request acts as an existing account by sending its address in `X-Dev-User-Email`. The browsable API pages are at <http://127.0.0.1:8000/docs>. The development sign-in starts only with `APP_ENV=development`, a SQLite database and no sign-in service configured; otherwise the API refuses to start.
-
-[docs/install.md](docs/install.md) explains each step and covers installing on a server with Postgres.
+For development: [docs/install.md](docs/install.md) runs the API from a clone with Python 3.13, a SQLite file, the
+invented sample directory and the development sign-in, in a few commands, then covers a server with Postgres by hand.
 
 ## Run the checks
 
@@ -49,7 +29,8 @@ python route_audit.py --check         # every route has an authorization check
 
 ## Documentation
 
-- [docs/install.md](docs/install.md): from a clone to a running API, on your own machine and on a server
+- [docs/set-up-your-clinic.md](docs/set-up-your-clinic.md): set it up for your clinic with one command; [docs/options.md](docs/options.md): choices for the server, web address, sign-in, mail and backups
+- [docs/install.md](docs/install.md): from a clone to a running API by hand, on your own machine and on a server
 - [docs/configuration.md](docs/configuration.md): every setting, with its default and meaning
 - [docs/hosting.md](docs/hosting.md): running it for real people: production settings, proxies, Postgres, mail, scheduled work, backups, and what your organization must decide
 - [docs/first-run.md](docs/first-run.md): the first clinic and its first Master
