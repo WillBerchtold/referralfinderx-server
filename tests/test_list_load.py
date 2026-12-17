@@ -527,3 +527,110 @@ def test_a_5000_row_list_loads_in_one_go(client, db_session, seeded, towns):
     assert db_session.query(Office).filter_by(org_id=seeded["org"].id).count() == 5002
     over = client.post("/list-import/preview", json=_body(cols, rows + [rows[0]]), headers=OWNER)
     assert over.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# Tags and county.
+# ---------------------------------------------------------------------------
+
+def test_a_tags_column_splits_on_semicolons_and_commas_and_reads_each_like_a_specialty(
+        client, db_session, seeded, towns):
+    cols = ["name", "specialty", "town", "state", "tags"]
+    rows = [["Bay Sleep Example", "Pulmonology", "Warwick", "RI", "sleep study; Vasectomy, Night owl clinic"],
+            ["Bay Skin Example", "Dermatology", "Warwick", "RI", "Mohs surgery;Acupunture"]]
+    first = client.post("/list-import/preview", json=_body(cols, rows), headers=OWNER).json()
+    shown = {(n["kind"], n["typed"]): n for n in first["names"]}
+    assert (shown[("tag", "sleep study")]["outcome"], shown[("tag", "sleep study")]["standard"]) == (
+        "standard", "Sleep Study")
+    assert shown[("tag", "Night owl clinic")]["outcome"] == "own"
+    assert shown[("tag", "Acupunture")]["outcome"] == "suggest"
+    assert {"value": "Acupuncture", "label": "Acupuncture"} in shown[("tag", "Acupunture")]["suggestions"]
+    assert ("tag", "Vasectomy") not in shown and ("tag", "Mohs surgery") in shown  # a new spelling is shown
+    res = client.post("/list-import/apply", json=_body(cols, rows, answers=[
+        {"kind": "tag", "typed": "Acupunture", "choice": "Acupuncture"}]), headers=OWNER).json()
+    assert res.get("added") == 2, res
+    offices = _offices(db_session, seeded["org"].id)
+    # Kept as the office editor keeps them: one text, the standard names, a clinic's own tag as typed.
+    assert offices["Bay Sleep Example"].subspecialty == "Sleep Study, Vasectomy, Night owl clinic"
+    assert offices["Bay Skin Example"].subspecialty == "Mohs Surgery, Acupuncture"
+
+
+def test_tags_join_the_subspecialty_cell_each_once(client, db_session, seeded, towns):
+    cols = ["name", "town", "state", "subspecialty", "tags"]
+    rows = [["Bay Heart Example", "Warwick", "RI", "Sleep Medicine", "sleep medicine; Sleep study"]]
+    client.post("/list-import/apply", json=_body(cols, rows), headers=OWNER)
+    office = _offices(db_session, seeded["org"].id)["Bay Heart Example"]
+    assert office.subspecialty == "Sleep Medicine, Sleep Study"
+
+
+def test_a_tags_cell_may_be_longer_than_other_cells(client, seeded, towns):
+    long_tags = "; ".join(f"Example tag {i}" for i in range(40))
+    assert 200 < len(long_tags) <= 1000
+    ok = client.post("/list-import/preview", json=_body(["name", "town", "state", "tags"],
+                                                        [["Bay Example", "Warwick", "RI", long_tags]]), headers=OWNER)
+    assert ok.status_code == 200
+    too_long = client.post("/list-import/preview", json=_body(["name", "town", "state", "tags"],
+                                                              [["Bay Example", "Warwick", "RI", "x" * 1001]]),
+                           headers=OWNER)
+    assert too_long.status_code == 422 and "1000" in too_long.json()["detail"]["message"]
+
+
+def test_a_county_column_settles_a_town_two_places_share(client, db_session, seeded, towns):
+    cols = ["name", "town", "county", "state"]
+    rows = [["Shore Feet Example", "Hamilton", "Mercer County", "NJ"],
+            ["Shore Hands Example", "Hamilton", "atlantic", "NJ"],
+            ["Shore Eyes Example", "Hamilton", "", "NJ"]]
+    res = client.post("/list-import/apply", json=_body(cols, rows), headers=OWNER).json()
+    assert res.get("added") == 3, res
+    offices = _offices(db_session, seeded["org"].id)
+    geoids = {n: db_session.get(Town, offices[n].town_id).geoid for n in offices if n.startswith("Shore ")}
+    assert geoids["Shore Feet Example"] == "3402129310"   # Hamilton, Mercer County
+    assert geoids["Shore Hands Example"] == "3400129280"  # Hamilton, Atlantic County
+    assert geoids["Shore Eyes Example"] is None          # no county: offered, kept as typed
+    shown = [n for n in res["names"] if n["kind"] == "town"]
+    assert [(n["typed"], n["outcome"]) for n in shown] == [("Hamilton", "suggest")]
+
+
+def test_a_county_that_settles_nothing_changes_nothing(client, db_session, seeded, towns):
+    cols = ["name", "town", "county", "state"]
+    rows = [["Shore Feet Example", "Hamilton", "Nowhere County", "NJ"],
+            ["Bay Heart Example", "Warwick", "Kent County", "RI"]]
+    res = client.post("/list-import/apply", json=_body(cols, rows), headers=OWNER).json()
+    assert res["added"] == 2
+    offices = _offices(db_session, seeded["org"].id)
+    assert db_session.get(Town, offices["Shore Feet Example"].town_id).geoid is None
+    assert db_session.get(Town, offices["Bay Heart Example"].town_id).geoid == "4400374300"
+
+
+def test_a_clinics_own_town_keeps_its_county(client, db_session, seeded, towns):
+    cols = ["name", "town", "county", "state"]
+    rows = [["Prairie Heart Example", "Cheyenne", "Laramie County", "WY"],
+            ["Prairie Skin Example", "Cheyenne", "", "WY"]]
+    client.post("/list-import/apply", json=_body(cols, rows), headers=OWNER)
+    offices = _offices(db_session, seeded["org"].id)
+    town = db_session.get(Town, offices["Prairie Heart Example"].town_id)
+    assert (town.name, town.county, town.geoid) == ("Cheyenne", "Laramie County", None)
+    assert offices["Prairie Skin Example"].town_id == town.id
+
+
+def test_with_linked_saves_the_tags_are_linked_as_the_office_editor_links_them(client, db_session, seeded, towns):
+    from app.models import OfficeSubspecialty, OfficeTag, Subspecialty, Tag
+
+    org = db_session.get(Organization, seeded["org"].id)
+    org.specialty_links = True
+    db_session.commit()
+    cols = ["name", "specialty", "town", "state", "tags"]
+    rows = [["Bay Sleep Example", "Pulmonology", "Warwick", "RI", "Sleep Medicine; sleep study; Night owl clinic"]]
+    assert client.post("/list-import/apply", json=_body(cols, rows), headers=OWNER).json()["added"] == 1
+    office = _offices(db_session, org.id)["Bay Sleep Example"]
+    assert office.subspecialty == "Sleep Medicine, Sleep Study, Night owl clinic"
+    subs = {name for (name,) in db_session.query(Subspecialty.name).join(
+        OfficeSubspecialty, OfficeSubspecialty.subspecialty_id == Subspecialty.id).filter(
+        OfficeSubspecialty.office_id == office.id)}
+    tags = {name for (name,) in db_session.query(Tag.name).join(
+        OfficeTag, (OfficeTag.tag_id == Tag.id) & (OfficeTag.org_id == Tag.org_id)).filter(
+        OfficeTag.office_id == office.id)}
+    assert "Sleep Medicine" in subs
+    assert "Sleep Study" in tags
+    # The clinic's own tag stays in the office's text, as the editor keeps it; nothing is made for it.
+    assert "Night owl clinic" not in subs | tags

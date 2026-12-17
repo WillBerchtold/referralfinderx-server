@@ -3,13 +3,13 @@
 A list arrives as allow-listed columns and rows of cells (a CSV read by the caller, with only the columns below
 sent). This module checks it and writes nothing:
 
-* **The column allow-list.** Exactly these names: `name`, `specialty`, `subspecialty`, `town`, `state`,
-  `phone`, `fax`, `new patients`, `children`, `Spanish`, `street`, `postal code`, `website`,
+* **The column allow-list.** Exactly these names: `name`, `specialty`, `subspecialty`, `tags`, `town`, `county`,
+  `state`, `phone`, `fax`, `new patients`, `children`, `Spanish`, `street`, `postal code`, `website`,
   and one `insurer:<name>` column per insurer whose cells
   are Y, N or U (blank is unknown). Any other column is refused (`column_not_accepted`); a column that reads as
   notes in any spelling (notes, comments, remarks, memo...) is refused with its own sentence. A
   refusal names the column's position, never its header (a header is the clinic's own text).
-* **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell; the process-wide 1 MB body cap
+* **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell (`MAX_TAGS_CELL` for `tags`, a list of names); the process-wide 1 MB body cap
   (app/main.py, the middleware's 413) stays in front of any route that takes a list.
 * **The screens.** `phi_guard.check_value` on every row, then the patient-information screen
   (`screen_for_patient_information`, below) on each row as a dict. A refusal names the row number
@@ -42,13 +42,15 @@ MAX_ROWS = 5000
 MAX_COLUMNS = 200
 # The per-cell cap.
 MAX_CELL = 200
+# A tags cell holds several names ("Sleep studies; EMG; Botox").
+MAX_TAGS_CELL = 1000
 INSURER_PREFIX = "insurer:"
 MAX_INSURER_NAME = 120
 INSURER_CELLS = {"Y", "N", "U"}
 
 # The cell columns, in the list's canonical order (the column allow-list below maps its names onto these).
 CELL_COLUMNS = ("name", "specialty", "subspecialty", "town", "state", "phone", "fax", "new_patients", "children",
-                "spanish", "street", "postal_code", "website")
+                "spanish", "street", "postal_code", "website", "tags", "county")
 
 # The canonical column names a caller sends, and the cell each one fills.
 COLUMNS: dict[str, str] = {
@@ -65,6 +67,8 @@ COLUMNS: dict[str, str] = {
     "street": "street",
     "postal code": "postal_code",
     "website": "website",
+    "tags": "tags",
+    "county": "county",
 }
 assert set(COLUMNS.values()) == set(CELL_COLUMNS)
 
@@ -292,8 +296,9 @@ def parse_list(columns: list, rows: list) -> ParsedList:
             if cell is not None and not isinstance(cell, (str, int, float)):
                 raise ListRefused(CODE_SHAPE, f"Row {i} has a cell that is not text.", row=i)
             value = _clean(cell)
-            if len(value) > MAX_CELL:
-                raise ListRefused(CODE_CELL, f"Row {i} has a cell longer than {MAX_CELL} characters.", row=i)
+            cap = MAX_TAGS_CELL if key == "tags" else MAX_CELL
+            if len(value) > cap:
+                raise ListRefused(CODE_CELL, f"Row {i} has a cell longer than {cap} characters.", row=i)
             if key == "insurer":
                 mark = value.upper()
                 if mark and mark not in INSURER_CELLS:
@@ -358,6 +363,9 @@ class ListLead:
     street: str = ""
     postal_code: str = ""
     website: str = ""
+    # Tags (names separated by ; or ,) and the town's county, as typed.
+    tags: str = ""
+    county: str = ""
 
 
 def leads_from_rows(rows: list[dict]) -> list[ListLead]:

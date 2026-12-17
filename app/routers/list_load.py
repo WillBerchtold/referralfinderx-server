@@ -33,9 +33,11 @@ class PlanChoice(BaseModel):
 
 class NameChoice(BaseModel):
     """The person's answer for one typed value: one of the review's suggestions, or "keep" (as typed)."""
-    kind: Literal["town", "specialty", "subspecialty"]
+    kind: Literal["town", "specialty", "subspecialty", "tag"]
     typed: str = Field(max_length=list_import.MAX_CELL)
     state: str = Field(default="", max_length=40)
+    # A town's county, when the review listed the town with one (the county settled it).
+    county: str = Field(default="", max_length=list_import.MAX_CELL)
     choice: str = Field(max_length=list_import.MAX_CELL)
 
 

@@ -1,5 +1,5 @@
 """What a value typed in a clinic's spreadsheet is, for the spreadsheet load (app/list_load.py): one function,
-`suggest`, for towns, specialties, subspecialties and insurance names, so that a fuller set of standard lists can
+`suggest`, for towns, specialties, subspecialties, tags and insurance names, so that a fuller set of standard lists can
 take its place without the load changing.
 
 Each typed value has one of three outcomes:
@@ -11,7 +11,8 @@ Each typed value has one of three outcomes:
 * `own`: anything else. The value is kept as typed, as the clinic's own.
 
 Today's lookups: towns, the loaded geography (`list_load._Towns`); specialties and subspecialties, the shipped
-vocabulary (app/vocabulary.py) and close spellings of its names; insurance names, none (the shipped insurance list
+vocabulary (app/vocabulary.py) and close spellings of its names; tags (services, procedures, conditions, tests and
+subspecialties), the same vocabulary read as the office editor reads a tag; insurance names, none (the shipped insurance list
 is sample data, so a clinic's plan names are always its own).
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ from typing import Optional
 
 from . import vocabulary
 
-KINDS = ("town", "specialty", "subspecialty", "insurance")
+KINDS = ("town", "specialty", "subspecialty", "tag", "insurance")
 
 
 @dataclass
@@ -35,7 +36,14 @@ class NameAnswer:
 
 def _vocabulary_answer(kind: str, typed: str) -> NameAnswer:
     names = []
-    for key, canonical in vocabulary.lookup(kind, typed):
+    if kind == "tag":
+        # A tag is read as the office editor reads one: the first tag kind with a hit.
+        hits = [(e.key, e.canonical) for e in vocabulary.lookup_token(typed)]
+        kinds = vocabulary.TOKEN_KINDS
+    else:
+        hits = vocabulary.lookup(kind, typed)
+        kinds = (kind,)
+    for key, canonical in hits:
         entry = vocabulary.entry(key)
         if (entry is None or not entry.reserved) and canonical not in names:
             names.append(canonical)
@@ -43,7 +51,7 @@ def _vocabulary_answer(kind: str, typed: str) -> NameAnswer:
         return NameAnswer("standard", names[0])
     if len(names) > 1:
         return NameAnswer("suggest", None, [{"value": n, "label": n} for n in names])
-    canon = {e.canonical for e in vocabulary.load().entries if e.kind == kind and not e.reserved}
+    canon = {e.canonical for e in vocabulary.load().entries if e.kind in kinds and not e.reserved}
     close = difflib.get_close_matches(typed.strip(), sorted(canon), n=3, cutoff=0.85)
     if not close:
         close = difflib.get_close_matches(typed.strip().casefold(), sorted(c.casefold() for c in canon), n=3,
@@ -68,6 +76,6 @@ def suggest(kind: str, typed: str, *, state: str = "", towns=None) -> NameAnswer
             return NameAnswer("suggest", None, [{"value": o["geoid"], "label": o["label"] or o["name"]}
                                                 for o in options])
         return NameAnswer("own")
-    if kind in ("specialty", "subspecialty"):
+    if kind in ("specialty", "subspecialty", "tag"):
         return _vocabulary_answer(kind, typed)
     return NameAnswer("own")

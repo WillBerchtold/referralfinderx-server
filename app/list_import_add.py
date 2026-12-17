@@ -425,11 +425,15 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
             continue
         seen.add(key)
         typed = (getattr(lead, "specialty", "") or "").strip()
+        subspecialty = (getattr(lead, "subspecialty", "") or "").strip()
         normalized = None
         if links:
-            # The save paths' own rule: the canonical name, its catalog row and links.
-            normalized = normalize_office.normalize_office_fields(db, org.id, {"specialty": typed})
+            # The save paths' own rule: the canonical name, its catalog row and links; the tags as the office
+            # editor's save reads them (each known tag linked, a clinic's own tag kept as typed).
+            normalized = normalize_office.normalize_office_fields(
+                db, org.id, {"specialty": typed, **({"subspecialty": subspecialty} if subspecialty else {})})
             specialty = normalized.fields.get("specialty", "")
+            subspecialty = normalized.fields.get("subspecialty", subspecialty)
             specialty_id = None
         else:
             # A clinic whose saves write no links (save_paths_write_links): the canonical name and its existing
@@ -475,7 +479,7 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
             provider_name=(lead.provider_name or "").strip(),
             specialty=specialty,
             specialty_id=specialty_id,
-            subspecialty=(getattr(lead, "subspecialty", "") or "").strip(),
+            subspecialty=subspecialty,
             location="" if getattr(lead, "no_town", False) else (
                 getattr(lead, "location_text", None) or _town_text(lead)),
             town_id=fixed_town if fixed_town is not None else _town_id(lead, state, towns),
