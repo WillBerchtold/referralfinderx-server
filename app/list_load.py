@@ -465,10 +465,11 @@ class _Names:
 
     def shown(self) -> list:
         """The values the review lists: a standard name other than the one typed, every suggestion, every value
-        kept as the clinic's own; in kind order, then by office count."""
+        kept as the clinic's own, every insurance heading; in kind order, then by office count."""
         order = {k: i for i, k in enumerate(list_names.KINDS)}
+        # An insurance heading is always listed (one per column): the review asks its lines from it.
         out = [e for e in self.entries.values()
-               if e["outcome"] != "standard" or e["standard"] != e["typed"] or e["chosen"]]
+               if e["outcome"] != "standard" or e["standard"] != e["typed"] or e["chosen"] or e["kind"] == "insurance"]
         return sorted(out, key=lambda e: (order[e["kind"]], -e["offices"], e["typed"].casefold()))
 
 

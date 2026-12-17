@@ -404,6 +404,31 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
     unknown: list[str] = []
     seen: set[tuple[str, str, str]] = set()
     used_refs: Optional[set] = None  # the source ids `org`'s offices hold, read on first need
+    # With no links to write, nothing in the loop needs a row it adds: the offices are written together in one flush
+    # (one batched insert), and their history rows after it. With links, one office at a time.
+    batch = not links
+    pending: list = []
+
+    def record(office: Office, lead, typed: str) -> None:
+        db.add(ChangeRequest(
+            id=str(uuid.uuid4()), org_id=org.id, submitted_by=None, change_type=change_type,
+            office_id=office.id, office_ids=None,
+            payload=_seed_payload(office) if change_type != CLINIC_LIST else {"provider_name": office.provider_name, "specialty": office.specialty,
+                     "subspecialty": office.subspecialty, "location": office.location, "phone": office.phone,
+                     "fax": office.fax, "pedi": office.pedi.value, "spanish": office.spanish.value,
+                     # The street and website only when typed, so a list office without them reads in the
+                     # clinic's timeline exactly as one with neither.
+                     **({"address_line": office.address_line} if office.address_line else {}),
+                     "postal_code": office.postal_code,
+                     **({"website": office.website} if office.website else {}),
+                     "state": _own_state(lead),
+                     # The specialty as TYPED ("Pulm / Sleep") when it is not the stored name; "specialty" stays
+                     # the stored name, so the clinic's timeline text is the stored one.
+                     **({TYPED_SPECIALTY_KEY: typed} if typed and typed != office.specialty else {})},
+            changes_summary=summary, rejection_reason="", status=CLINIC_LIST_STATUS,
+            processed_by=None, processed_at=at, created_at=at,
+        ))
+
     for lead in leads:
         fixed_town = getattr(lead, "town_id", None)
         if fixed_town is not None or getattr(lead, "no_town", False):
@@ -439,7 +464,8 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
             # A clinic whose saves write no links (save_paths_write_links): the canonical name and its existing
             # catalog row, no link written and no catalog row made, as its own saves do.
             specialty = _canonical_specialty(typed)
-            row = specialty_links.resolve_specialty(db, org.id, specialty)
+            with db.no_autoflush:  # a read of the catalog; the offices waiting for the batch stay unwritten
+                row = specialty_links.resolve_specialty(db, org.id, specialty)
             specialty_id = row.id if row is not None else None
         if typed and not vocabulary.lookup("specialty", typed) and typed not in unknown:
             unknown.append(typed)  # kept as typed; the caller lists it
@@ -464,8 +490,11 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
                                    postal_code=typed_zip, website=typed_site))
             if found is not None and isinstance(found.ref, str) and REF_RE.match(found.ref):
                 if used_refs is None:
-                    used_refs = {r for (r,) in db.query(Office.source_ref).filter(
-                        Office.org_id == org.id, Office.source_ref.isnot(None))}
+                    with db.no_autoflush:
+                        used_refs = {r for (r,) in db.query(Office.source_ref).filter(
+                            Office.org_id == org.id, Office.source_ref.isnot(None))}
+                    # The offices this add has not written yet hold source ids too.
+                    used_refs |= {o.source_ref for o, _, _ in pending if o.source_ref}
                 if found.ref not in used_refs:
                     ref = found.ref
                     result.matched += 1
@@ -504,30 +533,20 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
         if lat is not None:
             office.lat, office.lon = lat, lon
         db.add(office)
-        db.flush()
-        if normalized is not None:
-            normalize_office.apply_office_vocabulary(db, org.id, office, normalized)
-        db.add(ChangeRequest(
-            id=str(uuid.uuid4()), org_id=org.id, submitted_by=None, change_type=change_type,
-            office_id=office.id, office_ids=None,
-            payload=_seed_payload(office) if change_type != CLINIC_LIST else {"provider_name": office.provider_name, "specialty": office.specialty,
-                     "subspecialty": office.subspecialty, "location": office.location, "phone": office.phone,
-                     "fax": office.fax, "pedi": office.pedi.value, "spanish": office.spanish.value,
-                     # The street and website only when typed, so a list office without them reads in the
-                     # clinic's timeline exactly as one with neither.
-                     **({"address_line": office.address_line} if office.address_line else {}),
-                     "postal_code": office.postal_code,
-                     **({"website": office.website} if office.website else {}),
-                     "state": _own_state(lead),
-                     # The specialty as TYPED ("Pulm / Sleep") when it is not the stored name; "specialty" stays
-                     # the stored name, so the clinic's timeline text is the stored one.
-                     **({TYPED_SPECIALTY_KEY: typed} if typed and typed != office.specialty else {})},
-            changes_summary=summary, rejection_reason="", status=CLINIC_LIST_STATUS,
-            processed_by=None, processed_at=at, created_at=at,
-        ))
+        if batch:
+            pending.append((office, lead, typed))
+        else:
+            db.flush()
+            if normalized is not None:
+                normalize_office.apply_office_vocabulary(db, org.id, office, normalized)
+            record(office, lead, typed)
         result.added.append(office)
         result.added_states.append(state)
         result.added_leads.append(lead)
+    if pending:
+        db.flush()
+        for office, lead, typed in pending:
+            record(office, lead, typed)
     db.flush()
     result.unknown_specialties = unknown
     result.split_proposals = split_proposals(unknown)

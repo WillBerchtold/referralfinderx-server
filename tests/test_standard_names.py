@@ -419,6 +419,7 @@ def test_every_added_insurer_name_stands_for_an_insurer_the_us_list_holds_and_na
     ("BlueCare", "TN", "Volunteer State Health Plan — Medicaid"),
     ("NHPRI Medicaid", "RI", "Neighborhood Health Plan of Rhode Island — Medicaid"),
     ("BCBST Medicare", "TN", "BlueCross BlueShield — Medicare"),
+    ("UHC Community Plan", "TN", "UnitedHealthcare — Medicaid"),
 ])
 def test_names_people_write_for_an_insurer_are_found(typed, state, want):
     got = sn.answer(typed, "insurance", state, insurance=_us_index())

@@ -107,6 +107,12 @@ development sign-in instead of Supabase: no invite is sent, and the API lets
 you act as that person with the `X-Dev-User-Email` header. The command refuses
 `AUTH_DEV_MODE=1` with any other database.
 
+To try the `oidc` sign-in on one machine, with Postgres too, `tools/fake_oidc_issuer.py` stands in for the
+clinic's identity system. Its address is plain http (`OIDC_ISSUER=http://localhost:<port>`), which is accepted
+only with `APP_ENV=development` set: leaving `APP_ENV` unset is not enough, and step 3 and the API refuse to start
+and say so. `bootstrap --apply` prints the setup link only when its output is a terminal, so run it in one, not
+through a pipe or into a file.
+
 ## What gets recorded
 
 Each applied command writes a row in `admin_actions` (what was asked, by
