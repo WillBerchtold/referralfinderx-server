@@ -63,9 +63,7 @@ need_docker() {
 
 # The version this folder holds, for image names: the release tag, the commit, or "local".
 version() {
-  if [ -n "${RFX_VERSION:-}" ]; then
-    printf '%s' "$RFX_VERSION"
-  elif command -v git >/dev/null 2>&1 && git -C "$here" rev-parse --git-dir >/dev/null 2>&1; then
+  if command -v git >/dev/null 2>&1 && git -C "$here" rev-parse --git-dir >/dev/null 2>&1; then
     v=$(git -C "$here" describe --tags --always --dirty 2>/dev/null | tr -c 'A-Za-z0-9_.\n-' '-')
     printf '%s' "${v:-local}"
   else
@@ -674,38 +672,48 @@ update() {
   need_docker
   if ! { [ -f "$settings" ] && done_step started; }; then die "Nothing is installed here yet: run ./setup install."; fi
   step "Update"
-  old=$(version)
   backup
   backup_file=$last_backup
+  old="-"
   if command -v git >/dev/null 2>&1 && git -C "$here" rev-parse --git-dir >/dev/null 2>&1; then
+    old=$(git -C "$here" rev-parse HEAD)
     git -C "$here" fetch --tags --quiet origin || die "The new version could not be fetched. Nothing was changed."
     target=${1:-$(git -C "$here" tag --list 'v*' --sort=-version:refname | head -n 1)}
-    if [ -n "$target" ] && [ "$(git -C "$here" rev-parse "$target^{commit}")" != "$(git -C "$here" rev-parse HEAD)" ]; then
+    if [ -n "$target" ] && [ "$(git -C "$here" rev-parse "$target^{commit}")" != "$old" ]; then
       git -C "$here" -c advice.detachedHead=false checkout --quiet "$target" \
         || die "Could not switch to $target (are there local changes in this folder?). Nothing was changed."
-      say "  Updating from $old to $target. The setup itself may have changed: running the new one."
+      say "  Updating from $(version_of "$old") to $target. The setup itself may have changed: running the new one."
       exec "$here/setup" update --continue "$old" "$backup_file"
     fi
   fi
   update_continue "$old" "$backup_file"
 }
 
+version_of() { git -C "$here" describe --tags --always "$1" 2>/dev/null || printf '%s' "$1"; }
+
 update_continue() {
   old=$1; backup_file=$2
   # shellcheck source=deploy/versions.env
   . "$deploy/versions.env"
   compose_env
+  db_touched=0
   fail() {
     say ""
     bad "The update stopped: $1"
-    say "  To go back to how it was before:"
-    [ "$old" = "$RFX_VERSION" ] || say "    git -C \"$here\" checkout $old"
-    say "    ./setup restore \"$backup_file\""
+    if [ "$db_touched" = 0 ]; then
+      say "  The database was not changed, and the version you had is still running."
+      [ "$old" = "-" ] || say "  To stay on it: git -C \"$here\" checkout $(version_of "$old")"
+    else
+      say "  To go back to how it was before:"
+      [ "$old" = "-" ] || say "    git -C \"$here\" checkout $(version_of "$old")"
+      say "    ./setup restore \"$backup_file\""
+    fi
     exit 1
   }
   step "Building $RFX_VERSION"
-  quietly build dc build --pull api web || fail "the build failed (above). The running version was not touched."
+  quietly build dc build --pull api web || fail "the build failed (above)."
   put RFX_BUILT_VERSION "$RFX_VERSION"
+  db_touched=1
   dc stop web api sweep >/dev/null 2>&1
   admin db upgrade || fail "the database could not be upgraded (above)."
   admin db upgrade-reference --apply || fail "the reference data could not be upgraded (above)."
