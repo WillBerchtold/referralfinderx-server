@@ -49,16 +49,46 @@ and the spreadsheet load call the same function, `app/standard_names.py`.
 
 `app/data/insurance/` holds two lists, and a database holds exactly one:
 
-- `us` (`insurance-tree-us-2026.2.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
+- `us` (`insurance-tree-us-2026.3.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
   states where each sells the line, plus Medicare, each state's Medicaid program (MassHealth, Medi-Cal, TennCare and
   so on, or "<State> Medicaid"), TRICARE, VA health care and Self-pay, and the short names people type ("UHC",
   "BCBS RI", "STAR"). No individual plan products. `tools/build_insurers.py` builds it from public CMS and
-  Medicaid.gov files: the Medicare Advantage contract and enrollment files, the special needs plan report, the
-  Medicaid managed care enrollment table, the rate review filings and the medical loss ratio reports; the file
-  lists each with its checksum. A Commercial line comes from the rate filings (individual and small group) and
+  Medicaid.gov files (the table below); the file lists each with its checksum. A Commercial line comes from the rate filings (individual and small group) and
   from the medical loss ratio reports, which cover the large group market too, so an insurer that sells mostly to
   employers (Aetna, Cigna) has its Commercial line in the states where it reports at least 1,000 covered lives.
 - `sample` (`insurance-tree-sample.1.json`): the invented insurers the sample directory uses.
+
+### Where the U.S. list comes from
+
+| Part of the list | Source | Year of the data |
+|---|---|---|
+| Medicare and Duals lines | CMS Medicare Advantage monthly enrollment by contract, and by state, county and contract (abridged); CMS special needs plan comprehensive report | December 2026 |
+| Medicaid lines, most states | Each state's Managed Care Program Annual Report (MCPAR) for performance year 2025, comprehensive managed care programs only (Medicaid.gov, public access to state-submitted MCPARs); reporting periods end between June and December 2025 | 2025 |
+| Medicaid lines, states with no 2025 report | Medicaid.gov Managed Care Enrollment by Program and Plan (table 4): Delaware, Idaho, New York, Oregon and Tennessee, and the programs Hoosier Care Connect (Indiana), Minnesota Senior Care Plus and New Jersey's FIDE SNP | 2024 |
+| Commercial lines, individual and small group | CMS rate review filings (URR public use file) | plan year 2027 |
+| Commercial lines, large group | CMS medical loss ratio public use file (the newest posted) | 2024 |
+
+The list's `sources` entry `medicaid_reports_2025` says, state by state, which year its Medicaid plans come from
+("2025", "2024", or "2025, 2024" when only some of its programs filed a 2025 report). A plan the 2025 report
+names differently from the 2024 table (a prefix, a legal name) keeps its 2024 entry; the matches are listed in
+`tools/medicaid_mcpar.py` (SAME_AS). The list's `successors` names, for an insurer or line an earlier version
+had, the one that took its place, so `db upgrade-reference` can move a clinic's plan (see
+`docs/upgrade-and-backup.md`).
+
+### Refreshing the U.S. list
+
+1. Download the newest files into one empty folder: the three Medicare files for the latest month and the newest
+   rate review and loss ratio files from cms.gov, the managed care enrollment table from download.medicaid.gov,
+   and the newest MCPAR bundle (`mcpars-reports-by-performance-year<year>.zip`) from medicaid.gov. Update the file
+   names and checksums in `SOURCES` (`tools/build_insurers.py`) and `BUNDLE` (`tools/medicaid_mcpar.py`).
+2. For a new MCPAR year, point each state's comprehensive programs at its new reports in `PROGRAMS`
+   (`tools/medicaid_mcpar.py`) and run `python3 tools/medicaid_mcpar.py --src <folder>` (it needs `pdftotext`
+   from Poppler). Compare the plans it writes to `tools/sources/medicaid-mcpar-<year>.json` with the current list
+   and add a SAME_AS line for each plan that is only spelled differently, so it keeps its id.
+3. Add to `SUCCESSORS` (`tools/build_insurers.py`) any dropped insurer that was renamed or merged, with the source
+   that says so.
+4. Raise `VERSION`, run `python3 tools/build_insurers.py --src <folder>`, and pin the new version and checksum in
+   `LISTS` (`app/insurer_reference.py`). Running it twice gives the same file.
 
 A clinic following the first-run steps loads the real list, the default:
 

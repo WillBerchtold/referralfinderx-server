@@ -66,7 +66,11 @@ upgrade: restore the backup instead.
 
 `python -m app.admin db load-reference` loads each reference set (the insurance tree, the geography and its town
 centers) when it is absent and skips it when the same version is already loaded. `db upgrade-reference --apply`
-moves a database that holds an older version of a set to this release's. A new version of a set in a later release comes with
+moves a database that holds an older version of a set to this release's (a dry run without `--apply` prints the
+same lines). When the new insurance list drops an insurer or a line a clinic uses, the clinic's plan moves to the
+line the list names as its successor (a renamed or merged insurer), or else stays in the clinic's list as its own
+plan, no longer linked to the shared list, with every office answer it showed kept on it; the command prints how
+many plans and answers went each way. A move that fails part way changes nothing. A new version of a set in a later release comes with
 its own schema revision, which `db upgrade` applies; `load-reference` refuses to swap versions on its own.
 
 ## Going back

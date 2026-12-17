@@ -1,0 +1,2236 @@
+{
+ "about": "Write tools/sources/medicaid-mcpar-2025.json: the plans of each comprehensive Medicaid managed care program, as\nthe states list them in their Managed Care Program Annual Reports (MCPAR) for performance year 2025.",
+ "bundle": {
+  "file": "mcpars-reports-by-performance-year2025.zip",
+  "url": "https://www.medicaid.gov/medicaid/downloads/mcpars-reports-by-performance-year2025.zip",
+  "sha256": "9a244d321765504adb54f8f1308417652b0912014f16fdd7e72dd04bcdc5a037"
+ },
+ "reports": [
+  {
+   "file": "Arizona_ AHCCCS Complete Care (ACC)_MCPAR_2025.pdf",
+   "sha256": "add15e5d50c1094821645bb3a2238b65622c057147bebb0b0e1f2e7258deb290",
+   "period": [
+    "10/01/2024",
+    "09/30/2025"
+   ],
+   "plans": [
+    "ACC: AZ Complete Health",
+    "ACC: Banner University",
+    "ACC: Molina",
+    "ACC: Mercy Care",
+    "ACC: United Health Comm Plan",
+    "ACC: Health Choice"
+   ]
+  },
+  {
+   "file": "Arizona_ Comprehensive Health Plan (CHP)_MCPAR_2025.pdf",
+   "sha256": "ca5f3206b21e8a0e1a58dd987c2a67faeaa2508f29cf0e3742a259a26703fe33",
+   "period": [
+    "10/01/2024",
+    "09/30/2025"
+   ],
+   "plans": [
+    "CHP: DCS/CHP"
+   ]
+  },
+  {
+   "file": "Arizona_ Long Term Care (LTC)_MCPAR_2025.pdf",
+   "sha256": "a5a88fd15ea891f350d30d072b4a5cee161f57c377e5ae56ef873be2b8a03acb",
+   "period": [
+    "10/01/2024",
+    "09/30/2025"
+   ],
+   "plans": [
+    "LTC: Banner University",
+    "LTC: Mercy Care",
+    "LTC: United Health Comm Plan",
+    "LTC: DES/DDD"
+   ]
+  },
+  {
+   "file": "Arkansas_ Provider Led Arkansas Shared Savings Entity (PASSE)_MCPAR_2025.pdf",
+   "sha256": "5ce38927f983725833a560488363b52c0f97d5193ad52035f16dd6e58491fc2e",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Arkansas Total Care",
+    "CareSource",
+    "Empower",
+    "Summit"
+   ]
+  },
+  {
+   "file": "California_ Medi-Cal Managed Care program (MCMC)_MCPAR_2025.pdf",
+   "sha256": "dc52545de1b70bcc9ae52f02c4c3d5497dd15933369650f25ebe1fba7eed6555",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Alameda Alliance for Health",
+    "Anthem Blue Cross Partnership Health Plan",
+    "Blue Shield of California Promise Health Plan",
+    "CalOptima Health",
+    "CalViva Health",
+    "CenCal Health",
+    "Central California Alliance for Health",
+    "Community Health Group Partnership Plan",
+    "Community Health Plan of Imperial Valley",
+    "Contra Costa Health Plan",
+    "Gold Coast Health Plan",
+    "Health Net Community Solutions, Inc.",
+    "Health Plan of San Joaquin",
+    "Health Plan of San Mateo",
+    "Inland Empire Health Plan",
+    "Kaiser Foundation Health Plan, Inc.",
+    "Kern Health Systems",
+    "L.A. Care Health Plan",
+    "Molina Healthcare of California",
+    "Partnership HealthPlan of California",
+    "Positive Health Care",
+    "San Francisco Health Plan",
+    "Santa Clara Family Health Plan",
+    "SCAN Health Plan"
+   ]
+  },
+  {
+   "file": "District of Columbia_ Child and Adolescent Supplemental Security Income Program (CASSIP)_MCPAR_2025.pdf",
+   "sha256": "fe48a0309332c7917f03823eafb6eef1520402dc7a58bf52baede0ecbbe05830",
+   "period": [
+    "10/01/2024",
+    "09/30/2025"
+   ],
+   "plans": [
+    "Health Services for Children with Special Needs"
+   ]
+  },
+  {
+   "file": "District of Columbia_ DC Dual Choice D-SNP_MCPAR_2025.pdf",
+   "sha256": "3bfb791443337db36ff25c6474582043c1649baa3325d7114dd112239bba26cb",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "UnitedHealthcare of the MidAtlantic, Inc."
+   ]
+  },
+  {
+   "file": "District of Columbia_ District of Columbia Healthy Families Program (DCHFP)_MCPAR_2025.pdf",
+   "sha256": "37a3b6172c1caae84e81d595b5a868df52d020ae431f908048ccd889443d60b9",
+   "period": [
+    "10/01/2024",
+    "09/30/2025"
+   ],
+   "plans": [
+    "AmeriHealth Caritas DC",
+    "Wellpoint (formerly Amerigroup)",
+    "MedStar Family Choice"
+   ]
+  },
+  {
+   "file": "Florida_ LTC Plus_MCPAR_2025.pdf",
+   "sha256": "3378b1957f850dbc405ec9e239e0f1a00b5ea43918e7b3e40c5d9e45fc658f55",
+   "period": [
+    "02/01/2025",
+    "09/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Florida",
+    "Florida Community Care",
+    "Humana Medical Plan",
+    "Molina Healthcare of Florida",
+    "Simply Healthcare Plans",
+    "Sunshine State Health Plan",
+    "United Healthcare of Florida"
+   ]
+  },
+  {
+   "file": "Florida_ MMA+CIDD or LTC Services_MCPAR_2025.pdf",
+   "sha256": "b02480582ed952671f97401cfd92838ea733fcdc9c2b143c15a5ddf0346a8710",
+   "period": [
+    "02/01/2025",
+    "09/30/2025"
+   ],
+   "plans": [
+    "Florida Community Care"
+   ]
+  },
+  {
+   "file": "Florida_ Managed Medical Assistance Program (MMA)_MCPAR_2025.pdf",
+   "sha256": "1552b56274d50654d5ff0a2d9901fe5d1b8e21bdcceefed39a32d766e3e9f83c",
+   "period": [
+    "02/01/2025",
+    "09/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Florida",
+    "Children's Medical Services",
+    "Community Care Plan",
+    "Florida Community Care",
+    "Humana Medical Plan",
+    "Molina Healthcare of Florida",
+    "Simply Healthcare of Florida",
+    "Sunshine State Health Plan",
+    "United Healthcare of Florida"
+   ]
+  },
+  {
+   "file": "Georgia_ Georgia Families_MCPAR_2025.pdf",
+   "sha256": "5114d238a700cb6d6340665af92c3e080aadad1fe48c607ee908c11e54dabe31",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Amerigroup Community Care",
+    "CareSource Georgia",
+    "Peach State Health Plan"
+   ]
+  },
+  {
+   "file": "Georgia_ Georgia Families 360_MCPAR_2025.pdf",
+   "sha256": "cf9b45205468906ca4f9d8b0912ed993ffb67281f8270ac63ff7b78ec30f0389",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Amerigroup Community Care"
+   ]
+  },
+  {
+   "file": "Georgia_ Pathways to Coverage_MCPAR_2025.pdf",
+   "sha256": "4f87f5b563f65dbd32d155d3e5a612a427c02fa72d25b17903e231a96c2774b0",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Amerigroup Community Care",
+    "CareSource Georgia",
+    "Peach State Health Plan"
+   ]
+  },
+  {
+   "file": "Hawaii_ Hawaii's QUEST Integration_MCPAR_2025.pdf",
+   "sha256": "fed7163f1b0ed581c74412dcca146ea48ff9cc765a3267eec0f88bbe25780b3c",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "AlohaCare",
+    "Hawaii Medical Service Association (HMSA)",
+    "Kaiser Permanente",
+    "Ohana Health Plan",
+    "UnitedHealthcare Community Plan"
+   ]
+  },
+  {
+   "file": "Illinois_ HealthChoice Illinois (HCI)_MCPAR_2025.pdf",
+   "sha256": "50aa114e9ab43f8a9689899975045626f2c5a445794f68e1c2150d31e5d45b87",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Blue Cross Community Health Plans",
+    "CountyCare Health Plan",
+    "MeridianHealth",
+    "Molina HealthCare",
+    "YouthCare"
+   ]
+  },
+  {
+   "file": "Indiana_ Healthy Indiana Plan (HIP)_MCPAR_2025.pdf",
+   "sha256": "11583323021020a2ce1922d7aacedba90fe7ebc651316d71b17eb55d1e4f2a0e",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Anthem",
+    "Managed Health Services",
+    "MDwise",
+    "CareSource"
+   ]
+  },
+  {
+   "file": "Indiana_ Hoosier HealthWise (HHW)_MCPAR_2025.pdf",
+   "sha256": "b94dc86eb0a057cbcbcd8e1923293696c1c45ebd5e656d2dce1f7854c6fad6fc",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Managed Health Services",
+    "CareSource",
+    "MDwise",
+    "Anthem"
+   ]
+  },
+  {
+   "file": "Indiana_ Pathways for Aging_MCPAR_2025_v2.pdf",
+   "sha256": "c95f3a8b7c98fafb2d1b0d5a87272c7ab9978f64a5a76a1bc8ee8e23c0d84f12",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Anthem",
+    "United Healthcare",
+    "Humana"
+   ]
+  },
+  {
+   "file": "Iowa_ Health Link_MCPAR_2025.pdf",
+   "sha256": "21fe6ad49fecea25ff91d1570697ac92e244c43a25ff06cc9c4ca9685260a737",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Iowa Total Care Inc.",
+    "Wellpoint Iowa Inc.",
+    "Molina Healthcare of Iowa Inc."
+   ]
+  },
+  {
+   "file": "Kansas_ KanCare_MCPAR_2025.pdf",
+   "sha256": "4b243ac6effd89c0d503a0482f2150a7d2a67ef75183f343e6ad32849856b310",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Kansas",
+    "Sunflower Health Plan",
+    "UnitedHealthcare Community Plan of Kansas",
+    "Healthy Blue Kansas"
+   ]
+  },
+  {
+   "file": "Kentucky_ Kentucky Managed Care Organization Program (KYMCO)_MCPAR_2025.pdf",
+   "sha256": "511e22018d207ca69e88b5a03a148abb21b72036e3dc074b36a928d3894ac744",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Anthem Blue Cross/Blue Shield",
+    "Humana Healthy Horizons",
+    "Passport by Molina",
+    "United Healthcare Community Plan",
+    "WellCare of KY"
+   ]
+  },
+  {
+   "file": "Louisiana_ Healthy Louisiana_MCPAR_2025.pdf",
+   "sha256": "ac4dcee0464ecbc602504d256dbf7ab1b3fe2ed1a285c62a4246be7d9f6c9886",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Louisiana",
+    "AmeriHealth Caritas Louisiana",
+    "Healthy Blue",
+    "Louisiana Healthcare Connections",
+    "UnitedHealthcare Community Plan",
+    "Humana Healthy Horizons"
+   ]
+  },
+  {
+   "file": "Maryland_ HealthChoice_MCPAR_2025.pdf",
+   "sha256": "f3be01488da2c6a619461ec2d800b891b6043c6162994fdcfaef231066fe8d43",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Maryland (ABH)",
+    "CareFirst BlueCross BlueShield Community Health Plan (CFCHP)",
+    "Jai Medical Systems, Inc. (JMS)",
+    "Kaiser Permanente of the Mid-Atlantic States, Inc. (KPMAS)",
+    "Maryland Physicians Care (MPC)",
+    "MedStar Family Choice, Inc. (MSFC)",
+    "Priority Partners (PPMCO)",
+    "United Healthcare Community Plan (UHC)",
+    "Wellpoint Maryland (WPM)"
+   ]
+  },
+  {
+   "file": "Massachusetts_ Accountable Care Organization Partnership Plan (ACPP)_MCPAR_2025.pdf",
+   "sha256": "1df0c00f1dc40534acc5294b4f816dcc33f70ec6a59db591e8c7ef3e6534a5b1",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Be Healthy Partnership Plan",
+    "Berkshire Fallon Health Collaborative",
+    "Fallon 365 Care",
+    "Fallon Health-Atrius Health Care Collaborative",
+    "Mass General Brigham Health Plan with Mass General Brigham ACO",
+    "Tufts Health Together with Cambridge Health Alliance (CHA)",
+    "Tufts Health Together with UMass Memorial Health",
+    "East Boston Neighborhood Health WellSense Alliance",
+    "WellSense Beth Israel Lahey Health (BILH) Performance Network ACO",
+    "WellSense Boston Children's ACO",
+    "WellSense Care Alliance",
+    "WellSense Community Alliance",
+    "WellSense Mercy Alliance",
+    "WellSense Signature Alliance",
+    "WellSense Southcoast Alliance"
+   ]
+  },
+  {
+   "file": "Massachusetts_ MCO Program_MCPAR_2025.pdf",
+   "sha256": "bfae00c94616757abbd851baddc62bb81b02512dd88832ed241ed627e6ffdaf4",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Tufts Health Together",
+    "WellSense Essential MCO"
+   ]
+  },
+  {
+   "file": "Massachusetts_ Senior Care Options (SCO)_MCPAR_2025.pdf",
+   "sha256": "1b980c14ceeb3808f49f0f5944480d6cdc83a4947f15bad38ef70d2c3b66eb59",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Commonwealth Care Alliance SCO",
+    "NaviCare SCO",
+    "Senior Whole Health SCO",
+    "Tufts Health Plan SCO",
+    "UnitedHealthCare SCO",
+    "Wellsense SCO"
+   ]
+  },
+  {
+   "file": "Michigan_ Comprehensive Health Care Program (CHCP)_MCPAR_2025.pdf",
+   "sha256": "c5c15b74ad1a1c5b98f9376835256373620408d4746936e5c7ff8092d1892fb2",
+   "period": [
+    "10/01/2024",
+    "09/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Blue Cross Complete",
+    "HAP Care Source",
+    "McLaren Health Plan",
+    "Meridian Health Plan",
+    "Molina Healthcare",
+    "Priority Health",
+    "United Health Care",
+    "Upper Peninsula Health Plan"
+   ]
+  },
+  {
+   "file": "Minnesota_ Minnesota Senior Health Options (MSHO)_MCPAR_2025.pdf",
+   "sha256": "9823425bc05f0c56d1a3c9fb5783c5e24afca23bc4564406e08dc6cfc3bc0b17",
+   "period": [
+    "01/01/2025",
+    "12/01/2025"
+   ],
+   "plans": [
+    "Blue Plus",
+    "Health Partners",
+    "Itasca Medical Care",
+    "Medica",
+    "Prime West",
+    "South Country Health Alliance",
+    "UCare"
+   ]
+  },
+  {
+   "file": "Minnesota_ PMAP_MCPAR_2025.pdf",
+   "sha256": "88be1757bf1c7f3d10bfe1bf1bef1583677894f829e97f34f1ffffe76406ed43",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Blue Plus",
+    "Health Partners",
+    "Hennepin Health",
+    "Itasca Medical Center",
+    "Medica",
+    "Prime West",
+    "South Country Health Alliance",
+    "Ucare"
+   ]
+  },
+  {
+   "file": "Minnesota_ Special Needs Basic Care (SNBC)_MCPAR_2025.pdf",
+   "sha256": "b9e5c0fab973ae37c6c4e92d2def74f55d4f9c53554c0be27e3aa3558640ce95",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Hennepin Health",
+    "Medica",
+    "Prime West",
+    "South Country Health Alliance",
+    "Ucare"
+   ]
+  },
+  {
+   "file": "Mississippi_ Mississippi Coordinated Access Network (MississippiCAN)_MCPAR_2025_v2.pdf",
+   "sha256": "00dae658a97129be36956f269f4707746e24341e94260efd06a69f050113cbfc",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Magnolia Health Plan",
+    "Molina Healthcare of MS",
+    "UnitedHealthcare Community Plan of MS"
+   ]
+  },
+  {
+   "file": "Missouri_ MO HealthNet Managed Care Plan_MCPAR_2025_v3.pdf",
+   "sha256": "6ad97964494a9380d3b135e072297751c59760e118b972946febd4c2c5b76326",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Healthy Blue",
+    "Home State Health Plan",
+    "UnitedHealthcare",
+    "Show Me Healthy Kids"
+   ]
+  },
+  {
+   "file": "Nebraska_Heritage Health_MCPAR_2025.pdf",
+   "sha256": "5c5f02b262a9ae57a0d2a68e7c870466b10743672ddd87731956609bbb49b02c",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "UnitedHealthCare Community Plan",
+    "Nebraska Total Care",
+    "Molina Healthcare of Nebraska"
+   ]
+  },
+  {
+   "file": "Nevada_ Nevada Mandatory Health Maintenance Program_MCPAR_2025.pdf",
+   "sha256": "ad6d86555b5072e065826c559392445d57acfa4d6f18aaca802f6baa1bc5ee91",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Anthem Health Plan",
+    "Molina HealthCare",
+    "SilverSummit Health",
+    "HealthPlan of Nevada"
+   ]
+  },
+  {
+   "file": "New Hampshire_ Medicaid Care Management (MCM)_MCPAR_2025.pdf",
+   "sha256": "24cf7710ef37966d72ad02c9c9604b820aba649cd56718161423ecee003f2b11",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "AmeriHealth Caritas New Hampshire",
+    "NH Healthy Families",
+    "WellSense Health Plan"
+   ]
+  },
+  {
+   "file": "New Jersey_ NJ Family Care Acute Care_MCPAR_2025.pdf",
+   "sha256": "d508ea9ca3b9ece83d283d300a42dae5f8eb176fc214d4aacaf6f49031e2ce01",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of New Jersey",
+    "Wellpoint",
+    "Horizon NJ Health",
+    "UnitedHealthcare Community Plan",
+    "Fidelis Care"
+   ]
+  },
+  {
+   "file": "New Jersey_ NJ Family Care MLTSS_MCPAR_2025.pdf",
+   "sha256": "4d9515185ecc2307c2897cbaa3ae810a71858755749bddb98076770db0d9618f",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of New Jersey",
+    "Wellpoint",
+    "Horizon NJ Health",
+    "UnitedHealthcare Community Plan",
+    "Fidelis Care"
+   ]
+  },
+  {
+   "file": "New Mexico_ New Mexico Turquoise Care_MCPAR_2025.pdf",
+   "sha256": "8aff9b6f94461649f7046ddfc76c2cd739984a0cbdb54a1501665b3ef52884d6",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Blue Cross Blue Shield of New Mexico",
+    "Presbyterian Health Plan",
+    "Molina Healthcare",
+    "UnitedHealthcare"
+   ]
+  },
+  {
+   "file": "North Carolina_ BH IDD Tailored Plan_MCPAR_2025.pdf",
+   "sha256": "754f9a5a9b6874282095ba164c2a020eb36a57abb423abc4170720a0bf38355f",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Alliance",
+    "Partners",
+    "Trillium",
+    "Vaya"
+   ]
+  },
+  {
+   "file": "North Carolina_ Standard Plan_MCPAR_2025.pdf",
+   "sha256": "401086155fa7dc65ccf345eac5ad2416b0f696a6c63cc70f8b1578951542f5ba",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Blue Cross and Blue Shield",
+    "Amerihealth Caritas",
+    "Carolina Complete Health",
+    "WellCare",
+    "UnitedHealthcare"
+   ]
+  },
+  {
+   "file": "North Dakota_ ND Medicaid Expansion_MCPAR_2025.pdf",
+   "sha256": "6c41e9e92b0c5f01b0963bacd5c7e563cb2f1b83ea40225ab586354e646e6212",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Blue Cross Blue Shield North Dakota"
+   ]
+  },
+  {
+   "file": "Ohio_ MyCare Ohio, Ohio's Integrated Care Delivery System (MCOP)_MCPAR_2025.pdf",
+   "sha256": "4df8ce580b6021c0bc24d0979675fec0d341b9bbcdc72b7a2c13581389f64230",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Ohio",
+    "Buckeye Health Plan",
+    "CareSource Ohio, Inc.",
+    "Molina Healthcare of Ohio",
+    "UnitedHealthcare Community Plan of Ohio"
+   ]
+  },
+  {
+   "file": "Ohio_ Ohio Medicaid Managed Care Program (MMC)_MCPAR_2025.pdf",
+   "sha256": "c4b88ae6439a843fc9f27bc2915c26c5a35da23d085e2ba73fe5dd882d681a87",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "AmeriHealth Caritas of Ohio",
+    "Anthem Blue Cross and Blue Shield",
+    "Buckeye Health Plan",
+    "CareSource Ohio, Inc.",
+    "Humana Healthy Horizons",
+    "Molina Healthcare of Ohio",
+    "UnitedHealthcare Community Plan of Ohio"
+   ]
+  },
+  {
+   "file": "Oklahoma_ SoonerSelect Medical_MCPAR_2025_v2.pdf",
+   "sha256": "3ce113bb99ebe9a5ad5c32a100c7ec9fb5cf272c4f3002596fb0f2c33862bfc3",
+   "period": [
+    "04/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Oklahoma",
+    "Humana Healthy Horizons in Oklahoma",
+    "Oklahoma Complete Health"
+   ]
+  },
+  {
+   "file": "Pennsylvania_ Community HealthChoices (CHC)_MCPAR_2025.pdf",
+   "sha256": "02061ce387c3cd08f66536d165c00f48bb424db8874b8e8f607a090fa6105bcf",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Pennsylvania Health & Wellness",
+    "UPMC Community HealthChoices",
+    "Vista Healthcare DBA Keystone First and Vista Healthcare DBA AmeriHealth Caritas Pennsylvania"
+   ]
+  },
+  {
+   "file": "Pennsylvania_ Physical HealthChoices (PH-HC)_MCPAR_2025.pdf",
+   "sha256": "a770ec80aeeb696579b24c78eba8484c61490cad3af54fb519ac3b5620058576",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "AmeriHealth Caritas Pennsylvania",
+    "Geisinger Health Plan",
+    "Health Partners Plans",
+    "Highmark Wholecare",
+    "United Healthcare",
+    "UPMC for You",
+    "Vista Healthcare DBA Keystone First and Vista Healthcare DBA",
+    "Keystone First"
+   ]
+  },
+  {
+   "file": "Puerto Rico_ Platino_ Dual-Special Needs Plan (D-SNP)_MCPAR_2025.pdf",
+   "sha256": "806fce3e8c80843f54b1dd7e86072080c790c0f3ced33ff8bd280595b6b082fd",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Triple S Advantage",
+    "MCS Advantage",
+    "Humana",
+    "MMM Healthcare"
+   ]
+  },
+  {
+   "file": "Puerto Rico_ The Vital Government Health Plan_MCPAR_2025.pdf",
+   "sha256": "57adc4051d32431bdb0d3b7cf66ae9c33723742ccd88adbfc31988fc2c6a78ab",
+   "period": [
+    "10/01/2024",
+    "09/30/2025"
+   ],
+   "plans": [
+    "MMM Multi Health",
+    "First Medical Health Plan",
+    "Plan de Salud Menonita",
+    "Triple S Salud Inc"
+   ]
+  },
+  {
+   "file": "Rhode Island_ RIteCare MCO_MCPAR_2025.pdf",
+   "sha256": "1ecb09b804a9d66795a7fec49c9099f293a2c74be48b5062d8344353fc85e7c0",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Neighborhood Health Plan of Rhode Island",
+    "UnitedHealthcare of New England",
+    "Tufts Health Public Plan"
+   ]
+  },
+  {
+   "file": "South Carolina_ Healthy Connections Choices_MCPAR_2025.pdf",
+   "sha256": "6cc00f926da5c016b5673efeaa24591f76a9b78a0a18251aea7c2e485c7b47b7",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Absolute Total Care",
+    "Healthy Blue Blue Choice HealthPlan of SC",
+    "Humana",
+    "Molina",
+    "First Choice by Select Health of South Carolina"
+   ]
+  },
+  {
+   "file": "Texas_ STAR_MCPAR_2025.pdf",
+   "sha256": "4ed7a3f604c67c59ca65eb4aac44634ee646f5e4b397a2cdc4e00458c220cc14",
+   "period": [
+    "09/01/2024",
+    "08/31/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Texas, Inc.",
+    "Wellpoint Ins. Co. (Formerly Amerigroup Texas, Inc.)",
+    "Health Care Service Corp. (dba Blue Cross Blue Shield)",
+    "Community First Health Plans, Inc.",
+    "Community Health Choice Texas, Inc.",
+    "Cook Children's Health Plan",
+    "Seton Health Plan, Inc., dba Dell Children's Health Plan",
+    "Driscoll Children's Health Plan",
+    "El Paso First Health Plans, Inc.",
+    "SHA. LLC, dba FIRSTCARE",
+    "Molina Healthcare of Texas, Inc.",
+    "Parkland Community Health Plan, Inc.",
+    "Superior Health Plan, Inc.",
+    "Scott & White Health Plan",
+    "Texas Children's Health Plan, Inc.",
+    "United Healthcare Community Plan"
+   ]
+  },
+  {
+   "file": "Texas_ STAR Health_MCPAR_2025.pdf",
+   "sha256": "4d42fed1f667c541ef4a6f2aa310a3525a4f4f0c5df4c9be836cc949a1cd6572",
+   "period": [
+    "09/01/2024",
+    "08/31/2025"
+   ],
+   "plans": [
+    "Superior HealthPlan"
+   ]
+  },
+  {
+   "file": "Texas_ STAR Kids_MCPAR_2025.pdf",
+   "sha256": "55ce4453acf560677c5963a13629ca4ad3f63fcb701ae29e87757f90919e671d",
+   "period": [
+    "09/01/2024",
+    "08/31/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Texas, Inc.",
+    "Wellpoint Insurance Company (Formerly Amerigroup Texas, Inc)",
+    "Health Care Service Corp. (dba Blue Cross Blue Shield)",
+    "Community First Health Plans, Inc.",
+    "Cook Children's Health Plan",
+    "Driscoll Children's Health Plan",
+    "Superior Health Plan, Inc.",
+    "Texas Children's Health Plan, Inc.",
+    "United Healthcare Community Plan"
+   ]
+  },
+  {
+   "file": "Texas_ STAR+PLUS_MCPAR_2025.pdf",
+   "sha256": "f364e3a262fd9dfa1556fe8c4b63187941c917e0871c66b2dbfe36ff971a0597",
+   "period": [
+    "09/01/2024",
+    "08/31/2025"
+   ],
+   "plans": [
+    "Wellpoint Texas Inc (Formerly Amerigroup Texas, Inc)",
+    "Molina Healthcare of Texas Insurance Co",
+    "Superior Health Plan, Inc.",
+    "United Healthcare Community Plan",
+    "El Paso First Health Plans, Inc.",
+    "Community First Health Plans, Inc.",
+    "Community Health Choice Texas, Inc."
+   ]
+  },
+  {
+   "file": "Utah_ UT ACO_MCPAR_2025.pdf",
+   "sha256": "25c3fbd17cae2632f57718495e3c18d934180b30ff4f551aa5258be04439a8d6",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Health Choice Utah",
+    "Healthy U",
+    "Molina Healthcare",
+    "SelectHealth Community Care"
+   ]
+  },
+  {
+   "file": "Utah_ Utah Healthy Outcomes for Medical Excellence (HOME)_MCPAR_2025.pdf",
+   "sha256": "44e2d3957fbc2481dd35bda5801268377f40fc86e8bac4933adc4eb9f5b871f3",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Healthy Outcomes Medical Excellence (HOME)"
+   ]
+  },
+  {
+   "file": "Utah_ Utah Medicaid Integrated Counties (UMIC)_MCPAR_2025.pdf",
+   "sha256": "4e479f1ab76cad29234519b98b87f567bc44244b4f2d1fbc78ebc0f82da879ea",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Integrated Care Health Choice Utah",
+    "Integrated Care Healthy U",
+    "Integrated Care Molina Healthcare",
+    "Integrated Care SelectHealth Community Care"
+   ]
+  },
+  {
+   "file": "Vermont_ Vermont Global Commitment to Health_MCPAR_2025.pdf",
+   "sha256": "13517aab19220f0f0463842a38966efa2d7dd49e2b0533093ec4d4850f70f94b",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Vermont Medicaid Plan"
+   ]
+  },
+  {
+   "file": "Virginia_ Cardinal Care Managed Care_MCPAR_2025.pdf",
+   "sha256": "f02ddbcc1efe9e401070e06e56023f6ffd67380f21310af07d89ecf7609efd3a",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of Virginia",
+    "Anthem Healthkeepers Plus",
+    "Molina Healthcare",
+    "Sentara Community Plan",
+    "United Healthcare Community PLan"
+   ]
+  },
+  {
+   "file": "Washington_ Apple Health Integrated Foster Care (IFC)_MCPAR_2025.pdf",
+   "sha256": "70624b4b9ee00ed676578af923b0e407e39a8227c950e28705e5debcdad4bdfd",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Coordinated Care of Washington",
+    "Community Health Plan of Washington",
+    "Molina Healthcare of Washington Incorporated",
+    "United Healthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "file": "Washington_ Apple Health Integrated Managed Care (IMC)_MCPAR_2025.pdf",
+   "sha256": "92a53abb8cb05c3e69f816883226889d2feb04104d9193d7c0b3ddc26ba19e8a",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Coordinated Care of Washington",
+    "Community Health Plan of Washington",
+    "Molina Healthcare of Washington Incorporated",
+    "United Healthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "file": "West Virginia_ Mountain Health Trust (MHT)_MCPAR_2025.pdf",
+   "sha256": "266f962f1ddc3ccf125343d0943474dde2cd60e83628463ab50549f07f0182f4",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of West Virginia",
+    "The Health Plan of West Virginia, Inc.",
+    "Wellpoint West Virginia, Inc.",
+    "Highmark Health Options of West Virginia"
+   ]
+  },
+  {
+   "file": "West Virginia_ Mountain Heath Promise (MHP)_MCPAR_2025.pdf",
+   "sha256": "49d153d8902e6292eaa6d4b8871633981478319f04ec823d0982759c370fb814",
+   "period": [
+    "07/01/2024",
+    "06/30/2025"
+   ],
+   "plans": [
+    "Aetna Better Health of West Virginia"
+   ]
+  },
+  {
+   "file": "Wisconsin_ BadgerCare Plus_MCPAR_2025.pdf",
+   "sha256": "a3517d240ceb9ccf93c04cf41fa9ba59e16f687f4dcfc240cf32ed5a3841b3db",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Anthem Blue Cross and Blue Shield",
+    "Chorus Community Health Plans (CCHP)",
+    "Dean Health Plan",
+    "Group Health Cooperative of Eau Claire",
+    "Group Health Cooperative of South Central Wisconsin",
+    "Independent Care Health Plan (iCare)",
+    "MercyCare Insurance Company",
+    "MHS Health Wisconsin",
+    "My Choice Wisconsin (MCW)/Molina",
+    "Network Health Plan",
+    "Quartz",
+    "Security Health Plan of Wisconsin",
+    "United Health Care Community Plan (UHC)"
+   ]
+  },
+  {
+   "file": "Wisconsin_ Family Care Partnership_MCPAR_2025.pdf",
+   "sha256": "5a17b8bb43d67549499d501ad922f8c37a59b5ef4a6aa36405673d07fb2969c1",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Community Care, Inc (CCI)",
+    "Independent Health Plan (iCare)",
+    "My Choice Wisconsin (MCW)"
+   ]
+  },
+  {
+   "file": "Wisconsin_ SSI_MCPAR_2025.pdf",
+   "sha256": "f6bb29d02a05592783868abc1c3bd09bbec9841c071cfb0021095eb999118e24",
+   "period": [
+    "01/01/2025",
+    "12/31/2025"
+   ],
+   "plans": [
+    "Anthem Blue Cross and Blue Shield",
+    "Group Health Cooperative of Eau Claire",
+    "Independent Care Health Plan (iCare)",
+    "MHS Health Wisconsin",
+    "My Choice Wisconsin (MCW)/Molina",
+    "Network Health Plan",
+    "Quartz",
+    "Security Health Plan of Wisconsin",
+    "United Healthcare Community Plan (UHC)"
+   ]
+  }
+ ],
+ "programs": [
+  {
+   "state": "Arizona",
+   "program_2024": "Arizona Health Care Cost Containment System (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Arizona_ AHCCCS Complete Care (ACC)_MCPAR_2025.pdf",
+    "Arizona_ Long Term Care (LTC)_MCPAR_2025.pdf",
+    "Arizona_ Comprehensive Health Plan (CHP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Arizona Complete Health - Complete Care Plan",
+    "Arizona Division of Developmental Disabilities",
+    "Banner University Family Care",
+    "DCS/CHP",
+    "Health Choice Arizona",
+    "Mercy Care",
+    "Molina Complete Care of Arizona",
+    "UnitedHealthcare"
+   ]
+  },
+  {
+   "state": "Arkansas",
+   "program_2024": "PASSE (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Arkansas_ Provider Led Arkansas Shared Savings Entity (PASSE)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Arkansas Total Care",
+    "CareSource",
+    "Empower Healthcare Solutions",
+    "Summit Community Care"
+   ]
+  },
+  {
+   "state": "California",
+   "program_2024": "County Organized Health Systems Model (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "California_ Medi-Cal Managed Care program (MCMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Alameda Alliance for Health",
+    "Anthem Blue Cross Partnership Health Plan",
+    "Blue Shield of California Promise Health Plan",
+    "CalOptima Health",
+    "CalViva Health Kings",
+    "CalViva Health/Fresno",
+    "CenCal Health",
+    "Central California Alliance for Health Merced",
+    "Central California Alliance for Health/San Benito",
+    "Community Health Group/San Diego",
+    "Community Health Plan of Imperial Valley",
+    "Contra Costa Health Plan",
+    "Gold Coast Health Plan Ventura",
+    "Health Net Community Solutions, Inc.",
+    "Health Net/Sacramento",
+    "Health Plan of San Joaquin",
+    "Health Plan of San Mateo",
+    "Inland Empire Health Plan",
+    "Kaiser Foundation Health Plan, Inc.",
+    "Kern Family Health Care",
+    "L.A. Care Health Plan",
+    "Molina Healthcare of California",
+    "Partnership HealthPlan of California",
+    "Positive Health Care",
+    "SCAN Health Plan",
+    "San Francisco Health Plan",
+    "Santa Clara Family Health Plan"
+   ]
+  },
+  {
+   "state": "California",
+   "program_2024": "Geographic Managed Care Model (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "California_ Medi-Cal Managed Care program (MCMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Alameda Alliance for Health",
+    "Anthem Blue Cross Partnership Health Plan",
+    "Blue Shield of California Promise Health Plan",
+    "CalOptima Health",
+    "CalViva Health Kings",
+    "CalViva Health/Fresno",
+    "CenCal Health",
+    "Central California Alliance for Health Merced",
+    "Central California Alliance for Health/San Benito",
+    "Community Health Group/San Diego",
+    "Community Health Plan of Imperial Valley",
+    "Contra Costa Health Plan",
+    "Gold Coast Health Plan Ventura",
+    "Health Net Community Solutions, Inc.",
+    "Health Net/Sacramento",
+    "Health Plan of San Joaquin",
+    "Health Plan of San Mateo",
+    "Inland Empire Health Plan",
+    "Kaiser Foundation Health Plan, Inc.",
+    "Kern Family Health Care",
+    "L.A. Care Health Plan",
+    "Molina Healthcare of California",
+    "Partnership HealthPlan of California",
+    "Positive Health Care",
+    "SCAN Health Plan",
+    "San Francisco Health Plan",
+    "Santa Clara Family Health Plan"
+   ]
+  },
+  {
+   "state": "California",
+   "program_2024": "Regional Model (Comprehensive MCO)",
+   "reports": [
+    "California_ Medi-Cal Managed Care program (MCMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Alameda Alliance for Health",
+    "Anthem Blue Cross Partnership Health Plan",
+    "Blue Shield of California Promise Health Plan",
+    "CalOptima Health",
+    "CalViva Health Kings",
+    "CalViva Health/Fresno",
+    "CenCal Health",
+    "Central California Alliance for Health Merced",
+    "Central California Alliance for Health/San Benito",
+    "Community Health Group/San Diego",
+    "Community Health Plan of Imperial Valley",
+    "Contra Costa Health Plan",
+    "Gold Coast Health Plan Ventura",
+    "Health Net Community Solutions, Inc.",
+    "Health Net/Sacramento",
+    "Health Plan of San Joaquin",
+    "Health Plan of San Mateo",
+    "Inland Empire Health Plan",
+    "Kaiser Foundation Health Plan, Inc.",
+    "Kern Family Health Care",
+    "L.A. Care Health Plan",
+    "Molina Healthcare of California",
+    "Partnership HealthPlan of California",
+    "Positive Health Care",
+    "SCAN Health Plan",
+    "San Francisco Health Plan",
+    "Santa Clara Family Health Plan"
+   ]
+  },
+  {
+   "state": "California",
+   "program_2024": "Senior Care Action Network (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "California_ Medi-Cal Managed Care program (MCMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Alameda Alliance for Health",
+    "Anthem Blue Cross Partnership Health Plan",
+    "Blue Shield of California Promise Health Plan",
+    "CalOptima Health",
+    "CalViva Health Kings",
+    "CalViva Health/Fresno",
+    "CenCal Health",
+    "Central California Alliance for Health Merced",
+    "Central California Alliance for Health/San Benito",
+    "Community Health Group/San Diego",
+    "Community Health Plan of Imperial Valley",
+    "Contra Costa Health Plan",
+    "Gold Coast Health Plan Ventura",
+    "Health Net Community Solutions, Inc.",
+    "Health Net/Sacramento",
+    "Health Plan of San Joaquin",
+    "Health Plan of San Mateo",
+    "Inland Empire Health Plan",
+    "Kaiser Foundation Health Plan, Inc.",
+    "Kern Family Health Care",
+    "L.A. Care Health Plan",
+    "Molina Healthcare of California",
+    "Partnership HealthPlan of California",
+    "Positive Health Care",
+    "SCAN Health Plan",
+    "San Francisco Health Plan",
+    "Santa Clara Family Health Plan"
+   ]
+  },
+  {
+   "state": "California",
+   "program_2024": "Single-Plan Model (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "California_ Medi-Cal Managed Care program (MCMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Alameda Alliance for Health",
+    "Anthem Blue Cross Partnership Health Plan",
+    "Blue Shield of California Promise Health Plan",
+    "CalOptima Health",
+    "CalViva Health Kings",
+    "CalViva Health/Fresno",
+    "CenCal Health",
+    "Central California Alliance for Health Merced",
+    "Central California Alliance for Health/San Benito",
+    "Community Health Group/San Diego",
+    "Community Health Plan of Imperial Valley",
+    "Contra Costa Health Plan",
+    "Gold Coast Health Plan Ventura",
+    "Health Net Community Solutions, Inc.",
+    "Health Net/Sacramento",
+    "Health Plan of San Joaquin",
+    "Health Plan of San Mateo",
+    "Inland Empire Health Plan",
+    "Kaiser Foundation Health Plan, Inc.",
+    "Kern Family Health Care",
+    "L.A. Care Health Plan",
+    "Molina Healthcare of California",
+    "Partnership HealthPlan of California",
+    "Positive Health Care",
+    "SCAN Health Plan",
+    "San Francisco Health Plan",
+    "Santa Clara Family Health Plan"
+   ]
+  },
+  {
+   "state": "California",
+   "program_2024": "Two-Plan Model (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "California_ Medi-Cal Managed Care program (MCMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Alameda Alliance for Health",
+    "Anthem Blue Cross Partnership Health Plan",
+    "Blue Shield of California Promise Health Plan",
+    "CalOptima Health",
+    "CalViva Health Kings",
+    "CalViva Health/Fresno",
+    "CenCal Health",
+    "Central California Alliance for Health Merced",
+    "Central California Alliance for Health/San Benito",
+    "Community Health Group/San Diego",
+    "Community Health Plan of Imperial Valley",
+    "Contra Costa Health Plan",
+    "Gold Coast Health Plan Ventura",
+    "Health Net Community Solutions, Inc.",
+    "Health Net/Sacramento",
+    "Health Plan of San Joaquin",
+    "Health Plan of San Mateo",
+    "Inland Empire Health Plan",
+    "Kaiser Foundation Health Plan, Inc.",
+    "Kern Family Health Care",
+    "L.A. Care Health Plan",
+    "Molina Healthcare of California",
+    "Partnership HealthPlan of California",
+    "Positive Health Care",
+    "SCAN Health Plan",
+    "San Francisco Health Plan",
+    "Santa Clara Family Health Plan"
+   ]
+  },
+  {
+   "state": "Delaware",
+   "program_2024": "Diamond State Health Plan & Diamond State Health Plan Plus (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "District of Columbia",
+   "program_2024": "Child and Adolescent Supplemental Security Income Program (Comprehensive MCO)",
+   "reports": [
+    "District of Columbia_ Child and Adolescent Supplemental Security Income Program (CASSIP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Health Services for Children with Special Needs"
+   ]
+  },
+  {
+   "state": "District of Columbia",
+   "program_2024": "District Dual Choice (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "District of Columbia_ DC Dual Choice D-SNP_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "UnitedHealthcare of the MidAtlantic, Inc."
+   ]
+  },
+  {
+   "state": "District of Columbia",
+   "program_2024": "Medicaid Managed Care Program (Comprehensive MCO)",
+   "reports": [
+    "District of Columbia_ District of Columbia Healthy Families Program (DCHFP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "AmeriHealth Caritas DC",
+    "MedStar Family Choice -DC",
+    "Wellpoint"
+   ]
+  },
+  {
+   "state": "Florida",
+   "program_2024": "Statewide Medicaid Managed Care - MMA + LTSS (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Florida_ MMA+CIDD or LTC Services_MCPAR_2025.pdf",
+    "Florida_ LTC Plus_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Florida",
+    "Florida Community Care",
+    "Humana Medical Plan",
+    "Molina Healthcare of Florida",
+    "Simply Healthcare Plans",
+    "Sunshine State Health Plan",
+    "United Healthcare of Florida"
+   ]
+  },
+  {
+   "state": "Florida",
+   "program_2024": "Statewide Medical Managed Care - MMA Only (Comprehensive MCO)",
+   "reports": [
+    "Florida_ Managed Medical Assistance Program (MMA)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Florida",
+    "Children's Medical Services Network",
+    "Community Care Plan",
+    "Florida Community Care",
+    "Humana Medical Plan",
+    "Molina Healthcare of Florida",
+    "Simply Healthcare Plans, Inc.",
+    "Sunshine State Health Plan",
+    "United Healthcare of Florida"
+   ]
+  },
+  {
+   "state": "Georgia",
+   "program_2024": "Georgia Families (Comprehensive MCO)",
+   "reports": [
+    "Georgia_ Georgia Families_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Amerigroup Community Care",
+    "CareSource Georgia",
+    "Peach State Health Plan"
+   ]
+  },
+  {
+   "state": "Georgia",
+   "program_2024": "Georgia Families 360 (Comprehensive MCO)",
+   "reports": [
+    "Georgia_ Georgia Families 360_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Amerigroup Community Care"
+   ]
+  },
+  {
+   "state": "Georgia",
+   "program_2024": "Georgia Pathways to Coverage (Comprehensive MCO)",
+   "reports": [
+    "Georgia_ Pathways to Coverage_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Amerigroup Community Care",
+    "CareSource Georgia",
+    "Peach State Health Plan"
+   ]
+  },
+  {
+   "state": "Hawaii",
+   "program_2024": "Med-QUEST (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Hawaii_ Hawaii's QUEST Integration_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "AlohaCare QUEST Integration",
+    "Hawaii Medical Service Association (HMSA) QUEST Integration",
+    "Kaiser Permanente",
+    "Ohana Health Plan QUEST Integration",
+    "UnitedHealthcare Community Plan"
+   ]
+  },
+  {
+   "state": "Idaho",
+   "program_2024": "Idaho Medicaid Plus (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "Idaho",
+   "program_2024": "Medicare/Medicaid Coordinated Plan (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "Illinois",
+   "program_2024": "HealthChoice Illinois (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Illinois_ HealthChoice Illinois (HCI)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Blue Cross Community Health Plans",
+    "CountyCare Health Plan",
+    "Meridian Health",
+    "Molina HealthCare",
+    "YouthCare"
+   ]
+  },
+  {
+   "state": "Illinois",
+   "program_2024": "HealthChoice Illinois - Managed Long Term Services and Supports (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Illinois_ HealthChoice Illinois (HCI)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Blue Cross Community Health Plans",
+    "CountyCare Health Plan",
+    "Meridian Health",
+    "Molina HealthCare",
+    "YouthCare"
+   ]
+  },
+  {
+   "state": "Indiana",
+   "program_2024": "Healthy Indiana Plan (Comprehensive MCO)",
+   "reports": [
+    "Indiana_ Healthy Indiana Plan (HIP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Anthem",
+    "CareSource",
+    "MDwise",
+    "Managed Health Services"
+   ]
+  },
+  {
+   "state": "Indiana",
+   "program_2024": "Hoosier Care Connect (Comprehensive MCO)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "Indiana",
+   "program_2024": "Hoosier Healthwise (Comprehensive MCO)",
+   "reports": [
+    "Indiana_ Hoosier HealthWise (HHW)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Anthem",
+    "CareSource",
+    "MDwise",
+    "Managed Health Services"
+   ]
+  },
+  {
+   "state": "Indiana",
+   "program_2024": "PathWays for Aging (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Indiana_ Pathways for Aging_MCPAR_2025_v2.pdf"
+   ],
+   "plans": [
+    "Anthem",
+    "Humana",
+    "United Healthcare"
+   ]
+  },
+  {
+   "state": "Iowa",
+   "program_2024": "IA Health Link (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Iowa_ Health Link_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Iowa Total Care Inc.",
+    "Molina Healthcare of Iowa Inc.",
+    "Wellpoint Iowa Inc."
+   ]
+  },
+  {
+   "state": "Kansas",
+   "program_2024": "KanCare (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Kansas_ KanCare_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Kansas",
+    "Healthy Blue Kansas",
+    "Sunflower State Health Plan",
+    "UnitedHealthcare Community Plan of Kansas"
+   ]
+  },
+  {
+   "state": "Kentucky",
+   "program_2024": "Kentucky Managed Care Organization Program (Comprehensive MCO)",
+   "reports": [
+    "Kentucky_ Kentucky Managed Care Organization Program (KYMCO)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Anthem Blue Cross/Blue Shield",
+    "Humana Healthy Horizons",
+    "Molina - Managed Care Organization",
+    "United Healthcare Community Plan",
+    "WellCare of KY"
+   ]
+  },
+  {
+   "state": "Louisiana",
+   "program_2024": "Healthy Louisiana (Comprehensive MCO)",
+   "reports": [
+    "Louisiana_ Healthy Louisiana_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Louisiana",
+    "AmeriHealth Caritas Louisiana",
+    "Healthy Blue",
+    "Humana Healthy Horizons",
+    "Louisiana Healthcare Connections",
+    "UnitedHealthcare Community Plan"
+   ]
+  },
+  {
+   "state": "Maryland",
+   "program_2024": "HealthChoice (Comprehensive MCO)",
+   "reports": [
+    "Maryland_ HealthChoice_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Maryland (ABH)",
+    "CareFirst BlueCross BlueShield Community Health Plan (CFCHP)",
+    "Jai Medical Systems, Inc. (JMS)",
+    "Kaiser Permanente of the Mid-Atlantic States, Inc. (KPMAS)",
+    "Maryland Physicians Care (MPC)",
+    "MedStar Family Choice, Inc. (MSFC)",
+    "Priority Partners (PPMCO)",
+    "United Healthcare Community Plan (UHC)",
+    "Wellpoint Maryland (WPM)"
+   ]
+  },
+  {
+   "state": "Massachusetts",
+   "program_2024": "Accountable Care Partnership Plans (Comprehensive MCO)",
+   "reports": [
+    "Massachusetts_ Accountable Care Organization Partnership Plan (ACPP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "BeHealthy Partnership Plan",
+    "Berkshire Fallon Health Collaborative",
+    "East Boston Neighborhood Health WellSense Alliance",
+    "Fallon 365 Care",
+    "Fallon Health-Atrius Health Care Collaborative",
+    "Mass General Brigham Health Plan with Mass General Brigham ACO",
+    "Tufts Health Together with Cambridge Health Alliance (CHA)",
+    "Tufts Health Together with UMass Memorial Health",
+    "WellSense Beth Israel Lahey Health (BILH) Performance Network ACO",
+    "WellSense Boston Children's ACO",
+    "WellSense Care Alliance",
+    "WellSense Community Alliance",
+    "WellSense Mercy Alliance",
+    "WellSense Signature Alliance",
+    "WellSense Southcoast Alliance"
+   ]
+  },
+  {
+   "state": "Massachusetts",
+   "program_2024": "Managed Care Organization (Comprehensive MCO)",
+   "reports": [
+    "Massachusetts_ MCO Program_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Tufts Health Together",
+    "WellSense Essential MCO"
+   ]
+  },
+  {
+   "state": "Massachusetts",
+   "program_2024": "Senior Care Options (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Massachusetts_ Senior Care Options (SCO)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Commonwealth Care Alliance",
+    "Navicare HMO",
+    "Senior Whole Health",
+    "Tufts Health Plan",
+    "UnitedHealthcare",
+    "WellSense Health Plan"
+   ]
+  },
+  {
+   "state": "Michigan",
+   "program_2024": "Comprehensive Health Care Program (Comprehensive MCO)",
+   "reports": [
+    "Michigan_ Comprehensive Health Care Program (CHCP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Blue Cross Complete of Michigan",
+    "HAP CareSource",
+    "McLaren Health Plan",
+    "Meridian Health Plan",
+    "Molina Healthcare",
+    "Priority Health",
+    "UnitedHealthcare Community Plan",
+    "Upper Peninsula Health Plan"
+   ]
+  },
+  {
+   "state": "Michigan",
+   "program_2024": "Healthy Michigan Plan (Comprehensive MCO)",
+   "reports": [
+    "Michigan_ Comprehensive Health Care Program (CHCP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health",
+    "Blue Cross Complete of Michigan",
+    "HAP CareSource",
+    "McLaren Health Plan",
+    "Meridian Health Plan",
+    "Molina Healthcare",
+    "Priority Health",
+    "UnitedHealthcare Community Plan",
+    "Upper Peninsula Health Plan"
+   ]
+  },
+  {
+   "state": "Minnesota",
+   "program_2024": "Minnesota Senior Care Plus (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "Minnesota",
+   "program_2024": "Minnesota Senior Health Option (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Minnesota_ Minnesota Senior Health Options (MSHO)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Blue Plus",
+    "Health Partners",
+    "Itasca Medical Care",
+    "Medica",
+    "Prime West",
+    "South Country Health Alliance",
+    "UCare"
+   ]
+  },
+  {
+   "state": "Minnesota",
+   "program_2024": "Prepaid Medical Assistance Plan Plus (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Minnesota_ PMAP_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Blue Plus",
+    "Health Partners",
+    "Hennepin Health",
+    "Itasca Medical Care",
+    "Medica",
+    "Prime West",
+    "South Country Health Alliance",
+    "Ucare"
+   ]
+  },
+  {
+   "state": "Minnesota",
+   "program_2024": "Special Needs Basic Care (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Minnesota_ Special Needs Basic Care (SNBC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Hennepin Health",
+    "Medica",
+    "Prime West",
+    "South Country Health Alliance",
+    "Ucare"
+   ]
+  },
+  {
+   "state": "Mississippi",
+   "program_2024": "MississippiCAN (Comprehensive MCO)",
+   "reports": [
+    "Mississippi_ Mississippi Coordinated Access Network (MississippiCAN)_MCPAR_2025_v2.pdf"
+   ],
+   "plans": [
+    "Magnolia Health Plan",
+    "Molina Healthcare of MS",
+    "UnitedHealthcare Community Plan of MS"
+   ]
+  },
+  {
+   "state": "Missouri",
+   "program_2024": "MO HealthNet Managed Care/1915b (Comprehensive MCO)",
+   "reports": [
+    "Missouri_ MO HealthNet Managed Care Plan_MCPAR_2025_v3.pdf"
+   ],
+   "plans": [
+    "Healthy Blue",
+    "Home State Health Plan",
+    "Show Me Healthy Kids",
+    "UnitedHealthcare"
+   ]
+  },
+  {
+   "state": "Nebraska",
+   "program_2024": "Heritage Health (Comprehensive MCO)",
+   "reports": [
+    "Nebraska_Heritage Health_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Molina Healthcare of Nebraska",
+    "Nebraska Total Care",
+    "UnitedHealthCare Community Plan"
+   ]
+  },
+  {
+   "state": "Nevada",
+   "program_2024": "Mandatory Health Maintenance Program (Comprehensive MCO)",
+   "reports": [
+    "Nevada_ Nevada Mandatory Health Maintenance Program_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Anthem Health Plan",
+    "Molina HealthCare",
+    "SilverSummit Health",
+    "UnitedHealthcare Health Plan of Nevada"
+   ]
+  },
+  {
+   "state": "New Hampshire",
+   "program_2024": "New Hampshire Medicaid Care Management (Comprehensive MCO)",
+   "reports": [
+    "New Hampshire_ Medicaid Care Management (MCM)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "AmeriHealth Caritas New Hampshire",
+    "New Hampshire Healthy Families",
+    "WellSense Health Plan"
+   ]
+  },
+  {
+   "state": "New Jersey",
+   "program_2024": "FIDE SNP (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "New Jersey",
+   "program_2024": "New Jersey Family Care (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "New Jersey_ NJ Family Care Acute Care_MCPAR_2025.pdf",
+    "New Jersey_ NJ Family Care MLTSS_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health NJ",
+    "Fidelis Care",
+    "Horizon NJ Health",
+    "UnitedHealthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "state": "New Mexico",
+   "program_2024": "Turquoise Care (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "New Mexico_ New Mexico Turquoise Care_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Blue Cross Blue Shield of New Mexico",
+    "Molina Healthcare",
+    "Presbyterian Health Plan",
+    "UnitedHealthcare"
+   ]
+  },
+  {
+   "state": "New York",
+   "program_2024": "FIDA-IDD (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "New York",
+   "program_2024": "Health and Recovery Plans (Comprehensive MCO)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "New York",
+   "program_2024": "Medicaid Advantage Plus (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "New York",
+   "program_2024": "Medicaid Managed Care (Comprehensive MCO)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "North Carolina",
+   "program_2024": "BH I/DD Tailored Plan (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "North Carolina_ BH IDD Tailored Plan_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Alliance Behavioral Healthcare",
+    "Partners Behavioral Health Management",
+    "Trillium Health Resources",
+    "Vaya Health"
+   ]
+  },
+  {
+   "state": "North Carolina",
+   "program_2024": "Standard Plan (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "North Carolina_ Standard Plan_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Amerihealth Caritas",
+    "Carolina Complete Health",
+    "Healthy Blue of North Carolina",
+    "UnitedHealthcare",
+    "WellCare"
+   ]
+  },
+  {
+   "state": "North Dakota",
+   "program_2024": "ND Medicaid Expansion (Comprehensive MCO)",
+   "reports": [
+    "North Dakota_ ND Medicaid Expansion_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Blue Cross Blue Shield of North Dakota"
+   ]
+  },
+  {
+   "state": "Ohio",
+   "program_2024": "MyCare Ohio Opt-Out Program (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Ohio_ MyCare Ohio, Ohio's Integrated Care Delivery System (MCOP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna",
+    "Buckeye Community Health Plan",
+    "CareSource Ohio, Inc.",
+    "Molina Healthcare of Ohio",
+    "UnitedHealthcare Community Plan of Ohio"
+   ]
+  },
+  {
+   "state": "Ohio",
+   "program_2024": "Ohio Medicaid Managed Care Program (Comprehensive MCO)",
+   "reports": [
+    "Ohio_ Ohio Medicaid Managed Care Program (MMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "AmeriHealth",
+    "Anthem Blue Cross and Blue Shield",
+    "Buckeye Community Health Plan",
+    "CareSource Ohio, Inc.",
+    "Humana Healthy Horizons",
+    "Molina Healthcare of Ohio",
+    "UnitedHealthcare Community Plan of Ohio"
+   ]
+  },
+  {
+   "state": "Oklahoma",
+   "program_2024": "SoonerSelect Health Plan (Comprehensive MCO)",
+   "reports": [
+    "Oklahoma_ SoonerSelect Medical_MCPAR_2025_v2.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Oklahoma",
+    "Humana Healthy Horizons in Oklahoma",
+    "Oklahoma Complete Health"
+   ]
+  },
+  {
+   "state": "Oregon",
+   "program_2024": "OHP - Oregon Health Plan (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "Pennsylvania",
+   "program_2024": "Community HealthChoices (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Pennsylvania_ Community HealthChoices (CHC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "AmeriHealth Caritas",
+    "Keystone First",
+    "Pennsylvania Health & Wellness",
+    "UPMC Community HealthChoices"
+   ]
+  },
+  {
+   "state": "Pennsylvania",
+   "program_2024": "Physical Health HealthChoices (Comprehensive MCO)",
+   "reports": [
+    "Pennsylvania_ Physical HealthChoices (PH-HC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "AmeriHealth Caritas Pennsylvania",
+    "Geisinger Health Plan",
+    "Health Partners Plans",
+    "Highmark Wholecare",
+    "Keystone First",
+    "UPMC for You",
+    "United Healthcare"
+   ]
+  },
+  {
+   "state": "Puerto Rico",
+   "program_2024": "Comprehensive MCO (Comprehensive MCO)",
+   "reports": [
+    "Puerto Rico_ The Vital Government Health Plan_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Government Health Plan First Medical",
+    "Government Health Plan MMM Multi Health",
+    "Government Health Plan Triple S Salud",
+    "Government Health Plan de Salud Menonita"
+   ]
+  },
+  {
+   "state": "Puerto Rico",
+   "program_2024": "Comprehensive MCO - Medicare Platino (Comprehensive MCO)",
+   "reports": [
+    "Puerto Rico_ Platino_ Dual-Special Needs Plan (D-SNP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Medicare Platino - HUMANA",
+    "Medicare Platino - MCS Advantage",
+    "Medicare Platino - MMM Healthcare",
+    "Medicare Platino - Triple S Advantage"
+   ]
+  },
+  {
+   "state": "Rhode Island",
+   "program_2024": "Rite Care, Rhody Health Partners, and Medicaid Expansion (Comprehensive MCO)",
+   "reports": [
+    "Rhode Island_ RIteCare MCO_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Neighborhood Health Plan of Rhode Island",
+    "Tufts Health Public Plan",
+    "UnitedHealthcare of Rhode Island Community Plan"
+   ]
+  },
+  {
+   "state": "South Carolina",
+   "program_2024": "South Carolina Managed Care Organizations (Comprehensive MCO)",
+   "reports": [
+    "South Carolina_ Healthy Connections Choices_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Absolute Total Care",
+    "First Choice by Select Health of South Carolina",
+    "Healthy Blue by Blue Choice",
+    "Humana Healthy Horizons",
+    "Molina"
+   ]
+  },
+  {
+   "state": "Tennessee",
+   "program_2024": "TennCare III (Comprehensive MCO + MLTSS)",
+   "reports": [],
+   "plans": null
+  },
+  {
+   "state": "Texas",
+   "program_2024": "STAR (Comprehensive MCO)",
+   "reports": [
+    "Texas_ STAR_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Texas, Inc.",
+    "Community First Health Plans, Inc.",
+    "Community Health Choice Texas, Inc.",
+    "Cook Children's Health Plan",
+    "Driscoll Children's Health Plan",
+    "El Paso Health Plans, Inc., dba El Paso Health",
+    "Health Care Service Corp., dba Blue Cross Blue Shield",
+    "Health Care Service Corporation dba Blue Cross and Blue Shield of Texas (BCBSTX)",
+    "Molina Healthcare of Texas, Inc.",
+    "Parkland Community Health Plan, Inc.",
+    "SHA. LLC, dba FIRSTCARE",
+    "Scott & White Health Plan",
+    "Seton Health Plan, Inc., dba Dell Children's Health Plan",
+    "Superior Health Plan, Inc.",
+    "Superior HealthPlan, Inc.",
+    "Texas Children's Health Plan, Inc.",
+    "United Healthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "state": "Texas",
+   "program_2024": "STAR HEALTH (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Texas_ STAR Health_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Superior Health Plan"
+   ]
+  },
+  {
+   "state": "Texas",
+   "program_2024": "STAR Kids (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Texas_ STAR Kids_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Texas, Inc.",
+    "Community First Health Plans, Inc.",
+    "Cook Children's Health Plan",
+    "Driscoll Children's Health Plan",
+    "Health Care Service Corp., dba Blue Cross Blue Shield",
+    "Health Care Service Corporation dba Blue Cross and Blue Shield of Texas (BCBSTX)",
+    "Superior Health Plan, Inc.",
+    "Superior HealthPlan, Inc.",
+    "Texas Children's Health Plan, Inc.",
+    "United Healthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "state": "Texas",
+   "program_2024": "STAR+PLUS (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Texas_ STAR+PLUS_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Community First Health Plans, Inc.",
+    "Community Health Choice Texas, Inc.",
+    "El Paso Health Plans, Inc., dba El Paso Health",
+    "Molina Healthcare of Texas Insurance Co",
+    "Superior Health Plan, Inc.",
+    "Superior HealthPlan, Inc.",
+    "United Healthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "state": "Utah",
+   "program_2024": "Choice of Health Care Delivery (Comprehensive MCO)",
+   "reports": [
+    "Utah_ UT ACO_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Health Choice",
+    "Healthy U",
+    "Molina Healthcare",
+    "Select Health"
+   ]
+  },
+  {
+   "state": "Utah",
+   "program_2024": "UNI HOME (Comprehensive MCO)",
+   "reports": [
+    "Utah_ Utah Healthy Outcomes for Medical Excellence (HOME)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "HOME"
+   ]
+  },
+  {
+   "state": "Utah",
+   "program_2024": "Utah Medicaid Integrated Care (Comprehensive MCO)",
+   "reports": [
+    "Utah_ Utah Medicaid Integrated Counties (UMIC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Health Choice Integrated",
+    "Healthy U Integrated",
+    "Molina Integrated",
+    "Select Health Integrated"
+   ]
+  },
+  {
+   "state": "Vermont",
+   "program_2024": "Global Commitment to Health Demonstration (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Vermont_ Vermont Global Commitment to Health_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Department of Vermont Health Access"
+   ]
+  },
+  {
+   "state": "Virginia",
+   "program_2024": "Commonwealth Coordinated Care Plus (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Virginia_ Cardinal Care Managed Care_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Virginia",
+    "Anthem Healthkeepers Plus",
+    "Molina Healthcare",
+    "Sentara Community Plan",
+    "United Healthcare Community PLan"
+   ]
+  },
+  {
+   "state": "Virginia",
+   "program_2024": "Medallion 4.0 (Comprehensive MCO)",
+   "reports": [
+    "Virginia_ Cardinal Care Managed Care_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of Virginia",
+    "Anthem Healthkeepers Plus",
+    "Molina Healthcare",
+    "Sentara Community Plan",
+    "United Healthcare Community PLan"
+   ]
+  },
+  {
+   "state": "Washington",
+   "program_2024": "Apple Health/Healthy Options Health Homes Program (Comprehensive MCO)",
+   "reports": [
+    "Washington_ Apple Health Integrated Foster Care (IFC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Community Health Plan",
+    "Coordinated Care of Washington",
+    "Molina Healthcare of Washington Incorporated",
+    "United Healthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "state": "Washington",
+   "program_2024": "Fully Integrated Managed Care (Comprehensive MCO)",
+   "reports": [
+    "Washington_ Apple Health Integrated Managed Care (IMC)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Community Health Plan",
+    "Coordinated Care of Washington",
+    "Molina Healthcare of Washington Incorporated",
+    "United Healthcare Community Plan",
+    "Wellpoint"
+   ]
+  },
+  {
+   "state": "West Virginia",
+   "program_2024": "Mountain Health Promise (Comprehensive MCO)",
+   "reports": [
+    "West Virginia_ Mountain Heath Promise (MHP)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of WV"
+   ]
+  },
+  {
+   "state": "West Virginia",
+   "program_2024": "Mountain Health Trust (Comprehensive MCO)",
+   "reports": [
+    "West Virginia_ Mountain Health Trust (MHT)_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Aetna Better Health of WV",
+    "Highmark Health Options of West Virginia",
+    "The Health Plan of WV",
+    "Wellpoint West Virginia, Inc."
+   ]
+  },
+  {
+   "state": "Wisconsin",
+   "program_2024": "BadgerCare Plus (Comprehensive MCO)",
+   "reports": [
+    "Wisconsin_ BadgerCare Plus_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Anthem Blue Cross and Blue Shield",
+    "Chorus Community Health Plans (CCHP)",
+    "Dean Health Plan",
+    "Group Health Cooperative of Eau Claire",
+    "Group Health Cooperative of South Central WI",
+    "Independent Care Health Plan (iCare)",
+    "MHS Health Wisconsin",
+    "MercyCare Insurance Company",
+    "Molina Healthcare of Wisconsin, Inc.",
+    "My Choice Wisconsin",
+    "Network Health Plan",
+    "Quartz",
+    "Security Health Plan of Wisconsin",
+    "UnitedHealthcare Community Plan"
+   ]
+  },
+  {
+   "state": "Wisconsin",
+   "program_2024": "SSI Managed Care (Comprehensive MCO)",
+   "reports": [
+    "Wisconsin_ SSI_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Anthem Blue Cross and Blue Shield",
+    "Group Health Cooperative of Eau Claire",
+    "Independent Care Health Plan (iCare)",
+    "MHS Health Wisconsin",
+    "Molina Healthcare of Wisconsin, Inc.",
+    "My Choice Wisconsin",
+    "Network Health Plan",
+    "Quartz",
+    "Security Health Plan of Wisconsin",
+    "UnitedHealthcare Community Plan"
+   ]
+  },
+  {
+   "state": "Wisconsin",
+   "program_2024": "Wisconsin Partnership Program (Comprehensive MCO + MLTSS)",
+   "reports": [
+    "Wisconsin_ Family Care Partnership_MCPAR_2025.pdf"
+   ],
+   "plans": [
+    "Community Care Health Plan",
+    "Independent Health Plan (iCare)",
+    "My Choice Wisconsin (MCW)"
+   ]
+  }
+ ],
+ "note": "plans are listed under their 2024 names where the 2025 report names the same plan differently (SAME_AS in tools/medicaid_mcpar.py); each report's own names are under reports."
+}

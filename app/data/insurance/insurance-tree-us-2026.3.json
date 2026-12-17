@@ -1,24 +1,24 @@
 {
  "about": "U.S. insurers and their lines (Commercial, Medicaid, Medicare, Duals), with the states where each sells a line, and the public programs (Medicare, each state's Medicaid, TRICARE, VA health care, Self-pay), from CMS and Medicaid.gov public files (see sources and tools/build_insurers.py). It says which insurers exist, never who accepts them. No individual plan products.",
- "version": "us-2026.2",
+ "version": "us-2026.3",
  "sources": [
   {
    "name": "ma_contracts",
-   "file": "monthly-enrollment-contract-november-2026.zip",
-   "url": "https://www.cms.gov/files/zip/monthly-enrollment-contract-november-2026.zip",
-   "sha256": "3881d0839830a566c7f09431ef287ac0867f0638caf8274028e6b7fba1766df1"
+   "file": "monthly-enrollment-contract-december-2026.zip",
+   "url": "https://www.cms.gov/files/zip/monthly-enrollment-contract-december-2026.zip",
+   "sha256": "ff6cc3ea25d8ae3ab2b343138632f34abb9c8331ae5c23d78950946a35179f6e"
   },
   {
    "name": "ma_states",
-   "file": "ma-enrollment-state-county-contract-november-2026-abridged-version-exclude-rows-10-or-less-enrollees.zip",
-   "url": "https://www.cms.gov/files/zip/ma-enrollment-state-county-contract-november-2026-abridged-version-exclude-rows-10-or-less-enrollees.zip",
-   "sha256": "1829e7a530927a88eda7d294d95e9557196276f702ac2ebe386d2fa7a4bfc34e"
+   "file": "ma-enrollment-state-county-contract-december-2026-abridged-version-exclude-rows-10-or-less-enrollees.zip",
+   "url": "https://www.cms.gov/files/zip/ma-enrollment-state-county-contract-december-2026-abridged-version-exclude-rows-10-or-less-enrollees.zip",
+   "sha256": "30b67af6cf189d9abdeac6cf421b7212bc37a3833242604fa34c800640611206"
   },
   {
    "name": "snp",
-   "file": "snp-comprehensive-report-november-2026.zip",
-   "url": "https://www.cms.gov/files/zip/snp-comprehensive-report-november-2026.zip",
-   "sha256": "f61006e8bfb79329136591fe8c4ee0842980e51329df0c203c4dc4fc3008c855"
+   "file": "snp-comprehensive-report-december-2026.zip",
+   "url": "https://www.cms.gov/files/zip/snp-comprehensive-report-december-2026.zip",
+   "sha256": "afa98e8fa30cf1375a40de87853211ff4b432222e98aa4858e988f9ea9025173"
   },
   {
    "name": "medicaid_plans",
@@ -37,6 +37,59 @@
    "file": "mlr-public-use-file-2024.zip",
    "url": "https://www.cms.gov/files/zip/mlr-public-use-file-2024.zip",
    "sha256": "d2fe4d2e805cf6c6363f3406450019dc134eef23909ac608f169872de679d595"
+  },
+  {
+   "name": "medicaid_reports_2025",
+   "file": "tools/sources/medicaid-mcpar-2025.json",
+   "sha256": "73274d1e36bb594451c08f63d3f693ba591e487e73409e7ed6d0c87ab39f2fc7",
+   "url": "https://www.medicaid.gov/medicaid/downloads/mcpars-reports-by-performance-year2025.zip",
+   "bundle_sha256": "9a244d321765504adb54f8f1308417652b0912014f16fdd7e72dd04bcdc5a037",
+   "medicaid_year_by_state": {
+    "AR": "2025",
+    "AZ": "2025",
+    "CA": "2025",
+    "DC": "2025",
+    "DE": "2024",
+    "FL": "2025",
+    "GA": "2025",
+    "HI": "2025",
+    "IA": "2025",
+    "ID": "2024",
+    "IL": "2025",
+    "IN": "2025, 2024",
+    "KS": "2025",
+    "KY": "2025",
+    "LA": "2025",
+    "MA": "2025",
+    "MD": "2025",
+    "MI": "2025",
+    "MN": "2025, 2024",
+    "MO": "2025",
+    "MS": "2025",
+    "NC": "2025",
+    "ND": "2025",
+    "NE": "2025",
+    "NH": "2025",
+    "NJ": "2025, 2024",
+    "NM": "2025",
+    "NV": "2025",
+    "NY": "2024",
+    "OH": "2025",
+    "OK": "2025",
+    "OR": "2024",
+    "PA": "2025",
+    "PR": "2025",
+    "RI": "2025",
+    "SC": "2025",
+    "TN": "2024",
+    "TX": "2025",
+    "UT": "2025",
+    "VA": "2025",
+    "VT": "2025",
+    "WA": "2025",
+    "WI": "2025",
+    "WV": "2025"
+   }
   }
  ],
  "nodes": [
@@ -1441,36 +1494,6 @@
    "official_ids": {}
   },
   {
-   "id": "amerigroup",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Amerigroup",
-   "insurer": "Amerigroup",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "DC",
-    "NJ",
-    "WA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "amerigroup.medicaid",
-   "parent_id": "amerigroup",
-   "level": "line",
-   "name": "Amerigroup — Medicaid",
-   "insurer": "Amerigroup",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "DC",
-    "NJ",
-    "WA"
-   ],
-   "official_ids": {}
-  },
-  {
    "id": "amerigroup-community",
    "parent_id": null,
    "level": "insurer",
@@ -1505,7 +1528,6 @@
    "line": null,
    "kind": "carrier",
    "states": [
-    "FL",
     "NJ",
     "OH"
    ],
@@ -1540,7 +1562,6 @@
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
-    "FL",
     "OH"
    ],
    "official_ids": {}
@@ -2027,6 +2048,32 @@
    "level": "line",
    "name": "Arizona Complete Health — Medicaid",
    "insurer": "Arizona Complete Health",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "AZ"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "arizona-division-of-developmental-disabilities",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Arizona Division of Developmental Disabilities",
+   "insurer": "Arizona Division of Developmental Disabilities",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "AZ"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "arizona-division-of-developmental-disabilities.medicaid",
+   "parent_id": "arizona-division-of-developmental-disabilities",
+   "level": "line",
+   "name": "Arizona Division of Developmental Disabilities — Medicaid",
+   "insurer": "Arizona Division of Developmental Disabilities",
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
@@ -3862,6 +3909,19 @@
    "official_ids": {}
   },
   {
+   "id": "blue-cross-and-blue-shield-of-north-dakota.medicaid",
+   "parent_id": "blue-cross-and-blue-shield-of-north-dakota",
+   "level": "line",
+   "name": "Blue Cross Blue Shield of North Dakota — Medicaid",
+   "insurer": "Blue Cross Blue Shield of North Dakota",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "ND"
+   ],
+   "official_ids": {}
+  },
+  {
    "id": "blue-cross-and-blue-shield-of-oklahoma",
    "parent_id": null,
    "level": "insurer",
@@ -5176,32 +5236,6 @@
    "official_ids": {}
   },
   {
-   "id": "care-1st",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Care 1st",
-   "insurer": "Care 1st",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "AZ"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "care-1st.medicaid",
-   "parent_id": "care-1st",
-   "level": "line",
-   "name": "Care 1st — Medicaid",
-   "insurer": "Care 1st",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "AZ"
-   ],
-   "official_ids": {}
-  },
-  {
    "id": "carefirst",
    "parent_id": null,
    "level": "insurer",
@@ -6274,32 +6308,6 @@
     "WA",
     "WI",
     "WV"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "clear-health-alliance",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Clear Health Alliance",
-   "insurer": "Clear Health Alliance",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "FL"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "clear-health-alliance.medicaid",
-   "parent_id": "clear-health-alliance",
-   "level": "line",
-   "name": "Clear Health Alliance — Medicaid",
-   "insurer": "Clear Health Alliance",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "FL"
    ],
    "official_ids": {}
   },
@@ -8707,8 +8715,8 @@
    "kind": "carrier",
    "states": [
     "ID",
-    "KY",
     "NV",
+    "OR",
     "UT",
     "WY"
    ],
@@ -8728,8 +8736,8 @@
    "kind": "carrier",
    "states": [
     "ID",
-    "KY",
     "NV",
+    "OR",
     "UT",
     "WY"
    ],
@@ -8744,6 +8752,7 @@
    "line": null,
    "kind": "carrier",
    "states": [
+    "NJ",
     "NY"
    ],
    "official_ids": {}
@@ -8757,6 +8766,7 @@
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
+    "NJ",
     "NY"
    ],
    "official_ids": {}
@@ -9976,32 +9986,6 @@
    "name": "HAP CareSource MI Coordinated Health — Duals",
    "insurer": "HAP CareSource MI Coordinated Health",
    "line": "Duals",
-   "kind": "carrier",
-   "states": [
-    "MI"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "hap-empowered",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "HAP Empowered",
-   "insurer": "HAP Empowered",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "MI"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "hap-empowered.medicaid",
-   "parent_id": "hap-empowered",
-   "level": "line",
-   "name": "HAP Empowered — Medicaid",
-   "insurer": "HAP Empowered",
-   "line": "Medicaid",
    "kind": "carrier",
    "states": [
     "MI"
@@ -11248,6 +11232,7 @@
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
+    "KS",
     "LA",
     "MO",
     "NC",
@@ -11462,7 +11447,8 @@
    "states": [
     "DE",
     "NY",
-    "PA"
+    "PA",
+    "WV"
    ],
    "official_ids": {}
   },
@@ -15419,58 +15405,6 @@
    "official_ids": {}
   },
   {
-   "id": "mountain-valley",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Mountain Valley Health Plan",
-   "insurer": "Mountain Valley Health Plan",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "CA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "mountain-valley.medicaid",
-   "parent_id": "mountain-valley",
-   "level": "line",
-   "name": "Mountain Valley Health Plan — Medicaid",
-   "insurer": "Mountain Valley Health Plan",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "CA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "multiple-sites",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "Multiple Sites",
-   "insurer": "Multiple Sites",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "WA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "multiple-sites.medicaid",
-   "parent_id": "multiple-sites",
-   "level": "line",
-   "name": "Multiple Sites — Medicaid",
-   "insurer": "Multiple Sites",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "WA"
-   ],
-   "official_ids": {}
-  },
-  {
    "id": "mvp",
    "parent_id": null,
    "level": "insurer",
@@ -15700,32 +15634,6 @@
    "kind": "carrier",
    "states": [
     "MA"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "nd-expansion",
-   "parent_id": null,
-   "level": "insurer",
-   "name": "ND Medicaid Expansion",
-   "insurer": "ND Medicaid Expansion",
-   "line": null,
-   "kind": "carrier",
-   "states": [
-    "ND"
-   ],
-   "official_ids": {}
-  },
-  {
-   "id": "nd-expansion.medicaid",
-   "parent_id": "nd-expansion",
-   "level": "line",
-   "name": "ND Medicaid Expansion — Medicaid",
-   "insurer": "ND Medicaid Expansion",
-   "line": "Medicaid",
-   "kind": "carrier",
-   "states": [
-    "ND"
    ],
    "official_ids": {}
   },
@@ -17256,6 +17164,32 @@
    "kind": "carrier",
    "states": [
     "PR"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "positive",
+   "parent_id": null,
+   "level": "insurer",
+   "name": "Positive Health Care",
+   "insurer": "Positive Health Care",
+   "line": null,
+   "kind": "carrier",
+   "states": [
+    "CA"
+   ],
+   "official_ids": {}
+  },
+  {
+   "id": "positive.medicaid",
+   "parent_id": "positive",
+   "level": "line",
+   "name": "Positive Health Care — Medicaid",
+   "insurer": "Positive Health Care",
+   "line": "Medicaid",
+   "kind": "carrier",
+   "states": [
+    "CA"
    ],
    "official_ids": {}
   },
@@ -20963,7 +20897,6 @@
     "MA",
     "MD",
     "MI",
-    "MN",
     "MO",
     "MS",
     "NC",
@@ -22303,6 +22236,7 @@
    "kind": "carrier",
    "states": [
     "AZ",
+    "DC",
     "IA",
     "MD",
     "NJ",
@@ -22353,11 +22287,13 @@
    "line": "Medicaid",
    "kind": "carrier",
    "states": [
+    "DC",
     "IA",
     "MD",
     "NJ",
     "TN",
     "TX",
+    "WA",
     "WV"
    ],
    "official_ids": {}
@@ -25874,5 +25810,15 @@
    ],
    "kind": "program_name"
   }
- ]
+ ],
+ "successors": {
+  "amerigroup": "wellpoint",
+  "amerigroup.medicaid": "wellpoint.medicaid",
+  "clear-health-alliance": "simply-healthcare-plans",
+  "clear-health-alliance.medicaid": "simply-healthcare-plans.medicaid",
+  "hap-empowered": "hap-caresource",
+  "hap-empowered.medicaid": "hap-caresource.medicaid",
+  "nd-expansion": "blue-cross-and-blue-shield-of-north-dakota",
+  "nd-expansion.medicaid": "blue-cross-and-blue-shield-of-north-dakota.medicaid"
+ }
 }

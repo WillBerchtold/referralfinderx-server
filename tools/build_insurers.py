@@ -1,4 +1,4 @@
-"""Remake the U.S. insurance list (app/data/insurance/insurance-tree-us-2026.2.json) from public federal files.
+"""Remake the U.S. insurance list (app/data/insurance/insurance-tree-us-2026.3.json) from public federal files.
 
     python3 tools/build_insurers.py --src DIR [--out app/data/insurance]
 
@@ -46,21 +46,37 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from build_geography import xlsx_rows  # noqa: E402
 
-VERSION = "us-2026.2"
+VERSION = "us-2026.3"
+# An id an earlier version listed and this one no longer does -> the id that took its place (renamed or merged), with
+# the source that says so. `db upgrade-reference` moves a clinic's plan from the old line to the new one. Kept
+# across versions: an id is never reused. A dropped id with no successor here simply ended.
+SUCCESSORS = {
+    "amerigroup": ("wellpoint", "2025 state reports (DC, NJ, WA): Amerigroup's Medicaid plans are named Wellpoint"),
+    "amerigroup.medicaid": ("wellpoint.medicaid", "the same"),
+    "hap-empowered": ("hap-caresource", "2025 Michigan report: HAP Empowered is no longer listed; HAP CareSource is"),
+    "hap-empowered.medicaid": ("hap-caresource.medicaid", "the same"),
+    "nd-expansion": ("blue-cross-and-blue-shield-of-north-dakota",
+                     "2025 North Dakota report: Blue Cross Blue Shield of North Dakota is the expansion's plan"),
+    "nd-expansion.medicaid": ("blue-cross-and-blue-shield-of-north-dakota.medicaid", "the same"),
+    "clear-health-alliance": ("simply-healthcare-plans",
+                              "2024 Florida table: 'Simply dba Clear Health Alliance'; 2025 lists Simply only"),
+    "clear-health-alliance.medicaid": ("simply-healthcare-plans.medicaid", "the same"),
+}
 OUT = ROOT / "app" / "data" / "insurance"
+MCPAR = ROOT / "tools" / "sources" / "medicaid-mcpar-2025.json"   # written by tools/medicaid_mcpar.py
 CMS = "https://www.cms.gov/files/zip/"
 SOURCES = [
-    {"name": "ma_contracts", "file": "monthly-enrollment-contract-november-2026.zip",
-     "url": CMS + "monthly-enrollment-contract-november-2026.zip",
-     "sha256": "3881d0839830a566c7f09431ef287ac0867f0638caf8274028e6b7fba1766df1"},
-    {"name": "ma_states", "file": "ma-enrollment-state-county-contract-november-2026-abridged-version-exclude-rows-"
+    {"name": "ma_contracts", "file": "monthly-enrollment-contract-december-2026.zip",
+     "url": CMS + "monthly-enrollment-contract-december-2026.zip",
+     "sha256": "ff6cc3ea25d8ae3ab2b343138632f34abb9c8331ae5c23d78950946a35179f6e"},
+    {"name": "ma_states", "file": "ma-enrollment-state-county-contract-december-2026-abridged-version-exclude-rows-"
                                   "10-or-less-enrollees.zip",
-     "url": CMS + "ma-enrollment-state-county-contract-november-2026-abridged-version-exclude-rows-10-or-less-"
+     "url": CMS + "ma-enrollment-state-county-contract-december-2026-abridged-version-exclude-rows-10-or-less-"
                   "enrollees.zip",
-     "sha256": "1829e7a530927a88eda7d294d95e9557196276f702ac2ebe386d2fa7a4bfc34e"},
-    {"name": "snp", "file": "snp-comprehensive-report-november-2026.zip",
-     "url": CMS + "snp-comprehensive-report-november-2026.zip",
-     "sha256": "f61006e8bfb79329136591fe8c4ee0842980e51329df0c203c4dc4fc3008c855"},
+     "sha256": "30b67af6cf189d9abdeac6cf421b7212bc37a3833242604fa34c800640611206"},
+    {"name": "snp", "file": "snp-comprehensive-report-december-2026.zip",
+     "url": CMS + "snp-comprehensive-report-december-2026.zip",
+     "sha256": "afa98e8fa30cf1375a40de87853211ff4b432222e98aa4858e988f9ea9025173"},
     {"name": "medicaid_plans", "file": "mc-program-plan-2024.csv",
      "url": "https://download.medicaid.gov/data/managed-care-enrollment-by-program-and-plan2024-table4.csv",
      "sha256": "5de41a08f10bf3cb39135d63e224fec77283f502ab0907774263a03a45bf887c"},
@@ -250,15 +266,23 @@ def build(src: Path) -> dict:
     f = {s["name"]: _check(src / s["file"], s["sha256"]) for s in SOURCES}
     brands: dict[str, dict] = {}
 
-    def add(key: str, shown: str, line: str, states, source: str, ids=()):
-        if not key:
-            return
+    def name_only(key: str, shown: str):
+        """Count `shown` as a name of the insurer `key`, adding no line."""
         b = brands.setdefault(key, {"names": Counter(), "lines": defaultdict(set), "sources": set(),
                                     "ids": defaultdict(set)})
         b["names"][shown] += 1
         b.setdefault("own", Counter())
         if brand_key(shown) == key:
             b["own"][shown] += 1
+
+    def add(key: str, shown: str, line: str, states, source: str, ids=(), name: bool = True):
+        if not key:
+            return
+        b = brands.setdefault(key, {"names": Counter(), "lines": defaultdict(set), "sources": set(),
+                                    "ids": defaultdict(set)})
+        b.setdefault("own", Counter())
+        if name:
+            name_only(key, shown)
         b["lines"][line].update(s for s in states if s in STATES)
         b["sources"].add(source)
         for kind, value in ids:
@@ -299,7 +323,17 @@ def build(src: Path) -> dict:
         k, shown = contract_brand[r[ic]]
         add(k, shown, "Duals", re.split(r"[,\s]+", r[ist]), "snp", [("cms_contract", r[ic])])
 
-    # Medicaid managed care plans (2024, comprehensive programs)
+    # Medicaid managed care plans: each comprehensive program's plans from the states' 2025 annual reports when the
+    # state filed one for it (tools/medicaid_mcpar.py), else from the 2024 national table. A plan in both keeps the
+    # name the earlier sources give it (the 2024 table still names it), so a newer report's spelling never renames
+    # an insurer the list already holds; only a plan new in 2025 takes its name from the report.
+    reports_2025 = json.loads(MCPAR.read_text(encoding="utf-8"))
+    from_2025 = {}
+    for p in reports_2025["programs"]:
+        if p["plans"] is not None:
+            from_2025[(p["state"], p["program_2024"])] = p["plans"]
+    kept_2025 = {(BY_NAME[state.casefold()], brand_key(display(plan)))
+                 for (state, _), plans in from_2025.items() for plan in plans}
     with f["medicaid_plans"].open(encoding="utf-8-sig", newline="") as fh:
         for r in csv.DictReader(fh):
             if r["Year"] != "2024":
@@ -316,7 +350,17 @@ def build(src: Path) -> dict:
             if not plan or plan in ("--", "Total"):
                 continue
             shown = display(plan)
-            add(brand_key(shown), shown, "Medicaid", [st], "medicaid_plans")
+            if (r["State"].strip(), program) not in from_2025:
+                add(brand_key(shown), shown, "Medicaid", [st], "medicaid_plans")
+            elif (st, brand_key(shown)) in kept_2025:
+                name_only(brand_key(shown), shown)
+    held = set(brands)
+    for (state, _), plans in sorted(from_2025.items()):
+        st = BY_NAME[state.casefold()]
+        for plan in plans:
+            shown = display(plan)
+            add(brand_key(shown), shown, "Medicaid", [st], "medicaid_reports_2025",
+                name=brand_key(shown) not in held)
 
     # Commercial: rate filings
     for r in _wksh1(f["rate_review"]):
@@ -413,10 +457,33 @@ def build(src: Path) -> dict:
                  "Self-pay), from CMS and Medicaid.gov public files (see sources and tools/build_insurers.py). It "
                  "says which insurers exist, never who accepts them. No individual plan products.",
         "version": VERSION,
-        "sources": SOURCES,
+        "sources": SOURCES + [_mcpar_source(reports_2025, from_2025)],
         "nodes": nodes,
         "other_names": other_names,
+        "successors": _successors(nodes),
     }
+
+
+def _successors(nodes) -> dict:
+    """SUCCESSORS, each checked: the old id is not in this list and the new one is."""
+    ids = {n["id"] for n in nodes}
+    for old, (new, _why) in SUCCESSORS.items():
+        if old in ids or new not in ids:
+            sys.exit(f"successor {old} -> {new}: the old id is still listed or the new one is not")
+    return {old: new for old, (new, _why) in sorted(SUCCESSORS.items())}
+
+
+def _mcpar_source(doc: dict, from_2025: dict) -> dict:
+    """The 2025 state reports as a source: the bundle, the extract this build read, and the year each state's
+    Medicaid plans come from (2025 when every comprehensive program of the state has a 2025 report, "2024" when
+    none has, "2025, 2024" when some have)."""
+    years = defaultdict(set)
+    for p in doc["programs"]:
+        years[BY_NAME[p["state"].casefold()]].add("2025" if (p["state"], p["program_2024"]) in from_2025 else "2024")
+    return {"name": "medicaid_reports_2025", "file": "tools/sources/medicaid-mcpar-2025.json",
+            "sha256": hashlib.sha256(MCPAR.read_bytes()).hexdigest(), "url": doc["bundle"]["url"],
+            "bundle_sha256": doc["bundle"]["sha256"],
+            "medicaid_year_by_state": {st: ", ".join(sorted(y, reverse=True)) for st, y in sorted(years.items())}}
 
 
 def _is_blue(key: str) -> bool:
