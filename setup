@@ -481,7 +481,7 @@ subnet_step() {
   [ -z "$(get RFX_EDGE_SUBNET)" ] || return 0
   # A private network for the web server and the API, that no other Docker network on this machine uses.
   # shellcheck disable=SC2046 # one argument per network id
-  used=$(docker network inspect $(docker network ls -q) --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null)
+  used=$(docker network inspect $(docker network ls -q) --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null | tr '\n' ' ')
   for n in 84 85 86 87 88 89; do
     case " $used " in *" 172.30.$n.0/24 "*) continue ;; esac
     put RFX_EDGE_SUBNET "172.30.$n.0/24"
