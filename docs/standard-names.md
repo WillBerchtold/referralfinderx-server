@@ -9,6 +9,8 @@ There are three outcomes, and only the first changes anything:
 2. **A close or ambiguous value gets a suggestion**, which the person accepts or declines. A typo ("Cardiolgy"), a
    name left to a person's judgment ("Orthopedic Surgery" next to Orthopedics), an insurer without its line
    ("Aetna": which line?), a town two places share ("Springfield" in Pennsylvania). Nothing is applied for them.
+   A typo keeps its first letter and nearly its length, so a real word that merely looks alike is not one:
+   "Radiology" is never offered as Audiology or Cardiology, and "Biology" or "Theology" get no suggestion.
 3. **Nothing close: the value is kept as typed.** It is the clinic's own name, and it shows in the directory and its
    filters like any other.
 
@@ -33,9 +35,12 @@ and the spreadsheet load call the same function, `app/standard_names.py`.
 - **Specialties and tags**: `app/vocabulary.json`. The names people type for them ("Heart doctor", "Dermatologist",
   "Peds Cards") and the names added for referral desks (dental, vision, behavioral health, therapy, equipment) are
   in `app/vocabulary_sources/standard-names.json`; `tools/apply_standard_names.py` adds them to the vocabulary and
-  never changes or removes a name that is there. That file also lists every Medicare specialty and the vocabulary
-  name that carries it, or why none does (primary care, imaging centers and the other kept-out categories, or not a
-  place a patient is referred to).
+  never changes or removes a name that is there. No category is hidden from a clinic's own directory, so primary
+  care, radiology and imaging, pharmacy, urgent care, laboratories, occupational medicine, anesthesiology, skilled
+  nursing, surgery and endoscopy centers, general dentistry and the like are standard names too, and so are tags
+  such as MRI, CT Scan, X-Ray, Ultrasound, Mammography and Wound Care. The file also lists every Medicare specialty
+  and the vocabulary name that carries it, or that it is not a place a clinic sends a patient (a role inside a
+  practice such as a nurse practitioner, a billing category, a hospitalist, a store).
 - **Insurance**: the list the database holds (`db load-reference`, below). It says which insurers exist and where
   they sell, never who accepts them.
 - **Towns**: the geography reference (`docs/data-model.md`).

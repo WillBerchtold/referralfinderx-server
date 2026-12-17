@@ -72,7 +72,12 @@ def fold(text: str) -> str:
 
 
 def _ratio(a: str, b: str) -> float:
-    """How close two folded names are; two letters swapped ("atena", "aetna") counts as close."""
+    """How close two folded names are, as a misspelling: 0 unless they start with the same letter and differ in
+    length by at most two letters (a typo keeps the first letter and the length: "Radiology" is not a misspelling
+    of "Audiology" or "Cardiology"; "Biology" is none of "Radiology"). Two letters swapped ("atena", "aetna") counts
+    as close; otherwise the difflib ratio."""
+    if not a or not b or a[0] != b[0] or abs(len(a) - len(b)) > 2:
+        return 0.0
     if len(a) >= 4 and len(a) == len(b) and sorted(a) == sorted(b):
         if sum(x != y for x, y in zip(a, b)) == 2:
             return 0.9
@@ -92,7 +97,10 @@ def _entry_dict(e, spelling: str | None = None) -> dict:
 
 
 def _offerable(e) -> bool:
-    return e is not None and not e.reserved and e.rule != "search_only"
+    """Every entry a clinic can be given, reserved ones included: no category is hidden from a clinic's own
+    directory, so a reserved entry (Family Medicine, Radiology) is a standard name like any other. Search-only
+    entries are not names."""
+    return e is not None and e.rule != "search_only"
 
 
 def _vocab_kinds(kind: str) -> tuple:
@@ -104,7 +112,7 @@ def _vocab_answer(value: str, kind: str) -> Answer:
     kinds = _vocab_kinds(kind)
     exact = []
     for k in kinds:
-        key = vocab.exact_key(k, value)
+        key = vocab.exact_key(k, value, include_reserved=True)
         e = vocab.entry(key) if key else None
         if _offerable(e) and e not in exact:
             exact.append(e)
@@ -147,7 +155,8 @@ def _close_calls() -> tuple:
 
 
 def _near(value: str, vocab, kinds) -> list[dict]:
-    """Entries close to `value`: a spelling it starts (4+ letters), or a typo of a spelling (ratio >= CLOSE)."""
+    """Entries close to `value`: a shortened spelling (its whole first words, or 6+ letters and most of it), or a
+    typo of a spelling (`_ratio` >= CLOSE: same first letter, length within two letters)."""
     probe = fold(value)
     if not probe or len(probe) > MAX_VALUE:
         return []
@@ -160,7 +169,9 @@ def _near(value: str, vocab, kinds) -> list[dict]:
             if not s:
                 continue
             score = _ratio(probe, s)
-            if len(probe) >= 4 and (s.startswith(probe + " ") or (s.startswith(probe) and len(probe) >= 5)):
+            # A shortened name: the whole first words of a spelling, or most of it (6+ letters, 60% of it).
+            if len(probe) >= 4 and (s.startswith(probe + " ")
+                                    or (s.startswith(probe) and len(probe) >= 6 and len(probe) >= 0.6 * len(s))):
                 score = max(score, 0.9)
             if score >= CLOSE and score > scored.get(e.key, (0,))[0]:
                 scored[e.key] = (score, e, spelling)
@@ -302,8 +313,13 @@ def _near_insurer(head: str, ix: InsuranceIndex, state: str | None) -> list[str]
     if not head or len(head) > MAX_VALUE:
         return []
     scored = {}
+    # A state written as its code ("Neighborhood Health Plan of RI") is compared as the state's name too.
+    m = re.search(r"\b([a-z]{2})$", head)
+    spelled = None
+    if m and m.group(1).upper() in geo_names.STATE_NAMES and len(head) > 3:
+        spelled = fold(head[: m.start()] + geo_names.STATE_NAMES[m.group(1).upper()])
     for name, insurers in ix.names.items():
-        score = _ratio(head, name)
+        score = max(_ratio(head, name), _ratio(spelled, name) if spelled else 0.0)
         if len(head) >= 4 and name.startswith(head + " "):
             score = max(score, 0.9)
         if score >= CLOSE:

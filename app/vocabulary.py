@@ -126,13 +126,15 @@ class Vocabulary:
     def entry(self, key: str) -> Entry | None:
         return self._by_key.get(key)
 
-    def exact_key(self, kind: str, text: str) -> str | None:
+    def exact_key(self, kind: str, text: str, include_reserved: bool = False) -> str | None:
         """The key the typed text names exactly, or None.
 
         The `_index` hit for (`kind`, `text`) -- a joint entry itself,
         before `stands_for` expansion -- so the type-ahead can mark the
         one match the typed words already name. A reserved hit counts as
-        no hit: reserved entries are never offered."""
+        no hit (reserved entries are never offered by the type-ahead),
+        unless `include_reserved` (the standard-name answer, which hides
+        no category)."""
         if kind not in KINDS:
             raise ValueError(
                 f"kind must be one of: {', '.join(KINDS)}")
@@ -142,7 +144,7 @@ class Vocabulary:
         if key is None:
             return None
         found = self._by_key.get(key)
-        if found is None or found.reserved:
+        if found is None or (found.reserved and not include_reserved):
             return None
         return key
 

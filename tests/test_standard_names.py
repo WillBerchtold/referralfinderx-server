@@ -75,11 +75,76 @@ VOCAB_CASES = [
     ("specialty", "Eye doctor", N, None),
     ("specialty", "Foot Care Clinic", N, None),
     ("specialty", "Our Friday Clinic", N, None),
-    ("specialty", "Family Medicine", N, None),     # reserved: never offered
+    ("specialty", "Family Medicine", S, "Family Medicine"),   # no category is hidden any more
     ("specialty", "Billing Office", N, None),
     ("tag", "Parking validation", N, None),
     ("subspecialty", "Front desk", N, None),
 ]
+
+# The names once left out because the category was hidden, and the imaging and other tags: each is standard now.
+UNHIDDEN_CASES = [
+    ("specialty", "Family Medicine", "Family Medicine"), ("specialty", "Family Practice", "Family Medicine"),
+    ("specialty", "Internal Medicine", "Internal Medicine"), ("specialty", "Internist", "Internal Medicine"),
+    ("specialty", "Pediatrics", "Pediatrics"), ("specialty", "Pediatrician", "Pediatrics"),
+    ("specialty", "Primary Care", "Primary Care"), ("specialty", "PCP", "Primary Care"),
+    ("specialty", "General Practice", "Primary Care"), ("specialty", "General Dentistry", None),
+    ("specialty", "Radiology", "Radiology"), ("specialty", "Radiology / Imaging", "Radiology"),
+    ("specialty", "Imaging", "Radiology"), ("specialty", "Imaging Center", "Radiology"),
+    ("specialty", "Nuclear Medicine", "Nuclear Medicine"), ("specialty", "Pharmacy", "Pharmacy"),
+    ("specialty", "Urgent Care", "Urgent Care"), ("specialty", "Walk-In Clinic", "Urgent Care"),
+    ("specialty", "Laboratory", "Laboratory"), ("specialty", "Lab", "Laboratory"),
+    ("specialty", "Occupational Medicine", "Occupational Medicine"),
+    ("specialty", "Occupational Health", "Occupational Medicine"),
+    ("specialty", "Anesthesiology", "Anesthesiology"), ("specialty", "Anesthesia", "Anesthesiology"),
+    ("specialty", "Counseling / Behavioral Health", "Behavioral Health"),
+    ("specialty", "Counseling", "Behavioral Health"), ("specialty", "Geriatric Medicine", "Geriatric Medicine"),
+    ("specialty", "Critical Care Medicine", "Critical Care Medicine"),
+    ("specialty", "Skilled Nursing Facility", "Skilled Nursing Facility"), ("specialty", "SNF", "Skilled Nursing Facility"),
+    ("specialty", "Ambulatory Surgery Center", "Ambulatory Surgery Center"),
+    ("specialty", "Surgery Center", "Ambulatory Surgery Center"), ("specialty", "Endoscopy Center", "Endoscopy Center"),
+    ("specialty", "Birth Center", "Birth Center"), ("specialty", "Clinical Trials", "Clinical Trials"),
+    ("specialty", "Optical", "Optical"), ("specialty", "Optician", "Optical"),
+    ("specialty", "Emergency Department", "Emergency Medicine"), ("specialty", "Home Health", "Home Health"),
+    ("subspecialty", "Interventional Radiology", "Interventional Radiology"),
+    ("subspecialty", "Neuroradiology", "Neuroradiology"), ("subspecialty", "Pediatric Radiology", "Pediatric Radiology"),
+    ("tag", "MRI", "MRI"), ("tag", "CT", "CT Scan"), ("tag", "CAT Scan", "CT Scan"), ("tag", "X-ray", "X-Ray"),
+    ("tag", "Ultrasound", "Ultrasound"), ("tag", "Sonogram", "Ultrasound"), ("tag", "Mammogram", "Mammography"),
+    ("tag", "DEXA", "Bone Density Scan"), ("tag", "PET/CT", "PET Scan"), ("tag", "EKG", "EKG"),
+    ("tag", "Partial Hospitalization", "Partial Hospitalization"), ("tag", "IOP", "Intensive Outpatient Program"),
+    ("tag", "TMS", "Transcranial Magnetic Stimulation"), ("tag", "Detox", "Detox"),
+    ("tag", "General Dentistry", "General Dentistry"), ("specialty", "Wound Care", "Wound Care"),
+]
+
+# Real words that only look like a standard name: no suggestion, or not the wrong one.
+LOOK_ALIKES = ["Biology", "Geology", "Theology", "Pathology", "Ecology", "Mythology", "Technology", "Apology",
+               "Astrology", "Zoology", "Sociology", "Ideology", "Terminology", "Methodology", "Psychology Today",
+               "Audit", "Cardigan", "Radio", "Urban", "Nephew", "Dermis"]
+
+
+@pytest.mark.parametrize("kind,typed,name", UNHIDDEN_CASES, ids=lambda x: str(x))
+def test_a_name_once_hidden_is_standard(kind, typed, name):
+    a = sn.answer(typed, kind)
+    if name is None:        # General Dentistry is a service; as a specialty it is offered, not changed
+        assert a.outcome in (S, G, N)
+        return
+    assert a.outcome == S, (typed, a.outcome, a.suggestions)
+    assert a.standard["name"] == name
+
+
+@pytest.mark.parametrize("word", LOOK_ALIKES)
+def test_a_real_word_that_looks_alike_is_no_misspelling(word):
+    for kind in ("specialty", "subspecialty", "tag"):
+        a = sn.answer(word, kind)
+        assert a.outcome == N, (word, kind, a.outcome, [x["name"] for x in a.suggestions])
+
+
+def test_radiology_is_not_a_misspelling_of_audiology_or_cardiology():
+    a = sn.answer("Radiology", "specialty")
+    assert a.outcome == S and a.standard["name"] == "Radiology"
+    for typo, want in (("Radiolgy", "Radiology"), ("Audiolgy", "Audiology"), ("Cardiolgy", "Cardiology")):
+        a = sn.answer(typo, "specialty")
+        assert [x["name"] for x in a.suggestions] == [want], typo
+
 
 # (typed heading, state, outcome, the standard line / one suggested line)
 INSURANCE_CASES = [
@@ -254,15 +319,22 @@ def test_the_vocabulary_holds_every_standard_names_addition():
     assert out.returncode == 0, out.stdout + out.stderr
 
 
-def test_every_medicare_specialty_is_carried_reserved_or_not_a_destination():
+def test_every_medicare_specialty_is_carried_or_not_a_destination():
+    """No category is hidden from a clinic's own directory, so every Medicare specialty a clinic can send a patient
+    to is carried by a standard name, reserved ones (Family Medicine, Radiology) included."""
     data = json.loads((ROOT / "app" / "vocabulary_sources" / "standard-names.json").read_text(encoding="utf-8"))
     cov = data["coverage"]
-    carried, reserved, other = cov["carried"], cov["reserved"], set(cov["not_a_referral_destination"])
-    assert not (set(carried) & set(reserved)) and not (set(carried) & other) and not (set(reserved) & other)
+    carried, other = cov["carried"], set(cov["not_a_referral_destination"])
+    assert set(cov) == {"carried", "not_a_referral_destination"} and not set(carried) & other
     vocab = vocabulary.load()
-    names = {e.canonical for e in vocab.entries if not e.reserved}
+    names = {e.canonical for e in vocab.entries}
     missing = {code: name for code, name in carried.items() if name not in names}
     assert not missing
+    for code in ("01", "05", "08", "11", "30", "37", "45", "47", "49", "63", "69", "93", "95", "A1", "A5"):
+        assert code in carried, code
+    for code, name in carried.items():
+        outcomes = {sn.answer(name, kind).outcome for kind in ("specialty", "subspecialty", "tag")}
+        assert sn.STANDARD in outcomes, (code, name)
 
 
 def test_the_real_list_is_insurers_and_lines_only():
