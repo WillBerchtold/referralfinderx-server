@@ -1210,17 +1210,22 @@ def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
     if not gone:
         return 0
     tables = Base.metadata.tables
+    # The doctors at the offices going, read before their links go (a list load adds doctors with its offices).
+    at_gone = ({r[0] for r in db.query(OfficeProvider.provider_id).filter(
+        OfficeProvider.org_id == org_id, OfficeProvider.office_id.in_(gone))}
+        if snapshot.action == LIST_LOAD_ACTION else set())
     for name in sorted(links):
         table = tables[name]
         db.execute(sa_delete(table).where(table.c.office_id.in_(gone)))
-    if snapshot.action == LIST_LOAD_ACTION:
-        # A doctor the load added goes too, once no office names them: never one the snapshot held, one copied
-        # from the directory's source, or one a person has edited.
-        held = {row["id"] for row in (snapshot.payload or {}).get("providers", [])}
+    held = {row["id"] for row in (snapshot.payload or {}).get("providers", [])}
+    added = sorted(at_gone - held)
+    if added:
+        # A doctor the load added goes too, once no office names them: only one at this load's offices, never one
+        # the snapshot held, one with an NPI, or one a person has edited.
         linked = select(OfficeProvider.provider_id).where(OfficeProvider.org_id == org_id)
         db.query(Provider).filter(
-            Provider.org_id == org_id, Provider.id.notin_(held or [-1]), Provider.id.notin_(linked),
-            Provider.core_source_id.is_(None), Provider.touched_at.is_(None), Provider.npi == "",
+            Provider.org_id == org_id, Provider.id.in_(added), Provider.id.notin_(linked),
+            Provider.touched_at.is_(None), Provider.npi == "",
         ).delete(synchronize_session="fetch")
     db.query(ChangeRequest).filter(ChangeRequest.org_id == org_id, ChangeRequest.change_type == change_type,
                                    ChangeRequest.office_id.in_(gone)).delete(synchronize_session="fetch")
