@@ -208,6 +208,7 @@ class InsuranceIndex:
     names: dict = field(default_factory=dict)        # fold(insurer name or other name) -> [insurer names]
     full: dict = field(default_factory=dict)         # fold(line node name) -> node
     medicaid: set = field(default_factory=set)       # the state Medicaid programs (insurer names)
+    by_state: dict = field(default_factory=dict)     # (fold(name), state) -> [insurer names]: "BCBS" in Florida
 
     @classmethod
     def from_rows(cls, rows, other_names=()) -> "InsuranceIndex":
@@ -223,6 +224,11 @@ class InsuranceIndex:
                     ix.programs[fold(r["name"])] = r
         for o in other_names:
             held = [n for n in o["stands_for"] if n in ix.lines]
+            if held and o.get("state"):
+                # A name that means a state's own insurer ("BCBS" in Florida is Florida Blue).
+                bucket = ix.by_state.setdefault((fold(o["name"]), o["state"]), [])
+                bucket.extend(n for n in held if n not in bucket)
+                continue
             if held and o.get("line"):
                 # A name for one line of an insurer ("Aetna Better Health": Aetna's Medicaid plans).
                 nodes = [ix.lines[n][o["line"]] for n in held if o["line"] in ix.lines[n]]
@@ -288,7 +294,11 @@ def _insurance_answer(value: str, ix: InsuranceIndex | None, state: str | None) 
                       suggestions=tuple(_node(ix.lines[i][None]) for i in sorted(pool)[:MAX_SUGGESTIONS]),
                       reason="That name fits more than one program; a state settles it.")
     head, line = _split_line(probe)
-    found = ix.names.get(head, [])
+    found = ix.by_state.get((head, state), []) if state else []
+    found = found or ix.names.get(head, [])
+    if not found and line is not None and probe in ix.names:
+        # A name with a line word inside it ("VillageCareMAX Total Advantage", "Medicare Platino") is one insurer.
+        head, line, found = probe, None, ix.names[probe]
     if found:
         local = [i for i in found if ix.sells_in(i, state)] or found
         if line is None:
