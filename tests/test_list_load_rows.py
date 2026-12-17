@@ -98,7 +98,7 @@ def test_rows_without_a_state_take_the_state_chosen_once(client, db_session, see
 
 @pytest.mark.parametrize("value, kind, status", [
     ("Yes", "new_patients", Status.accepted), ("NO", "new_patients", Status.declined),
-    ("yes - 3 month wait", "new_patients", Status.accepted), ("No - retired", "new_patients", Status.declined),
+    ("yes - 3 month wait", "new_patients", Status.unknown), ("No - retired", "new_patients", Status.unknown),
     ("Waitlist", "new_patients", Status.unknown), ("?", "new_patients", Status.unknown),
     ("call", "new_patients", Status.unknown), ("", "new_patients", Status.unknown),
     ("Kids only", "pedi", Status.accepted), ("Adults only", "pedi", Status.declined),

@@ -103,42 +103,44 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
 
 ## Yes or no answers: one closed rule
 
-An answer of taken or not taken (an insurance plan, new patients, children, Spanish) is stored only from a plain
-answer. Nothing is guessed from a cell's first words, in the browser or on the server; both read cells by the same
+An answer of taken or not taken (an insurance plan, new patients, children, Spanish) is stored only when the WHOLE
+cell is a plain answer. Nothing is read from part of a cell, in the browser or on the server; both use the same
 rule (`app/plain_answers.py`, the web app's `src/lib/plainAnswers.ts`) and test it against one shared file of
-cases.
+cases, with a property test of thousands of answers followed by a separator and more words.
 
-- **Plain answers** are whole cells: Y, Yes, True, X, a check mark, Sí, Accepting, Open, Taken, Accepted, and
-  similar phrases for yes; N, No, False, Closed, Full, Not accepting, Not taken and similar for no. Some answer one
-  field only: "Kids only" and "Pediatrics" are a children yes, "Adults only" and "18+" a no; "S" and "Se habla
-  español" a Spanish yes; "In network" and "PAR" a plan taken, "Out of network", "Non-par" and "Termed" not taken.
-- **A plain answer with a note** ("Y - 3 month wait", "N - full until Feb", "Yes (waitlist)") keeps the answer,
-  unless the note says the opposite ("Y - not until March", "Yes, but not Medicaid"): then it is unknown.
-- **Everything else is unknown**: "N/A", "Not sure", "Closed Saturdays", "Full time", "0+", "Ages 0+", a cell with
-  a question mark. The review counts them and shows the most common: "14 answers were not a plain yes or no and
-  are left unknown: 'N/A', 'Not sure', ...". A cell never refuses the load.
+- **Plain answers** are whole cells from closed lists, with case, accents, spacing and a final period set aside:
+  Y, Yes, True, X, a check mark, Sí, Accepting, Open, Taken, Accepted for yes; N, No, False, Closed, Full,
+  Not accepting, Not taken for no. Some answer one field only: "Kids only" is a children yes, "Adults only" and
+  "18+" a no; "S" and "Se habla español" a Spanish yes; "In-network" a plan taken, "Non-par" and "Termed" not.
+- **Everything else is unknown**: a plain answer with more words ("Y - 3 month wait", "Yes - 18 and up",
+  "Si - solo ingles"), "N/A", "Not sure", "Closed Saturdays", "0+", a cell with a question mark. No cell ever
+  refuses the load.
+- **The review asks** each such value once, under Your choice, with its column and office count
+  ("Accepting New Pts?: 'yes - 3 month wait', 1 office"): Yes, No, or Leave unknown, which it starts on. An answer
+  is sent as a plain yes or no for every row with that value. The server reports what is left as `unclear`.
 - **A lone 0 or 1** is an answer only in a column that holds nothing but 0 and 1.
 
 Headings:
 
-- A yes or no field is matched without asking only by a plain heading of its own closed list ("New patients",
-  "Accepting new pts?", "Peds", "Spanish (Y/N)"). Any other heading that points to the field is asked: the
-  question shows what a Y will be loaded as ("Y is loaded as: taking new patients") with the reverse as the other
-  choice. When the heading has a negative or doubtful sense ("Closed to new patients", "Pediatric exclusion",
-  "Ins NOT accepted", "No Medicaid") nothing is chosen until the person answers.
+- A yes or no field is matched without asking only by a heading of its own closed list ("New patients",
+  "Accepting new pts?", "Peds", "Spanish (Y/N)"). Any other heading that points to it ("Closed to new patients",
+  "Spanish interpreter needed", "Ages seen" is not one) is asked, nothing chosen: "Y is loaded as: taking new
+  patients", or the reverse.
+- A single-plan column is matched without asking only when its whole heading is a plan or program the standard
+  list knows (or one of the clinic's own plans), or it sits under an insurer group heading. Any other heading,
+  including a known plan with more words ("Medicaid termed", "Aetna dropped"), is asked, nothing chosen.
 - A column is read the other way round only when the person says so, and then only a plain yes or no is turned
-  round; blank, unknown and "N/A" stay unknown.
-- "Ages seen" and other age headings are not a children yes or no column.
+  round.
 - The server reads no heading but an insurer column's name: one whose name says NOT is not read at all, its answers
   left unknown and named in the review (`unread_columns`), whatever sent it.
 
 Lists of plans in one cell:
 
-- An entry is taken only when the whole entry is a plan's name ("Aetna", "BCBS PPO", a name of the clinic's own).
-- An entry with a qualifier (a colon, dash or brackets and more words, "except", "pending", "termed", "non-par",
-  "N") is not taken when the qualifier is a plain no ("Medicaid: no", "No Medicaid", "All except Medicaid",
-  "Medicaid - termed"), and unknown otherwise ("Aetna (no HMO)", "Aetna - pending"), with the plan's name cleaned
-  and a note in the review.
+- An entry is taken only when the whole entry is a plan's name: a known insurer or line ("Aetna", "BCBS PPO"), or a
+  name with no known insurer in it, kept as the clinic's own plan.
+- An entry with a plain no qualifier ("Medicaid: no", "No Medicaid", "All except Medicaid", "Medicaid - termed")
+  is not taken. Any other entry ("Aetna (no HMO)", "Aetna - pending", "Aetna inactive", "Aetna until 2024") is asked
+  in the review as that plan, never a new plan taken.
 - A plan taken in one column and not in another is unknown on that row, and listed.
 
 A column that names a doctor on some rows and a facility on others ("Dr. / Facility") is read row by row: a doctor

@@ -1,10 +1,11 @@
 """A yes or no cell, read by one closed rule: a plan taken or not, new patients, children, Spanish.
 
-An answer is stored only when the whole cell is a plain answer from the lists below ("Y", "No", "Accepting",
-"Not taken", a check mark), or a plain answer followed by a separator and a note ("Y - 3 month wait",
-"N - full until Feb") whose note has nothing of the opposite sense in it. Everything else is unknown: "N/A",
-"Not sure", "Closed Saturdays", "Full time", "Ages 0+", a cell with a question mark. Nothing is matched by its
-first word, so a note is never read as an answer.
+An answer is stored only when the WHOLE cell is a plain answer from the closed lists below ("Y", "No",
+"Accepting", "Not taken", "In-network", a check mark), compared with case, accents, spacing and a final period set
+aside. Anything else is unknown: a plain answer followed by more words ("Y - 3 month wait", "Si - solo ingles"),
+"N/A", "Not sure", "Closed Saturdays", "0+". A cell holding anything but letters, digits, spaces, hyphens and
+apostrophes is never a plain answer, so no note is ever split off and read. The web app asks the person about each
+value left unknown, and sends the answer as a plain yes or no.
 
 A lone 0 or 1 is an answer only in a column that holds nothing but 0 and 1 (`binary`).
 
@@ -29,11 +30,11 @@ _NO_MARKS = {"✗", "✘", "☒", "❌", "✕", "✖"}
 _COMMON_YES = {"y", "yes", "yes yes", "true", "x", "si", "accepting", "accepted", "accepts", "open", "taken",
                "taking", "takes"}
 _COMMON_NO = {"n", "no", "false", "closed", "full", "not accepting", "not accepted", "not taken", "not taking",
-              "declined", "does not take", "doesn t take", "do not take"}
+              "declined", "does not take", "doesn't take", "do not take"}
 
 _YES_IN = {
-    "insurer": {"in network", "in net", "inn", "par", "participating", "contracted", "credentialed", "accept",
-                "take"},
+    "insurer": {"in network", "in-network", "in net", "inn", "par", "participating", "contracted", "credentialed",
+                "accept", "take"},
     "new_patients": {"accepting new patients", "taking new patients", "open to new patients", "accepting new",
                      "accepting patients", "taking new", "open panel", "panel open", "accepting new pts",
                      "yes accepting", "new patients welcome"},
@@ -44,8 +45,9 @@ _YES_IN = {
                 "spanish spoken", "speaks spanish", "si se habla"},
 }
 _NO_IN = {
-    "insurer": {"out of network", "oon", "non par", "nonpar", "non participating", "not participating",
-                "not in network", "not contracted", "termed", "terminated", "not credentialed"},
+    "insurer": {"out of network", "out-of-network", "oon", "non-par", "nonpar", "non par", "non-participating",
+                "non participating", "not participating", "not in network", "not contracted", "termed", "terminated",
+                "not credentialed"},
     "new_patients": {"not accepting new patients", "not taking new patients", "closed to new patients",
                      "panel closed", "closed panel", "panel full", "full panel", "not accepting patients",
                      "no new patients"},
@@ -54,19 +56,10 @@ _NO_IN = {
     "spanish": {"english only", "no spanish"},
 }
 
-# A note after a plain answer that says the opposite: the answer is left unknown ("Y - not Medicaid").
-_NO_SENSE = {"no", "not", "n", "non", "none", "never", "closed", "full", "except", "excluding", "exclude",
-             "excludes", "excluded", "exclusion", "declined", "declines", "denied", "termed", "terminated",
-             "pending", "oon", "nope", "cannot", "cant", "doesnt", "dont", "isnt", "wont", "arent", "wasnt",
-             "unavailable", "stopped", "ended", "nonpar", "out"}
-_YES_SENSE = {"yes", "y", "accepting", "accepts", "accept", "accepted", "open", "taking", "takes", "take",
-              "taken", "available", "ok", "okay", "par", "participating", "si", "welcome"}
-_PEDI_NO_SENSE = {"adult", "adults", "over"}
-_PEDI_YES_SENSE = {"kids", "kid", "children", "child", "pediatric", "pediatrics", "peds", "pedi"}
-
-_SEPARATORS = "-–—:;,(/["
+# "18+" in a children column: adults only.
 _PLUS_AGE = re.compile(r"^\s*(\d{1,2})\s*\+\s*$")
-_DIGIT_AFTER = re.compile(r"^(y|n|yes|no)\s+(?=\d)", re.I)
+# The only characters a plain answer holds; anything else ("-" with spaces, ":", "(", "/") makes it more than one.
+_PLAIN_TEXT = re.compile(r"[a-z0-9' -]+")
 
 # Cells that say plainly the answer is not known: unknown, and not counted as a cell that was not plain.
 _SAID_UNKNOWN = {"u", "unknown"}
@@ -82,26 +75,23 @@ def fold(text: str) -> str:
     return " ".join(_WORD.findall(plain.casefold()))
 
 
+def _whole(raw: str) -> str:
+    """The whole cell as the lists hold it: lower case, accents set aside, spacing collapsed, a final period off;
+    '' when it holds anything else ("Y - 3 month wait", "Y/N", "Yes (waitlist)")."""
+    plain = unicodedata.normalize("NFKD", raw.replace("’", "'"))
+    plain = "".join(ch for ch in plain if not unicodedata.combining(ch)).casefold()
+    if "\n" in plain or "\r" in plain:
+        return ""  # two lines are more than one answer
+    plain = " ".join(plain.split()).rstrip(".").strip()
+    return plain if _PLAIN_TEXT.fullmatch(plain) else ""
+
+
 def _plain(key: str, kind: str) -> str:
     if key in _COMMON_YES or key in _YES_IN.get(kind, ()):
         return YES
     if key in _COMMON_NO or key in _NO_IN.get(kind, ()):
         return NO
     return ""
-
-
-def _opposite(rest: str, answer: str, kind: str) -> bool:
-    found = set(fold(re.sub(r"n['’]t\b", " not", rest, flags=re.I)).split())
-    if answer == YES:
-        if found & _NO_SENSE:
-            return True
-        if kind == "pedi" and (found & _PEDI_NO_SENSE or any(
-                int(n) >= 18 for n in re.findall(r"(\d{1,2})\s*\+", rest))):
-            return True
-        return False
-    if found & _YES_SENSE:
-        return True
-    return kind == "pedi" and bool(found & _PEDI_YES_SENSE)
 
 
 def answer(cell: str, kind: str, binary: bool = False) -> str:
@@ -117,32 +107,17 @@ def answer(cell: str, kind: str, binary: bool = False) -> str:
     if "?" in raw or "¿" in raw:
         # A question mark is doubt: "Yes?", "Spanish/Portuguese?".
         return UNKNOWN
+    if binary and raw in ("0", "1"):
+        return YES if raw == "1" else NO
     key = fold(raw)
-    if binary and key in ("0", "1"):
-        return YES if key == "1" else NO
     if key in _NOT_ANSWERS:
         return UNKNOWN
-    said = _plain(key, kind)
-    if said:
-        return said
     if kind == "pedi":
         age = _PLUS_AGE.match(raw)
         if age and int(age.group(1)) >= 18:
             return NO
-    # A plain answer, a separator, then a note: the answer stands unless the note says the opposite.
-    cuts = [i for i, ch in enumerate(raw) if ch in _SEPARATORS and i > 0]
-    digit = _DIGIT_AFTER.match(raw)
-    if digit:
-        cuts.append(digit.end(1))
-    for i in sorted(cuts):
-        head, rest = raw[:i], raw[i + 1:] if raw[i] in _SEPARATORS else raw[i:]
-        said = _plain(fold(head), kind)
-        if not said:
-            continue
-        if not fold(rest):
-            return said
-        return UNKNOWN if _opposite(rest, said, kind) else said
-    return UNKNOWN
+    whole = _whole(raw)
+    return (_plain(whole, kind) or UNKNOWN) if whole else UNKNOWN
 
 
 def is_binary(cells: Iterable[str]) -> bool:
