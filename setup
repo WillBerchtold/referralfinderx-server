@@ -497,6 +497,11 @@ install() {
   compose_env
 
   if ! done_step built || [ "$(get RFX_BUILT_VERSION)" != "$RFX_VERSION" ]; then
+    root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)
+    free_mb=$(df -Pk "${root:-/}" 2>/dev/null | awk 'NR==2 { print int($4/1024) }')
+    if [ -n "$free_mb" ] && [ "$free_mb" -lt 6144 ]; then
+      die "Docker's disk ($root) has $free_mb MB free; the build and the first data need about 6 GB. Free some space (docker system df shows what Docker keeps), then run ./setup install again."
+    fi
     step "Building (5 to 15 minutes the first time)"
     quietly build dc build --pull api web || die "The build failed (above). Run ./setup install again; if it fails the same way, see \"When something goes wrong\" in docs/set-up-your-clinic.md."
     put RFX_BUILT_VERSION "$RFX_VERSION"
