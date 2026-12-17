@@ -5,6 +5,7 @@
 #   ./setup try              start a trial on this computer (invented data, nothing real)
 #   ./setup try --stop       end the trial and delete its data
 #   ./setup install          install for your clinic: asks a few questions, then does the rest; safe to run again
+#                            (--states RI,MA changes the states the map has streets for)
 #   ./setup status           is everything healthy, in plain words
 #   ./setup update           take a backup, then update to the newest release
 #   ./setup backup           take a backup of the database now
@@ -300,11 +301,15 @@ q_sign_in() {
   put RFX_OIDC_ISSUER "$issuer"
 }
 
-q_states() {
-  [ -z "$(get RFX_MAP_STATES)" ] || return 0
+q_states() { # q_states [answer given with --states]
+  [ -n "${1:-}" ] || [ -z "$(get RFX_MAP_STATES)" ] || return 0
   while :; do
-    ask states "7. Which states do you refer patients to?" \
-      "Two-letter codes, separated by commas (RI, MA). The map gets street detail there, fetched into this server; the rest of the country is shown zoomed out. \"none\" for no streets." "none"
+    if [ -n "${1:-}" ]; then
+      states=$1; set --
+    else
+      ask states "7. Which states do you refer patients to?" \
+        "Two-letter codes, separated by commas (RI, MA). The map gets street detail there, fetched into this server; the rest of the country is shown zoomed out. \"none\" for no streets." "none"
+    fi
     states=$(printf '%s' "$states" | tr '[:lower:]' '[:upper:]' | tr -d ' ')
     [ "$states" = NONE ] && { put RFX_MAP_STATES none; return 0; }
     unknown=""
@@ -426,7 +431,8 @@ EOF
 }
 
 map_later() {
-  note "Streets can be added later: run ./setup install again. Everything else works without them."
+  note "Streets can be added later: run ./setup install again (./setup install --states RI,MA to change the"
+  note "states). Everything else works without them."
 }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -476,7 +482,13 @@ quietly() {
   return 1
 }
 
-install() {
+install() { # install [--states RI,MA]
+  new_states=""
+  case "${1:-}" in
+    --states) [ -n "${2:-}" ] || die "Give the states after --states, for example --states RI,MA (or none)."; new_states=$2 ;;
+    "") ;;
+    *) die "./setup install takes no other options (--states RI,MA changes the map's states)." ;;
+  esac
   need_docker
   mkdir -p "$site/map" "$site/backups"
   chmod 700 "$site"
@@ -488,7 +500,7 @@ install() {
     say "  A few questions, one at a time; then it builds and starts everything. It takes 10 to 20 minutes."
     say "  If it stops, run ./setup install again: it goes on from where it stopped."
   fi
-  q_address; q_clinic; q_person; q_sign_in; q_states
+  q_address; q_clinic; q_person; q_sign_in; q_states "$new_states"
   [ -n "$(get RFX_TLS)" ] || put RFX_TLS "${RFX_TLS:-public}"
   [ -n "$(get RFX_HTTP_PORT)" ] || put RFX_HTTP_PORT 80
   [ -n "$(get RFX_HTTPS_PORT)" ] || put RFX_HTTPS_PORT 443
@@ -803,12 +815,12 @@ command=${1:-}
 [ $# -eq 0 ] || shift
 case "$command" in
   try) try "$@" ;;
-  install) install ;;
+  install) install "$@" ;;
   status) status ;;
   update)
     if [ "${1:-}" = "--continue" ]; then shift; update_continue "$@"; else update "$@"; fi ;;
   backup) backup ;;
   restore) restore "$@" ;;
-  -h|--help|help|"") sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|help|"") sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) die "Unknown command: $command. ./setup help lists them." ;;
 esac
