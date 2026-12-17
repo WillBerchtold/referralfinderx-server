@@ -1,0 +1,55 @@
+# The web server of ./setup (compose.yml, compose.try.yml): serves the web app, passes /api/ to the API, serves the
+# map file, and gets and renews its own HTTPS certificate. It runs as an ordinary user and listens on 8080 and 8443
+# inside its container; the host's 80 and 443 lead there.
+{
+	admin off
+	http_port 8080
+	https_port 8443
+	auto_https disable_redirects
+}
+
+import /etc/caddy/headers.caddy
+
+(tls_public) {
+}
+
+(tls_internal) {
+	tls internal
+}
+
+{$RFX_SITE_ADDRESS} {
+	import tls_{$RFX_TLS:public}
+	import rfx_headers
+	# No access log: request lines carry search text in their query strings, which the API keeps out of its own logs.
+	request_body {
+		max_size 25MB
+	}
+
+	handle_path /api/* {
+		encode zstd gzip
+		reverse_proxy api:8000 {
+			header_up -X-Forwarded-For
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	# The map's street file: read in byte ranges by the browser, never compressed here.
+	handle /map/streets.pmtiles {
+		root * /srv
+		file_server
+	}
+
+	handle {
+		encode zstd gzip
+		root * /srv/www
+		@shell not path /assets/*
+		header @shell Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Plain http goes to https (in the trial, the site above is plain http and this never answers it).
+http:// {
+	redir https://{host}{$RFX_HTTPS_SUFFIX}{uri} 308
+}

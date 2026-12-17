@@ -1,0 +1,9 @@
+# Only what the API image copies (Dockerfile). Never send settings, dumps or the setup's own folder to a build.
+*
+!requirements.lock
+!app/
+!sample-data/
+!phi_sweep.py
+!tools/fake_oidc_issuer.py
+**/__pycache__
+**/*.pyc

@@ -57,7 +57,7 @@ def _b64(n: int) -> str:
 
 class Issuer:
     def __init__(self, args):
-        self.url = f"http://localhost:{args.port}"
+        self.url = getattr(args, "issuer_url", None) or f"http://localhost:{args.port}"
         self.client_id = args.client_id
         self.audience = args.audience
         self.scope = args.scope
@@ -310,13 +310,18 @@ def main(argv=None) -> None:
     p.add_argument("--token-minutes", type=int, default=60)
     p.add_argument("--omit-auth-time", action="store_true",
                    help="leave auth_time out of the tokens, as an Entra registration without the optional claim")
+    p.add_argument("--listen", default="127.0.0.1",
+                   help="the address to listen on (0.0.0.0 inside a container of its own, for the setup's trial)")
+    p.add_argument("--issuer-url", default=None,
+                   help="the issuer as the browser and the API reach it (default http://localhost:PORT), e.g. "
+                        "an https address of a proxy in front of it, for testing the setup")
     p.add_argument("--subject-salt", default="fake",
                    help="change it to give every person a new permanent id, as if their accounts were made again")
     args = p.parse_args(argv)
     if not args.redirect:
         p.error("--redirect is required")
     issuer = Issuer(args)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(issuer))
+    server = ThreadingHTTPServer((args.listen, args.port), handler_for(issuer))
     print(f"fake issuer: {issuer.url} (local testing only)", flush=True)
     server.serve_forever()
 

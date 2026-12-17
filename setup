@@ -1,0 +1,774 @@
+#!/bin/sh
+# ReferralFinderX setup: one command to try it, install it, and keep it running. It needs only a shell and Docker
+# (with Compose); everything else runs inside containers. The guide is docs/set-up-your-clinic.md.
+#
+#   ./setup try              start a trial on this computer (invented data, nothing real)
+#   ./setup try --stop       end the trial and delete its data
+#   ./setup install          install for your clinic: asks a few questions, then does the rest; safe to run again
+#   ./setup status           is everything healthy, in plain words
+#   ./setup update           take a backup, then update to the newest release
+#   ./setup backup           take a backup of the database now
+#   ./setup restore FILE     put a backup back (replaces everything in the database)
+#
+# Its own files are in site/ beside it (RFX_SITE changes that): settings.env holds your answers, secrets.env the
+# database password (readable by you only), backups/ the backups, map/ the map's streets.
+
+set -u
+umask 077
+
+here=$(cd "$(dirname "$0")" && pwd)
+deploy="$here/deploy"
+site=${RFX_SITE:-$here/site}
+# shellcheck source=deploy/versions.env
+. "$deploy/versions.env"
+
+project=${RFX_PROJECT:-referralfinderx}
+try_project=${RFX_TRY_PROJECT:-referralfinderx-try}
+try_site=${RFX_TRY_SITE:-$here/site-try}
+try_port=${RFX_TRY_PORT:-8484}
+try_sign_in_port=${RFX_TRY_SIGN_IN_PORT:-5484}
+keep_backups=${RFX_KEEP_BACKUPS:-14}
+map_max_age_days=182
+builds_url=${RFX_MAP_BUILDS_URL:-https://build.protomaps.com}
+
+if [ -t 1 ]; then
+  bold=$(printf '\033[1m'); dim=$(printf '\033[2m'); red=$(printf '\033[31m'); green=$(printf '\033[32m'); off=$(printf '\033[0m')
+else
+  bold=''; dim=''; red=''; green=''; off=''
+fi
+
+say() { printf '%s\n' "$*"; }
+step() { printf '\n%s%s%s\n' "$bold" "$*" "$off"; }
+good() { printf '  %sok%s %s\n' "$green" "$off" "$*"; }
+bad() { printf '  %snot ok%s %s\n' "$red" "$off" "$*"; }
+note() { printf '  %s%s%s\n' "$dim" "$*" "$off"; }
+die() { printf '\n%s%s%s\n' "$red" "$*" "$off" >&2; exit 1; }
+
+stopped() {
+  printf '\n\n%s\n' "Stopped. Nothing is lost: run ./setup ${command:-install} again and it goes on from where it stopped." >&2
+  exit 130
+}
+trap stopped INT TERM
+
+# ---------------------------------------------------------------------------------------------------------------
+# Checks before anything runs
+
+need_docker() {
+  command -v docker >/dev/null 2>&1 || die "Docker is not installed. docs/set-up-your-clinic.md, \"What you need\", says how to install it."
+  if ! docker info >/dev/null 2>&1; then
+    die "Docker is installed but this account cannot use it. Run ./setup with sudo, or add this account to the docker group (sudo usermod -aG docker \$USER, then sign in again)."
+  fi
+  docker compose version >/dev/null 2>&1 || die "Docker Compose is missing. Install the docker-compose-plugin package with Docker (docs/set-up-your-clinic.md)."
+}
+
+# The version this folder holds, for image names: the release tag, the commit, or "local".
+version() {
+  if [ -n "${RFX_VERSION:-}" ]; then
+    printf '%s' "$RFX_VERSION"
+  elif command -v git >/dev/null 2>&1 && git -C "$here" rev-parse --git-dir >/dev/null 2>&1; then
+    v=$(git -C "$here" describe --tags --always --dirty 2>/dev/null | tr -c 'A-Za-z0-9_.\n-' '-')
+    printf '%s' "${v:-local}"
+  else
+    printf 'local'
+  fi
+}
+
+app_source() {
+  if [ -n "${RFX_APP_SOURCE:-}" ]; then
+    printf '%s' "$RFX_APP_SOURCE"
+  else
+    [ "$RFX_APP_REF" != PENDING ] || die "This copy of the setup has no web app version pinned (deploy/versions.env). Use a release."
+    printf '%s#%s' "$RFX_APP_REPO" "$RFX_APP_REF"
+  fi
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# Settings: site/settings.env holds the answers (no secrets); site/secrets.env the database password.
+
+settings="$site/settings.env"
+secrets="$site/secrets.env"
+progress="$site/progress"
+
+get() {
+  [ -f "$settings" ] || return 0
+  sed -n "s/^$1=\"\\(.*\\)\"\$/\\1/p" "$settings" | tail -n 1
+}
+
+put() {
+  mkdir -p "$site"
+  touch "$settings"
+  grep -v "^$1=" "$settings" >"$settings.new" || true
+  printf '%s="%s"\n' "$1" "$2" >>"$settings.new"
+  mv "$settings.new" "$settings"
+}
+
+done_step() { [ -f "$progress" ] && grep -qx "$1" "$progress"; }
+mark() { done_step "$1" || printf '%s\n' "$1" >>"$progress"; }
+unmark() { [ -f "$progress" ] && { grep -vx "$1" "$progress" >"$progress.new" || true; mv "$progress.new" "$progress"; }; }
+
+compose_env() {
+  export RFX_SITE="$site" RFX_IMAGE_PREFIX="$project" RFX_VERSION
+  RFX_VERSION=$(version)
+  export RFX_POSTGRES_IMAGE RFX_APP_SOURCE
+  RFX_APP_SOURCE=$(app_source)
+}
+
+dc() {
+  docker compose --project-name "$project" --project-directory "$deploy" --env-file "$settings" \
+    -f "$deploy/compose.yml" ${RFX_COMPOSE_OVERRIDE:+-f "$RFX_COMPOSE_OVERRIDE"} "$@"
+}
+
+# Run a small Python job from deploy/ in the pinned Python image, as this account, with site/ at /site.
+py() {
+  docker run --rm --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp --cap-drop ALL \
+    --security-opt no-new-privileges:true \
+    -v "$deploy:/deploy:ro" -v "$site:/site" -w /site \
+    ${RFX_CHECK_CA:+-v "$RFX_CHECK_CA:/ca.pem:ro" -e SSL_CERT_FILE=/ca.pem} \
+    "$@"
+}
+
+pmtiles_run() {
+  docker run --rm --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp --cap-drop ALL \
+    --security-opt no-new-privileges:true -v "$site/map:/map" -w /map "$RFX_PMTILES_IMAGE" "$@"
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# Questions
+
+person=""; kind=""; tenant=""; api_id=""; web_id=""; answer=""
+
+ask() { # ask VAR "question" "why" "default"
+  printf '\n%s%s%s\n' "$bold" "$2" "$off"
+  [ -z "$3" ] || printf '  %s%s%s\n' "$dim" "$3" "$off"
+  if [ -n "$4" ]; then printf '  [%s] > ' "$4"; else printf '  > '; fi
+  IFS= read -r answer || die "No answer (the input ended). Run ./setup install in a terminal."
+  answer=$(printf '%s' "$answer" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+  [ -n "$answer" ] || answer=$4
+  eval "$1=\$answer"
+}
+
+yes_no() { # yes_no "question" default(y|n)
+  while :; do
+    if [ "$2" = y ]; then printf '%s [Y/n] > ' "$1"; else printf '%s [y/N] > ' "$1"; fi
+    IFS= read -r yn || return 1
+    case "${yn:-$2}" in
+      y|Y|yes|Yes) return 0 ;;
+      n|N|no|No) return 1 ;;
+    esac
+  done
+}
+
+valid_email() { printf '%s' "$1" | grep -Eq '^[^@[:space:]"$`\\]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'; }
+guid() { printf '%s' "$1" | grep -Eqi '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; }
+safe_text() { printf '%s' "$1" | grep -Eq "^[A-Za-z0-9 .,'&()/+-]{2,80}\$"; }
+
+q_address() {
+  [ -z "$(get RFX_WEB_ADDRESS)" ] || return 0
+  guess=$(hostname -f 2>/dev/null || hostname)
+  case "$guess" in *.*) guess="https://$guess" ;; *) guess="" ;; esac
+  while :; do
+    ask address "1. The web address people will open" \
+      "A name in your DNS (for example https://referrals.yourclinic.org) that points to this server, with ports 80 and 443 open to it. The server gets its own HTTPS certificate for it." \
+      "$guess"
+    address=$(printf '%s' "$address" | tr '[:upper:]' '[:lower:]' | sed 's#/*$##')
+    case "$address" in http://*) address="https://${address#http://}" ;; https://*) ;; *) address="https://$address" ;; esac
+    host=${address#https://}
+    hostname_only=${host%%:*}
+    if ! printf '%s' "$host" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{2,5})?$'; then
+      bad "That is not a web address. Give a name such as https://referrals.yourclinic.org, with no path after it."
+      continue
+    fi
+    if ! py "$RFX_PYTHON_IMAGE" python -c 'import socket,sys; socket.getaddrinfo(sys.argv[1], 443)' "$hostname_only" >/dev/null 2>&1; then
+      bad "$hostname_only is not in DNS yet. Add a record for it that points to this server's public address, wait a few minutes, and answer again."
+      continue
+    fi
+    good "$hostname_only is in DNS"
+    put RFX_WEB_ADDRESS "$address"
+    put RFX_HOST "$hostname_only"
+    case "$host" in *:*) put RFX_HTTPS_SUFFIX ":${host##*:}" ;; *) put RFX_HTTPS_SUFFIX "" ;; esac
+    return 0
+  done
+}
+
+q_clinic() {
+  [ -z "$(get RFX_CLINIC_NAME)" ] || return 0
+  while :; do
+    ask name "2. Your clinic's name" "Shown in the app and in its records. Letters, digits, spaces and . , ' & ( ) - only." ""
+    if ! safe_text "$name"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
+    slug=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | sed "s/&/and/g; s/[^a-z0-9]\\{1,\\}/-/g; s/^-//; s/-\$//" | cut -c1-40 | sed 's/-$//')
+    [ "${#slug}" -ge 2 ] || slug="clinic"
+    put RFX_CLINIC_NAME "$name"
+    put RFX_CLINIC_SLUG "$slug"
+    note "Its short name in the records: $slug"
+    return 0
+  done
+}
+
+q_person() {
+  [ -z "$(get RFX_PERSON_EMAIL)" ] || return 0
+  while :; do
+    ask person "3. The first person's name" "They get the first account, the Master, and add everyone else in the app." ""
+    if ! safe_text "$person"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
+    break
+  done
+  while :; do
+    ask email "4. Their work email address" "The address they sign in with at your organization. The setup link works for this address only." ""
+    email=$(printf '%s' "$email" | tr '[:upper:]' '[:lower:]')
+    valid_email "$email" && break
+    bad "That is not an email address."
+  done
+  user=$(printf '%s' "$person" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/./g; s/^\.//; s/\.$//' | cut -c1-40)
+  [ -n "$user" ] || user=$(printf '%s' "${email%@*}" | tr -c 'a-z0-9._-\n' '.')
+  put RFX_PERSON_NAME "$person"
+  put RFX_PERSON_EMAIL "$email"
+  put RFX_USERNAME "$user"
+}
+
+check_sign_in() { # values in the environment; prints the checks; returns the checker's exit code
+  py -e RFX_OIDC_ISSUER="$1" -e RFX_OIDC_CLIENT_ID="$2" -e RFX_OIDC_API_SCOPE="$3" -e RFX_WEB_ADDRESS="$(get RFX_WEB_ADDRESS)" \
+    "$RFX_PYTHON_IMAGE" python -I /deploy/check_sign_in.py | sed 's/^/  /'
+}
+
+q_sign_in() {
+  [ -z "$(get RFX_OIDC_ISSUER)" ] || return 0
+  web=$(get RFX_WEB_ADDRESS)
+  while :; do
+    ask kind "5. How do people at your clinic sign in to their work accounts?" \
+      "ReferralFinderX keeps no passwords: people sign in with your organization's own system, with its second step.
+    1  Microsoft Entra ID (Microsoft 365 work accounts)
+    2  Another OpenID Connect system (for example Okta or Keycloak)
+    3  We don't have one" "1"
+    case "$kind" in 1|2|3) break ;; esac
+    bad "Answer 1, 2 or 3."
+  done
+  if [ "$kind" = 3 ]; then
+    say ""
+    say "ReferralFinderX needs a sign-in system: it keeps no passwords itself. docs/options.md lists systems"
+    say "that work with it and what each costs. When you have one, run ./setup install again: your answers so"
+    say "far are kept."
+    exit 0
+  fi
+  if [ "$kind" = 1 ]; then
+    say ""
+    say "  First do parts 1 to 7 of docs/sign-in-with-microsoft-entra.md in the Entra admin center."
+    say "  The web app's redirect addresses are $web/sign-in/callback and $web/"
+    while :; do
+      while :; do ask tenant "6a. Your tenant id" "Entra ID > Overview > Tenant ID." ""; guid "$tenant" && break; bad "A tenant id looks like 00000000-0000-0000-0000-000000000000."; done
+      while :; do ask api_id "6b. The API's Application (client) ID" "Part 1: the ReferralFinderX API registration's Overview screen." ""; guid "$api_id" && break; bad "An application id looks like 00000000-0000-0000-0000-000000000000."; done
+      while :; do ask web_id "6c. The web app's Application (client) ID" "Part 4: the ReferralFinderX web app registration's Overview screen." ""; guid "$web_id" && break; bad "An application id looks like 00000000-0000-0000-0000-000000000000."; done
+      issuer="https://login.microsoftonline.com/$(printf '%s' "$tenant" | tr '[:upper:]' '[:lower:]')/v2.0"
+      api_scope="access_as_user"
+      web_scope="api://$api_id/access_as_user"
+      audience=$api_id
+      claim=""
+      if yes_no "  6d. Does a Conditional Access policy require the second step for the ReferralFinderX API (part 6)?" n; then
+        second=provider
+      else
+        second=token
+      fi
+      step "Checking these values with Microsoft"
+      if check_sign_in "$issuer" "$web_id" "$web_scope"; then break; fi
+      say "  Fix it in the Entra admin center or here, and answer again."
+    done
+    client_id=$web_id
+  else
+    say ""
+    say "  Your system must issue JWT access tokens for the API to a single-page app (code flow with PKCE)."
+    say "  docs/sign-in-with-microsoft-entra.md, \"Other OpenID Connect systems\", lists what it needs."
+    say "  Register the web app with the return addresses $web/sign-in/callback and $web/"
+    while :; do
+      ask issuer "6a. The issuer" "Exactly as your system's tokens name it, for example https://login.example.org/realms/clinic" ""
+      ask client_id "6b. The web app's client id" "The public client (no secret) you registered for ReferralFinderX's web app." ""
+      ask audience "6c. The API's audience" "The value your system puts in the API's access tokens as aud." ""
+      ask web_scope "6d. The scope the web app asks for" "The API's scope, as your system names it (for example rfx-api/access)." ""
+      ask claim "6e. The claim that holds the person's email address" "Usually email." "email"
+      if yes_no "  6f. Does your system itself require the second step for this app?" n; then second=provider; else second=token; fi
+      api_scope=$web_scope
+      step "Checking these values with your sign-in system"
+      if check_sign_in "$issuer" "$client_id" "$web_scope"; then break; fi
+      say "  Fix it in your sign-in system or here, and answer again."
+    done
+  fi
+  put RFX_SIGN_IN "$( [ "$kind" = 1 ] && echo entra || echo oidc )"
+  put RFX_OIDC_CLIENT_ID "$client_id"
+  put RFX_OIDC_AUDIENCE "$audience"
+  put RFX_OIDC_SCOPE "$api_scope"
+  put RFX_OIDC_WEB_SCOPE "$web_scope"
+  put RFX_OIDC_SECOND_STEP "$second"
+  put RFX_OIDC_EMAIL_CLAIM "$claim"
+  put RFX_OIDC_ISSUER "$issuer"
+}
+
+q_states() {
+  [ -z "$(get RFX_MAP_STATES)" ] || return 0
+  while :; do
+    ask states "7. Which states do you refer patients to?" \
+      "Two-letter codes, separated by commas (RI, MA). The map gets street detail there, fetched into this server; the rest of the country is shown zoomed out. \"none\" for no streets." "none"
+    states=$(printf '%s' "$states" | tr '[:lower:]' '[:upper:]' | tr -d ' ')
+    [ "$states" = NONE ] && { put RFX_MAP_STATES none; return 0; }
+    unknown=""
+    for s in $(printf '%s' "$states" | tr ',' ' '); do
+      grep -q "\"$s\":" "$deploy/map/states.json" || unknown="$unknown $s"
+    done
+    if [ -n "$unknown" ] || [ -z "$states" ]; then bad "Not a state:${unknown:- (none given)}. Use two-letter codes such as RI, MA, DC."; continue; fi
+    put RFX_MAP_STATES "$states"
+    return 0
+  done
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# The map: the chosen states at street level, the country zoomed out, from the public Protomaps build.
+
+map_bands="country:0:7 streets-a:8:12 streets-b:13:13 streets-c:14:14 streets-d:15:15"
+
+map_info() { [ -f "$site/map/streets.txt" ] && sed -n "s/^$1: //p" "$site/map/streets.txt" | head -n 1; }
+
+map_step() { # map_step [offer-only-if-missing]
+  states=$(get RFX_MAP_STATES)
+  mkdir -p "$site/map/parts"
+  if [ "$states" = none ] || [ -z "$states" ]; then
+    if [ -f "$site/map/streets.pmtiles" ]; then return 0; fi
+    states=""
+  fi
+  if [ -f "$site/map/streets.pmtiles" ] && [ "$(map_info States)" = "${states:-none}" ]; then
+    return 0
+  fi
+  step "The map"
+  build=$(cat "$site/map/parts/build" 2>/dev/null || true)
+  if [ -n "$build" ] && [ "$(cat "$site/map/parts/states" 2>/dev/null)" = "${states:-none}" ] \
+     && py "$RFX_PYTHON_IMAGE" python -I /deploy/map_plan.py has "$build"; then
+    note "Going on with the download that stopped (build $build)."
+  else
+    rm -f "$site/map/parts/"*.pmtiles "$site/map/parts/"*.geojson
+    if ! build=$(py "$RFX_PYTHON_IMAGE" python -I /deploy/map_plan.py latest 2>&1); then
+      bad "The map's builds could not be reached: $build"
+      map_later; return 0
+    fi
+    printf '%s\n' "$build" >"$site/map/parts/build"
+    printf '%s\n' "${states:-none}" >"$site/map/parts/states"
+  fi
+  py "$RFX_PYTHON_IMAGE" python -I /deploy/map_plan.py regions "${states:-RI}" /site/map/parts >/dev/null \
+    || { bad "The map's areas could not be written."; map_later; return 0; }
+  source_url="$builds_url/$build.pmtiles"
+
+  # The size, from the build's own index (a few small requests, nothing downloaded yet).
+  total=0
+  for band in $map_bands; do
+    name=${band%%:*}; zooms=${band#*:}
+    [ -n "$states" ] || [ "$name" = country ] || continue
+    [ -s "$site/map/parts/$name.pmtiles" ] && continue
+    region=$([ "$name" = country ] && echo country || echo states)
+    out=$(pmtiles_run extract "$source_url" /tmp/dry.pmtiles --region="parts/$region.geojson" \
+      --minzoom="${zooms%%:*}" --maxzoom="${zooms#*:}" --download-threads=1 --dry-run 2>&1) \
+      || { bad "The map's build could not be read: $(printf '%s' "$out" | tail -n 1)"; map_later; return 0; }
+    mb=$(printf '%s' "$out" | sed -n 's/.*archive size of \([0-9.]*\) \([KMG]B\).*/\1 \2/p' | tail -n 1 \
+      | awk '{ if ($2=="GB") print int($1*1024+0.5); else if ($2=="KB") print 1; else print int($1+0.5) }')
+    total=$((total + ${mb:-0}))
+  done
+  if [ "$total" -gt 0 ]; then
+    free_mb=$(df -Pk "$site/map" | awk 'NR==2 { print int($4/1024) }')
+    say "  Streets for ${states:-no state}, and the country zoomed out: about $total MB to download"
+    say "  (OpenStreetMap data, from the Protomaps build of $build). This server has $free_mb MB free."
+    if [ "$free_mb" -lt $((total * 2 + 500)) ]; then
+      bad "Not enough free disk: the download and its finished file need about $((total * 2 + 500)) MB."
+      map_later; return 0
+    fi
+    if ! yes_no "  Download it now?" y; then map_later; return 0; fi
+    for band in $map_bands; do
+      name=${band%%:*}; zooms=${band#*:}
+      [ -n "$states" ] || [ "$name" = country ] || continue
+      if [ -s "$site/map/parts/$name.pmtiles" ]; then note "$name: already here"; continue; fi
+      region=$([ "$name" = country ] && echo country || echo states)
+      note "$name (zoom ${zooms%%:*} to ${zooms#*:})"
+      rm -f "$site/map/parts/$name.part"
+      if ! pmtiles_run extract "$source_url" "parts/$name.part" --region="parts/$region.geojson" \
+          --minzoom="${zooms%%:*}" --maxzoom="${zooms#*:}" --download-threads=2 >"$site/map/parts/$name.log" 2>&1 \
+         || [ ! -s "$site/map/parts/$name.part" ]; then
+        rm -f "$site/map/parts/$name.part"
+        bad "The download stopped ($(tail -n 1 "$site/map/parts/$name.log" | cut -c1-160))."
+        note "The parts already done are kept."
+        map_later; return 0
+      fi
+      mv "$site/map/parts/$name.part" "$site/map/parts/$name.pmtiles"
+    done
+  fi
+  parts=""
+  for band in $map_bands; do
+    name=${band%%:*}
+    [ -s "$site/map/parts/$name.pmtiles" ] && parts="$parts parts/$name.pmtiles"
+  done
+  # shellcheck disable=SC2086 # the part names are ours, without spaces
+  if ! pmtiles_run merge $parts streets.new >/dev/null 2>"$site/map/parts/merge.log" || [ ! -s "$site/map/streets.new" ]; then
+    rm -f "$site/map/streets.new"
+    bad "The map's parts could not be put together ($(tail -n 1 "$site/map/parts/merge.log"))."
+    map_later; return 0
+  fi
+  chmod 644 "$site/map/streets.new"
+  mv "$site/map/streets.new" "$site/map/streets.pmtiles"
+  cat >"$site/map/streets.txt" <<EOF
+States: ${states:-none}
+Build: $build
+Fetched: $(date -u +%Y-%m-%d)
+Fetched-epoch: $(date -u +%s)
+Source: $source_url
+
+Map data (c) OpenStreetMap contributors, under the Open Database License 1.0,
+https://www.openstreetmap.org/copyright. The app shows this credit with the map.
+EOF
+  chmod 644 "$site/map/streets.txt"
+  rm -f "$site/map/parts/"*
+  good "The map's streets are in place ($(du -k "$site/map/streets.pmtiles" | awk '{ print int($1/1024) }') MB)."
+}
+
+map_later() {
+  note "Streets can be added later: run ./setup install again. Everything else works without them."
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# install
+
+secrets_step() {
+  if [ -s "$secrets" ]; then return 0; fi
+  pw=$(docker run --rm "$RFX_PYTHON_IMAGE" python -c 'import secrets; print(secrets.token_hex(24))') \
+    || die "Could not make the database password (is Docker working?)."
+  printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=postgresql://rfx:%s@db:5432/rfx\n' "$pw" "$pw" >"$secrets.new"
+  pw=""
+  chmod 600 "$secrets.new"
+  mv "$secrets.new" "$secrets"
+}
+
+subnet_step() {
+  [ -z "$(get RFX_EDGE_SUBNET)" ] || return 0
+  # A private network for the web server and the API, that no other Docker network on this machine uses.
+  # shellcheck disable=SC2046 # one argument per network id
+  used=$(docker network inspect $(docker network ls -q) --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' 2>/dev/null)
+  for n in 84 85 86 87 88 89; do
+    case " $used " in *" 172.30.$n.0/24 "*) continue ;; esac
+    put RFX_EDGE_SUBNET "172.30.$n.0/24"
+    return 0
+  done
+  die "No free private network was found for the web server and the API. Set RFX_EDGE_SUBNET in $settings."
+}
+
+admin() { dc run --rm -T --no-deps api python -m app.admin "$@"; }
+
+install() {
+  need_docker
+  mkdir -p "$site/map" "$site/backups"
+  chmod 700 "$site"
+  [ -t 0 ] || die "Run ./setup install in a terminal: it asks questions."
+  step "ReferralFinderX: install"
+  if done_step started; then
+    say "  It is installed at $(get RFX_WEB_ADDRESS). ./setup status says how it is."
+  else
+    say "  A few questions, one at a time; then it builds and starts everything. It takes 10 to 20 minutes."
+    say "  If it stops, run ./setup install again: it goes on from where it stopped."
+  fi
+  q_address; q_clinic; q_person; q_sign_in; q_states
+  [ -n "$(get RFX_TLS)" ] || put RFX_TLS public
+  [ -n "$(get RFX_HTTP_PORT)" ] || put RFX_HTTP_PORT 80
+  [ -n "$(get RFX_HTTPS_PORT)" ] || put RFX_HTTPS_PORT 443
+  subnet_step
+  secrets_step
+  compose_env
+
+  if ! done_step built || [ "$(get RFX_BUILT_VERSION)" != "$RFX_VERSION" ]; then
+    step "Building (5 to 15 minutes the first time)"
+    dc build --pull api web || die "The build failed (above). Run ./setup install again; if it fails the same way, see \"When something goes wrong\" in docs/set-up-your-clinic.md."
+    put RFX_BUILT_VERSION "$RFX_VERSION"
+    mark built
+  fi
+
+  step "The database"
+  dc up -d --wait db || die "The database did not start (above)."
+  admin db upgrade || die "The database could not be set up (above)."
+  if ! done_step reference; then
+    admin db load-reference || die "The reference data could not be loaded (above)."
+    mark reference
+  fi
+  good "ready"
+
+  if ! done_step account; then
+    step "The first account"
+    slug=$(get RFX_CLINIC_SLUG); user=$(get RFX_USERNAME); email=$(get RFX_PERSON_EMAIL)
+    if admin recover status --org "$slug" 2>/dev/null | grep -q ': enabled'; then
+      say "  The first account was made before the setup stopped. Here is a new setup link for it:"
+      dc run --rm --no-deps api python -m app.admin recover setup-link --org "$slug" --username "$user" \
+        --reason "The setup stopped before it finished" --actor "./setup install" --apply \
+        || die "No new setup link could be made (above)."
+    else
+      dc run --rm --no-deps api python -m app.admin bootstrap --org "$slug" --org-name "$(get RFX_CLINIC_NAME)" \
+        --username "$user" --email "$email" --apply || die "The first account could not be made (above)."
+    fi
+    mark account
+    say ""
+    say "  Give this link to $(get RFX_PERSON_NAME) in person or over a channel you trust. It works once, for"
+    say "  $email, for 72 hours. It is not kept anywhere: if it is lost, run ./setup install again for a new one."
+  fi
+
+  step "Starting"
+  dc up -d --wait --remove-orphans || die "Not everything started (above). ./setup status says what is wrong."
+  mark started
+  site_check
+
+  map_step
+
+  step "Done"
+  say "  ReferralFinderX is at $(get RFX_WEB_ADDRESS)"
+  say "  Next: docs/set-up-your-clinic.md, \"Your first day\", and set up the daily backup it describes."
+}
+
+# Does the web address answer, with a valid certificate? Asked from the API's container.
+site_check() {
+  verify=1; [ "$(get RFX_TLS)" = internal ] && verify=0
+  i=0
+  while [ $i -lt 20 ]; do
+    if dc exec -T api python -c '
+import ssl, sys, urllib.request
+ctx = ssl.create_default_context() if sys.argv[2] == "1" else ssl._create_unverified_context()
+urllib.request.urlopen(sys.argv[1] + "/api/health", timeout=10, context=ctx)' "$(get RFX_WEB_ADDRESS)" "$verify" >/dev/null 2>&1; then
+      good "$(get RFX_WEB_ADDRESS) answers, with a valid certificate"
+      return 0
+    fi
+    i=$((i + 1)); sleep 6
+  done
+  bad "$(get RFX_WEB_ADDRESS) does not answer yet."
+  reason=$(dc logs --no-log-prefix --tail 200 web 2>/dev/null | grep -i 'could not get certificate\|challenge failed\|no such host\|NXDOMAIN\|connection refused\|timeout' | tail -n 1 | cut -c1-240)
+  [ -z "$reason" ] || note "The web server says: $reason"
+  note "Check that $(get RFX_HOST) points to this server's public address and that ports 80 and 443 reach it."
+  note "The web server keeps trying; ./setup status says when it works."
+  return 1
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# status, backup, restore, update
+
+status() {
+  need_docker
+  [ -f "$settings" ] || die "Nothing is installed here yet: run ./setup install."
+  compose_env
+  problems=0
+  step "ReferralFinderX at $(get RFX_WEB_ADDRESS)"
+  for svc in db api web sweep; do
+    case $svc in db) label="Database" ;; api) label="API" ;; web) label="Web server" ;; sweep) label="Daily patient-information sweep" ;; esac
+    state=$(dc ps -a --format '{{.State}} {{.Health}}' "$svc" 2>/dev/null | head -n 1)
+    case "$state" in
+      "running healthy"|"running ") good "$label: running" ;;
+      "running starting") note "$label: starting" ;;
+      "") bad "$label: not created (run ./setup install)"; problems=$((problems + 1)) ;;
+      *) bad "$label: $state"; problems=$((problems + 1)) ;;
+    esac
+  done
+  if done_step started; then
+    if site_check_once; then good "$(get RFX_WEB_ADDRESS) answers"; else bad "$(get RFX_WEB_ADDRESS) does not answer from this server (certificate or DNS?)"; problems=$((problems + 1)); fi
+  fi
+  size=$(dc exec -T db psql -U rfx -d rfx -tAc "select pg_size_pretty(pg_database_size('rfx'))" 2>/dev/null)
+  [ -z "$size" ] || note "Database size: $size"
+  if [ -f "$site/map/streets.pmtiles" ]; then
+    age=$(( ($(date -u +%s) - $(map_info Fetched-epoch)) / 86400 ))
+    note "Map: streets for $(map_info States), fetched $(map_info Fetched) ($age days ago)"
+    [ "$age" -le "$map_max_age_days" ] || note "The map is over 6 months old: ./setup update offers a fresh copy."
+  else
+    note "Map: no street file yet (run ./setup install again to add it)"
+  fi
+  # shellcheck disable=SC2012 # the backup names are ours: no spaces or new lines
+  last=$(ls -t "$site/backups/"*.dump 2>/dev/null | head -n 1)
+  if [ -n "$last" ]; then
+    lage=$(( ($(date +%s) - $(date -r "$last" +%s 2>/dev/null || stat -c %Y "$last")) / 3600 ))
+    if [ "$lage" -le 30 ]; then good "Last backup: $(basename "$last"), $lage hours ago"
+    else bad "Last backup: $(basename "$last"), $lage hours ago (set up the daily backup)"; problems=$((problems + 1)); fi
+  else
+    bad "No backup yet: run ./setup backup, and set up the daily one"; problems=$((problems + 1))
+  fi
+  free_mb=$(df -Pk "$site" | awk 'NR==2 { print int($4/1024) }')
+  if [ "$free_mb" -gt 2048 ]; then good "Disk: $free_mb MB free"; else bad "Disk: only $free_mb MB free"; problems=$((problems + 1)); fi
+  note "Version: $RFX_VERSION"
+  say ""
+  if [ "$problems" -eq 0 ]; then say "${green}All is well.${off}"; return 0; fi
+  say "${red}$problems thing(s) need attention.${off} docs/set-up-your-clinic.md, \"When something goes wrong\", says what to do."
+  return 1
+}
+
+site_check_once() {
+  verify=1; [ "$(get RFX_TLS)" = internal ] && verify=0
+  dc exec -T api python -c '
+import ssl, sys, urllib.request
+ctx = ssl.create_default_context() if sys.argv[2] == "1" else ssl._create_unverified_context()
+urllib.request.urlopen(sys.argv[1] + "/api/health", timeout=10, context=ctx)' "$(get RFX_WEB_ADDRESS)" "$verify" >/dev/null 2>&1
+}
+
+backup() {
+  need_docker
+  [ -f "$settings" ] || die "Nothing is installed here yet."
+  compose_env
+  mkdir -p "$site/backups"
+  dc up -d --wait db >/dev/null 2>&1 || die "The database is not running, so no backup was taken."
+  file="$site/backups/referralfinderx-$(date +%Y%m%d-%H%M%S).dump"
+  if ! dc exec -T db pg_dump -U rfx -d rfx --format=custom >"$file.part"; then
+    rm -f "$file.part"
+    die "The backup failed (above). Nothing was written."
+  fi
+  mv "$file.part" "$file"
+  good "Backup: $file ($(du -k "$file" | awk '{ print $1 }') KB)"
+  # Keep the newest ones here; older ones go. Copy them off this server too (docs/set-up-your-clinic.md).
+  # shellcheck disable=SC2012 # the backup names are ours: no spaces or new lines
+  ls -t "$site/backups/"*.dump 2>/dev/null | tail -n +$((keep_backups + 1)) | while IFS= read -r old; do rm -f "$old"; done
+  last_backup=$file
+}
+
+restore() {
+  need_docker
+  [ -f "$settings" ] || die "Nothing is installed here: run ./setup install first (it can stop after the questions)."
+  file=${1:-}
+  [ -n "$file" ] || die "Say which backup: ./setup restore $site/backups/<file>.dump (./setup status names the newest)."
+  [ -f "$file" ] || die "No backup at $file."
+  compose_env
+  step "Restore"
+  say "  This replaces everything in the database (every account, office and log) with the backup"
+  say "  $file, taken $(date -r "$file" '+%Y-%m-%d %H:%M' 2>/dev/null || stat -c %y "$file" | cut -c1-16)."
+  if [ -t 0 ]; then
+    yes_no "  Go on?" n || die "Nothing was changed."
+  elif [ "${2:-}" != --yes ]; then
+    die "Not on a terminal: add --yes after the file to confirm. Nothing was changed."
+  fi
+  dc stop web api sweep >/dev/null 2>&1 || true
+  dc up -d --wait db || die "The database did not start (above). Nothing was changed."
+  dc exec -T db psql -U rfx -d postgres -v ON_ERROR_STOP=1 -qc 'DROP DATABASE IF EXISTS rfx WITH (FORCE)' -c 'CREATE DATABASE rfx' \
+    || die "The database could not be emptied (above)."
+  if ! dc exec -T db pg_restore -U rfx -d rfx --no-owner --exit-on-error <"$file"; then
+    die "The backup could not be read back (above). The database is empty now: run ./setup restore with another backup."
+  fi
+  admin db upgrade || die "The restored database could not be brought to this version (above)."
+  dc up -d --wait || die "Not everything started (above)."
+  good "Restored from $(basename "$file")."
+}
+
+update() {
+  need_docker
+  if ! { [ -f "$settings" ] && done_step started; }; then die "Nothing is installed here yet: run ./setup install."; fi
+  step "Update"
+  old=$(version)
+  backup
+  backup_file=$last_backup
+  if command -v git >/dev/null 2>&1 && git -C "$here" rev-parse --git-dir >/dev/null 2>&1 && [ -z "${RFX_APP_SOURCE:-}" ]; then
+    git -C "$here" fetch --tags --quiet origin || die "The new version could not be fetched. Nothing was changed."
+    target=${1:-$(git -C "$here" tag --list 'v*' --sort=-version:refname | head -n 1)}
+    if [ -n "$target" ] && [ "$(git -C "$here" rev-parse "$target^{commit}")" != "$(git -C "$here" rev-parse HEAD)" ]; then
+      git -C "$here" -c advice.detachedHead=false checkout --quiet "$target" \
+        || die "Could not switch to $target (are there local changes in this folder?). Nothing was changed."
+      say "  Updating from $old to $target. The setup itself may have changed: running the new one."
+      exec "$here/setup" update --continue "$old" "$backup_file"
+    fi
+  fi
+  update_continue "$old" "$backup_file"
+}
+
+update_continue() {
+  old=$1; backup_file=$2
+  # shellcheck source=deploy/versions.env
+  . "$deploy/versions.env"
+  compose_env
+  fail() {
+    say ""
+    bad "The update stopped: $1"
+    say "  To go back to how it was before:"
+    [ "$old" = "$RFX_VERSION" ] || say "    git -C \"$here\" checkout $old"
+    say "    ./setup restore \"$backup_file\""
+    exit 1
+  }
+  step "Building $RFX_VERSION"
+  dc build --pull api web || fail "the build failed (above). The running version was not touched."
+  put RFX_BUILT_VERSION "$RFX_VERSION"
+  dc stop web api sweep >/dev/null 2>&1
+  admin db upgrade || fail "the database could not be upgraded (above)."
+  admin db upgrade-reference --apply || fail "the reference data could not be upgraded (above)."
+  dc up -d --wait --remove-orphans || fail "the new version did not start (above)."
+  site_check || true
+  good "Updated to $RFX_VERSION."
+  if [ -f "$site/map/streets.pmtiles" ]; then
+    age=$(( ($(date -u +%s) - $(map_info Fetched-epoch)) / 86400 ))
+    if [ "$age" -gt "$map_max_age_days" ] && [ -t 0 ]; then
+      say "  The map's streets are $age days old."
+      if yes_no "  Fetch a fresh copy now?" y; then
+        mv "$site/map/streets.txt" "$site/map/streets.old.txt"
+        map_step
+        [ -f "$site/map/streets.txt" ] || mv "$site/map/streets.old.txt" "$site/map/streets.txt"
+        rm -f "$site/map/streets.old.txt"
+      fi
+    fi
+  fi
+}
+
+# ---------------------------------------------------------------------------------------------------------------
+# try
+
+try() {
+  need_docker
+  project=$try_project
+  site=$try_site
+  settings="$site/settings.env"; secrets="$site/secrets.env"; progress="$site/progress"
+  if [ "${1:-}" = "--stop" ]; then
+    [ -f "$settings" ] || { say "No trial is running here."; return 0; }
+    compose_env_try
+    dctry down --volumes --remove-orphans || die "The trial could not be stopped (above)."
+    rm -rf "$site"
+    good "The trial is stopped and its data deleted."
+    return 0
+  fi
+  mkdir -p "$site"; chmod 700 "$site"
+  touch "$settings"
+  secrets_step
+  compose_env_try
+  step "ReferralFinderX: a trial on this computer"
+  say "  ${bold}This is a trial. It must never hold real data:${off} it runs with a stand-in sign-in that lets anyone"
+  say "  on this computer in, and an invented sample directory. Reachable from this computer only."
+  if ! done_step built; then
+    step "Building (5 to 15 minutes the first time)"
+    dctry build api web || die "The build failed (above)."
+    mark built
+  fi
+  step "Starting"
+  dctry up -d --wait db || die "The database did not start (above)."
+  tadmin db upgrade || die "The database could not be set up (above)."
+  if ! done_step sample; then
+    tadmin db load-reference --insurance sample || die "The reference data could not be loaded (above)."
+    dctry run --rm --no-deps api python -m app.admin bootstrap --org eastside-health \
+      --org-name "Eastside Community Health" --username pat.master --email pat.master@eastside.example.org --apply \
+      || die "The sample clinic could not be made (above)."
+    tadmin seed --org eastside-health --source sample-data --apply >/dev/null || die "The sample directory could not be loaded."
+    tadmin org map --org eastside-health on --apply >/dev/null || die "The map could not be turned on."
+    mark sample
+    say "  (The link above signs in Pat Master, the sample clinic's Master. It works once.)"
+  fi
+  dctry up -d --wait || die "Not everything started (above)."
+  step "Ready"
+  say "  Open the setup link above in a browser on this computer, choose Pat Master, and sign in"
+  say "  with the second step. Then: http://localhost:$try_port"
+  say "  The map has streets around Milwaukee only. End the trial with: ./setup try --stop"
+}
+
+compose_env_try() {
+  export RFX_SITE="$site" RFX_IMAGE_PREFIX="$project" RFX_VERSION RFX_TRY_PORT="$try_port" RFX_TRY_SIGN_IN_PORT="$try_sign_in_port"
+  RFX_VERSION=$(version)
+  export RFX_POSTGRES_IMAGE RFX_APP_SOURCE
+  RFX_APP_SOURCE=$(app_source)
+}
+
+dctry() { docker compose --project-name "$project" --project-directory "$deploy" -f "$deploy/compose.try.yml" "$@"; }
+tadmin() { dctry run --rm -T --no-deps api python -m app.admin "$@"; }
+
+# ---------------------------------------------------------------------------------------------------------------
+
+command=${1:-}
+[ $# -eq 0 ] || shift
+case "$command" in
+  try) try "$@" ;;
+  install) install ;;
+  status) status ;;
+  update)
+    if [ "${1:-}" = "--continue" ]; then shift; update_continue "$@"; else update "$@"; fi ;;
+  backup) backup ;;
+  restore) restore "$@" ;;
+  -h|--help|help|"") sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) die "Unknown command: $command. ./setup help lists them." ;;
+esac

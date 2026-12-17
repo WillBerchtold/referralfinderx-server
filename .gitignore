@@ -18,3 +18,7 @@ backups/
 
 # Schemathesis run cache (tools/api_fuzz_run.sh)
 .schemathesis/
+
+# ./setup: its answers, the database password, backups and the map (never commit them)
+site/
+site-try/

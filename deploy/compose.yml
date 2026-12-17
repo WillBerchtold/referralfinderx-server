@@ -1,0 +1,135 @@
+# A clinic's ReferralFinderX on one server: ./setup install writes the settings and runs this file. Do not start it
+# by hand; ./setup reads its answers from site/settings.env (no secrets) and site/secrets.env (the database
+# password, readable by its owner only).
+#
+# Four containers: the web server (the only one reachable from outside, on 80 and 443), the API, the database
+# and the daily patient-information sweep. The database is on a network with no way out. Every container runs
+# as an ordinary user, with a read-only file system where it can.
+#
+# RFX_SITE is the setup's own folder (site/ beside ./setup). RFX_APP_SOURCE is where the web app is built from:
+# its public repository at the commit deploy/versions.env pins, unless ./setup is told otherwise (a local folder,
+# for developing this setup).
+
+name: referralfinderx
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "5"}
+
+services:
+  db:
+    <<: *hardening
+    image: ${RFX_POSTGRES_IMAGE}
+    user: "70:70"
+    env_file:
+      - ${RFX_SITE}/secrets.env
+    environment:
+      POSTGRES_USER: rfx
+      POSTGRES_DB: rfx
+    volumes:
+      - db:/var/lib/postgresql/data
+    tmpfs: ["/var/run/postgresql:uid=70,gid=70", "/tmp:uid=70,gid=70"]
+    networks: [data]
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rfx", "-d", "rfx"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ${RFX_IMAGE_PREFIX}-api:${RFX_VERSION}
+    env_file:
+      - ${RFX_SITE}/secrets.env
+    environment: &api-env
+      APP_ENV: production
+      APP_NAME: ${RFX_APP_NAME:-ReferralFinderX}
+      FRONTEND_URL: ${RFX_WEB_ADDRESS}
+      API_ALLOWED_HOSTS: ${RFX_HOST}
+      TRUSTED_PROXY_HOPS: "1"
+      TRUSTED_PROXY_PEERS: ${RFX_EDGE_SUBNET}
+      AUTH_PROVIDER: oidc
+      OIDC_ISSUER: ${RFX_OIDC_ISSUER}
+      OIDC_CLIENT_ID: ${RFX_OIDC_CLIENT_ID}
+      OIDC_AUDIENCE: ${RFX_OIDC_AUDIENCE}
+      OIDC_SCOPE: ${RFX_OIDC_SCOPE}
+      OIDC_SECOND_STEP: ${RFX_OIDC_SECOND_STEP}
+      OIDC_EMAIL_CLAIM: ${RFX_OIDC_EMAIL_CLAIM:-}
+    tmpfs: [/tmp]
+    networks: [edge, data]
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 8
+      start_period: 20s
+
+  sweep:
+    <<: *hardening
+    image: ${RFX_IMAGE_PREFIX}-api:${RFX_VERSION}
+    env_file:
+      - ${RFX_SITE}/secrets.env
+    environment: *api-env
+    # Clears stored text that looks like patient information, once a day (docs/patient-information.md).
+    command: ["sh", "-c", "while :; do python phi_sweep.py --apply; sleep 86400; done"]
+    tmpfs: [/tmp]
+    networks: [data]
+    depends_on:
+      db: {condition: service_healthy}
+
+  web:
+    <<: *hardening
+    build:
+      context: ${RFX_APP_SOURCE}
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        VITE_API_URL: ${RFX_WEB_ADDRESS}/api
+        VITE_AUTH_PROVIDER: oidc
+        VITE_OIDC_ISSUER: ${RFX_OIDC_ISSUER}
+        VITE_OIDC_CLIENT_ID: ${RFX_OIDC_CLIENT_ID}
+        VITE_OIDC_SCOPE: ${RFX_OIDC_WEB_SCOPE}
+        VITE_APP_ORIGIN: ${RFX_WEB_ADDRESS}
+        VITE_APP_NAME: ${RFX_APP_NAME:-ReferralFinderX}
+        VITE_CONTACT_EMAIL: ${RFX_PERSON_EMAIL}
+        VITE_MAP_TILES_URL: /map/streets.pmtiles
+    image: ${RFX_IMAGE_PREFIX}-web:${RFX_VERSION}
+    environment:
+      RFX_SITE_ADDRESS: ${RFX_HOST}
+      RFX_TLS: ${RFX_TLS:-public}
+      RFX_HTTPS_SUFFIX: ${RFX_HTTPS_SUFFIX:-}
+    ports:
+      - "${RFX_HTTP_PORT:-80}:8080"
+      - "${RFX_HTTPS_PORT:-443}:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${RFX_SITE}/map:/srv/map:ro
+      - web-data:/data
+      - web-config:/config
+    tmpfs: [/tmp]
+    networks: [edge]
+    depends_on:
+      api: {condition: service_healthy}
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: ${RFX_EDGE_SUBNET}
+  data:
+    internal: true
+
+volumes:
+  db:
+  web-data:
+  web-config:

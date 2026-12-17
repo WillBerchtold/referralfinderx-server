@@ -1,0 +1,113 @@
+# ./setup try: ReferralFinderX on this computer only, with the invented sample directory and the development
+# sign-in (tools/fake_oidc_issuer.py, a stand-in identity system that signs in anyone picked on its page). A trial:
+# it must never hold real data. Reachable from this computer only (127.0.0.1). ./setup try --stop removes it.
+
+name: referralfinderx-try
+
+x-hardening: &hardening
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    <<: *hardening
+    read_only: true
+    image: ${RFX_POSTGRES_IMAGE}
+    user: "70:70"
+    env_file:
+      - ${RFX_SITE}/secrets.env
+    environment:
+      POSTGRES_USER: rfx
+      POSTGRES_DB: rfx
+    volumes:
+      - db:/var/lib/postgresql/data
+    tmpfs: ["/var/run/postgresql:uid=70,gid=70", "/tmp:uid=70,gid=70"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rfx", "-d", "rfx"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  api:
+    <<: *hardening
+    read_only: true
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: ${RFX_IMAGE_PREFIX}-api:${RFX_VERSION}
+    env_file:
+      - ${RFX_SITE}/secrets.env
+    environment:
+      APP_ENV: development
+      FRONTEND_URL: http://localhost:${RFX_TRY_PORT}
+      API_ALLOWED_HOSTS: localhost
+      TRUSTED_PROXY_HOPS: "0"
+      AUTH_PROVIDER: oidc
+      OIDC_ISSUER: http://localhost:${RFX_TRY_SIGN_IN_PORT}
+      OIDC_CLIENT_ID: rfx-web
+      OIDC_AUDIENCE: rfx-api
+      OIDC_SCOPE: access_as_user
+      OIDC_SECOND_STEP: token
+      # The sample offices carry their own points; nothing is sent to the Census Bureau in a trial.
+      ADDRESS_LOOKUPS: "0"
+    tmpfs: [/tmp]
+    networks: [edge, data]
+    # The stand-in identity system shares this container's network, so the API reaches it at the same
+    # http://localhost address the browser does.
+    ports:
+      - "127.0.0.1:${RFX_TRY_SIGN_IN_PORT}:${RFX_TRY_SIGN_IN_PORT}"
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 5s
+      timeout: 6s
+      retries: 24
+
+  sign-in:
+    <<: *hardening
+    read_only: true
+    image: ${RFX_IMAGE_PREFIX}-api:${RFX_VERSION}
+    network_mode: "service:api"
+    command: ["python", "tools/fake_oidc_issuer.py", "--listen", "0.0.0.0", "--port", "${RFX_TRY_SIGN_IN_PORT}",
+              "--redirect", "http://localhost:${RFX_TRY_PORT}/sign-in/callback",
+              "--app-origin", "http://localhost:${RFX_TRY_PORT}"]
+    depends_on:
+      api: {condition: service_started}
+
+  web:
+    <<: *hardening
+    read_only: true
+    build:
+      context: ${RFX_APP_SOURCE}
+      dockerfile: deploy/docker/Dockerfile
+      target: trial
+      args:
+        VITE_API_URL: http://localhost:${RFX_TRY_PORT}/api
+        VITE_AUTH_PROVIDER: oidc
+        VITE_OIDC_ISSUER: http://localhost:${RFX_TRY_SIGN_IN_PORT}
+        VITE_OIDC_CLIENT_ID: rfx-web
+        VITE_OIDC_SCOPE: access_as_user
+        VITE_OIDC_BUTTON_LABEL: Sign in (trial)
+        VITE_APP_ORIGIN: http://localhost:${RFX_TRY_PORT}
+        VITE_MAP_TILES_URL: /map/streets.pmtiles
+    image: ${RFX_IMAGE_PREFIX}-web-trial:${RFX_VERSION}
+    environment:
+      RFX_SITE_ADDRESS: http://localhost:8080
+    ports:
+      - "127.0.0.1:${RFX_TRY_PORT}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    tmpfs: ["/tmp:uid=10002,gid=10002", "/data:uid=10002,gid=10002", "/config:uid=10002,gid=10002"]
+    networks: [edge]
+    depends_on:
+      api: {condition: service_healthy}
+
+networks:
+  edge: {}
+  data:
+    internal: true
+
+volumes:
+  db:
