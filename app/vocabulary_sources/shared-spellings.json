@@ -1,0 +1,8 @@
+{
+  "about": "Words a referral desk writes that fit more than one standard name. app/standard_names.py offers every name a word fits, in this order, and applies none without a person: \"Therapist\" may be a counselor or a physical therapist.",
+  "entries": [
+    {"spelling": "Therapist", "kind": "specialty", "keys": ["specialty:behavioral-health", "specialty:physical-therapy", "specialty:occupational-therapy", "specialty:speech-therapy"]},
+    {"spelling": "Therapy", "kind": "specialty", "keys": ["specialty:behavioral-health", "specialty:physical-therapy", "specialty:occupational-therapy", "specialty:speech-therapy"]},
+    {"spelling": "Therapists", "kind": "specialty", "keys": ["specialty:behavioral-health", "specialty:physical-therapy", "specialty:occupational-therapy", "specialty:speech-therapy"]}
+  ]
+}

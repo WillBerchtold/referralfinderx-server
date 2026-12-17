@@ -73,7 +73,7 @@
     {"key": "subspecialty:pediatric-urology", "add": ["Peds Uro", "Peds Urology"]},
     {"key": "subspecialty:pediatric-surgery", "add": ["Peds Surgery"]},
     {"key": "subspecialty:pediatric-ophthalmology", "add": ["Peds Ophtho", "Peds Ophthalmology"]},
-    {"key": "subspecialty:pediatric-dentistry", "add": ["Pediatric Dentist", "Peds Dental", "Pedodontics"]},
+    {"key": "subspecialty:pediatric-dentistry", "add": ["Pediatric Dentist", "Peds Dental", "Pedodontics", "Peds Dentist", "Peds Dentistry", "Pediatric Dental", "Kids Dentist", "Childrens Dentist"]},
     {"key": "subspecialty:pediatric-otolaryngology", "add": ["Peds ENT", "Pediatric ENT"]},
     {"key": "subspecialty:psychiatry", "add": ["Psychiatrist"]},
     {"key": "subspecialty:psychology", "add": ["Psychologist"]},

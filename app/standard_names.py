@@ -126,6 +126,12 @@ def _vocab_answer(value: str, kind: str) -> Answer:
     if len(exact) > 1:
         return Answer(value, kind, SUGGESTION, suggestions=tuple(_entry_dict(e) for e in exact),
                       reason="That spelling names more than one standard name.")
+    # A word that fits several standard names ("Therapist"): every one is offered, none applied.
+    shared = [vocab.entry(k) for k in _shared_spellings().get((kind, fold(value)), ())]
+    shared = [e for e in shared if _offerable(e) and e.kind in kinds]
+    if shared:
+        return Answer(value, kind, SUGGESTION, suggestions=tuple(_entry_dict(e) for e in shared),
+                      reason="That word fits more than one standard name.")
     # A close call: a name the vocabulary leaves to a person, with the entry it is near.
     norm = vocabulary.normalise(value)
     for c in _close_calls():
@@ -139,6 +145,17 @@ def _vocab_answer(value: str, kind: str) -> Answer:
         return Answer(value, kind, SUGGESTION, suggestions=tuple(found),
                       reason="Close to a standard name; it is not changed without you.")
     return Answer(value, kind, NONE, reason="No standard name is close; it is kept as typed.")
+
+
+SHARED_FILE = Path(__file__).resolve().parent / "vocabulary_sources" / "shared-spellings.json"
+
+
+@lru_cache(maxsize=1)
+def _shared_spellings() -> dict:
+    """{(kind, folded word): (entry keys)}: words a referral desk writes that fit several standard names
+    (app/vocabulary_sources/shared-spellings.json)."""
+    data = json.loads(SHARED_FILE.read_text(encoding="utf-8"))
+    return {(e["kind"], fold(e["spelling"])): tuple(e["keys"]) for e in data["entries"]}
 
 
 @lru_cache(maxsize=4)

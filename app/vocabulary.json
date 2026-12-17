@@ -5549,9 +5549,14 @@
         "specialty:dentistry"
       ],
       "replaces": [
+        "Childrens Dentist",
+        "Kids Dentist",
+        "Pediatric Dental",
         "Pediatric Dentist",
         "Pedodontics",
-        "Peds Dental"
+        "Peds Dental",
+        "Peds Dentist",
+        "Peds Dentistry"
       ],
       "reserved": false,
       "rule": "canonical",
@@ -7079,7 +7084,7 @@
     },
     "standard_names": {
       "path": "app/vocabulary_sources/standard-names.json",
-      "sha256": "bf8c72f084b0d9cdc50ea342dde06f99f4f858744f451732c256574bbf49d85e"
+      "sha256": "5e8d56cdbeefe97bfcf2fb1be87173db2b45ca35006e2693efb9c6e8c7e71fe9"
     },
     "vocabulary_decisions": {
       "path": "app/vocabulary_decisions.json",
