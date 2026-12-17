@@ -800,6 +800,13 @@ restore_failed() { # restore_failed "what went wrong"
   restore_settle
   say ""
   bad "The restore stopped: $1"
+  if ! pg -c 'SELECT 1' >/dev/null 2>&1; then
+    say "  The database server is not answering now, most likely because its disk is full. Your data was not"
+    say "  changed. Free some space on this server (the backups folder, or what docker system df lists), and the"
+    say "  database comes back by itself with the data from before; ./setup status then says so."
+    note "(all of it: $site/logs/restore.log)"
+    exit 1
+  fi
   if [ "${swapped:-0}" = 1 ]; then
     say "  The restored data is in place and ReferralFinderX is running with it. ./setup status says how it is."
   else
