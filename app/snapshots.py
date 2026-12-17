@@ -1118,7 +1118,7 @@ def _bulk_write(db, model, org_id: str, loaded: dict, writes: dict) -> None:
 
 from sqlalchemy import delete as sa_delete, select  # noqa: E402
 
-from .models import Base, ChangeRequest  # noqa: E402
+from .models import Base, ChangeRequest, OfficeProvider  # noqa: E402
 
 # The seed's snapshot action and the history type of each office it adds.
 SOURCE_SEED_ACTION = "directory_seed"
@@ -1181,8 +1181,10 @@ def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
     used: set = set()
     # A closure names its successor office: {successor id: the closed offices naming it}.
     successor_of: dict = {}
+    # A spreadsheet load links its offices to the doctors it named: those links go with the office.
+    links = _SEED_LINK_TABLES | ({"office_providers"} if snapshot.action == LIST_LOAD_ACTION else set())
     for table, column in _office_reference_columns():
-        if table.name in _SEED_LINK_TABLES and column.name == "office_id":
+        if table.name in links and column.name == "office_id":
             continue
         if table.name == "office_closures" and column.name == "successor_office_id":
             for closed_id, successor_id in db.execute(select(table.c.office_id, column).where(column.in_(ids))):
@@ -1208,9 +1210,18 @@ def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
     if not gone:
         return 0
     tables = Base.metadata.tables
-    for name in sorted(_SEED_LINK_TABLES):
+    for name in sorted(links):
         table = tables[name]
         db.execute(sa_delete(table).where(table.c.office_id.in_(gone)))
+    if snapshot.action == LIST_LOAD_ACTION:
+        # A doctor the load added goes too, once no office names them: never one the snapshot held, one copied
+        # from the directory's source, or one a person has edited.
+        held = {row["id"] for row in (snapshot.payload or {}).get("providers", [])}
+        linked = select(OfficeProvider.provider_id).where(OfficeProvider.org_id == org_id)
+        db.query(Provider).filter(
+            Provider.org_id == org_id, Provider.id.notin_(held or [-1]), Provider.id.notin_(linked),
+            Provider.core_source_id.is_(None), Provider.touched_at.is_(None), Provider.npi == "",
+        ).delete(synchronize_session="fetch")
     db.query(ChangeRequest).filter(ChangeRequest.org_id == org_id, ChangeRequest.change_type == change_type,
                                    ChangeRequest.office_id.in_(gone)).delete(synchronize_session="fetch")
     db.query(Office).filter(Office.org_id == org_id, Office.id.in_(gone)).delete(synchronize_session="fetch")

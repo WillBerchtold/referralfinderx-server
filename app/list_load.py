@@ -29,10 +29,15 @@ reads again before it writes:
 4. repeats: two rows are one office when they have the same name, town and specialty and no phone, fax or street
    that differs (a row that gives one where the other is blank still matches). A repeat is set aside with the
    row it repeats; the same rule finds offices already in the clinic's directory, which are never changed, only
-   counted. The same name in two towns, or one office's two departments, stay two offices;
+   counted. The same name in two towns, or one office's two departments, stay two offices. A list kept by doctor
+   (a `doctor` column, `doctors_in`) has a row per doctor: rows of one office join, with all their doctors, the
+   tags of each, and their insurance answers (where the doctors of one office differ on a plan, the answer is
+   left unknown and said in `disagree`). With no office name the doctor's name is the office's, as when an office
+   is added by hand;
 5. when anything is to be added: a snapshot first (action `clinic_list`, so the Undo in Undo history removes what
    this load added, app/snapshots.py), a town row for each town the clinic does not have yet, the offices
-   (`list_import_add.add_offices`, history type `clinic_list`), and each office's answer for every insurance
+   (`list_import_add.add_offices`, history type `clinic_list`), its doctors (`_add_doctors`: a provider of the
+   clinic, one per person, linked to each of their offices), and each office's answer for every insurance
    column, against plans of the clinic (`_check_plans`): a heading the insurance list knows exactly is a plan
    linked to that line; an insurer alone is a plan linked to each line the person said it covers; anything else is
    the clinic's own plan named by the heading (found by name, or added with no link; one per line when the person
@@ -65,8 +70,8 @@ from sqlalchemy.orm import Session
 from . import audit, list_import, list_import_add, list_names, snapshots, standard_names, vocabulary
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
-from .models import (GeoTown, InsuranceNode, InsurancePlan, Office, OfficeInsuranceStatus, Organization,
-                     Status, Town, User)
+from .models import (GeoTown, InsuranceNode, InsurancePlan, Office, OfficeInsuranceStatus, OfficeProvider,
+                     Organization, Provider, Status, Town, User)
 from .schemas import MAX_SUBSPECIALTY
 
 LOAD_EVENT = "directory.list_loaded"
@@ -78,6 +83,8 @@ NO_STATE = "No state. Choose the state for rows without one at the top of the re
 UNKNOWN_STATE = "The state is not one we know. Use a two-letter state such as RI."
 NO_TOWN = "No town."
 SAME_AS_ROW = "Same office as row {row}: the same name, town and specialty, and no phone, fax or street that differs."
+# A repeat that names another doctor of the office: the office is added once, with every doctor.
+DOCTOR_JOINS = "Same office as row {row}, with another doctor: {doctor} is added to it."
 ALREADY_HERE = ("Already in your directory: an office with the same name, town and specialty, and no phone, fax or "
                 "street that differs. It was not changed.")
 # The most different values of one kind (specialties, subspecialties, tags, insurance headings) read against the
@@ -101,7 +108,77 @@ _YES_IN = {"spanish": {"s", "si", "se habla", "habla espanol", "se habla espanol
                     "pedi only", "pediatric", "pediatrics", "peds", "all ages"}}
 _NO_IN = {"pedi": {"adults only", "adult only", "18 and over", "18 and up", "18 and older", "over 18",
                    "21 and over", "no kids", "no children"}}
-_LEADING = re.compile(r"^\s*(yes|no|y|n)\b\s*[-,;:(/]", re.I)
+_LEADING = re.compile(r"^\s*(yes|no|y|n)\b(?:\s*[-,;:(/]|\s+\d)", re.I)
+
+
+# ---------------------------------------------------------------------------
+# Doctors: a list kept by doctor names the person who sees patients at the office.
+# ---------------------------------------------------------------------------
+
+# Credentials written after a name ("Ames, Rita MD", "Sam Bowen, D.O.").
+CREDENTIALS = frozenset({
+    "MD", "DO", "NP", "PA", "PAC", "APRN", "CNP", "FNP", "FNPC", "FNPBC", "DNP", "RN", "LCSW", "LICSW", "LISW",
+    "LPC", "LPCC", "LMFT", "LMHC", "LMSW", "MSW", "PSYD", "PHD", "DPM", "DDS", "DMD", "OD", "AUD", "DC", "DPT",
+    "PT", "OT", "OTR", "OTRL", "SLP", "CCCSLP", "RD", "MBBS", "FACC", "FACS", "FAAP", "FACP", "CRNP", "ANP",
+    "PMHNP", "PMHNPBC", "NPC", "CNM", "MPH", "LAC", "LADC", "LCDC", "BCBA", "CPNP", "AGNP", "DMSC",
+})
+_CRED_KEY = re.compile(r"[^A-Z]")
+_HONORIFIC = re.compile(r"^\s*(?:dr|doctor)\.?\s+", re.I)
+_PAREN = re.compile(r"\s*\([^)]*\)")
+
+
+def is_credential(word: str) -> bool:
+    return _CRED_KEY.sub("", (word or "").upper()) in CREDENTIALS and bool(word.strip(" .,"))
+
+
+@dataclass
+class Doctor:
+    """One doctor as a list names them: the name shown ("Rita Ames"), its parts, and the credentials ("MD")."""
+    full_name: str
+    first_name: str
+    last_name: str
+    credentials: str
+
+    @property
+    def shown(self) -> str:
+        """The name as an office is named after a doctor alone: "Rita Ames, MD"."""
+        return f"{self.full_name}, {self.credentials}" if self.credentials else self.full_name
+
+    @property
+    def key(self) -> str:
+        return _fold(self.full_name)
+
+
+def doctors_in(cell: str) -> list[Doctor]:
+    """The doctors one cell names: "Ames, Rita MD", "Rita Ames, M.D.", "Dr. Sam Bowen DO", several split by ; or a
+    line break. "Last, First" is turned round; credentials are kept apart; a note in brackets stays with the name."""
+    out: list[Doctor] = []
+    for part in re.split(r"\s*(?:;|\n|\s/\s)\s*", cell or ""):
+        notes = " ".join(m.strip() for m in _PAREN.findall(part))
+        text = _HONORIFIC.sub("", _PAREN.sub("", part)).strip(" ,")
+        if not _fold(text):
+            continue
+        words = re.split(r"(?<=,)\s*|\s+", text)
+        creds: list[str] = []
+        while words and (is_credential(words[-1].rstrip(",")) or not words[-1].strip(" ,")):
+            word = words.pop().strip(" ,")
+            if word:
+                creds.insert(0, word.replace(".", "").upper())
+        rest = " ".join(w for w in words).strip(" ,")
+        if "," in rest:
+            last, _, first = rest.partition(",")
+            last, first = last.strip(), first.strip(" ,")
+            # A trailing credential after the comma ("Bowen, Sam, DO") was taken above; "Last, First" turns round.
+            full = f"{first} {last}".strip()
+        else:
+            bits = rest.split()
+            first, last = (" ".join(bits[:-1]), bits[-1]) if len(bits) > 1 else ("", rest)
+            full = rest
+        if notes:
+            full = f"{full} {notes}"
+        out.append(Doctor(full_name=" ".join(full.split()), first_name=first, last_name=last,
+                          credentials=", ".join(creds)))
+    return out
 
 
 def status_of(value: str, kind: str = "") -> Status:
@@ -173,6 +250,8 @@ class LoadLead(ListLead):
     written: Optional[str] = None
     # No town at all: the office is added without one.
     no_town: bool = False
+    # The doctors the row names (a list kept by doctor), and those of its repeats.
+    doctors: list = field(default_factory=list)
 
 
 @dataclass
@@ -221,6 +300,9 @@ class LoadReport:
     # Insurance columns that answer one plan: [{plan, columns}]; and the rows where they disagree: [{row, plan}].
     combined: list = field(default_factory=list)
     disagree: list = field(default_factory=list)
+    # The doctors the offices added name (each person once), and how many are new to the clinic.
+    doctors: int = 0
+    doctors_added: int = 0
     unknown_specialties: list = field(default_factory=list)
     towns_loaded: bool = True
     snapshot_id: Optional[str] = None
@@ -239,7 +321,8 @@ class LoadReport:
                 "unknown_specialties": self.unknown_specialties, "towns_loaded": self.towns_loaded,
                 "names": self.names, "new_plans": self.new_plans,
                 "no_town": self.no_town, "state_chosen": self.state_chosen, "unread": self.unread,
-                "combined": self.combined, "disagree": self.disagree,
+                "combined": self.combined, "disagree": self.disagree, "doctors": self.doctors,
+                "doctors_added": self.doctors_added,
                 "fingerprint": self.fingerprint}
 
 
@@ -432,7 +515,12 @@ def _leads(parsed) -> list[LoadLead]:
             statuses={"new_patients": status_of(row["new_patients"], "new_patients"),
                       "pedi": status_of(row["children"], "pedi"),
                       "spanish": status_of(row["spanish"], "spanish")},
-            insurers=dict(row["insurers"] or {}), typed_state=row["state"]))
+            insurers=dict(row["insurers"] or {}), typed_state=row["state"], doctors=doctors_in(row["doctor"])))
+        lead = out[-1]
+        if not _fold(lead.provider_name) and lead.doctors:
+            # A row with a doctor and no office name: the office is named after the doctor, as it would be when
+            # added by hand.
+            lead.provider_name = lead.doctors[0].shown
     return out
 
 
@@ -826,8 +914,10 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
     own_rows = {t: (n, g) for t, n, g in db.query(Town.id, Town.name, Town.geoid).filter(
         Town.org_id == org.id, Town.id.in_(sorted({p.town_id for p in found if p.town_id}) or [-1]))}
     directory = _directory_offices(db, org.id)
+    keys = _plan_keys(chosen)
     kept: dict = {}
     adding: list[LoadLead] = []
+    lead_of_row: dict = {}
     for lead in found:
         geoid = lead.geoid
         if lead.no_town:
@@ -850,13 +940,16 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
             continue
         twin = next((other for other in kept.get(key, ()) if seen.same(other)), None)
         if twin is not None:
-            report.already.append({"row": lead.row_no, "name": lead.provider_name,
-                                   "reason": SAME_AS_ROW.format(row=twin.row)})
+            first = lead_of_row[twin.row]
+            new = _join(first, lead, keys, chosen, report)
+            reason = (DOCTOR_JOINS.format(row=twin.row, doctor=", ".join(d.full_name for d in new)) if new
+                      else SAME_AS_ROW.format(row=twin.row))
+            report.already.append({"row": lead.row_no, "name": lead.provider_name, "reason": reason})
             continue
         kept.setdefault(key, []).append(seen)
+        lead_of_row[lead.row_no] = lead
         adding.append(lead)
     report.already.sort(key=lambda r: r["row"])
-    keys = _plan_keys(chosen)
     columns_of: dict = {}
     for column, column_keys in keys.items():
         for k in column_keys:
@@ -864,6 +957,7 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
     report.combined = [{"plan": _plan_label(k, chosen), "columns": cols}
                        for k, cols in columns_of.items() if len(cols) > 1]
     made: set = set()
+    people: set = set()
     held_geoids = {g for (g,) in db.query(Town.geoid).filter(Town.org_id == org.id, Town.geoid.isnot(None))}
     held_own = {((s or "").upper(), (n or "").casefold()) for n, s in db.query(Town.name, Town.state).filter(
         Town.org_id == org.id, Town.geoid.is_(None))}
@@ -886,6 +980,7 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
             report.blanked.append({"row": lead.row_no, "field": "website"})
         agreed, disagreed = _combined_answers(lead, keys)
         report.insurance_answers += len(agreed)
+        people.update(d.key for d in lead.doctors)
         for k in disagreed:
             report.disagree.append({"row": lead.row_no, "plan": _plan_label(k, chosen)})
         typed = (lead.specialty or "").strip()
@@ -893,7 +988,73 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
             report.unknown_specialties.append(typed)
     report.new_plans = _plans_to_add(db, org, chosen) if adding else []
     report.plans_added = len(report.new_plans)
+    report.disagree.sort(key=lambda d: d["row"])
+    report.doctors = len(people)
+    held = _clinic_doctors(db, org.id)
+    report.doctors_added = len(people - set(held))
     return adding, chosen
+
+
+def _join(first: LoadLead, other: LoadLead, keys: dict, chosen: dict, report: LoadReport) -> list:
+    """A repeat row joins the office of the row it repeats: its doctors, tags and insurance answers are added to
+    it. Where the two rows differ on a plan the answer is left unknown, and the review says so. Returns the doctors
+    it added."""
+    had = {d.key for d in first.doctors}
+    new = [d for d in other.doctors if d.key not in had]
+    first.doctors = first.doctors + new
+    if other.tags:
+        tags = split_tags(first.tags or "")
+        folded = {_fold(t) for t in tags}
+        room = list_import.MAX_TAGS_CELL - len(first.subspecialty or "") - 2
+        for tag in split_tags(other.tags):
+            # Joined only while the office's one tags text stays inside the editor's cap.
+            if _fold(tag) not in folded and len("; ".join(tags + [tag])) <= room:
+                folded.add(_fold(tag))
+                tags.append(tag)
+        first.tags = "; ".join(tags)
+    for column, mark in (other.insurers or {}).items():
+        had_mark = (first.insurers or {}).get(column, "")
+        if mark not in ("Y", "N"):
+            continue
+        if had_mark in ("", "U") and column not in first.insurers:
+            first.insurers[column] = mark
+        elif had_mark in ("Y", "N") and had_mark != mark:
+            first.insurers[column] = "U"
+            for k in keys.get(column, ()):
+                report.disagree.append({"row": other.row_no, "plan": _plan_label(k, chosen)})
+    return new
+
+
+def _clinic_doctors(db: Session, org_id: str) -> dict:
+    """{folded full name: provider} for the clinic's own doctors."""
+    out: dict = {}
+    for provider in db.query(Provider).filter(Provider.org_id == org_id).order_by(Provider.id):
+        out.setdefault(_fold(provider.full_name), provider)
+    return out
+
+
+def _add_doctors(db: Session, org_id: str, pairs, at: datetime) -> int:
+    """Each office's doctors, stored as the directory stores people: a provider of the clinic (one per person, a
+    doctor already there by that name used again) linked to the office. Returns how many providers were added."""
+    held = _clinic_doctors(db, org_id)
+    added = 0
+    for office, lead in pairs:
+        linked: set = set()
+        for doctor in lead.doctors:
+            provider = held.get(doctor.key)
+            if provider is None:
+                provider = Provider(org_id=org_id, full_name=doctor.full_name, first_name=doctor.first_name,
+                                    last_name=doctor.last_name, credentials=doctor.credentials,
+                                    specialty_id=office.specialty_id)
+                db.add(provider)
+                db.flush()
+                held[doctor.key] = provider
+                added += 1
+            if provider.id not in linked:
+                linked.add(provider.id)
+                db.add(OfficeProvider(org_id=org_id, office_id=office.id, provider_id=provider.id,
+                                      retrieved_at=at))
+    return added
 
 
 def load(db: Session, user: User, columns: list, rows: list, *, state: str = "", plans: Optional[list] = None,
@@ -981,6 +1142,8 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
                         db.add(OfficeInsuranceStatus(office_id=office.id, plan_id=plan_id,
                                                      status=Status.accepted if "Y" in marks else Status.declined))
             db.flush()
+            report.doctors_added = _add_doctors(db, org.id, zip(added.added, added.added_leads), at)
+            db.flush()
             audit.record(db, user, LOAD_EVENT, **report.counts(), snapshot_id=snap.id)
             from .sources import CheckRequest
 
@@ -1002,7 +1165,9 @@ def directory_state(db: Session, user: User) -> dict:
     state column), and the standard tag names (services, procedures, conditions, tests, subspecialties), so a yes/no
     column headed by one is read as that tag rather than as an insurance plan. `insurers` are the insurer names the
     insurance list knows (and the other names people write for them), folded: a column whose cells mostly name them
-    is read as a list of insurance plans, whatever it is called."""
+    is read as a list of insurance plans, whatever it is called. `specialties` are the specialty names and their
+    other spellings ("Cardiologist", "Ortho"), so a column whose cells name specialties is read as the specialty
+    whatever it is called."""
     org = db.get(Organization, user.org_id)
     index = standard_names.insurance_index(db)
     insurers = sorted(set(index.names) | {"medicaid", "medicare"}) if index is not None else []
@@ -1011,10 +1176,23 @@ def directory_state(db: Session, user: User) -> dict:
                      if (s or "").upper() in STATE_NAMES})
     return {"offices": offices, "can_load": org is not None and org.kind == "tenant",
             "towns_loaded": db.query(GeoTown.geoid).first() is not None, "states": states,
-            "tags": _standard_tags(), "insurers": insurers}
+            "tags": _standard_tags(), "insurers": insurers, "specialties": _specialty_words()}
 
 
 def _standard_tags() -> list[str]:
     names = {e.canonical for e in vocabulary.load().entries
              if e.kind in vocabulary.TOKEN_KINDS and not e.reserved and e.rule not in ("joint", "search_only")}
+    return sorted(names, key=str.casefold)
+
+
+def _specialty_words() -> list[str]:
+    """The specialty names and every other spelling the vocabulary knows for one, as written."""
+    names: set = set()
+    for e in vocabulary.load().entries:
+        if e.kind != "specialty" or e.reserved or e.rule == "search_only":
+            continue
+        names.add(e.canonical)
+        names.update(e.replaces)
+        if e.abbreviation:
+            names.add(e.abbreviation)
     return sorted(names, key=str.casefold)

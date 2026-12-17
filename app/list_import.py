@@ -51,7 +51,7 @@ INSURER_CELLS = {"Y", "N", "U"}
 
 # The cell columns, in the list's canonical order (the column allow-list below maps its names onto these).
 CELL_COLUMNS = ("name", "specialty", "subspecialty", "town", "state", "phone", "fax", "new_patients", "children",
-                "spanish", "street", "postal_code", "website", "tags", "county")
+                "spanish", "street", "postal_code", "website", "tags", "county", "doctor")
 
 # The canonical column names a caller sends, and the cell each one fills.
 COLUMNS: dict[str, str] = {
@@ -70,6 +70,9 @@ COLUMNS: dict[str, str] = {
     "website": "website",
     "tags": "tags",
     "county": "county",
+    # A list kept by doctor: the person who sees patients at the office (several in one cell, split by ; or a
+    # line break).
+    "doctor": "doctor",
 }
 assert set(COLUMNS.values()) == set(CELL_COLUMNS)
 
@@ -231,8 +234,8 @@ def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
             raise ListRefused(CODE_COLUMN, f"Column {i} is sent twice.", column=i)
         seen.add(marker)
         out.append((key, insurer))
-    if ("name", None) not in out:
-        raise ListRefused(CODE_NO_NAME, "Their list needs its name column.")
+    if ("name", None) not in out and ("doctor", None) not in out:
+        raise ListRefused(CODE_NO_NAME, "Their list needs its name or doctor column.")
     return out
 
 
