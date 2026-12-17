@@ -49,10 +49,10 @@ and the spreadsheet load call the same function, `app/standard_names.py`.
 
 `app/data/insurance/` holds two lists, and a database holds exactly one:
 
-- `us` (`insurance-tree-us-2026.3.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
+- `us` (`insurance-tree-us-2026.4.json`): U.S. insurers by line (Commercial, Medicaid, Medicare, Duals) with the
   states where each sells the line, plus Medicare, each state's Medicaid program (MassHealth, Medi-Cal, TennCare and
-  so on, or "<State> Medicaid"), TRICARE, VA health care and Self-pay, and the short names people type ("UHC",
-  "BCBS RI", "STAR"). No individual plan products. `tools/build_insurers.py` builds it from public CMS and
+  so on, or "<State> Medicaid"), TRICARE, VA health care and Self-pay, and the other names people type ("UHC",
+  "BCBS RI", "STAR", an insurer's legal names). No individual plan products. `tools/build_insurers.py` builds it from public CMS and
   Medicaid.gov files (the table below); the file lists each with its checksum. A Commercial line comes from the rate filings (individual and small group) and
   from the medical loss ratio reports, which cover the large group market too, so an insurer that sells mostly to
   employers (Aetna, Cigna) has its Commercial line in the states where it reports at least 1,000 covered lives.
@@ -75,6 +75,39 @@ names differently from the 2024 table (a prefix, a legal name) keeps its 2024 en
 had, the one that took its place, so `db upgrade-reference` can move a clinic's plan (see
 `docs/upgrade-and-backup.md`).
 
+### One insurer per brand, by its everyday name
+
+An insurer is shown by the name people use for it ("Anthem", "Ambetter", "Florida Blue", "Medical Mutual",
+"Sunshine Health"), with the legal and marketing names its filings carry kept underneath as other names
+("Community Insurance Company", "Celtic Insurance Company", "Sunshine State Health Plan"), so either is found. The
+build decides which filings are one insurer in this order:
+
+1. The federal files' own columns: a Medicare contract's marketing name before its legal name, a loss ratio
+   report's marketing name before its company name, and that report's parent group for Commercial filings
+   (Elevance's companies in Anthem's states are Anthem; Centene's are Ambetter; UnitedHealth's are UnitedHealthcare,
+   except the brands that sell under their own names, such as Oxford). A rate filing takes the group of its HIOS
+   issuer id.
+2. A written table, `tools/sources/insurer-brands.json`: for each brand, its everyday name, the companies that are
+   it, the names people use for it, and the public page read for the entry (the insurer's own site, or the Blue
+   Cross Blue Shield Association's list of companies by state). Two different companies are never one insurer:
+   Priority Partners (Maryland) is not Priority Health (Michigan), iCare (Wisconsin) is not Independent Health (New
+   York), and Health Choice Utah is not AZ Blue Health Choice.
+3. A plain spelling double in the files ("Superior Health Plan" and "Superior HealthPlan") joins the one the list
+   keeps (`DOUBLES` in `tools/build_insurers.py`).
+
+Blue plans follow the Association's list. A Blue name for several states ("Blue Cross and Blue Shield of IL, NM, OK,
+TX", or Health Care Service Corporation's filings) is split into each state's own plan, and a Blue plan's lines
+stay in the states the Association lists it for (members it reports elsewhere are retirees on employer plans).
+Plain "BCBS", "Blue Cross", "Blue Shield" or "Blue Cross Blue Shield" with a state means that state's Blue plan
+("BCBS" in Florida is Florida Blue). Where two or more share a state (California, Washington, New York,
+Pennsylvania, Missouri, Kansas, Idaho, Virginia) the answer suggests each of them, except that California's,
+Idaho's and Washington's plain "Blue Cross" and "Blue Shield" each name one.
+
+`tests/data/front-desk-insurers.json` lists, for every state, DC and Puerto Rico, the insurers a front desk names:
+the five largest Commercial insurers by covered lives, every Medicaid managed care plan (typed as the state names
+it), the five largest Medicare Advantage insurers, and plain "BCBS" where one Blue plan serves the state. Each must
+give its insurer, or ask only which line; with the line typed too, it must give that line.
+
 ### Refreshing the U.S. list
 
 1. Download the newest files into one empty folder: the three Medicare files for the latest month and the newest
@@ -85,8 +118,10 @@ had, the one that took its place, so `db upgrade-reference` can move a clinic's 
    (`tools/medicaid_mcpar.py`) and run `python3 tools/medicaid_mcpar.py --src <folder>` (it needs `pdftotext`
    from Poppler). Compare the plans it writes to `tools/sources/medicaid-mcpar-<year>.json` with the current list
    and add a SAME_AS line for each plan that is only spelled differently, so it keeps its id.
-3. Add to `SUCCESSORS` (`tools/build_insurers.py`) any dropped insurer that was renamed or merged, with the source
-   that says so.
+3. Add to `SUCCESSORS` (`tools/build_insurers.py`) any dropped insurer that was renamed, and to `MERGED` any that
+   became part of another (its lines move to the same lines of that insurer), with the source that says so. A new
+   company of a known brand goes into `tools/sources/insurer-brands.json` with the page that says so. The build
+   stops when the table names a brand no source lists. Remake `tests/data/front-desk-insurers.json` and read it.
 4. Raise `VERSION`, run `python3 tools/build_insurers.py --src <folder>`, and pin the new version and checksum in
    `LISTS` (`app/insurer_reference.py`). Running it twice gives the same file.
 
