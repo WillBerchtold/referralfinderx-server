@@ -247,3 +247,57 @@ def test_a_single_location_refusal_keeps_its_plain_sentence(client, geo):
     resp = client.post("/change-requests", json={"change_type": "add_office", "payload": {
         "provider_name": "Synthetic One", "town": "town:9999999999"}}, headers=STAFF)
     assert resp.status_code == 400 and resp.json()["detail"] == geo_write.NOT_ON_LIST
+
+
+@pytest.fixture()
+def own_town(db_session, geo):
+    town = Town(org_id=geo["org"].id, name="Brindle Hollow", state="RI", county="", geoid=None)
+    db_session.add(town)
+    db_session.commit()
+    return town
+
+
+def test_a_request_may_name_a_town_the_clinic_keeps_as_typed(client, db_session, geo, own_town):
+    office = geo["offices"]["cardio_pdvc"]
+    cr = _submit(client, {"change_type": "update", "office_id": office.id,
+                          "payload": {"town": f"own:{own_town.id}"}})
+    assert _approve(client, cr["id"]).status_code == 200
+    db_session.refresh(office)
+    assert (office.town_id, office.location, office.place_alias_id) == (own_town.id, "Brindle Hollow", None)
+
+    added = _submit(client, {"change_type": "add_office", "payload": {
+        "provider_name": "Synthetic Hollow Podiatry", "town": f"own:{own_town.id}"}})
+    resp = _approve(client, added["id"])
+    assert resp.status_code == 200, resp.text
+    made = db_session.get(Office, resp.json()["office_id"])
+    assert (made.town_id, made.location) == (own_town.id, "Brindle Hollow")
+
+
+def test_add_offices_files_a_site_in_a_town_the_clinic_keeps_as_typed(client, db_session, geo, own_town):
+    cr = _submit(client, {"change_type": "add_offices", "payload": {
+        "provider_name": "Synthetic Hollow Therapy", "locations": [
+            {"town": f"own:{own_town.id}"}, {"town": f"town:{WARWICK_RI}"}]}})
+    resp = _approve(client, cr["id"])
+    assert resp.status_code == 200, resp.text
+    made = {o.location: o for o in db_session.query(Office).filter(Office.id.in_(resp.json()["office_ids"]))}
+    assert set(made) == {"Brindle Hollow", "Warwick"}
+    assert made["Brindle Hollow"].town_id == own_town.id
+
+
+def test_a_request_naming_another_clinics_own_town_is_refused(client, db_session, geo):
+    from app.models import Organization
+
+    other = Organization(name="Other Example Clinic", slug="other-example-cr")
+    db_session.add(other)
+    db_session.flush()
+    theirs = Town(org_id=other.id, name="Their Hollow", state="RI", county="", geoid=None)
+    db_session.add(theirs)
+    db_session.commit()
+    office = geo["offices"]["cardio_pdvc"]
+    resp = client.post("/change-requests", json={"change_type": "update", "office_id": office.id,
+                                                  "payload": {"town": f"own:{theirs.id}"}}, headers=STAFF)
+    if resp.status_code == 201:
+        resp = _approve(client, resp.json()["id"])
+    assert resp.status_code == 400 and "Their Hollow" not in resp.text
+    db_session.refresh(office)
+    assert office.town_id != theirs.id

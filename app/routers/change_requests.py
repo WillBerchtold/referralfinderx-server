@@ -555,7 +555,9 @@ def normalized_sites(payload: dict) -> list[dict]:
         typed = _site_typed(entry)
         if typed is not None and not town:
             town = typed.location_text
-        if town:
+        # A town the clinic keeps as typed (`own:<id>`) has no reference text: the approval files the site and
+        # takes the town row's own name then.
+        if town or (typed is not None and typed.own_id is not None):
             region_raw = entry.get("region")
             region = region_raw.strip() if isinstance(region_raw, str) else ""
             site = {"location": town, "region": region}
