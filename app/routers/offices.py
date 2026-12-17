@@ -648,7 +648,8 @@ def _parse_bbox(raw: Optional[str]):
 def _map_on(user: User = Depends(require_verified_user), db: Session = Depends(get_db)) -> User:
     """The caller, when its organization has the map switch on; otherwise 404 (the map does not exist for it).
 
-    The switch is `organizations.map_view`, which only `python -m app.admin org map` changes (docs/map.md). The
+    The switch is `organizations.map_view`, which a Master turns in Master settings (`PUT /map/switch`) or
+    `python -m app.admin org map` changes (docs/map.md). The
     pins route's first dependency: FastAPI calls an endpoint's dependencies in declaration order and validates
     the endpoint's own query parameters only after them, so with the map off any request is the same 404, whatever
     its role, limit, box or filters (a malformed one included)."""

@@ -164,6 +164,16 @@ nothing; the load is one transaction with an undo point first. See `docs/list-im
 | PATCH | `/me` | Lite |
 | POST | `/sign-in-address` | None |
 
+### The map
+
+| Method | Path | Least role |
+|---|---|---|
+| GET | `/map/places` | Master |
+| PUT | `/map/switch` | Master |
+
+A Master turns the map, and the lookup of the offices' street addresses, on or off, and sees how many offices are
+on it and why the rest are not. See `docs/map.md`.
+
 ### Personal notes
 
 | Method | Path | Least role |

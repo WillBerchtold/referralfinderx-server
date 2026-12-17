@@ -265,6 +265,9 @@ OBJECT_ROUTES = {
 # (method, path) -> query parameters, or a callable given the *other* tenant's
 # bundle when the sharpest probe is that tenant's own value.
 LIST_ROUTES = {
+    # The map's switch and counts in Master settings (org_id = the caller's): counts, and the names of the
+    # caller's own offices that could not be placed. See MAY_ANSWER_UNMARKED.
+    ("GET", "/map/places"): {},
 
     ("GET", "/catalog/custom-columns"): {},
     ("GET", "/catalog/insurance-plans"): {},
@@ -348,6 +351,10 @@ LIST_ROUTES = {
 # Fail-closed: a new list route is required to return marked rows unless
 # somebody puts it here on purpose.
 MAY_ANSWER_UNMARKED = {
+    ("GET", "/map/places"):
+        "Counts, and the names of offices that could not be placed. No office of this walk has been looked up "
+        "(the switch is off for both tenants), so no name is listed. tests/test_map_places.py::"
+        "test_the_switch_reaches_only_the_masters_own_clinic lists a placed-out office of each clinic.",
     ("GET", "/catalog/insurers"):
         "The global insurer x line options (insurance_nodes has no org_id and holds no "
         "clinic's row), so neither tenant has a marked row in it. Only the order reads the caller's own office "
@@ -392,6 +399,10 @@ VALUE_ROUTES = {
 # create *does* accept an object id in its body, the entry names the test that
 # covers it -- a body reference is not something this walk can see.
 ALLOW_LISTED = {
+    ("PUT", "/map/switch"):
+        "A Master turns their own clinic's map and address lookups on or off (org_id from the account row, never "
+        "the request). Accepts no identifier. tests/test_map_places.py::"
+        "test_the_switch_reaches_only_the_masters_own_clinic covers another clinic.",
     ("GET", "/list-import"):
         "A Master's own clinic: its open office count, its towns' states and whether the town list is loaded "
         "(org_id = the caller's). Accepts no identifier.",

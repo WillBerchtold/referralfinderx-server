@@ -22,6 +22,9 @@ for _name in [n for n in os.environ if n.startswith("SMTP_")] + ["MAIL_BACKEND",
 # The API's hourly closing-day pass starts with the app unless SCHEDULED_CLOSURES=0;
 # off for the suite, so no TestClient starts a background loop. A test that wants it sets the variable itself.
 os.environ.setdefault("SCHEDULED_CLOSURES", "0")
+# The map's address lookups (app/map_places.py) are off for the suite: no pass starts and nothing is sent. A test
+# that reads the switch on sets the variable itself; the sending is tested with saved answers, never the service.
+os.environ.setdefault("ADDRESS_LOOKUPS", "0")
 # Pin DATABASE_URL to a throwaway SQLite file for the whole test session, set
 # before any test module is collected, so no test can ever reach a database
 # named in the environment of the machine running the suite. app.auth

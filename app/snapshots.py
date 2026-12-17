@@ -1134,7 +1134,9 @@ _ADDING_ACTIONS = {SOURCE_SEED_ACTION: SOURCE_SEED_TYPE, LIST_LOAD_ACTION: LIST_
 # an untouched office's rows are still the seed's. Any other row pointing at an office means someone used or
 # changed it since.
 _SEED_LINK_TABLES = frozenset({"office_specialties", "office_subspecialties", "office_tags",
-                               "office_insurance_status", "office_closures", "office_scheduled_closures"})
+                               "office_insurance_status", "office_closures", "office_scheduled_closures",
+                               # Where the office's map point came from: written by the lookup pass, never a person.
+                               "office_points"})
 
 
 def _office_reference_columns():

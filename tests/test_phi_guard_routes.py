@@ -927,6 +927,7 @@ FREE_TEXT_WRITES: frozenset[tuple[str, str]] = frozenset({
 # test only checks that the live route table still matches this shape.
 NO_FREE_TEXT_WRITES: dict[tuple[str, str], str] = {
     ("patch", "/catalog/insurance-plans/{plan_id}"): "a plan name, read under the name rules (tests/test_phi_coverage_sweep.py)",
+    ("put", "/map/switch"): "one yes or no: the map and its address lookups on or off",
     ("patch", "/me"): "display name and preferences, read under the name rules (tests/test_phi_coverage_sweep.py)",
     ("post", "/me/password-changed"): "no body; the caller's own session cut-off only",
     # Sign out ends the caller's own session on the server.

@@ -109,6 +109,9 @@ except to a relay on the same machine. See `docs/mail.md`.
 
 - **Closing days.** The API closes each office on its approved closing day, in an hourly pass inside the process.
   Leave `SCHEDULED_CLOSURES` unset. Several processes running it at once is safe.
+- **Offices on the map.** Once a Master turns the map on, the API places the clinic's offices from their street
+  addresses in a pass inside the process, every 15 seconds (docs/map.md). The API needs to reach
+  `geocoding.geo.census.gov` over HTTPS. Set `ADDRESS_LOOKUPS=0` on a system that may not send addresses out.
 - **The patient-information sweep.** Run `python phi_sweep.py --apply` once a day from your scheduler, with the
   same `DATABASE_URL`. It clears stored text that looks like patient information
   (`docs/patient-information.md`). Without `--apply` it only counts.

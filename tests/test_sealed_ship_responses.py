@@ -526,6 +526,7 @@ def _body(w: dict, method: str, path: str):
         ("POST", "/vocabulary/library/add"): {"keys": ["specialty:gastroenterology", "service:physical-therapy"]},
         ("POST", "/teams"): {"name": "Probe Team", "ceiling": "staff"},
         ("PUT", "/ticket-routes"): {"question": w["team"].id},
+        ("PUT", "/map/switch"): {"on": True},
         ("POST", "/tickets"): {"category": "question", "subject": "probe", "body": "probe"},
         ("POST", "/tickets/{ticket_id}/messages"): {"body": "probe"},
         ("POST", "/tickets/{ticket_id}/assign"): {"user_id": w["users"]["staff"].id},

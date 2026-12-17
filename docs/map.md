@@ -5,8 +5,28 @@ list. This page covers what the API sends for it, where the points come from, an
 
 ## Turning the map on
 
-The map is off for every clinic until you turn it on. It is a switch on the organization (`map_view`), and the
-only way to change it is the admin command, run on the server:
+The map is off for every clinic until it is turned on. A Master turns it on in the web app: **Master settings >
+Map**, one switch. Beside it one sentence says what happens: the street addresses of the clinic's offices are sent
+to the U.S. Census Bureau to place them on the map, with no names. Nothing is sent before the switch is on. Turning
+it on turns on the map (`organizations.map_view`) and the address lookups together; turning it off turns both off.
+After a spreadsheet load, the done page offers the same switch.
+
+Each change writes one entry to the clinic's Logs (`organization.map_switched`, by the Master, `source` "app", with
+`map_view`, `was` and `lookups`). Turning it on again changes nothing and writes nothing.
+
+| Method | Path | Least role | What it does |
+|---|---|---|---|
+| GET | `/map/places` | Master | The switch, how many open offices are on the map, and the rest by reason. |
+| PUT | `/map/switch` | Master | `{"on": true}` or `{"on": false}`. Answers as GET. |
+
+`GET /map/places` answers `map_on`, `lookups_on`, `lookups_allowed` (false when the server forbids outside
+lookups), `offices` (open offices), `placed`, `sources` (`census`, `directory`, `person`), `waiting`, `cannot_place`,
+`reasons` (one entry per reason, with its words, its count and up to 200 of its offices, each `{id, name, town}`)
+and `problem` (null, or `{kind, sentence, retry_at}` when the last file did not come back). It never carries a
+point.
+
+The admin command still turns the map itself on and off, from the server's shell. It never starts an address
+lookup: no address is sent until a Master has turned the switch on in the app.
 
 ```
 python -m app.admin org map --org <slug> on            # dry run: says what would change
@@ -15,9 +35,8 @@ python -m app.admin org map --org <slug> off --apply   # turns it off
 ```
 
 Without `--apply` nothing changes. When the switch does change, the command writes an entry to the clinic's
-Logs (`organization.map_switched`, by the system account), so the clinic can see when its map was turned on or
-off. Running it again with the same value changes nothing and writes nothing. There is no screen or route in the
-app that changes the switch.
+Logs (`organization.map_switched`, by the system account, `source` "admin_command"). Running it again with the
+same value changes nothing and writes nothing.
 
 `GET /me` tells the web client whether the switch is on (`map_view`), so it shows the map only when it is.
 
@@ -59,9 +78,81 @@ closed-office rules as the office list, so a pin never shows an office the list 
 
 ## Where the points come from
 
-An office's point is its `lat` and `lon`. They are filled when offices are added from a directory source
-(`python -m app.admin seed`, see [directory-source.md](directory-source.md)), from the source's own
-`lat` and `lon` fields. An office with no point is still listed; it just has no pin.
+An office's point is its `lat` and `lon`. An office with no point is still listed; it just has no pin. A point
+comes from one of three places, and `office_points.source` records which, so a later run never overwrites a better
+one:
+
+- **A directory source** (`directory`): offices added from a directory source (`python -m app.admin seed`, see
+  [directory-source.md](directory-source.md)) take the source's own `lat` and `lon`.
+- **The U.S. Census Bureau's geocoder** (`census`), once a Master has turned the map on (below).
+- **A person** (`person`). No screen places an office by hand yet; a point recorded so is kept like a directory
+  source's.
+
+### From street addresses
+
+Once a Master has turned the map on, a pass inside the API (`app/map_places.py`) places the clinic's open offices
+from their street addresses, and keeps doing so as offices are loaded from a spreadsheet, added by hand, changed by
+an approved request or edited. It runs every 15 seconds, on a worker thread, after the load or save is committed:
+never inside a request a person waits on, and never while holding a lock on the clinic's list.
+
+**The service.** The U.S. Census Bureau's public geocoder, its batch address form
+(`https://geocoding.geo.census.gov/geocoder/locations/addressbatch`), described on its own page,
+[Geocoding Services API](https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html) (last updated
+February 2026): a CSV file of at most 10,000 addresses, each line "Unique ID, Street address, City, State, ZIP",
+matched against the benchmark `Public_AR_Current` (the current public address ranges). It needs no key and no
+account: neither page names one, and a file sent with no key was answered. It answers U.S. addresses only. The
+pages state no terms of use or rate limit; the pass sends one file at a time, at most 1,000 addresses by default
+(`ADDRESS_LOOKUP_BATCH`), and backs off as below. See also the
+[Census Geocoder page](https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/census-geocoder.html).
+
+**What is sent.** Only a row number (1, 2, 3 within the file, never an office's id), the street, the town, the state
+and the five-digit ZIP. The suite, unit, room or floor is taken off the street first. The town is sent as the office
+shows it; the linked Census town's own name is used only when the office has none, since names such as "Urban
+Honolulu" or "Nashville-Davidson" are not what the post office uses. Never an office's name, a
+doctor, a phone or fax, a website, the clinic's name or anyone's address. The client names itself plainly in its
+User-Agent. Nothing the service answers is stored except the point.
+
+**What is believed.** A point is stored only when the answer is one match (never a tie), in the same state, and in
+the same ZIP or the same town; a near match ("Non_Exact") only in the same ZIP. In a test against the real service
+with a capitol or city hall in every state and DC, two near matches stood on a street of the same name kilometers
+away, in another ZIP; the rule leaves such answers unplaced. Everything else stays without a point and is counted,
+with its reason:
+
+| Reason | Words on the page |
+|---|---|
+| `no_street` | No street address |
+| `po_box` | A PO box, not a street address |
+| `no_state` | No state |
+| `no_town` | No town or ZIP |
+| `no_match` | The Census Bureau did not find this address |
+| `tie` | The address matches more than one place |
+| `disagrees` | The Census Bureau's match is in another town or state |
+
+No point is ever made up, and the town's center is never stored as an office's point.
+
+**Changes.** A changed address (street, town, state or ZIP) clears a Census point and asks again. A point from a
+directory source or a person stays. `office_points.address_key` is a hash of the address as sent, so a change is
+seen without keeping the address.
+
+**When the service is slow, down or refuses.** A timeout, an error, a page of HTML, or a file with rows missing
+leaves those offices listed and waiting. The page says so plainly ("The U.S. Census Bureau's address service did
+not answer.") and when it tries again. Each try waits longer: one minute, then two, four and so on, at most six
+hours, and never sooner than the service's own `Retry-After` (up to a day). While the service is down or asks to
+wait, no other clinic's file is sent in that pass either.
+
+**Restarts and several processes.** Before a file is sent its rows are claimed (`office_points.claim`,
+`claimed_until`) in a transaction of their own; another process skips claimed rows, so no row is sent twice while
+its claim holds. A claim lasts twice the timeout and a minute; when the server stops in the middle, the rows are
+sent again after that. An answer is written only if the row is still that claim's, for the same address.
+
+**Turning it off.** `ADDRESS_LOOKUPS=0` turns every outside lookup off for the whole server, for a system that
+forbids them: the map still turns on, and offices keep the points a directory source gave them. The other settings
+are in [configuration.md](configuration.md).
+
+**Checking it.** `python tools/map_places_check.py --send` sends one file of 51 public buildings
+(`tests/data/map_places/capitols.csv`: a capitol or city hall in every state and DC, each with its Wikidata
+coordinate) and checks every point is in its state and within 500 m of the building, or unplaced. The suite reads
+the answer saved from that run and never calls the service.
 
 The `sample-data/` folder holds an invented directory of 528 offices, so you can try the map without any real
 data. Each office stands on a real street with a house number outside every real address range of that street, so

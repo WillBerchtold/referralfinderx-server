@@ -45,6 +45,9 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
 6. **Load**: one press. Afterwards the person can download the rows that were left out, with the reason beside each,
    fix them and load the file again; rows already in the directory are in that file too, marked as such. Offices
    already added are found as already there, so a second load adds only the fixed rows.
+7. **The map.** The done page offers the map's switch (docs/map.md): with the map off, the same switch and sentence
+   as in Master settings; with it on, how many of the clinic's offices are on the map so far. The offices just added
+   are placed from their street addresses after the load is saved, never during it.
 
 ## The rules
 

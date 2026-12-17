@@ -5,7 +5,8 @@
 2. No other route carries an office's point or its town's center: every read route of the tenant walk
    (tests/test_tenant_isolation.py's tables) is called with the map ON, and no answer holds a `lat`, `lon` or
    `townCenter` key, or the points' own numbers, anywhere in its body (the Logs export included).
-3. Only the admin command changes the switch: no route writes it, no request body names it, and
+3. Only the admin command and a Master's own switch in Master settings (`PUT /map/switch`, app/map_places.py,
+   tests/test_map_places.py) change it: no other code writes it, no request body names `map_view`, and
    `python -m app.admin org map` is a dry run by default, records an `organization.map_switched` row in the clinic's
    Logs, and refuses a clinic it does not know.
 """
@@ -197,7 +198,7 @@ def test_the_logs_export_carries_no_point(client, placed):
 def test_no_route_writes_the_switch_and_no_request_names_it():
     writes = re.compile(r"\.map_view\s*=(?!=)|setattr\([^)]*map_view")
     writers = sorted(str(p.relative_to(APP)) for p in APP.rglob("*.py") if writes.search(p.read_text(encoding="utf-8")))
-    assert writers == ["admin/org_map.py"], writers
+    assert writers == ["admin/org_map.py", "map_places.py"], writers
     schemas = app.openapi()["components"]["schemas"]
     naming = sorted(name for name, schema in schemas.items() if "map_view" in (schema.get("properties") or {}))
     assert naming == ["MeOut"], naming

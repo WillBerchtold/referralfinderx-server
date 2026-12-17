@@ -1,0 +1,52 @@
+state,building,street,town,zip,lat,lon,wikidata
+AL,Alabama State Capitol,600 Dexter Ave,Montgomery,36104,32.377447222,-86.300941666,Q473393
+AK,Alaska State Capitol,120 4th St,Juneau,99801,58.302194444,-134.410472222,Q2095370
+AZ,Arizona State Capitol,1700 W Washington St,Phoenix,85007,33.448055555,-112.096388888,Q670442
+AR,Arkansas State Capitol,500 Woodlane St,Little Rock,72201,34.74675,-92.289222222,Q673076
+CA,California State Capitol,1315 10th St,Sacramento,95814,38.5766,-121.493,Q1026860
+CO,Colorado State Capitol,200 E Colfax Ave,Denver,80203,39.739094444,-104.984897222,Q1111402
+CT,Connecticut State Capitol,210 Capitol Ave,Hartford,06106,41.764166666,-72.682222222,Q1126213
+DE,Delaware Legislative Hall,411 Legislative Ave,Dover,19901,39.1573,-75.5197,Q1183954
+DC,John A. Wilson Building,1350 Pennsylvania Ave NW,Washington,20004,38.895,-77.031388888,Q3180858
+FL,Florida State Capitol,400 S Monroe St,Tallahassee,32399,30.438055555,-84.281388888,Q1430074
+GA,Georgia State Capitol,206 Washington St SW,Atlanta,30334,33.749055555,-84.388138888,Q1509326
+HI,Hawaii State Capitol,415 S Beretania St,Honolulu,96813,21.306944,-157.858333,Q1290002
+ID,Idaho State Capitol,700 W Jefferson St,Boise,83702,43.617777777,-116.199722222,Q1491417
+IL,Illinois State Capitol,401 S 2nd St,Springfield,62701,39.798333333,-89.654722222,Q1658839
+IN,Indiana Statehouse,200 W Washington St,Indianapolis,46204,39.768611111,-86.1625,Q1661319
+IA,Iowa State Capitol,1007 E Grand Ave,Des Moines,50319,41.591194444,-93.603805555,Q2977124
+KS,Kansas State Capitol,300 SW 10th Ave,Topeka,66612,39.048008333,-95.678155555,Q2613943
+KY,Kentucky State Capitol,700 Capital Ave,Frankfort,40601,38.186722222,-84.875388888,Q3696032
+LA,Louisiana State Capitol,900 N 3rd St,Baton Rouge,70802,30.457072222,-91.187405555,Q1783159
+ME,Maine State House,210 State St,Augusta,04330,44.307236111,-69.781675,Q2985164
+MD,Maryland State House,100 State Cir,Annapolis,21401,38.978888888,-76.491111111,Q1858066
+MA,Massachusetts State House,24 Beacon St,Boston,02133,42.358626619,-71.063857841,Q1150259
+MI,Michigan State Capitol,100 N Capitol Ave,Lansing,48933,42.733611111,-84.555555555,Q1579713
+MN,Minnesota State Capitol,75 Rev Dr Martin Luther King Jr Blvd,St Paul,55155,44.954306,-93.102222,Q1789816
+MS,Mississippi State Capitol,400 High St,Jackson,39201,32.303889,-90.182222,Q3696020
+MO,Missouri State Capitol,201 W Capitol Ave,Jefferson City,65101,38.5791,-92.173,Q2749733
+MT,Montana State Capitol,1301 E 6th Ave,Helena,59601,46.585759,-112.018438,Q2985180
+NE,Nebraska State Capitol,1445 K St,Lincoln,68508,40.808055555,-96.699722222,Q1683354
+NV,Nevada State Capitol,101 N Carson St,Carson City,89701,39.164075,-119.766292,Q2781160
+NH,New Hampshire State House,107 N Main St,Concord,03301,43.206747222,-71.538127777,Q3269508
+NJ,New Jersey State House,125 W State St,Trenton,08608,40.2204,-74.7699,Q3695455
+NM,New Mexico State Capitol,490 Old Santa Fe Trl,Santa Fe,87501,35.6823,-105.94,Q3694507
+NY,Albany City Hall,24 Eagle St,Albany,12207,42.651666666,-73.754444444,Q3146112
+NC,North Carolina State Capitol,1 E Edenton St,Raleigh,27601,35.780278,-78.639167,Q3694520
+ND,North Dakota State Capitol,600 E Boulevard Ave,Bismarck,58505,46.8208,-100.783,Q3696010
+OH,Ohio Statehouse,1 Capitol Sq,Columbus,43215,39.96131,-82.99911,Q2281225
+OK,Oklahoma State Capitol,2300 N Lincoln Blvd,Oklahoma City,73105,35.492222222,-97.503333333,Q2937492
+OR,Oregon State Capitol,900 Court St NE,Salem,97301,44.938472222,-123.030444444,Q2419314
+PA,Pennsylvania State Capitol,501 N 3rd St,Harrisburg,17120,40.264444444,-76.883611111,Q2915393
+RI,Rhode Island State House,82 Smith St,Providence,02903,41.8309,-71.41496,Q2281281
+SC,South Carolina State House,1100 Gervais St,Columbia,29201,34.000433,-81.033147,Q2915276
+SD,South Dakota State Capitol,500 E Capitol Ave,Pierre,57501,44.3672,-100.346,Q2919981
+TN,Tennessee State Capitol,600 Dr Martin L King Jr Blvd,Nashville,37243,36.1658,-86.7842,Q2570396
+TX,Texas State Capitol,1100 Congress Ave,Austin,78701,30.274722,-97.740556,Q2078042
+UT,Utah State Capitol,350 N State St,Salt Lake City,84103,40.777222222,-111.888055555,Q2627661
+VT,Vermont State House,115 State St,Montpelier,05633,44.2625,-72.580555555,Q723549
+VA,Virginia State Capitol,1000 Bank St,Richmond,23219,37.5388,-77.4336,Q2537798
+WA,Washington State Capitol,416 Sid Snyder Ave SW,Olympia,98504,47.03583,-122.90494,Q2620186
+WV,West Virginia State Capitol,1900 Kanawha Blvd E,Charleston,25305,38.3361,-81.6119,Q2920261
+WI,Wisconsin State Capitol,2 E Main St,Madison,53703,43.074722222,-89.384166666,Q2915273
+WY,Wyoming State Capitol,200 W 24th St,Cheyenne,82002,41.140278,-104.819722,Q723806

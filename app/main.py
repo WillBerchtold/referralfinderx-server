@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from . import alerts, client_ip, markup_guard, phi_guard
-from . import scheduled_closures
+from . import map_places, scheduled_closures
 from . import auth as auth_module
 from . import auth_provider, mailer, turnstile
 from .app_env import is_production
@@ -126,13 +126,20 @@ async def _lifespan(_app: FastAPI):
     if scheduled_closures.enabled():
         closures = asyncio.create_task(scheduled_closures.run_forever())
         logger.info("Scheduled closures started (hourly)")
+    # The pass that places offices on the map from their street addresses (app/map_places.py), for the clinics
+    # whose Master turned the map on. Off for the whole server when ADDRESS_LOOKUPS=0 (the test suite sets it).
+    places = None
+    if map_places.allowed():
+        places = asyncio.create_task(map_places.run_forever())
+        logger.info("Address lookups started")
     try:
         yield
     finally:
-        if closures is not None:
-            closures.cancel()
-            with contextlib.suppress(asyncio.CancelledError, Exception):
-                await closures
+        for task in (closures, places):
+            if task is not None:
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await task
 
 
 app = FastAPI(
@@ -1590,6 +1597,9 @@ app.include_router(addition_requests_router.router)
 # A Master's own spreadsheet of offices, loaded into the clinic's own directory (/list-import).
 from .routers import list_load as list_load_router  # noqa: E402
 app.include_router(list_load_router.router)
+# The map's switch and its progress in Master settings (app/map_places.py).
+from .routers import map_places as map_places_router  # noqa: E402
+app.include_router(map_places_router.router)
 # Self-service password reset: the one public route in its own
 # module, POST /auth/forgot-password. Allow-listed in route_audit.py.
 app.include_router(forgot_password_router.router)

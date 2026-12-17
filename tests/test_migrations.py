@@ -294,7 +294,7 @@ def _upgrade_keeps_rows_and_adds_the_links(engine) -> None:
         conn.execute(text("INSERT INTO users (id, org_id, username, role, auth_subject, analytics_excluded) "
                           "VALUES ('u1', 'o1', 'pat', 'owner', 'supabase-id', false)"))
     status = migrations.status(engine)
-    later = ["0002_sign_in_setup_links", "0003_geo_town_name_lookup"]
+    later = ["0002_sign_in_setup_links", "0003_geo_town_name_lookup", "0004_office_points"]
     assert not status.at_head and status.pending == later
     assert migrations.upgrade(engine) == later
     assert migrations.status(engine).at_head
@@ -306,6 +306,10 @@ def _upgrade_keeps_rows_and_adds_the_links(engine) -> None:
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO sign_in_setup_links (id, user_id, org_id, code_hash, address, "
                               "expires_at) VALUES ('l2', 'u1', 'o1', 'h1', 'pat@example.org', CURRENT_TIMESTAMP)"))
+    # The map's tables (0004): empty, and the switch starts off.
+    with engine.begin() as conn:
+        assert conn.execute(text("SELECT count(*) FROM office_points")).scalar_one() == 0
+        assert conn.execute(text("SELECT count(*) FROM map_lookups")).scalar_one() == 0
 
 
 def test_a_database_at_the_public_baseline_upgrades_to_the_setup_links_sqlite(tmp_path):
@@ -322,8 +326,9 @@ def test_a_database_at_the_public_baseline_upgrades_to_the_setup_links_postgres(
     try:
         _upgrade_keeps_rows_and_adds_the_links(engine)
         with engine.connect() as conn:
-            assert conn.execute(text("SELECT relrowsecurity FROM pg_class WHERE relname = 'sign_in_setup_links'"))\
-                .scalar_one() is True
+            for table in ("sign_in_setup_links", "office_points", "map_lookups"):
+                assert conn.execute(text("SELECT relrowsecurity FROM pg_class WHERE relname = :t"), {"t": table})\
+                    .scalar_one() is True
     finally:
         engine.dispose()
 

@@ -184,9 +184,10 @@ ADMIN_EVENT_TYPES = frozenset({
     # A Master loading the clinic's own spreadsheet of offices (POST /list-import/apply, app/list_load.py). Details
     # are counts and the load's snapshot id only: never a cell, a column name or a file name.
     "directory.list_loaded",
-    # The map's switch (organizations.map_view) turned on or off by `python -m app.admin org map` from the server's
-    # shell; no route changes it. The actor is the clinic's system account; details: `map_view` (the new value),
-    # `was` (the old one) and `source` ("admin_command").
+    # The map's switch (organizations.map_view) turned on or off: by `python -m app.admin org map` from the server's
+    # shell (the actor is the clinic's system account, `source` "admin_command"), or by a Master in Master settings
+    # (`PUT /map/switch`, the actor is the Master, `source` "app", and `lookups` says whether the offices' street
+    # addresses are now looked up). Details: `map_view` (the new value), `was` (the old one) and `source`.
     "organization.map_switched",
     # The specialty links switch (organizations.specialty_links) turned on or off by
     # `python -m app.admin org specialty-links`; no route changes it. Same actor and details as the map's switch,

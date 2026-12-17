@@ -2,8 +2,9 @@
 
 The switch is `organizations.map_view`. While it is off, the map does not exist for the clinic: `GET
 /offices/points` answers 404 to every account of it, whatever its role, and no other route carries an office's
-point (docs/map.md). No route changes the switch, not even for a Master: whoever runs the server turns it on here,
-for one clinic at a time, when that clinic's map is ready (its offices have points and the web app has a basemap).
+point (docs/map.md). A Master turns it in Master settings (`PUT /map/switch`, app/map_places.py), which also starts
+the lookup of the clinic's street addresses; this command turns only the map itself on or off, for one clinic at a
+time, and never starts a lookup: no address is sent until a Master has turned the switch on in the app.
 
 A dry run says what would change and changes nothing. `--apply` changes the switch and records it in the clinic's
 Logs (`organization.map_switched`, by the clinic's system account, with the old and the new value), in one

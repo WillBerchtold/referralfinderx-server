@@ -117,6 +117,11 @@ regular expressions that keep an office shown (its own name, its printed subspec
 | Setting | Default | Meaning |
 |---|---|---|
 | `SCHEDULED_CLOSURES` | on | The hourly pass inside the API that closes each office on its approved closing day. `0` turns it off in this process; turn it off only when another process runs it. Two processes running it at once on Postgres is safe. |
+| `ADDRESS_LOOKUPS` | on | The pass inside the API that places offices on the map from their street addresses, with the U.S. Census Bureau's geocoder, for each clinic whose Master turned the map on (docs/map.md). `0` turns every outside lookup off for the whole server: nothing is sent, the map still turns on, and offices keep the points a directory source gave them. Two processes running it at once never send the same rows twice. |
+| `ADDRESS_LOOKUP_BATCH` | 1000 | The most addresses in one file sent to the geocoder (at most 10,000, the geocoder's own limit). |
+| `ADDRESS_LOOKUP_TIMEOUT` | 300 | Seconds one file may take to come back before it counts as unanswered and waits to be sent again. |
+| `ADDRESS_LOOKUP_URL` | the Census Bureau's batch address form | Where files are sent. Change it only for a copy of the same service. |
+| `ADDRESS_LOOKUP_BENCHMARK` | `Public_AR_Current` | The geocoder's address data to match against. |
 
 ## Capacity
 

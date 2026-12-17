@@ -10,7 +10,8 @@ schema also allows one row of kind `core` (`uq_organizations_one_core`), a share
 
 **Tables that carry `org_id` directly.** The directory (`offices`, `towns`, `regions`, `region_towns`,
 `specialties`, `subspecialties`, `subspecialty_specialties`, `insurance_plans`, `insurance_status_sources`,
-`office_insurance_node_answers`, `custom_columns`, `location_mappings`, `office_scheduled_closures`), its structure
+`office_insurance_node_answers`, `custom_columns`, `location_mappings`, `office_scheduled_closures`, `office_points`,
+`map_lookups`), its structure
 (`directory_groups`, `group_aliases`, `practices`, `facilities`, `providers`, `provider_licenses`,
 `provider_affiliations`, `office_providers`, `contact_lines`, `age_ranges`), its links and tags (`office_specialties`,
 `practice_specialties`, `provider_specialties`, `office_aliases`, `tags`, `office_tags`, `facility_tags`,

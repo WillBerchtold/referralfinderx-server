@@ -150,8 +150,9 @@ class Organization(Base):
     # catch-up tool sets it true in the same transaction as the tag rows (and
     # its undo sets it false again); no route or UI writes it.
     typed_tags = Column(Boolean, nullable=False, default=False, server_default="false")
-    # The map's switch, the typed_tags pattern. False for every organization; /me carries it, and the pins route
-    # (GET /offices/points) answers 404 while it is false. No route writes it.
+    # The map's switch. False for every organization; /me carries it, and the pins route (GET /offices/points)
+    # answers 404 while it is false. A Master turns it in Master settings (PUT /map/switch, app/map_places.py, with
+    # the address lookups), or the admin command `org map` alone.
     map_view = Column(Boolean, nullable=False, default=False, server_default="false")
     # One computer and one phone per person (app/user_sessions.py). False only while session_limit.py has
     # switched one clinic off.
@@ -737,6 +738,79 @@ class OfficeScheduledClosure(Base):
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     approved_by = relationship("User", foreign_keys=[approved_by_id])
+
+
+# Where an office's map point came from (`office_points.source`): a directory source's own point, the U.S. Census
+# Bureau's geocoder, or a person. '' while the office has no point.
+POINT_SOURCES = ("", "directory", "census", "person")
+# Where an office stands with its point: placed, waiting to be looked up, or not placed (with a reason).
+POINT_STATUSES = ("placed", "waiting", "unplaced")
+# Why an office has no point (app/map_places.py `REASONS` says each in words).
+POINT_REASONS = ("", "no_street", "po_box", "no_state", "no_town", "no_match", "tie", "disagrees")
+
+
+class OfficePoint(Base):
+    """Where an office's map point came from, and where its address lookup stands (app/map_places.py).
+
+    One row per open office of an organization whose address lookups are on, written only by the lookup pass. The
+    point itself stays on the office (`offices.lat`/`lon`); this row says whose it is, so a later run never
+    overwrites a better one: a Census point is cleared and asked again when the address changes, a directory
+    source's or a person's stays. `address_key` is a hash of the address as it is sent (street without its unit,
+    town, state, ZIP), never the address. `claim` and `claimed_until` mark the rows one pass is sending, so two
+    server processes never send the same row twice; a claim that outlives its time (a restart) is taken again.
+    Text-free: no name, street or answer from the service is stored."""
+    __tablename__ = "office_points"
+    office_id = Column(Integer, primary_key=True)
+    org_id = Column(String, ForeignKey("organizations.id", name="fk_office_points_org_id"), nullable=False)
+    status = Column(String, nullable=False, default="waiting")
+    source = Column(String, nullable=False, default="")
+    reason = Column(String, nullable=False, default="")
+    address_key = Column(String, nullable=False, default="")
+    attempts = Column(Integer, nullable=False, default=0)
+    next_try_at = Column(DateTime(timezone=True), nullable=True)
+    claim = Column(String, nullable=True)
+    claimed_until = Column(DateTime(timezone=True), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        # org_id first: the database refuses a row that pairs one clinic with another's office.
+        ForeignKeyConstraint(["org_id", "office_id"], ["offices.org_id", "offices.id"],
+                             name="fk_office_points_office_id", ondelete="CASCADE"),
+        Index("uq_office_points_org_office", "org_id", "office_id", unique=True),
+        Index("ix_office_points_org_status", "org_id", "status"),
+        Index("ix_office_points_claim", "claim"),
+        CheckConstraint(f"status IN ({_in(POINT_STATUSES)})", name="ck_office_points_status"),
+        CheckConstraint(f"source IN ({_in(POINT_SOURCES)})", name="ck_office_points_source"),
+        CheckConstraint(f"reason IN ({_in(POINT_REASONS)})", name="ck_office_points_reason"),
+        CheckConstraint("status <> 'placed' OR source <> ''", name="ck_office_points_placed_source"),
+        CheckConstraint("status = 'unplaced' OR reason = ''", name="ck_office_points_reason_unplaced"),
+    )
+
+
+# Why the last batch did not come back (`map_lookups.problem`): '' when it did.
+LOOKUP_PROBLEMS = ("", "unreachable", "busy", "refused", "bad_answer", "partial")
+
+
+class MapLookup(Base):
+    """One organization's map switch as a Master turned it in the app, and how its address lookups stand.
+
+    `lookups_on` is the consent: while it is false, no address of the clinic is sent anywhere. The Master settings
+    switch turns it and `organizations.map_view` on and off together. `problem` and `retry_at` say why the last
+    batch did not come back and when the next one goes (app/map_places.py), so the page can say so plainly."""
+    __tablename__ = "map_lookups"
+    org_id = Column(String, ForeignKey("organizations.id", name="fk_map_lookups_org_id", ondelete="CASCADE"),
+                    primary_key=True)
+    lookups_on = Column(Boolean, nullable=False, default=False, server_default="false")
+    switched_at = Column(DateTime(timezone=True), nullable=True)
+    switched_by_id = Column(String, ForeignKey("users.id", name="fk_map_lookups_switched_by_id", ondelete="SET NULL"),
+                            nullable=True, index=True)
+    problem = Column(String, nullable=False, default="", server_default="")
+    retry_at = Column(DateTime(timezone=True), nullable=True)
+    last_sent_at = Column(DateTime(timezone=True), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(f"problem IN ({_in(LOOKUP_PROBLEMS)})", name="ck_map_lookups_problem"),
+    )
 
 
 class UserSession(Base):
