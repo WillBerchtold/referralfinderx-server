@@ -27,7 +27,7 @@ def test_app_package_keeps_bare_postgresql_on_psycopg2():
 
 
 def test_db_url_guard_keeps_bare_postgresql_on_psycopg2():
-    assert _driver_after("import db_url_guard") == "psycopg2"
+    assert _driver_after("import sys; sys.path.insert(0, 'tools'); import db_url_guard") == "psycopg2"
 
 
 def test_explicit_driver_names_still_win():
