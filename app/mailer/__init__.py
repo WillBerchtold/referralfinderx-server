@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from .base import MailAttachment, MailConfigError, MailMessage, MailResult, Mailer
+from .base import MailAttachment, MailConfigError, Mailer, MailMessage, MailResult
 from .cloudflare import CloudflareMailer
 from .log import LogMailer
 from .select import BACKENDS, backend_name, select_mailer

@@ -15,7 +15,7 @@ from email.utils import parseaddr
 
 import httpx
 
-from .base import MailConfigError, MailMessage, MailResult, Mailer
+from .base import MailConfigError, Mailer, MailMessage, MailResult
 
 _CF_API = "https://api.cloudflare.com/client/v4"
 _TIMEOUT_S = 10
@@ -95,7 +95,7 @@ class CloudflareMailer(Mailer):
         return "CloudflareMailer()"
 
     @classmethod
-    def from_environ(cls, environ) -> "CloudflareMailer":
+    def from_environ(cls, environ) -> CloudflareMailer:
         account_id = (environ.get("CLOUDFLARE_ACCOUNT_ID") or "").strip()
         token = (environ.get("CLOUDFLARE_EMAIL_TOKEN") or "").strip()
         if not token or not account_id:

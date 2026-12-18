@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import pytest
 
-
 from app import ticket_tech
 from app.models import SupportTicket
 

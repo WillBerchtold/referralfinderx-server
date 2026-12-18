@@ -25,14 +25,24 @@ import math
 import os
 import re
 import stat
+from collections.abc import Iterable, Sequence
 from datetime import date
 from pathlib import Path
-from typing import Iterable, Optional, Sequence
+from typing import Optional
 
 from .. import markup_guard, phi_guard
-from ..list_import import (PatientInformationRefused, US_STATE_CODES, screen_for_patient_information)
-from .base import (FINDING_FIELDS, STATUS_VALUES, Candidate, CheckRequest, ClosedState, Closure, Finding, Match,
-                   SourceOffice)
+from ..list_import import US_STATE_CODES, PatientInformationRefused, screen_for_patient_information
+from .base import (
+    FINDING_FIELDS,
+    STATUS_VALUES,
+    Candidate,
+    CheckRequest,
+    ClosedState,
+    Closure,
+    Finding,
+    Match,
+    SourceOffice,
+)
 
 OFFICES_FILE = "offices.json"
 FINDINGS_FILE = "findings.json"
@@ -394,7 +404,7 @@ class FileSource:
         self._findings: list[Finding] = []
         self._closures: list[Closure] = []
 
-    def load(self) -> "FileSource":
+    def load(self) -> FileSource:
         """Read and check the whole folder now (`FileSourceError` on any problem)."""
         if self._offices is not None:
             return self

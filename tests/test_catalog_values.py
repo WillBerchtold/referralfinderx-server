@@ -6,6 +6,7 @@ and hope the spelling stuck. A steward can now agree the spelling first, and
 staff pick from the list rather than typing a near-miss.
 """
 from app.models import Office, Specialty, Subspecialty
+
 from .conftest import auth_headers
 
 STEWARD = "steward@example.org"

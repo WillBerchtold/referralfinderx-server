@@ -18,8 +18,19 @@ author's name, frozen at deletion time.
 import pytest
 
 from app.models import (
-    ChangeRequest, Notification, Office, OfficeClosure, Organization, PersonalNote,
-    Role, SavedFilter, Snapshot, SupportTicket, TicketMessage, UsageEvent, User,
+    ChangeRequest,
+    Notification,
+    Office,
+    OfficeClosure,
+    Organization,
+    PersonalNote,
+    Role,
+    SavedFilter,
+    Snapshot,
+    SupportTicket,
+    TicketMessage,
+    UsageEvent,
+    User,
 )
 
 from .conftest import auth_headers
@@ -102,7 +113,6 @@ def test_private_rows_go_with_the_account(client, db_session, seeded):
 
 
 def test_org_records_survive_with_the_reference_nulled(client, db_session, seeded):
-    victim_id = seeded["victim"].id
     owner_id = seeded["owner"].id
     delete_victim(client, seeded)
     db_session.expire_all()

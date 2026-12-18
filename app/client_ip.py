@@ -21,7 +21,6 @@ import ipaddress
 import os
 import re
 
-
 _HOPS_RE = re.compile(r"[0-9]{1,2}")
 
 

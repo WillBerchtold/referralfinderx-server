@@ -12,10 +12,11 @@ import typing
 import pytest
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
+from route_audit import _endpoint_routes
 
 from app import phi_guard
 from app.main import app
-from route_audit import _endpoint_routes
+
 from . import test_phi_guard_routes as routes
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}

@@ -11,24 +11,44 @@ called through the module (never copied, never imported by value), so
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any, Optional
 from urllib.parse import urlparse
 
-from sqlalchemy import and_, exists, func, or_, true
+from sqlalchemy import and_, exists, func, or_
 from sqlalchemy.orm import Session
 
 from . import directory_tags, reserved_read, specialty_aliases, specialty_links, specialty_lists
-from .tag_search import LIKE_ESCAPE, like_literal_contains
 from .models import (
-    ContactLine, DirectoryGroup, DirectorySource, Facility, FacilityTag, GroupAlias, GroupTag,
-    LocationMapping, Office, OfficeAlias, OfficeProvider, OfficeSpecialty, OfficeTag, Practice, PracticeTag,
-    PracticeSpecialty, Provider, ProviderAffiliation, ProviderLicense, ProviderSpecialty, ProviderTag,
-    Specialty, Tag, Town,
+    ContactLine,
+    DirectoryGroup,
+    DirectorySource,
+    Facility,
+    FacilityTag,
+    GroupAlias,
+    GroupTag,
+    LocationMapping,
+    Office,
+    OfficeAlias,
+    OfficeProvider,
+    OfficeSpecialty,
+    OfficeTag,
+    Practice,
+    PracticeSpecialty,
+    PracticeTag,
+    Provider,
+    ProviderAffiliation,
+    ProviderLicense,
+    ProviderSpecialty,
+    ProviderTag,
+    Specialty,
+    Tag,
+    Town,
 )
 from .routers import offices as _offices
 from .routers.offices import DEFAULT_SEARCH_FIELD, SEARCHABLE
+from .tag_search import LIKE_ESCAPE, like_literal_contains
 
 MAX_SPECIALTY_LENGTH = 200
 
@@ -150,7 +170,7 @@ class SpecialtyPredicates:
     listed: object
     person_label: object
     any_match: object
-    tier_case: object
+    tier_case: Any  # a SQL CASE expression, or None
 
 
 def _practice_specialty_match(org_id: str, norm_names: set):
@@ -428,7 +448,7 @@ def derived_values_for(db: Session, org_id: str, offices: list) -> dict:
     from .geo_filter import place_cards
     cards = place_cards(db, [o.place_alias_id for o in linked])
 
-    out = {}
+    out: dict = {}
     for o in offices:
         if o.facility_id is None:
             out[o.id] = None

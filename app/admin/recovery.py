@@ -27,17 +27,18 @@ as the clinic's own Masters do; the sign-in service account is not banned.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Callable
 
 from sqlalchemy.orm import Session
 
 from .. import alerts, audit, emailer, engine_user, sign_in_links, teams_access, ticket_flow, user_sessions
+from ..auth_provider import AuthProvider as Provider
+from ..auth_provider import ProviderError
 from ..clinic_people import clinic_people
 from ..models import AdminAction, Organization, Role, User
 from .common import Failed, Refused, check_actor, check_reason, check_slug, db_now, mailable
-from ..auth_provider import AuthProvider as Provider, ProviderError
 
 COMMAND = "recover"
 DISABLE = "disable"
@@ -157,7 +158,7 @@ def describe(req: Request, target: User, org: Organization, provider: Provider, 
         address = req.email.strip().lower() if req.email else target.auth_email
         changed = req.email and address != (target.auth_email or "").lower()
         what = (f"Changes the sign-in address of {who} from {target.auth_email} to {address}, and shows a "
-                if changed else f"Shows a ")
+                if changed else "Shows a ")
         what += (f"single-use setup link for {who if not changed else 'them'} here, once, which links the account "
                  f"to whoever opens it signed in with their organization's account at {address}; signs them out "
                  "everywhere")
@@ -242,8 +243,8 @@ def apply(db: Session, req: Request, org: Organization, target: User, provider: 
                     raise Refused(problem)
                 extra["address_changed"] = address != (target.auth_email or "").strip().lower()
                 target.auth_email = address
-            link = sign_in_links.issue(db, target, issued_by=None, frontend_url=provider.settings.frontend_url,
-                                       hours=provider.settings.setup_link_hours)
+            link = sign_in_links.issue(db, target, issued_by=None, frontend_url=provider.settings.frontend_url,  # type: ignore[attr-defined]
+                                       hours=provider.settings.setup_link_hours)  # type: ignore[attr-defined]  # a provider with setup links has settings
             target.sessions_valid_from = db_now(db)
         elif req.action in ("reset-password", "reset-mfa"):
             target.sessions_valid_from = db_now(db)

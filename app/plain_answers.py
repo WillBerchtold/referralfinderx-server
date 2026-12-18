@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import Counter
-from typing import Iterable
+from collections.abc import Iterable
 
 YES, NO, UNKNOWN = "Y", "N", "U"
 KINDS = ("insurer", "new_patients", "pedi", "spanish")

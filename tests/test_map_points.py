@@ -20,9 +20,9 @@ from sqlalchemy import create_engine, text
 
 from app import auth as auth_module
 from app import migrations
-from app.migrations import unmapped
 from app.db import Base
 from app.main import app
+from app.migrations import unmapped
 from app.models import Office
 
 from ._minimal_insert import minimal_insert

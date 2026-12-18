@@ -29,7 +29,12 @@ from fastapi import HTTPException, status
 
 from .. import supabase_admin
 from .base import (
-    AuthProvider, Identity, ProviderError, ProviderNoCredential, ProviderNotConfigured, ProviderRefused,
+    AuthProvider,
+    Identity,
+    ProviderError,
+    ProviderNoCredential,
+    ProviderNotConfigured,
+    ProviderRefused,
     ProviderUnreachable,
 )
 from .passwords import temporary_password
@@ -238,7 +243,7 @@ class SupabaseProvider(AuthProvider):
         self.jwks = jwks
 
     @classmethod
-    def from_environ(cls, environ) -> "SupabaseProvider":
+    def from_environ(cls, environ) -> SupabaseProvider:
         return cls((environ.get("SUPABASE_URL") or "").strip(),
                    jwt_secret=environ.get("SUPABASE_JWT_SECRET") or None,
                    service_key=environ.get("SUPABASE_SERVICE_ROLE_KEY") or None)

@@ -7,9 +7,9 @@ side is pinned here. Fictional fixture data only.
 import pytest
 from sqlalchemy import text
 
+from app.directory_schemas import OfficeNode, PlaceOfficeOut
 from app.models import Office
 from app.schemas import OfficeOut
-from app.directory_schemas import OfficeNode, PlaceOfficeOut
 
 from .conftest import auth_headers
 
@@ -132,6 +132,7 @@ def test_place_and_group_records_answer_200_with_unknown(db_session, tmp_path, m
     from app.auth import require_verified_user
     from app.db import get_db
     from app.routers import directory as directory_router
+
     from . import directory_fixture
 
     data = directory_fixture.build(db_session)

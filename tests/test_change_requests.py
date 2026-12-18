@@ -394,7 +394,7 @@ _SITE_CONTAINERS = [
 
 @pytest.mark.parametrize("name,container", _SITE_CONTAINERS)
 def test_submit_add_offices_rejects_a_container_town(client, seeded, db_session, name, container):
-    from app.models import Office, LocationMapping
+    from app.models import LocationMapping, Office
 
     payload = {
         "provider_name": "Synthetic Multi-Site Practice",
@@ -782,8 +782,9 @@ def _pending_before_the_lists(seeded, payload, change_type="add_office"):
     """A typed specialty off the standard list is refused at submit, so a
     request carrying one can only be an older request -- written straight to the table,
     the way such a row already sits. Approval and remap of it work as before."""
-    from app.models import ChangeRequest
     from sqlalchemy.orm import object_session
+
+    from app.models import ChangeRequest
 
     db = object_session(seeded["org"])
     cr = ChangeRequest(org_id=seeded["org"].id, submitted_by=seeded["users"]["staff"].id,

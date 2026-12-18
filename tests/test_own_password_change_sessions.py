@@ -22,14 +22,18 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from ._auth_providers import token_sign_in
-from ._auth_providers import sign_in_service
 from app import auth
 from app.models import UsageEvent, User
 
+from ._auth_providers import sign_in_service, token_sign_in
 from .conftest import auth_headers
 from .test_session_revocation_survives_refresh import (
-    ISSUER, SECRET, SUBJECT, assert_refused, present, supabase_token,
+    ISSUER,
+    SECRET,
+    SUBJECT,
+    assert_refused,
+    present,
+    supabase_token,
 )
 
 ROUTE = "/me/password-changed"

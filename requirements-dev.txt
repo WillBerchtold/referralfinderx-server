@@ -3,3 +3,9 @@ pytest==9.2.0
 httpx==0.29.0
 pytest-xdist==3.8.0
 execnet==2.1.2
+# Lint and type checks (pyproject.toml), run by the CI workflow's lint job.
+ruff==0.17.8
+mypy==2.5.0
+mypy-extensions==1.2.0
+pathspec==1.1.1
+librt==0.17.0

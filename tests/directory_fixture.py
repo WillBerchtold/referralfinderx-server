@@ -18,12 +18,32 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app import specialty_aliases
-from ._specialty_links import turn_on_specialty_links
 from app.models import (
-    ContactLine, DirectoryGroup, DirectorySource, Facility, FacilityTag, GroupAlias, GroupTag,
-    Office, OfficeProvider, OfficeSubspecialty, OfficeTag, Organization, Practice, PracticeTag,
-    Provider, ProviderTag, Role, Specialty, Subspecialty, Tag, Town, User,
+    ContactLine,
+    DirectoryGroup,
+    DirectorySource,
+    Facility,
+    FacilityTag,
+    GroupAlias,
+    GroupTag,
+    Office,
+    OfficeProvider,
+    OfficeSubspecialty,
+    OfficeTag,
+    Organization,
+    Practice,
+    PracticeTag,
+    Provider,
+    ProviderTag,
+    Role,
+    Specialty,
+    Subspecialty,
+    Tag,
+    Town,
+    User,
 )
+
+from ._specialty_links import turn_on_specialty_links
 
 
 def _org(db, name: str, slug: str, kind: str = "tenant") -> Organization:

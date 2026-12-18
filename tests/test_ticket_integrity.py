@@ -1,7 +1,7 @@
 """`tools/ticket_integrity.py --check`: the read-only N1 to N4 check."""
+import ticket_integrity
 from sqlalchemy import func, select, update
 
-import ticket_integrity
 from app import ticket_flow
 from app.db import Base
 from app.models import SupportTicket, Team

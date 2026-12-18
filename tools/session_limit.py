@@ -25,9 +25,8 @@ for _path in (HERE, ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from sqlalchemy import create_engine, text  # noqa: E402
-
 import db_url_guard as _guard  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
 
 
 class Refused(Exception):

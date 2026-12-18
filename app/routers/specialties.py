@@ -16,34 +16,76 @@ import difflib
 import heapq
 from collections import Counter
 from datetime import datetime, timezone
-
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import (
-    AfterValidator, BaseModel, Field, PrivateAttr, StringConstraints, field_validator, model_serializer, model_validator,
+    AfterValidator,
+    BaseModel,
+    Field,
+    PrivateAttr,
+    StringConstraints,
+    field_validator,
+    model_serializer,
+    model_validator,
 )
 from sqlalchemy import and_, case, exists, false, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import add_result, age_filter, clinic_tags, directory_search, label_follow, reserved_read, specialist_referred, specialty_links, tag_search, teams_access, touch
-from .. import phi_guard, snapshots, vocabulary
-from ..directory_schemas import SpecialistReferred, fill_specialist_referred
+from .. import (
+    add_result,
+    age_filter,
+    clinic_tags,
+    directory_search,
+    label_follow,
+    phi_guard,
+    reserved_read,
+    snapshots,
+    specialist_referred,
+    specialty_links,
+    tag_search,
+    teams_access,
+    touch,
+    vocabulary,
+)
 from ..auth import require_role
 from ..db import get_db
-from ..label_follow import AffectedOffices, NamedGroup, SpecialtyAffectedOut
+from ..directory_schemas import SpecialistReferred, fill_specialist_referred
+from ..label_follow import AffectedOffices, SpecialtyAffectedOut
 from ..models import (
-    AgeRange, FacilityTag, GroupTag, Office, OfficeInsuranceStatus,
-    OfficeProvider, OfficeSpecialty, OfficeSubspecialty, OfficeTag, Practice, PracticeTag, PracticeSpecialty,
-    Provider, ProviderTag,
-    Role, Specialty, Subspecialty, SubspecialtySpecialty, Tag, User,
     TAG_TYPES,
+    AgeRange,
+    FacilityTag,
+    GroupTag,
+    Office,
+    OfficeInsuranceStatus,
+    OfficeProvider,
+    OfficeSpecialty,
+    OfficeSubspecialty,
+    OfficeTag,
+    Practice,
+    PracticeSpecialty,
+    PracticeTag,
+    Provider,
+    ProviderTag,
+    Role,
+    Specialty,
+    Subspecialty,
+    SubspecialtySpecialty,
+    Tag,
+    User,
 )
 from ..schemas import (
-    AgesWorklistItem, AgesWorklistSection, LabelDecideSection, QualityWorklistsOut,
-    MAX_SPECIALTY, WorklistItem, WorklistSection, _clean_identifier_keep_blank,
+    MAX_SPECIALTY,
+    AgesWorklistItem,
+    AgesWorklistSection,
+    LabelDecideSection,
+    QualityWorklistsOut,
+    WorklistItem,
+    WorklistSection,
+    _clean_identifier_keep_blank,
 )
 from ..snapshots import create_snapshot
 from ..unique_clash import is_unique_violation
@@ -1719,7 +1761,7 @@ def quality_worklists(
     )
 
     sections = {"no_town": no_town_q, "town_unmatched": town_unmatched_q, "no_insurance": no_insurance_q}
-    result = {}
+    result: dict[str, Any] = {}
     for name, q in sections.items():
         if section is None or section == name:
             result[name] = _worklist_section(q, limit, offset)

@@ -26,6 +26,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from . import geo_names, geo_reference, vocabulary
 
@@ -177,7 +178,7 @@ def _near(value: str, vocab, kinds) -> list[dict]:
     probe = fold(value)
     if not probe or len(probe) > MAX_VALUE:
         return []
-    scored: dict[str, tuple[float, object, str]] = {}
+    scored: dict[str, tuple[float, Any, str]] = {}
     for e in vocab.entries:
         if e.kind not in kinds or not _offerable(e):
             continue
@@ -213,7 +214,7 @@ class InsuranceIndex:
     former: dict = field(default_factory=dict)       # (fold(name), state or None) -> [insurer names]: "Optima"
 
     @classmethod
-    def from_rows(cls, rows, other_names=()) -> "InsuranceIndex":
+    def from_rows(cls, rows, other_names=()) -> InsuranceIndex:
         ix = cls()
         for r in rows:
             if r["level"] == "insurer":

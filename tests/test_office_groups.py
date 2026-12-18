@@ -62,7 +62,7 @@ def practices(db_session, seeded):
     for i, (town, region) in enumerate(towns):
         office(
             "Orrisvale Physical Therapy", location=town, region=region,
-            phone="262-555-%04d" % (1000 + i),
+            phone=f"262-555-{1000 + i:04d}",
             new_patients=Status.accepted if i else Status.declined,
             pedi=Status.accepted if i % 3 else Status.declined,
             spanish=Status.accepted if i % 2 else Status.declined,
@@ -355,6 +355,7 @@ def test_grouping_does_not_cost_a_query_per_office(client, practices, db_session
     """
     from sqlalchemy import event
     from sqlalchemy.engine import Engine
+
     from app.models import OfficeClosure
 
     # Neither relationship can be trivially empty, or the lazy load this guards

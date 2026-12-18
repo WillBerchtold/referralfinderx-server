@@ -85,7 +85,7 @@ def resolve_token(db: Session, org_id: str, token: str, *, create: bool = False)
                       abbreviation=hit.abbreviation or "")
             # A concurrent save may create the same tag first.
             tag = insert_or_refind(db, tag, TAG_KEYS,
-                                   lambda: refind_tag(db, org_id, hit.key, hit.kind, hit.canonical))
+                                   lambda: refind_tag(db, org_id, hit.key, hit.kind, hit.canonical))  # noqa: B023  (called within this iteration)
         return tag
     want = vocabulary.normalise(token)
     if not want:

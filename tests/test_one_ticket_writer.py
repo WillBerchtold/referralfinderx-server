@@ -23,8 +23,7 @@ ALLOWED = {"app/ticket_flow.py"}
 
 
 def _files():
-    for path in sorted((BACKEND / "app").rglob("*.py")):
-        yield path
+    yield from sorted((BACKEND / "app").rglob("*.py"))
     yield from sorted(BACKEND.glob("*.py"))
     # The maintenance scripts in tools/. The fuzz seed is left out: it fills a throwaway local database
     # for the fuzz run and is never pointed at a clinic's data.

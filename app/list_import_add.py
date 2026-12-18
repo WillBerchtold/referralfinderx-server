@@ -41,9 +41,10 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Callable, Iterable, Optional
+from typing import Optional
 from urllib.parse import urlsplit
 
 from sqlalchemy import func

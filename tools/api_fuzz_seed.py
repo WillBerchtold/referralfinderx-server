@@ -22,9 +22,9 @@ Refuses anything but a local Postgres (db_url_guard.LOCAL_POSTGRES).
     SUPABASE_JWT_SECRET=... python tools/api_fuzz_seed.py token owner@example.org
 """
 import hashlib
-import uuid
 import os
 import sys
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -49,8 +49,7 @@ def reach_rows(db, org, users) -> None:
     Integer ids are 0: the coverage phase sends 0 to every integer path parameter, and a sequence never hands out 0,
     so a row the API creates during the run cannot collide with these. String ids are "0", its first string.
     """
-    from app.models import (DirectoryGroup, Facility, InsurancePlan, Office, Provider, Snapshot, Specialty,
-                            Subspecialty)
+    from app.models import DirectoryGroup, Facility, InsurancePlan, Office, Provider, Snapshot, Specialty, Subspecialty
     from app.snapshots import build_snapshot_payload
 
     # reach: GET /directory/groups/{group_id}, /directory/places/{facility_id}, /directory/people/{provider_id}
@@ -213,6 +212,7 @@ def closure_rows(db, org, users) -> None:
     DELETE /offices/{office_id}/scheduled-closure (steward and above) has a row to cancel when the stateful phase
     sends that office's id from GET /offices. A pass that cancelled it gets it back; the office itself stays open."""
     from datetime import date
+
     from app.models import Office, OfficeScheduledClosure
 
     office = (db.query(Office).filter(Office.org_id == org.id, Office.is_closed.is_(False))
@@ -234,11 +234,12 @@ def seed() -> int:
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
 
+    from app import migrations
+    from app.models import Organization, Role, User
+
     # The test suite's two-tenant seed (tests/tenant_seed.py), plain functions over a session;
     # never tests/conftest.py, which sets AUTH_DEV_MODE.
     from tests.tenant_seed import _seed_tenant
-    from app import migrations
-    from app.models import Organization, Role, User
 
     engine = create_engine(url)
     for revision in migrations.upgrade(engine):
@@ -291,7 +292,8 @@ def reset_accounts() -> int:
         raise SystemExit("Refusing: DATABASE_URL is not a local Postgres.")
     from sqlalchemy import create_engine, or_
     from sqlalchemy.orm import sessionmaker
-    from app.models import Organization, Role, User, TeamMember
+
+    from app.models import Organization, Role, TeamMember, User
 
     engine = create_engine(url)
     db = sessionmaker(bind=engine)()

@@ -41,20 +41,49 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
+from route_audit import _FRAMEWORK_MODULES, _endpoint_routes, _guard_for
 
 from app import ticket_flow
 from app.db import get_db
 from app.main import app
 from app.models import (
-    AgeRange, ChangeRequest, ContactLine, DirectoryGroup, DirectorySource, Facility, FacilityTag, GroupAlias,
-    GroupTag, InsurancePlan, InsuranceStatusSource, Notification, OfficeProvider, OfficeTag, PersonalNote, Practice,
-    PracticeTag, Provider, ProviderAffiliation, ProviderLicense, ProviderTag, Role, SavedFilter, Specialty,
-    Subspecialty, SupportTicket, Tag, Team, TeamMember, TicketRoute, Town, UsageEvent, User,
+    AgeRange,
+    ChangeRequest,
+    ContactLine,
+    DirectoryGroup,
+    DirectorySource,
+    Facility,
+    FacilityTag,
+    GroupAlias,
+    GroupTag,
+    InsurancePlan,
+    InsuranceStatusSource,
+    Notification,
+    OfficeProvider,
+    OfficeTag,
+    PersonalNote,
+    Practice,
+    PracticeTag,
+    Provider,
+    ProviderAffiliation,
+    ProviderLicense,
+    ProviderTag,
+    Role,
+    SavedFilter,
+    Specialty,
+    Subspecialty,
+    SupportTicket,
+    Tag,
+    Team,
+    TeamMember,
+    TicketRoute,
+    Town,
+    UsageEvent,
+    User,
 )
-from ._specialty_links import turn_on_specialty_links
 from app.snapshots import create_snapshot
-from route_audit import _FRAMEWORK_MODULES, _endpoint_routes, _guard_for
 
+from ._specialty_links import turn_on_specialty_links
 from .conftest import _seed_tenant, auth_headers
 
 MARKER = "ORGS-MARKER"

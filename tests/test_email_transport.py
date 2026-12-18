@@ -21,7 +21,6 @@ from app import emailer
 from . import _mail_fake
 from .conftest import auth_headers  # noqa: F401  (fixtures come via conftest)
 
-
 # Every way Cloudflare can say no. (status, body, exc)
 REFUSALS = {
     "400 invalid schema": (400, _mail_fake.error(10001, "email.sending.error.invalid_request_schema"), None),

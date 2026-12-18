@@ -34,8 +34,19 @@ CLINIC_NAME = "Synthetic Valley Community Health"
 def build_clinic(db) -> dict:
     """The clinic, committed. Returns its rows keyed for readability."""
     from app.models import (
-        InsurancePlan, LocationMapping, Office, OfficeInsuranceStatus, OfficeProvider, OfficeSubspecialty,
-        Organization, Provider, Role, Specialty, Status, Subspecialty, User,
+        InsurancePlan,
+        LocationMapping,
+        Office,
+        OfficeInsuranceStatus,
+        OfficeProvider,
+        OfficeSubspecialty,
+        Organization,
+        Provider,
+        Role,
+        Specialty,
+        Status,
+        Subspecialty,
+        User,
     )
 
     org = Organization(name=CLINIC_NAME, slug="synthetic-valley-chc", created_at=FIXED)

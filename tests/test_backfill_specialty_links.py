@@ -10,9 +10,9 @@ from __future__ import annotations
 import json
 import os
 
+import backfill_specialty_links as B
 import pytest
 
-import backfill_specialty_links as B
 from app import vocabulary as V
 from app.models import (
     DirectoryGroup,
@@ -28,6 +28,7 @@ from app.models import (
     SubspecialtySpecialty,
     Tag,
 )
+
 from ._schema_template import create_schema
 from ._specialty_links import turn_on_specialty_links
 
@@ -193,7 +194,9 @@ def test_practice_provider_subspecialty_split_and_combined_row_retired(db_sessio
                             (SubspecialtySpecialty, "subspecialty_id", s)):
         links = _links(db, model, org.id, col, row.id)
         assert [(l.specialty_id, bool(l.is_main)) for l in links] == [(heme.id, True), (onco.id, False)], model
-    db.refresh(p); db.refresh(v); db.refresh(s)
+    db.refresh(p)
+    db.refresh(v)
+    db.refresh(s)
     assert (p.specialty_id, v.specialty_id, s.specialty_id) == (heme.id, heme.id, heme.id)
     db.refresh(combined)
     assert combined.is_active is False  # retired, never deleted
@@ -220,7 +223,8 @@ def test_row_with_any_link_is_untouched_and_rerun_adds_nothing(db_session):
     before = (o.specialty, ended.specialty)
 
     _, lines = run(db)
-    db.refresh(o); db.refresh(ended)
+    db.refresh(o)
+    db.refresh(ended)
     assert (o.specialty, ended.specialty) == before
     assert len(_links(db, OfficeSpecialty, org.id, "office_id", o.id)) == 1
     assert len(_links(db, OfficeSpecialty, org.id, "office_id", ended.id)) == 1
@@ -320,7 +324,8 @@ def test_two_keyless_cardiology_rows_both_stay_null(db_session):
     db.commit()
 
     _, lines = run(db)
-    db.refresh(r1); db.refresh(r2)
+    db.refresh(r1)
+    db.refresh(r2)
     assert r1.vocab_key is None and r2.vocab_key is None
     assert any("Cardiology" in ln for ln in lines)
 
@@ -387,7 +392,8 @@ def test_tag_keys_follow_tag_type(db_session):
     db.commit()
 
     run(db)
-    db.refresh(t1); db.refresh(t2)
+    db.refresh(t1)
+    db.refresh(t2)
     assert t1.vocab_key == sub_entry.key
     assert t2.vocab_key == proc_entry.key
 
@@ -432,8 +438,8 @@ def test_undo_restores_before_values_and_removes_added_rows(db_session, tmp_path
     ledger_file = tmp_path / "ledger.json"
 
     run(db, ledger_path=ledger_file)
-    canon = db.query(Specialty).filter_by(org_id=org.id, name="Obstetrics and Gynecology").one()
-    own = db.query(Specialty).filter_by(org_id=org.id, name="Mystery Specialty").one()
+    db.query(Specialty).filter_by(org_id=org.id, name="Obstetrics and Gynecology").one()
+    db.query(Specialty).filter_by(org_id=org.id, name="Mystery Specialty").one()
     assert db.query(OfficeSpecialty).filter_by(org_id=org.id).count() == 2
     payload = json.loads(ledger_file.read_text())
     assert payload["dry_run"] is False
@@ -441,7 +447,9 @@ def test_undo_restores_before_values_and_removes_added_rows(db_session, tmp_path
 
     B.undo_db(db, payload, execute=True, out=lambda ln: None)
     db.expire_all()
-    db.refresh(o); db.refresh(u); db.refresh(old)
+    db.refresh(o)
+    db.refresh(u)
+    db.refresh(old)
     assert (o.specialty, o.specialty_id) == ("OBGYN", None)
     assert (u.specialty, u.specialty_id) == ("Mystery Specialty", None)
     assert db.query(OfficeSpecialty).filter_by(org_id=org.id).count() == 0

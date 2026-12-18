@@ -12,10 +12,15 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from app.models import (
-    InsurancePlan, InsuranceStatusSource, Office, OfficeInsuranceStatus, Status,
+    InsurancePlan,
+    InsuranceStatusSource,
+    Office,
+    OfficeInsuranceStatus,
+    Status,
 )
 from app.serializers import (
-    _reset_insurance_verified_cache, insurance_verified_available,
+    _reset_insurance_verified_cache,
+    insurance_verified_available,
 )
 
 from .conftest import auth_headers

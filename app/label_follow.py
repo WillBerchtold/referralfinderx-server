@@ -27,10 +27,17 @@ from sqlalchemy.orm import Session
 
 from . import clinic_tags, directory_search, specialty_links, touch
 from .models import (
-    FacilityTag, GroupTag, Office, OfficeTag, PracticeTag, ProviderTag,
-    Specialty, Subspecialty, SubspecialtySpecialty, Tag,
+    FacilityTag,
+    GroupTag,
+    Office,
+    OfficeTag,
+    PracticeTag,
+    ProviderTag,
+    Specialty,
+    Subspecialty,
+    SubspecialtySpecialty,
+    Tag,
 )
-
 
 # ─── Response shapes ─────────────────────────────────────────────────────
 
@@ -117,7 +124,6 @@ def _replace_token(raw: str, old_value: str, new_value: str) -> tuple[str, bool]
 
 
 def _tag_count(db: Session, tag: Tag) -> TagCount:
-    from .models import OfficeTag  # local import: keeps the module import list short above
 
     offices_n = db.query(OfficeTag.office_id).filter(
         OfficeTag.org_id == tag.org_id, OfficeTag.tag_id == tag.id

@@ -2,7 +2,6 @@
 """
 from __future__ import annotations
 
-
 import pytest
 
 from ._specialty_links import turn_on_specialty_links

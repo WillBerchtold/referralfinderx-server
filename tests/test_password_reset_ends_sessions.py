@@ -8,20 +8,24 @@ see tests/test_session_revocation_survives_refresh.py. No test here calls Supaba
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 
+import httpx
 import pytest
 
-from ._auth_providers import token_sign_in
-from ._auth_providers import dev_sign_in_supabase_accounts
-import httpx
 from app import auth
 from app.models import UsageEvent, User
 from app.routers import users as users_module
 
+from ._auth_providers import dev_sign_in_supabase_accounts, token_sign_in
 from .conftest import auth_headers
 from .test_session_revocation_survives_refresh import (  # noqa: F401 -- `staff` is a fixture
-    ISSUER, OWNER, SECRET, assert_refused, present, staff, supabase_token,
+    ISSUER,
+    OWNER,
+    SECRET,
+    assert_refused,
+    present,
+    staff,
+    supabase_token,
 )
-
 
 
 def _fake_response(status_code, json_body=None, text=""):

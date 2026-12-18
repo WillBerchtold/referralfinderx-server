@@ -15,7 +15,12 @@ from sqlalchemy import func, select
 from app import phi_guard
 from app.db import Base
 from app.models import (
-    ChangeRequest, CustomColumn, Office, OfficeCustomValue, PersonalNote, SupportTicket,
+    ChangeRequest,
+    CustomColumn,
+    Office,
+    OfficeCustomValue,
+    PersonalNote,
+    SupportTicket,
 )
 
 from .conftest import auth_headers

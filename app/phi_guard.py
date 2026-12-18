@@ -14,9 +14,8 @@ only the field it was found in and which rule(s) matched. See `PhiRefused`.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable, Container, Iterator, Mapping, MutableMapping, Sequence
 from urllib.parse import unquote_plus
-
-from typing import Callable, Container, Iterator, Mapping, MutableMapping, Sequence
 
 from sqlalchemy import event, inspect, select
 from sqlalchemy.orm import Session
@@ -472,7 +471,7 @@ def check_fields(values: Mapping[str, object]) -> None:
 
 def check_value(
     field: str, value: object, *, exclude: Container[str] = frozenset(),
-    judge: Callable[[str], "bool | tuple[str, ...]"] | None = None,
+    judge: Callable[[str], bool | tuple[str, ...]] | None = None,
     rules: Container[str] | None = None,
     key_rules: Container[str] | None = None,
 ) -> None:

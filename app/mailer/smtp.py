@@ -16,8 +16,9 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
+from typing import Any
 
-from .base import MailAttachment, MailConfigError, MailMessage, MailResult, Mailer
+from .base import MailAttachment, MailConfigError, Mailer, MailMessage, MailResult
 
 TIMEOUT_S = 10
 _TRUE = {"1", "true", "yes", "on"}
@@ -58,7 +59,7 @@ class SmtpMailer(Mailer):
         return f"SmtpMailer(host={self.host!r}, port={self.port})"
 
     @classmethod
-    def from_environ(cls, environ) -> "SmtpMailer":
+    def from_environ(cls, environ) -> SmtpMailer:
         def get(name):
             return (environ.get(name) or "").strip()
 
@@ -99,7 +100,7 @@ class SmtpMailer(Mailer):
             mail[name] = value
         mail.set_content(message.text)
         mail.add_alternative(message.html, subtype="html")
-        html_part = mail.get_payload()[1]
+        html_part: Any = mail.get_payload()[1]  # type: ignore[index]  # the HTML alternative added above
         for part in message.attachments:
             _attach(mail, html_part, part)
         return mail

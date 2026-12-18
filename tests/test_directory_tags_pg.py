@@ -16,6 +16,7 @@ import os
 import secrets
 
 import pytest
+
 from ._schema_template import create_schema
 
 RFX_TEST_PG_URL = os.environ.get("RFX_TEST_PG_URL")

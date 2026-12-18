@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from .. import audit
 from ..auth import require_role
 from ..db import get_db
-from ..models import Role, User, UsageEvent
+from ..models import Role, UsageEvent, User
 
 router = APIRouter(tags=["logs"])
 

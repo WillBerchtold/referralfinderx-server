@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from typing import Any
 
 from fastapi import HTTPException
 from sqlalchemy import and_, exists, func, literal, or_, select, union_all
@@ -17,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from . import clinic_tags, reserved_read, vocabulary
 from .models import (
+    TAG_TYPES,
     Office,
     OfficeProvider,
     OfficeTag,
@@ -24,8 +26,8 @@ from .models import (
     ProviderTag,
     Subspecialty,
     Tag,
-    TAG_TYPES,
 )
+
 PICK_TYPES = ("any",) + tuple(TAG_TYPES)
 
 
@@ -387,7 +389,7 @@ def search_tag_options(db: Session, org_id: str, *, tag_type: str | None = None,
                     link_ids.update(oids)
         else:
             link_ids = tag_offices.get((norm_name, kind), set())
-        option = {"value": value, "count": len(text_ids | link_ids),
+        option: dict[str, Any] = {"value": value, "count": len(text_ids | link_ids),
                   "type": kind}
         # The short form when the option has one -- the linked tag's
         # own, else the vocabulary's -- so typing "PT" finds Physical

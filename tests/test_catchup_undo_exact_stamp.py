@@ -15,10 +15,10 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta
 
+import backfill_specialty_links as B
 import pytest
 from sqlalchemy import ColumnDefault
 
-import backfill_specialty_links as B
 from app.models import DirectoryGroup, Office, Organization, Practice, Provider, Specialty
 
 T0 = datetime(2026, 10, 12, 9, 0, 0)

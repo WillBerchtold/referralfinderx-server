@@ -25,10 +25,10 @@ import jwt
 import pytest
 from fastapi import HTTPException
 
-from ._auth_providers import token_sign_in
 from app import auth
 from app.models import User
 
+from ._auth_providers import token_sign_in
 from .conftest import auth_headers
 
 SECRET = "fullcov-test-signing-secret-not-real-anywhere"

@@ -28,7 +28,7 @@ whatever the caller's query already does.
 """
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache
 
 from sqlalchemy import String, and_, cast, distinct, exists, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session, aliased
@@ -57,7 +57,7 @@ def parse_locations(values) -> tuple[dict, list[str]]:
     if len(values) > MAX_LOCATIONS:
         raise ValueError("too many locations")
     typed: dict = {k: set() for k in ID_KINDS}
-    legacy: list[str] = []
+    legacy: list = []
     for value in values:
         kind, parsed = parse_location_value(value)
         if kind == "legacy":
@@ -231,7 +231,7 @@ def _with_state_tails(options: list[dict]) -> None:
 REFERENCE_PLACE_KINDS = ("village", "postal", "neighbourhood")
 
 
-@lru_cache(maxsize=None)
+@cache
 def _reference_state_options(state: str) -> tuple:
     """GET /catalog/places?scope=reference's rows for one state, from the vendored reference (built once per state
     per process; a new reference ships with a new release). Town label = the reference label, place label = its

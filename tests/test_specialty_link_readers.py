@@ -30,8 +30,8 @@ from app.models import (
     User,
 )
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 AT = datetime(2026, 10, 4, 12, 0, tzinfo=timezone.utc)
 
@@ -289,12 +289,12 @@ def _held_with_structure(db, with_links: bool) -> dict:
     link, so the blank-text practice tier is exercised (a held clinic
     keeps the narrow check, so every golden read still matches). Returns the
     golden `data` plus the new rows."""
-    from . import clinic_golden
-
-    from app.models import PracticeSpecialty, ProviderSpecialty, SubspecialtySpecialty
     from app.models import DirectoryGroup as DG
     from app.models import Facility as Fac
     from app.models import OfficeSpecialty as OS
+    from app.models import PracticeSpecialty, ProviderSpecialty, SubspecialtySpecialty
+
+    from . import clinic_golden
 
     data = clinic_golden.build_clinic(db)
     org = data["org"]
@@ -401,7 +401,6 @@ def test_held_clinic_with_links_hides_release1_keys_and_extra_reads(tmp_path):
         try:
             with TestClient(main_app) as client:
                 staff = {"X-Dev-User-Email": data["users"]["staff"].email}
-                steward = {"X-Dev-User-Email": data["users"]["steward"].email}
                 out = {}
                 for key, headers, url in (
                     ("me", staff, "/me"),

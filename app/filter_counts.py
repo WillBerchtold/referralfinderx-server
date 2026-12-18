@@ -50,8 +50,12 @@ from pydantic import BaseModel
 from sqlalchemy import and_, case, distinct, func, literal, or_, select, true, union, union_all
 from sqlalchemy.orm import Session
 
-from . import directory_search, geo_filter, specialty_links
-from . import reserved_read  # a deployment's hidden categories (none by default)
+from . import (
+    directory_search,
+    geo_filter,
+    reserved_read,  # a deployment's hidden categories (none by default)
+    specialty_links,
+)
 from .directory_search import _untouched
 from .models import (
     InsurancePlan,
@@ -73,7 +77,6 @@ from .models import (
 from .routers import offices as _offices
 from .routers.offices import DEFAULT_SEARCH_FIELD, OfficeQuery
 from .routers.specialties import _tokens
-
 
 # --- Response models (here, not in app/schemas.py) ------------------------
 

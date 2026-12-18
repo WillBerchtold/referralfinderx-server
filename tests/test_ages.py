@@ -851,7 +851,7 @@ def test_whitelist_shape_patterns_use_only_pinned_words():
     ]
     for subject, own, persons, programs in combos:
         dyn = set(own) | set(persons) | set(programs)
-        for name, scope, rx in ages._wl_shapes_for(subject, own, persons, programs):
+        for name, _scope, rx in ages._wl_shapes_for(subject, own, persons, programs):
             pat = rx.pattern
             # The `obj` capture is always the opaque ".+?" -- never a word
             # list -- so its body is dropped before scanning.

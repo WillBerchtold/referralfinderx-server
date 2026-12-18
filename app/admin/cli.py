@@ -346,8 +346,8 @@ def _directory_source(args, db: Session, environ, out: TextIO) -> int:
     _say(out, f"{org.name}: {report.sentence()}")
     if not args.apply:
         _say(out, "Dry run: nothing changed. Add --apply to make this change.")
-    elif args.command == "seed" and report.snapshot_id:
-        _say(out, f"Recorded in the clinic's Logs. Restoring snapshot {report.snapshot_id} undoes this seed.")
+    elif args.command == "seed" and report.snapshot_id:  # type: ignore[union-attr]  # a seed report
+        _say(out, f"Recorded in the clinic's Logs. Restoring snapshot {report.snapshot_id} undoes this seed.")  # type: ignore[union-attr]
     else:
         _say(out, "Recorded in the clinic's Logs.")
     return OK

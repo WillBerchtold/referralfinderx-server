@@ -16,7 +16,6 @@ from app.db import get_db
 from app.main import app
 from app.models import LocationMapping, Office, OfficeTag, ProviderTag, Role, Tag, User
 from app.routers.specialties import _tokens as py_tokens
-
 from tests import directory_fixture
 from tests.conftest import auth_headers
 

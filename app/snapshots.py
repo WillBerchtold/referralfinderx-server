@@ -23,11 +23,36 @@ from sqlalchemy import text
 
 from . import clinic_tags, phi, phi_guard, touch
 from .models import (
-    AgeRange, ContactLine, FacilityTag, GroupTag, OfficeTag, PracticeTag, ProviderTag,
-    CustomColumn, InsurancePlan, InsuranceStatusSource, Office, OfficeCustomValue,
-    OfficeInsuranceStatus, OfficeSpecialty, OfficeSubspecialty, Practice, PracticeSpecialty, Provider,
-    ProviderSpecialty, Region, RegionTown, Role, Snapshot, Specialty, Subspecialty, SubspecialtySpecialty, Tag,
-    Town, UsageEvent, User,
+    AgeRange,
+    ContactLine,
+    CustomColumn,
+    FacilityTag,
+    GroupTag,
+    InsurancePlan,
+    InsuranceStatusSource,
+    Office,
+    OfficeCustomValue,
+    OfficeInsuranceStatus,
+    OfficeSpecialty,
+    OfficeSubspecialty,
+    OfficeTag,
+    Practice,
+    PracticeSpecialty,
+    PracticeTag,
+    Provider,
+    ProviderSpecialty,
+    ProviderTag,
+    Region,
+    RegionTown,
+    Role,
+    Snapshot,
+    Specialty,
+    Subspecialty,
+    SubspecialtySpecialty,
+    Tag,
+    Town,
+    UsageEvent,
+    User,
 )
 from .notifications import create_notification
 from .serializers import insurance_verified_available
@@ -560,7 +585,7 @@ def restore_snapshot(db, org_id, snapshot: Snapshot, user=None):
     _bulk_write(db, Office, org_id, office_map, writes)
     retag: list = []
     tags_only = None
-    for o, before_specialty, before_sub, before_specialty_id in hooked:
+    for o, _before_specialty, before_sub, _before_specialty_id in hooked:
         if o.subspecialty != before_sub:
             if tags_only is None:
                 tags_only = clinic_tags.tags_only(db, org_id)
@@ -1116,7 +1141,8 @@ def _bulk_write(db, model, org_id: str, loaded: dict, writes: dict) -> None:
 # Undoing a seed from a directory source (app/sources/seed.py).
 # ---------------------------------------------------------------------------
 
-from sqlalchemy import delete as sa_delete, select  # noqa: E402
+from sqlalchemy import delete as sa_delete  # noqa: E402
+from sqlalchemy import select  # noqa: E402
 
 from .models import Base, ChangeRequest, OfficeProvider  # noqa: E402
 

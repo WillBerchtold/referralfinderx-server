@@ -9,15 +9,13 @@ from __future__ import annotations
 
 import pytest
 
-from app import auth_provider
-from app import tag_search, turnstile
+from app import auth_provider, tag_search, turnstile
 from app.models import Office
 from app.routers import forgot_password as fp
 from app.routers import users as users_module
 
 from .conftest import auth_headers
 from .test_forgot_password import _FakeAsyncClient
-
 
 # --- the Turnstile hostname ---------------------------------------------------------------------------------------
 

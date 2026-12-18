@@ -24,9 +24,17 @@ import pytest
 
 from app import phi, phi_sweep
 from app.models import (
-    Office, Organization, PersonalNote, Role, SupportTicket, TicketMessage, UsageEvent, User,
+    Office,
+    Organization,
+    PersonalNote,
+    Role,
+    SupportTicket,
+    TicketMessage,
+    UsageEvent,
+    User,
 )
 from app.phi import RULE_NAMES, detect, has_phi
+
 from .conftest import _core_insert, auth_headers
 
 # The parity corpus, byte-identical to the web app's matching copy -- the two

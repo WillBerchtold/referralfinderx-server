@@ -660,7 +660,7 @@ def build(src: Path, previous: Path | None) -> tuple[dict, list[str]]:
                 loose.append(z)
         if not per_town and not with_land:
             # Post office boxes only: the post office stands in a ZIP whose land one town holds ("La Jolla").
-            for z in sorted({pz for z in entry["zips"] for pz in phys_zip.get((st, z), ())}):
+            for z in sorted({pz for ez in entry["zips"] for pz in phys_zip.get((st, ez), ())}):
                 top = [(g, sh) for g, sh in (zip_towns.get(z) or {}).items() if sh >= HALF and towns[g]["state"] == st]
                 if len(top) == 1:
                     per_town[top[0][0]][z] = top[0][1]

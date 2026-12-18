@@ -40,10 +40,11 @@ import logging
 import os
 import re
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from typing import Callable, Optional
+from typing import Optional
 
 from sqlalchemy import func, or_, update
 from sqlalchemy.exc import IntegrityError
@@ -51,8 +52,8 @@ from sqlalchemy.orm import Session
 
 from . import audit
 from .list_import import US_STATE_CODES
-from .street_line import street_of
 from .models import ChangeRequest, MapLookup, Office, OfficePoint, Organization, Role, Town, User
+from .street_line import street_of
 
 logger = logging.getLogger("app.map_places")
 
@@ -610,7 +611,7 @@ def record(db: Session, c: Claim, answers: dict[int, Answer], now: Optional[date
         done = db.execute(update(OfficePoint).where(
             OfficePoint.office_id == office_id, OfficePoint.org_id == c.org_id, OfficePoint.claim == c.token,
             OfficePoint.address_key == key).values(**values))
-        if done.rowcount != 1:
+        if done.rowcount != 1:  # type: ignore[attr-defined]  # an UPDATE's CursorResult
             continue  # changed while it was out: the next reconcile asks again
         if status == "placed":
             _set_point(db, c.org_id, office_id, answer.lat, answer.lon)

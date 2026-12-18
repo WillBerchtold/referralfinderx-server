@@ -389,7 +389,7 @@ class Brands:
         self.moves = doc.get("medicaid_moves", [])
 
     @classmethod
-    def load(cls) -> "Brands":
+    def load(cls) -> Brands:
         return cls(json.loads(BRANDS.read_text(encoding="utf-8")))
 
     def _state_blue(self, st: str):
@@ -498,7 +498,7 @@ def build(src: Path) -> dict:
     contract_names = {}
     for r in contracts:
         c = r["Contract Number"]
-        if r["Organization Type"] not in keep_types or not c[:1] in ("H", "R"):
+        if r["Organization Type"] not in keep_types or c[:1] not in ("H", "R"):
             continue
         contract_names[c] = (r["Organization Marketing Name"] or r["Organization Name"], r["Organization Name"])
     members = defaultdict(Counter)

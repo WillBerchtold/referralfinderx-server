@@ -10,9 +10,17 @@ from datetime import date, timedelta
 
 from app import scheduled_closures as sc
 from app.models import (
-    ChangeRequest, DirectoryGroup, Office, OfficeClosure, OfficeScheduledClosure, Organization, Role, UsageEvent,
+    ChangeRequest,
+    DirectoryGroup,
+    Office,
+    OfficeClosure,
+    OfficeScheduledClosure,
+    Organization,
+    Role,
+    UsageEvent,
     User,
 )
+
 from .conftest import auth_headers
 
 LITE = auth_headers("lite@example.org")

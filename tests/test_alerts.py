@@ -22,9 +22,8 @@ attempts. Passwords belong to Supabase and a wrong one never reaches this API.
 See the module docstring in app/alerts.py.
 """
 import asyncio
-from collections import deque
-
 import logging
+from collections import deque
 
 import pytest
 

@@ -95,7 +95,7 @@ async def db_error_guard(request: Request, call_next):
             # the same way (test_link_tables_tenancy). The transaction rolled back,
             # so nothing was written: a 409 the caller can retry, never a 500.
             logger.warning("Foreign key refused a change (pgcode=%s); answered 409",
-                           exc.orig.pgcode)  # type: ignore[union-attr]
+                           exc.orig.pgcode)  # type: ignore[attr-defined]  # checked just above
             return JSONResponse(
                 {"detail": "That changed while you were working. Refresh and try again."}, status_code=409)
         if getattr(exc.orig, "pgcode", None) == "22003":

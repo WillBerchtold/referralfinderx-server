@@ -2,14 +2,20 @@
 import logging
 
 import pytest
+from route_audit import _endpoint_routes
 from sqlalchemy import func, select
 
 from app import alerts, phi_sweep, ticket_flow
 from app.db import Base
 from app.models import (
-    Notification, SupportTicket, Team, TicketEvent, TicketMessage, UsageEvent, VendorRequest,
+    Notification,
+    SupportTicket,
+    Team,
+    TicketEvent,
+    TicketMessage,
+    UsageEvent,
+    VendorRequest,
 )
-from route_audit import _endpoint_routes
 
 from ._teams_helpers import clinic, headers
 from .conftest import _core_insert

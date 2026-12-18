@@ -27,8 +27,8 @@ from app.models import (
     User,
 )
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 AT = datetime(2026, 10, 4, 12, 0, tzinfo=timezone.utc)
 

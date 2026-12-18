@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Optional
 
 from sqlalchemy import text
 from sqlalchemy.orm import object_session
@@ -126,7 +126,7 @@ def _insurance_verified(office: Office) -> Optional[dict]:
     return out
 
 
-def _specialty_match_dict(value: object) -> Optional[dict]:
+def _specialty_match_dict(value: Any) -> Optional[dict]:
     """A `directory_search.SpecialtyMatchValue` dataclass (or None) as the
     plain dict `OfficeOut.specialty_match` validates from -- built by hand,
     not `dataclasses.asdict`, matching `directory_search._office_node`'s own
@@ -139,13 +139,13 @@ def _specialty_match_dict(value: object) -> Optional[dict]:
     }
 
 
-def _derived_dict(value: object) -> Optional[dict]:
+def _derived_dict(value: Any) -> Optional[dict]:
     if value is None:
         return None
     return {"specialty": value.specialty, "town": value.town, "region": value.region}
 
 
-def _specialty_names(value: object) -> Optional[list]:
+def _specialty_names(value: Any) -> Optional[list]:
     """`specialty_lists`' `[{name, main}]` as the plain list
     `OfficeOut.specialties` validates from, or None (links off: left out
     of the JSON by OfficeOut's wrap serializer)."""
@@ -257,11 +257,10 @@ def _typed_filing(office: Office) -> dict:
     """The office's own `town`/`place` as typed ids (app/geo_ids.py), null when it is not filed
     under a placed town. The place travels with its town only. `office.town` is loaded with the page
     (`selectinload(Office.town)` in the office routes)."""
-    from .geo_ids import format_own, format_place, format_town
-
     from sqlalchemy.orm import object_session
 
     from .geo_filter import is_own_town
+    from .geo_ids import format_own, format_place, format_town
 
     row = office.town if office.town_id is not None else None
     geoid = getattr(row, "geoid", None)
@@ -399,7 +398,7 @@ def serialize_office_group(
     extras = extras or {}
     varies: list[str] = []
 
-    row = {
+    row: dict[str, Any] = {
         "kind": "group",
         "provider_name": provider_name,
         "site_count": len(offices),

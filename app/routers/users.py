@@ -25,23 +25,43 @@ import os
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import (audit, auth_provider, emailer, engine_user, markup_guard, sign_in_links, teams_access, ticket_flow,
-               user_sessions)
+from .. import (
+    audit,
+    auth_provider,
+    emailer,
+    engine_user,
+    markup_guard,
+    sign_in_links,
+    teams_access,
+    ticket_flow,
+    user_sessions,
+)
 from ..auth import require_role
 from ..auth_provider.supabase import IDENTITY_HELD, SIGN_IN_SERVICE_FAILED  # noqa: F401 -- the routes' fixed words
+from ..clinic_people import clinic_people
 from ..db import get_db
+from ..mail_address import checked_address
 from ..models import (
-    Organization, Role, SupportTicket, Team, TeamMember, User,
+    Organization,
+    Role,
+    SupportTicket,
+    Team,
+    TeamMember,
+    User,
 )
 from ..schemas import (
-    ResetPasswordIn, ResetPasswordOut, UserCreate, UserCreateOut, UserOut, UserUpdate, UserUpdateOut,
+    ResetPasswordIn,
+    ResetPasswordOut,
+    UserCreate,
+    UserCreateOut,
+    UserOut,
+    UserUpdate,
+    UserUpdateOut,
 )
-from ..mail_address import checked_address
-from ..clinic_people import clinic_people
 from ..unique_clash import is_unique_violation
 
 logger = logging.getLogger(__name__)
@@ -291,8 +311,8 @@ def create_user(
         db.add(new_user)
         db.flush()  # so the audit record can name the account it created
         if provider.uses_setup_links:
-            setup_link = sign_in_links.issue(db, new_user, issued_by=user, frontend_url=provider.settings.frontend_url,
-                                             hours=provider.settings.setup_link_hours)
+            setup_link = sign_in_links.issue(db, new_user, issued_by=user, frontend_url=provider.settings.frontend_url,  # type: ignore[attr-defined]
+                                             hours=provider.settings.setup_link_hours)  # type: ignore[attr-defined]  # a provider with setup links has settings
         audit.record(db, user, "user.created",
                      subject_id=new_user.id, username=new_user.username, role=new_user.role.value)
         if wanted_teams:
@@ -586,7 +606,7 @@ def reset_user_mfa(
 
 @router.post("/{user_id}/reset-password", response_model=ResetPasswordOut)
 def reset_user_password(
-    user_id: str, body: ResetPasswordIn = ResetPasswordIn(), db: Session = Depends(get_db),
+    user_id: str, body: ResetPasswordIn = ResetPasswordIn(), db: Session = Depends(get_db),  # noqa: B008  (an empty body's default; read, never changed)
     user: User = Depends(require_role(Role.owner)),
 ):
     """Issue a fresh temporary password or setup link for someone who's

@@ -76,10 +76,10 @@ for _path in (HERE, ROOT):
 # Nothing here uses app.db's engine; keep any import from reaching a credential.
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 
+import db_url_guard as _guard  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
-import db_url_guard as _guard  # noqa: E402
 from app import clinic_tags as _clinic_tags  # noqa: E402
 from app import specialty_links as _links  # noqa: E402
 from app import vocabulary as _vocab_mod  # noqa: E402

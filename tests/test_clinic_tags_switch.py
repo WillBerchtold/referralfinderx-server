@@ -22,10 +22,9 @@ from app.db import get_db
 from app.main import app
 from app.models import Office, OfficeTag, Organization, Role, Subspecialty, Tag, User
 
-from ._specialty_links import turn_on_specialty_links
-
-from .conftest import auth_headers
 from . import clinic_golden
+from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 # The golden capture was made when Family Medicine and Pediatrics were hidden categories. The proof here is that
 # other features leave the clinic's reads unchanged, so it runs with that list filled

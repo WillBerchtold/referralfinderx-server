@@ -19,7 +19,17 @@ from app import age_filter, directory_search
 from app.auth import require_verified_user
 from app.db import get_db
 from app.models import (
-    AgeRange, DirectoryGroup, GroupAlias, GroupTag, Office, Role, Snapshot, Specialty, Status, Tag, User,
+    AgeRange,
+    DirectoryGroup,
+    GroupAlias,
+    GroupTag,
+    Office,
+    Role,
+    Snapshot,
+    Specialty,
+    Status,
+    Tag,
+    User,
 )
 from app.routers import directory as directory_router
 from app.routers import offices as offices_router
@@ -464,6 +474,7 @@ def test_no_matched_alias_without_a_name_search(db_session, data):
 
 def test_directory_age_set_matches_offices(db_session):
     from types import SimpleNamespace
+
     from app.models import Organization
     db = db_session
     org = Organization(name="Synthetic Clinic", slug="synthetic-clinic-age", kind="tenant")

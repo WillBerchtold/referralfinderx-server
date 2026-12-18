@@ -6,7 +6,6 @@ specialties. Fictional fixture data only.
 """
 from __future__ import annotations
 
-
 import pytest
 from sqlalchemy import func
 
@@ -24,9 +23,8 @@ from app.models import (
     User,
 )
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
-
+from .conftest import auth_headers
 
 # ─── Fixtures ─────────────────────────────────────────────────────────────
 
@@ -580,7 +578,7 @@ def test_held_clinic_create_and_approve_keep_earlier_behavior(client, db_session
 # ─── Tenancy ──────────────────────────────────────────────────────────────
 
 def test_other_org_catalog_and_links_never_touched(client, db_session, orgs):
-    org_a, org_b = orgs["a"], orgs["b"]
+    _org_a, org_b = orgs["a"], orgs["b"]
     other = Specialty(org_id=org_b.id, name="Cardiology")
     db_session.add(other)
     db_session.flush()
@@ -913,7 +911,7 @@ def test_single_keyless_tag_still_keys_and_links(client, db_session, orgs):
     """Boundary: tags carry a unique (org, type, lower(name))
     index, so a duplicate pair cannot exist -- one keyless same-name row
     still keys and links as before."""
-    normalize = pytest.importorskip("app.normalize_office")
+    pytest.importorskip("app.normalize_office")
     org = orgs["a"]
     db_session.add(Tag(org_id=org.id, tag_type="service", name="Allergy"))
     db_session.commit()
@@ -957,7 +955,6 @@ def test_history_specialties_current_is_live_link_names(
         client, db_session, orgs):
     """A two-name list no longer reads "no longer applies" --
     `current` is the office's live link names, main first."""
-    org = orgs["a"]
     office = _create(client, _mail("n_a", "steward"),
                      specialties=["Oncology", "Hematology"])
     cr = _submit(client, _mail("n_a", "staff"), "update",

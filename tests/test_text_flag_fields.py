@@ -23,12 +23,15 @@ from sqlalchemy.engine import make_url
 from app import phi_guard, text_flag_screen
 from app.db import Base
 from app.models import (
-    CustomColumn, Office, OfficeClosure, TextFlag,
+    CustomColumn,
+    Office,
+    OfficeClosure,
+    TextFlag,
 )
 
-from .conftest import auth_headers
 from ._minimal_insert import minimal_insert
 from ._schema_template import create_schema
+from .conftest import auth_headers
 from .test_phi_guard_routes import CASES, _do
 
 PG_URL = os.environ.get("RFX_TEST_PG_URL", "").strip()

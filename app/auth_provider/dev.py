@@ -26,7 +26,6 @@ from __future__ import annotations
 from fastapi import HTTPException, status
 
 from ..app_env import app_env
-
 from .base import AuthProvider, Identity, ProviderError
 from .passwords import temporary_password
 

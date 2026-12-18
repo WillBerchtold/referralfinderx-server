@@ -27,7 +27,8 @@ the same `markup_refused` type through FastAPI's own 422 (app/main.py strips
 from __future__ import annotations
 
 import re
-from typing import Iterable, Mapping, Optional
+from collections.abc import Iterable, Mapping
+from typing import Optional
 
 from pydantic_core import PydanticCustomError
 

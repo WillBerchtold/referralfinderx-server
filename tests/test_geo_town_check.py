@@ -4,10 +4,10 @@ import json
 import os
 import stat
 
+import geo_town_check as g
 import pytest
 from sqlalchemy import text
 
-import geo_town_check as g
 from app.models import GeoCounty, GeoTown, Office, Organization, Town
 
 PLANTED = "SYNTHETIC Planted Dermatology Office"

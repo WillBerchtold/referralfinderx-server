@@ -15,6 +15,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.clinic_people import clinic_people
 from app.models import Organization, Role, User
+
 from ._schema_template import create_schema
 
 APP_DIR = Path(__file__).resolve().parent.parent / "app"

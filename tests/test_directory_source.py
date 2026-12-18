@@ -23,11 +23,38 @@ from app.admin import cli
 from app.engine_user import engine_user_id
 from app.list_import import ListLead
 from app.list_import_add import add_list_offices
-from app.models import (ChangeRequest, InsuranceNode, InsurancePlan, Office, OfficeClosure, OfficeInsuranceStatus,
-                        OfficeScheduledClosure, Organization, Role, Snapshot, Status, Town, UsageEvent, User)
-from app.sources import (Candidate, CheckRequest, ClosedState, Closure, DirectorySource, FileSource, FileSourceError, Finding,
-                         Match, NullSource, SourceConfigError, SourceOffice, configured_source)
-from app.sources import file_source
+from app.models import (
+    ChangeRequest,
+    InsuranceNode,
+    InsurancePlan,
+    Office,
+    OfficeClosure,
+    OfficeInsuranceStatus,
+    OfficeScheduledClosure,
+    Organization,
+    Role,
+    Snapshot,
+    Status,
+    Town,
+    UsageEvent,
+    User,
+)
+from app.sources import (
+    Candidate,
+    CheckRequest,
+    ClosedState,
+    Closure,
+    DirectorySource,
+    FileSource,
+    FileSourceError,
+    Finding,
+    Match,
+    NullSource,
+    SourceConfigError,
+    SourceOffice,
+    configured_source,
+    file_source,
+)
 from app.sources.seed import SEED_CHANGE_TYPE, SEED_EVENT, SeedRefused, notes_of, seed
 from app.sources.sync import SYNC_EVENT, sync
 

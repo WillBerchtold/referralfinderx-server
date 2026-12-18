@@ -30,12 +30,28 @@ from .. import phi_guard, teams_access, ticket_flow, ticket_tech
 from ..auth import require_role
 from ..db import get_db
 from ..models import (
-    Role, SupportTicket, Team, TicketCategory, TicketEvent, TicketMessage, User,
+    Role,
+    SupportTicket,
+    Team,
+    TicketCategory,
+    TicketEvent,
+    TicketMessage,
+    User,
 )
 from ..ticket_schemas import (
-    AssignIn, CategoryIn, MoveIn, QueueCount, ResolveIn,
-    SendToTriageIn, TicketCreateIn, TicketDetailOut, TicketEventOut, TicketMessageIn, TicketMessageOut,
-    TicketOut, TicketSummaryOut,
+    AssignIn,
+    CategoryIn,
+    MoveIn,
+    QueueCount,
+    ResolveIn,
+    SendToTriageIn,
+    TicketCreateIn,
+    TicketDetailOut,
+    TicketEventOut,
+    TicketMessageIn,
+    TicketMessageOut,
+    TicketOut,
+    TicketSummaryOut,
 )
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
@@ -138,7 +154,7 @@ def _row(db, viewer: User, t: SupportTicket, teams, counts, events, messages, na
         message_count=sum(n for k, n in counts.get(t.id, {}).items()
                           if k != "note" or master or t.team_id in note_teams),
         created_at=t.created_at, updated_at=t.updated_at, resolved_at=t.resolved_at,
-        about=ticket_flow.about_view(db, viewer, t),
+        about=ticket_flow.about_view(db, viewer, t),  # type: ignore[arg-type]  # validated into AboutOut
         context_route=t.context_route or "",
         overdue_reason=ticket_flow.overdue_reason(t, events.get(t.id, []), messages.get(t.id, []), team, now),
     )
@@ -151,7 +167,7 @@ def _rows(db: Session, viewer: User, tickets: list[SupportTicket]) -> list[Ticke
     now = datetime.now(timezone.utc)
     note_teams = ticket_flow.worked_team_ids(db, viewer)
     master = teams_access.is_master(viewer) and viewer.disabled_at is None
-    return [_row(db, viewer, t, *batch, now, note_teams, master) for t in tickets]
+    return [_row(db, viewer, t, *batch, now, note_teams, master) for t in tickets]  # type: ignore[call-arg]  # *batch
 
 
 def _actions(db: Session, user: User, t: SupportTicket, team: Team | None, viewer: ticket_flow.Viewer) -> list[str]:

@@ -10,9 +10,10 @@ organization's review queue as suggested changes a person approves or rejects (a
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Iterable, Optional, Protocol, Sequence, runtime_checkable
+from typing import Optional, Protocol, runtime_checkable
 
 #: The three answers of a status field (`new_patients`, `pedi`, `spanish`), as `app.models.Status` spells them.
 STATUS_VALUES = ("accepted", "declined", "unknown")

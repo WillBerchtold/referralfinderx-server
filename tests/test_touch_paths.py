@@ -4,9 +4,21 @@ sweep)."""
 import pytest
 
 from app.models import (
-    ChangeRequest, CustomColumn, DirectoryGroup, InsurancePlan, Office, OfficeCustomValue,
-    OfficeInsuranceStatus, OfficeSubspecialty, Organization, Practice, Provider, Specialty,
-    Status, Subspecialty, Tag,
+    ChangeRequest,
+    CustomColumn,
+    DirectoryGroup,
+    InsurancePlan,
+    Office,
+    OfficeCustomValue,
+    OfficeInsuranceStatus,
+    OfficeSubspecialty,
+    Organization,
+    Practice,
+    Provider,
+    Specialty,
+    Status,
+    Subspecialty,
+    Tag,
 )
 
 from .conftest import auth_headers
@@ -150,9 +162,10 @@ def test_rejection_stamps_nothing(client, db_session, seeded):
 
 @pytest.fixture()
 def core_client(db_session):
+    from fastapi.testclient import TestClient
+
     from app.db import get_db
     from app.main import app
-    from fastapi.testclient import TestClient
     from app.models import Role, User
 
     core = Organization(name="ReferralFinderX Core", slug="rfx-core-touch-paths", kind="core")
@@ -300,7 +313,6 @@ def test_pure_rename_stamps_practices_and_providers_and_carries_tags(client, db_
 
 
 def test_plain_delete_in_use_is_refused_with_no_write(client, db_session, catalog_fixture):
-    f = catalog_fixture
     before_count = db_session.query(Specialty).count()
     resp = client.delete("/specialties/Cardiology", headers=STEWARD)
     assert resp.status_code == 409

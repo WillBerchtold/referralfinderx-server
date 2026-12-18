@@ -54,7 +54,7 @@ def check_local_url(url: str) -> None:
         role = None
     u = urlparse(url)
     if role != db_url_guard.LOCAL_POSTGRES or u.hostname not in LOCAL_HOSTS or u.port != LOCAL_PORT:
-        raise SystemExit("refused: the proof reads local copies only (127.0.0.1:%d)" % LOCAL_PORT)
+        raise SystemExit(f"refused: the proof reads local copies only (127.0.0.1:{LOCAL_PORT:d})")
 
 
 def _sha_file(path: Path) -> str:
@@ -231,7 +231,7 @@ def run(orgs: dict, inputs: sm.InsuranceInputs, vocab: Vocabulary, out_json: Pat
             print(f"{org_id} {key} total={b['total']} {counts}")
         conf = e["insurance"]["conflicts"]
         print(f"{org_id} insurance conflicts={len(conf)} owner={sum(1 for c in conf if c['owner'])}")
-    print("csv rows: insurance=%d specialties=%d" % (len(ins_csv), len(spec_csv)))
+    print(f"csv rows: insurance={len(ins_csv)} specialties={len(spec_csv)}")
     print("verdict: " + " ".join(f"{k}={v}" for k, v in verdict.items()))
     print("run_sha256=" + run_sha)
     return {**verdict, "run_sha256": run_sha}

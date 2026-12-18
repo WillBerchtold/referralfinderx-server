@@ -65,7 +65,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import app.pg_driver  # noqa: F401  (bare postgresql:// stays on psycopg2 under SQLAlchemy 2.1)
+import app.pg_driver  # noqa: E402, F401  (bare postgresql:// stays on psycopg2 under SQLAlchemy 2.1)
 
 
 class DbUrlRefused(RuntimeError):
@@ -408,8 +408,8 @@ def take_master_write_lock(bind) -> bool:
     engine = create_engine(url, poolclass=NullPool, hide_parameters=True)
     conn = engine.connect().execution_options(isolation_level="AUTOCOMMIT")
     try:
-        conn.execute(text("SELECT set_config('lock_timeout', '%ds', false)" % int(MASTER_LOCK_WAIT_SECONDS)))
-        conn.execute(text("SELECT pg_advisory_lock(%d)" % int(MASTER_WRITE_LOCK)))
+        conn.execute(text(f"SELECT set_config('lock_timeout', '{int(MASTER_LOCK_WAIT_SECONDS)}s', false)"))
+        conn.execute(text(f"SELECT pg_advisory_lock({int(MASTER_WRITE_LOCK)})"))
     except DBAPIError:
         conn.close()
         engine.dispose()
@@ -428,7 +428,7 @@ def release_master_write_lock() -> None:
     for key in list(_HELD_LOCKS):
         engine, conn = _HELD_LOCKS.pop(key)
         try:
-            conn.execute(text("SELECT pg_advisory_unlock(%d)" % int(MASTER_WRITE_LOCK)))
+            conn.execute(text(f"SELECT pg_advisory_unlock({int(MASTER_WRITE_LOCK)})"))
         except Exception:  # the connection may already be gone; closing it frees the lock anyway
             pass
         try:

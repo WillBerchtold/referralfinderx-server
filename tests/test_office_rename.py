@@ -12,7 +12,6 @@ from app import office_rename
 from app.models import ChangeRequest, Office
 
 from ._specialty_links import turn_on_specialty_links
-
 from .conftest import auth_headers
 
 STAFF = auth_headers("staff@example.org")

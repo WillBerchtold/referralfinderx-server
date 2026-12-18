@@ -9,7 +9,6 @@ def test_worklists_classify_by_reason(client, seeded, db_session):
     town_unmatched. Add one office of each other kind and check each lands in
     exactly the list its condition names."""
     org = seeded["org"]
-    plan = next(iter(seeded["plans"].values()))
 
     blank_town = Office(org_id=org.id, provider_name="No Town Clinic", specialty="Cardiology", location="")
     no_insurance = Office(

@@ -7,7 +7,6 @@ import json
 
 import pytest
 
-
 from app.training import tour_state
 
 from .conftest import auth_headers

@@ -14,11 +14,11 @@ import inspect
 
 import pytest
 from fastapi.testclient import TestClient
+from route_audit import _endpoint_routes
 
 from app import main as main_module
 from app.db import get_db
 from app.models import Role
-from route_audit import _endpoint_routes
 
 from ._teams_helpers import add_member, headers, make_org, make_team, make_user, triage
 

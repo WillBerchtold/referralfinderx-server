@@ -4,11 +4,23 @@ import pytest
 
 from app import touch
 from app.models import (
-    AgeRange, ChangeRequest, Office, Organization, Role, Status, UsageEvent, User,
+    AgeRange,
+    ChangeRequest,
+    Office,
+    Organization,
+    Role,
+    Status,
+    UsageEvent,
+    User,
 )
 
 from ._age_helpers import (
-    STAFF, STEWARD, code, office, rng, tag,
+    STAFF,
+    STEWARD,
+    code,
+    office,
+    rng,
+    tag,
 )
 from .conftest import auth_headers
 

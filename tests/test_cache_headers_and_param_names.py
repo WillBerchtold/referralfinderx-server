@@ -13,7 +13,6 @@ from app.main import app
 
 from .conftest import auth_headers
 
-
 CACHE_CONTROL = "no-cache, no-store, must-revalidate"
 
 

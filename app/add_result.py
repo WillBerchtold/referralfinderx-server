@@ -19,6 +19,8 @@ An app that reads only the status shows "added" for a duplicate -- never an
 error; an app that reads this header shows "Already in your list".
 The header is in the CORS `expose_headers` list (app/main.py).
 """
+from typing import Any
+
 from fastapi import Response
 
 ADD_RESULT_HEADER = "X-Add-Result"
@@ -29,7 +31,7 @@ DESCRIPTION = (
     "when the name was already there (the stored entry, unchanged, nothing stored)."
 )
 # OpenAPI: the one success answer and its header.
-RESPONSES = {201: {"description": DESCRIPTION, "headers": {ADD_RESULT_HEADER: {
+RESPONSES: dict[int | str, dict[str, Any]] = {201: {"description": DESCRIPTION, "headers": {ADD_RESULT_HEADER: {
     "description": f"`{CREATED}` or `{EXISTING}`", "schema": {"type": "string", "enum": [CREATED, EXISTING]}}}}}
 
 

@@ -27,20 +27,17 @@ from types import SimpleNamespace
 
 import jwt
 import pytest
-
 from fastapi import HTTPException
 from starlette.requests import Request
 from starlette.responses import Response
 
-from ._auth_providers import token_sign_in
 from app import alerts, auth, auth_provider
 from app.auth_provider.supabase import SigningKeyCache
 from app.db import get_db
 from app.models import Organization, Role, User
 
 from ._app_main import reloaded_app_main
-
-
+from ._auth_providers import token_sign_in
 
 SECRET = "clinic-ready-test-secret-not-used-anywhere-real"
 ISSUER = "https://your-project-ref.supabase.co/auth/v1"

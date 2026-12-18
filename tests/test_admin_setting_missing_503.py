@@ -3,10 +3,10 @@ server fault (500). An installation without the setting answers 503 on every adm
 import pytest
 from fastapi import HTTPException
 
-from ._auth_providers import dev_sign_in_supabase_accounts
 from app import auth_provider
 from app.routers import users as users_module
 
+from ._auth_providers import dev_sign_in_supabase_accounts
 from .conftest import auth_headers
 
 TEXT = "Supabase admin credentials are not configured on the server"

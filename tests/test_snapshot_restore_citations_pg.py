@@ -22,7 +22,8 @@ Run:  RFX_TEST_PG_MASTER_SHAPE_URL=postgresql://postgres@127.0.0.1:54317/rfx_dc_
 import os
 
 import pytest
-from sqlalchemy import create_engine, inspect as sa_inspect
+from sqlalchemy import create_engine
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 

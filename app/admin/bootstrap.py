@@ -20,9 +20,10 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from .. import audit, sign_in_links, ticket_flow
+from ..auth_provider import AuthProvider as Provider
+from ..auth_provider import ProviderError
 from ..models import AdminAction, Organization, Role, User
-from .common import EMAIL_RE, Failed, Refused, USERNAME_RE, check_slug, mailable, _screen
-from ..auth_provider import AuthProvider as Provider, ProviderError
+from .common import EMAIL_RE, USERNAME_RE, Failed, Refused, _screen, check_slug, mailable
 
 COMMAND = "bootstrap"
 MAX_ORG_NAME = 120
@@ -118,8 +119,8 @@ def apply(db: Session, req: Request, org: Organization | None, provider: Provide
                      role=master.role.value, source="admin_command")
         link = None
         if getattr(provider, "uses_setup_links", False):
-            link = sign_in_links.issue(db, master, issued_by=None, frontend_url=provider.settings.frontend_url,
-                                       hours=provider.settings.setup_link_hours)
+            link = sign_in_links.issue(db, master, issued_by=None, frontend_url=provider.settings.frontend_url,  # type: ignore[attr-defined]
+                                       hours=provider.settings.setup_link_hours)  # type: ignore[attr-defined]  # a provider with setup links has settings
         row = db.get(AdminAction, intent_id)
         row.org_id, row.target_user_id, row.outcome = org.id, master.id, "completed"
         db.commit()

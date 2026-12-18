@@ -4,7 +4,6 @@ import pytest
 from app import phi_sweep
 from app.models import Organization, PersonalNote, Role, User
 
-
 # --- a notice stays inside the clinic -----------------------------------------
 
 

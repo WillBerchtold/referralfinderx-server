@@ -11,7 +11,17 @@ from fastapi import HTTPException
 
 from app import directory_search, filter_counts, geo_filter, geo_reference
 from app.models import (
-    DirectoryGroup, Facility, GeoCounty, GeoPlace, GeoTown, LocationMapping, Office, Organization, Region, RegionTown, Town,
+    DirectoryGroup,
+    Facility,
+    GeoCounty,
+    GeoPlace,
+    GeoTown,
+    LocationMapping,
+    Office,
+    Organization,
+    Region,
+    RegionTown,
+    Town,
 )
 
 BOSTON, WARWICK_RI, WARWICK_MA = "2502507000", "4400374300", "2501173265"
@@ -229,7 +239,7 @@ def test_options_list_towns_counties_places_and_areas(db_session, geo):
     assert options[f"town:{BOSTON}"]["county_id"] == "25025"
     assert options[f"place:{JP}"]["label"] == "Jamaica Plain (Boston)"
     assert options[f"place:{JP}"]["parent"] == f"town:{BOSTON}"
-    assert options[f"county:25025"]["kind"] == "county"
+    assert options["county:25025"]["kind"] == "county"
     assert options[f"area:{geo['area']}"]["label"] == "South Shore Area"
     assert options[f"area:{geo['area']}"]["state"] is None
     # Never another org's or an unseen place.

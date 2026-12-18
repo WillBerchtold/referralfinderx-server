@@ -1,0 +1,85 @@
+# Settings for the linters only. The API is not packaged from this file: it runs from the repository
+# (`uvicorn app.main:app`), with its dependencies in requirements.lock.
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["auth-email-templates", "sample-data", "deploy/map"]
+
+[tool.ruff.lint]
+# pycodestyle errors, pyflakes, import sorting, bugbear, pyupgrade.
+select = ["E", "F", "I", "B", "UP"]
+ignore = [
+    # Comments and SQL are wrapped where the sentence or clause breaks, not at a column; a hard limit would
+    # rewrap hundreds of lines without making one of them clearer.
+    "E501",
+    # Short names such as `l` for a line in a two-line comprehension; renaming them is churn.
+    "E741",
+    # The routes answer an expected failure by raising HTTPException inside `except`. The chained cause is
+    # never shown to the caller or logged, so `from err` / `from None` would add nothing.
+    "B904",
+    # zip() over lists the code built the same length a line above. `strict=` would be noise on every call.
+    "B905",
+    # `Optional[X]` and `timezone.utc` are correct on Python 3.13; rewriting about 900 lines to `X | None` and
+    # `datetime.UTC` changes nothing a reader or the interpreter sees, and buries the history of those lines.
+    "UP017",
+    "UP045",
+    # `class Role(str, Enum)` -> `StrEnum` changes what str() and format() return for a member. Not a lint fix.
+    "UP042",
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency and parameter markers are meant to sit in a route's argument defaults.
+extend-immutable-calls = [
+    "fastapi.Body",
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Header",
+    "fastapi.Path",
+    "fastapi.Query",
+    "fastapi.Security",
+    # Builds a route's role dependency once, when the router module is imported.
+    "app.auth.require_role",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    # pytest fixtures are imported by name and then used as test parameters, which pyflakes reads as an unused
+    # import and a redefinition.
+    "F401",
+    "F811",
+    # A test sets the environment (or the import path) before it imports the app, on purpose.
+    "E402",
+    # A test that the database refuses a row accepts whichever driver error the backend raises.
+    "B017",
+    # A one-line lambda names a stub inside a test.
+    "E731",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+# Lenient to start: only app/, third-party packages without type information are skipped, and unannotated
+# functions are not checked. Tighten one setting at a time.
+python_version = "3.13"
+files = ["app"]
+ignore_missing_imports = true
+check_untyped_defs = false
+warn_unused_ignores = false
+# A value that may be None is not yet narrowed everywhere mypy would want (about 190 reports, almost all on
+# a row the code has just checked exists). The next setting to turn on.
+strict_optional = false
+# A name reused for a second value in the same block (`gone = sorted(gone)`).
+allow_redefinition = true
+# `out = {}` and filled below: mypy asks for an annotation on each; the values are checked where they are used.
+disable_error_code = ["var-annotated", "annotation-unchecked"]
+# The models declare their columns in SQLAlchemy's classic `Column(...)` style, which mypy reads as Column
+# objects rather than the values they hold (about 850 false errors, one per column use). Until the models
+# move to `Mapped[...]`, mypy does not read app/models.py, and the rest of the app sees the models as untyped.
+exclude = ['^app/models\.py$']
+
+[[tool.mypy.overrides]]
+module = ["app.models"]
+follow_imports = "skip"

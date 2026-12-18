@@ -20,11 +20,10 @@ from pathlib import Path
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import event
 from sqlalchemy.orm import sessionmaker
-
-from fastapi import HTTPException
 
 from app import auth_provider
 from app.auth_provider import supabase as supabase_provider

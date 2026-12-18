@@ -25,6 +25,7 @@ import os
 import re
 import time
 from datetime import datetime, timezone
+from typing import Any
 
 import anyio.to_thread
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -57,6 +58,8 @@ from .error_handlers import _GENERIC_VALUE_ERROR_MSG as _GENERIC_VALUE_ERROR_MSG
 from .error_handlers import _rebuild_value_error_msg as _rebuild_value_error_msg
 from .me_prefs import merge_ui_prefs
 from .models import User
+from .routers import addition_requests as addition_requests_router
+from .routers import areas as areas_router
 from .routers import (
     catalog,
     change_requests,
@@ -74,8 +77,6 @@ from .routers import (
     tickets,
     users,
 )
-from .routers import addition_requests as addition_requests_router
-from .routers import areas as areas_router
 from .routers import forgot_password as forgot_password_router
 from .routers import list_load as list_load_router
 from .routers import map_places as map_places_router
@@ -571,7 +572,7 @@ def _me_payload(user: User, db: Session | None = None) -> MeOut:
     org = clinic_tags.org_row(db, user.org_id) if db is not None else None
     # With the identity system's own second step (AUTH_PROVIDER=oidc), checked on every token, the app's
     # authenticator screens never appear.
-    update = {"mfa_required": MFA_ENFORCED and not auth_provider.current().second_step_at_provider}
+    update: dict[str, Any] = {"mfa_required": MFA_ENFORCED and not auth_provider.current().second_step_at_provider}
     update["org"] = MeOrgOut(code=org.access_code, name=org.name) if org is not None else None
     # The contract is UTC with an offset, or null. SQLite hands back naive datetimes even for
     # timezone-aware columns; Postgres hands them back in the database

@@ -37,11 +37,11 @@ for _path in (HERE, ROOT):
 # Nothing here uses app.db's engine; keep any import from reaching a credential.
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 
+import db_url_guard as _guard  # noqa: E402
 from sqlalchemy import create_engine, func, text  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 from sqlalchemy.orm.attributes import flag_modified  # noqa: E402
 
-import db_url_guard as _guard  # noqa: E402
 from app import specialty_links as _links  # noqa: E402
 from app import vocabulary as _vocab_mod  # noqa: E402
 from app.models import (  # noqa: E402
@@ -817,7 +817,7 @@ def undo_db(db, ledger: dict, *, execute=True, out=None) -> dict:
                 (link["specialty_id"], bool(link["is_main"]), link["position"]))
         touched = set(wanted)
         for change in ledger.get("changes", []):
-            for table, _row_model, link_model, col in _UNDO_REFS:
+            for table, _row_model, link_model, _col in _UNDO_REFS:
                 if change["table"] == table:
                     touched.add((link_model.__tablename__, change["org_id"], change["id"]))
         for table, org_id, row_id in sorted(touched):

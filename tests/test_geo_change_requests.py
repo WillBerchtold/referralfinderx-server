@@ -15,7 +15,14 @@ from app.new_values import ensure_location_mapping, new_values_in
 
 from .conftest import auth_headers
 from .geo_rows import (
-    BOSTON_MA, CRANSTON_RI, JAMAICA_PLAIN, NARRAGANSETT_RI, SOUTH_KINGSTOWN_RI, WAKEFIELD_SK, WARWICK_RI, load_geo,
+    BOSTON_MA,
+    CRANSTON_RI,
+    JAMAICA_PLAIN,
+    NARRAGANSETT_RI,
+    SOUTH_KINGSTOWN_RI,
+    WAKEFIELD_SK,
+    WARWICK_RI,
+    load_geo,
 )
 
 STAFF = auth_headers("staff@example.org")

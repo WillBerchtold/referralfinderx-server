@@ -21,6 +21,8 @@ Run the same checks the CI workflow (`.github/workflows/ci.yml`) runs. All of th
 python -m pytest -q -n 3                 # the tests, on SQLite
 python tools/route_audit.py --check      # every route has an authorization check
 python tools/check_lock_hashes.py requirements.lock --require-hashes
+ruff check .                             # lint and import order (settings in pyproject.toml)
+mypy                                     # type check of app/ (settings in pyproject.toml)
 ```
 
 ### The tests on SQLite

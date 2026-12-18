@@ -12,12 +12,30 @@ from datetime import datetime, timezone
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from ._specialty_links import turn_on_specialty_links
 from app.models import (
-    ContactLine, DirectoryAuditRow, DirectoryGroup, DirectorySource, Facility, FacilityTag, GroupTag,
-    Office, OfficeProvider, OfficeTag, Organization, Practice, PracticeTag, Provider,
-    ProviderAffiliation, ProviderLicense, ProviderTag, Specialty, Tag, Town,
+    ContactLine,
+    DirectoryAuditRow,
+    DirectoryGroup,
+    DirectorySource,
+    Facility,
+    FacilityTag,
+    GroupTag,
+    Office,
+    OfficeProvider,
+    OfficeTag,
+    Organization,
+    Practice,
+    PracticeTag,
+    Provider,
+    ProviderAffiliation,
+    ProviderLicense,
+    ProviderTag,
+    Specialty,
+    Tag,
+    Town,
 )
+
+from ._specialty_links import turn_on_specialty_links
 
 NOW = datetime(2026, 9, 23, 12, 0, tzinfo=timezone.utc)
 

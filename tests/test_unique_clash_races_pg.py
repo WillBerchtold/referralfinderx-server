@@ -21,6 +21,7 @@ from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
 import pytest
+
 from ._schema_template import create_schema
 
 pytestmark = pytest.mark.pg

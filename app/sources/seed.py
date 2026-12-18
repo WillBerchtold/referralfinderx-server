@@ -35,8 +35,17 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from .. import audit, engine_user, list_import_add, snapshots
-from ..models import (InsuranceNode, InsurancePlan, Office, OfficeClosure, OfficeInsuranceStatus, Organization,
-                      Status, Town, User)
+from ..models import (
+    InsuranceNode,
+    InsurancePlan,
+    Office,
+    OfficeClosure,
+    OfficeInsuranceStatus,
+    Organization,
+    Status,
+    Town,
+    User,
+)
 from .base import DirectorySource, SourceOffice
 
 SEED_CHANGE_TYPE = snapshots.SOURCE_SEED_TYPE

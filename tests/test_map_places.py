@@ -16,8 +16,8 @@ from pathlib import Path
 import pytest
 
 from app import map_places
-from app.street_line import street_of
 from app.models import MapLookup, Office, OfficePoint, Organization, Town, UsageEvent
+from app.street_line import street_of
 
 from .conftest import auth_headers
 

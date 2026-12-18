@@ -18,8 +18,19 @@ import time
 import pytest
 
 from app import geo_reference, list_load, snapshots
-from app.models import (ChangeRequest, InsurancePlan, Office, OfficeInsuranceStatus, Organization, Role, Snapshot,
-                        Status, Town, UsageEvent, User)
+from app.models import (
+    ChangeRequest,
+    InsurancePlan,
+    Office,
+    OfficeInsuranceStatus,
+    Organization,
+    Role,
+    Snapshot,
+    Status,
+    Town,
+    UsageEvent,
+    User,
+)
 
 from .conftest import auth_headers
 from .geo_rows import load_geo

@@ -9,9 +9,7 @@ Advanced and up; Lite never.
 Every name and value here is synthetic; no health center is named."""
 from __future__ import annotations
 
-
 import pytest
-
 
 from app import alerts, vocabulary
 from app.models import SupportTicket, TicketMessage, VendorRequest

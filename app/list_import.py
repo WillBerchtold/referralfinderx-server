@@ -35,10 +35,9 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Optional
-
-from collections import Counter
 
 from . import markup_guard, phi_guard, plain_answers
 
@@ -158,7 +157,7 @@ class ListRefused(Exception):
         self.column = column
 
     def detail(self) -> dict:
-        out = {"code": self.code, "message": self.message}
+        out: dict[str, object] = {"code": self.code, "message": self.message}
         if self.row is not None:
             out["row"] = self.row
         if self.column is not None:
@@ -302,7 +301,7 @@ def canonical_bytes(rows: list[dict], columns: list[tuple[str, Optional[str]]], 
     out = []
     for row in rows:
         obj = {}
-        for header, (key, insurer) in zip(headers, columns):
+        for header, (key, _insurer) in zip(headers, columns):
             if key in ("insurer", "unread"):
                 obj[header] = (row.get("insurer_cells") or {}).get(header, "")
             else:
@@ -330,7 +329,7 @@ def parse_list(columns: list, rows: list) -> ParsedList:
     for i, raw in enumerate(rows, start=1):
         if not isinstance(raw, list) or len(raw) != len(spec):
             raise ListRefused(CODE_SHAPE, f"Row {i} does not have one cell for each column.", row=i)
-        row = {c: "" for c in CELL_COLUMNS}
+        row: dict[str, object] = {c: "" for c in CELL_COLUMNS}
         insurers: dict[str, str] = {}
         typed: dict[str, str] = {}
         for header, cell, (key, insurer) in zip(columns, raw, spec):

@@ -7,27 +7,53 @@ from sqlalchemy import and_, asc, case, desc, exists, false, func, or_
 from sqlalchemy.orm import Session, selectinload
 
 from .. import (
-    age_filter, audit, clinic_tags, markup_guard, normalize_office, phi_guard, scheduled_closures,
-    specialty_links, touch,
-)
-from ..auth import require_role, require_verified_user
-from ..phone import canonicalise_fields
-from ..db import get_db
-from ..models import (
-    ChangeRequest, CustomColumn, InsurancePlan, Office, OfficeClosure, OfficeCustomValue,
-    OfficeInsuranceStatus, OfficeScheduledClosure, Organization, Role, Specialty, Status, Town, User,
-)
-from ..schemas import (
-    OfficeCreate, OfficeGroupOut, OfficeOut, OfficePointOut, OfficeUpdate, SimilarOffice,
+    age_filter,
+    audit,
+    clinic_tags,
+    geo_write,  # the typed town on an office write
+    markup_guard,
+    normalize_office,
+    office_rename,  # a matched office keeps the master's name
+    phi_guard,
+    scheduled_closures,
+    specialty_links,
+    touch,
 )
 from .. import snapshots as snapshot_store  # the clinic's list lock
-from .. import geo_write  # the typed town on an office write
-from .. import office_rename  # a matched office keeps the master's name
-from ..schemas import OfficeCreateGeo, OfficeUpdateGeo  # the typed town
-from ..unique_clash import lock_rows
-from ..serializers import (
-    INSURANCE_VERIFIED_METHOD, insurance_statuses_loader, serialize_office, serialize_office_group,
+from ..auth import require_role, require_verified_user
+from ..db import get_db
+from ..models import (
+    ChangeRequest,
+    CustomColumn,
+    InsurancePlan,
+    Office,
+    OfficeClosure,
+    OfficeCustomValue,
+    OfficeInsuranceStatus,
+    OfficeScheduledClosure,
+    Organization,
+    Role,
+    Specialty,
+    Status,
+    Town,
+    User,
 )
+from ..phone import canonicalise_fields
+from ..schemas import (  # the typed town
+    OfficeCreateGeo,
+    OfficeGroupOut,
+    OfficeOut,
+    OfficePointOut,
+    OfficeUpdateGeo,
+    SimilarOffice,
+)
+from ..serializers import (
+    INSURANCE_VERIFIED_METHOD,
+    insurance_statuses_loader,
+    serialize_office,
+    serialize_office_group,
+)
+from ..unique_clash import lock_rows
 
 # The static (non-insurance, non-custom) office columns a direct edit can
 # touch -- kept in step with OfficeUpdate's own field list. Duplicated rather
@@ -68,7 +94,7 @@ SEARCHABLE = {
     "notes": Office.notes,
 }
 
-DEFAULT_SEARCH_FIELD = "provider_name"
+DEFAULT_SEARCH_FIELD: Literal["provider_name"] = "provider_name"
 
 # Fields where the stored value is a formatted number, so a literal substring
 # match is close to useless -- nobody remembers whether a record was entered as

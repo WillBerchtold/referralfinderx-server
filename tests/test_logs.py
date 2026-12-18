@@ -214,11 +214,16 @@ def test_logs_export_still_accepts_the_old_user_id_name(client, seeded, db_sessi
 
 import csv as _csv
 import io as _io
-from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+from datetime import datetime as _dt
+from datetime import timedelta as _td
+from datetime import timezone as _tz
 
 from sqlalchemy import event as _event
 
-from app.models import Organization as _Org, UsageEvent as _UsageEvent, User as _User, Role as _Role
+from app.models import Organization as _Org
+from app.models import Role as _Role
+from app.models import UsageEvent as _UsageEvent
+from app.models import User as _User
 from app.routers import logs as _logs
 
 

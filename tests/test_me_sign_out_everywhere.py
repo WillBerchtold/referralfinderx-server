@@ -22,17 +22,25 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import httpx
-
 from sqlalchemy.exc import SQLAlchemyError
 
-from ._auth_providers import sign_in_service
 from app import alerts, audit, auth
 from app import user_sessions as us
 from app.models import UsageEvent, User
 from app.routers import sign_out as sign_out_router
 
+from ._auth_providers import sign_in_service
 from .test_one_session_per_device_kind import (  # noqa: F401  -- fixtures
-    IPHONE, S_A, S_B, WINDOWS_CHROME, _refused, _rows, _token, hs256, staff, steward,
+    IPHONE,
+    S_A,
+    S_B,
+    WINDOWS_CHROME,
+    _refused,
+    _rows,
+    _token,
+    hs256,
+    staff,
+    steward,
 )
 
 ROUTE = "/me/sign-out-everywhere"

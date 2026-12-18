@@ -19,13 +19,13 @@ moves while a request sits in the queue -- another approval may have introduced
 the same value in the meantime -- and a stored flag would go stale.
 """
 import difflib
+from functools import lru_cache
+from typing import Any
 
 from sqlalchemy.orm import Session
 
-from .age_filter import AGE_PAYLOAD_KEYS
-from functools import lru_cache
-
 from . import geo_reference
+from .age_filter import AGE_PAYLOAD_KEYS
 from .models import InsurancePlan, Office, Region, Town
 
 # Below this, suggestions are noise. Deliberately lower than the 0.86 the
@@ -51,7 +51,7 @@ def _suggest(value: str, pool: set[str]) -> list[dict]:
     probe = value.strip().lower()
     if len(probe) > MAX_SUGGEST_VALUE_LEN:
         return []
-    scored = []
+    scored: list[dict[str, Any]] = []
     for candidate in pool:
         ratio = difflib.SequenceMatcher(None, probe, candidate.lower()).ratio()
         if ratio >= SUGGEST_CUTOFF and candidate.lower() != probe:

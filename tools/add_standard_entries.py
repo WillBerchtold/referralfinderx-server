@@ -40,10 +40,10 @@ if str(HERE) not in sys.path:
 # Nothing here uses app.db's engine; keep any import from reaching a credential.
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 
+import db_url_guard as _guard  # noqa: E402
 from sqlalchemy import create_engine, func, select, text  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
-import db_url_guard as _guard  # noqa: E402
 from app import specialty_links as _specialty_links  # noqa: E402
 from app import vocabulary as _vocab  # noqa: E402
 from app.db import Base  # noqa: E402

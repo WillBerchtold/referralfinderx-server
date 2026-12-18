@@ -306,7 +306,7 @@ def wrap_driver(module) -> None:
                 check_connect_args(args, kwargs, _what)
                 return _inner(*args, **kwargs)
             cls_connect._no_live = True
-            setattr(cls, "connect", classmethod(cls_connect))
+            cls.connect = classmethod(cls_connect)
 
 
 DRIVERS = ("psycopg2", "psycopg")

@@ -41,7 +41,7 @@ def answers_for_org(db: Session, org_id: str) -> dict:
     return cache[key]
 
 
-def tree(db: Session) -> "tree_mod.Tree":
+def tree(db: Session) -> tree_mod.Tree:
     cache = _cache(db)
     if "tree" not in cache:
         from .models import InsuranceNode
@@ -84,7 +84,7 @@ def office_lines(office) -> tuple[dict, list]:
 # The `insurances` filter and the per-plan counts.
 # ---------------------------------------------------------------------------
 
-def _touched(db: Session, org_id: str, plans) -> tuple[dict, dict, list]:
+def _touched(db: Session, org_id: str, plans) -> tuple[dict, tree_mod.Tree | None, list]:
     """(the clinic's node answers, the tree or None, the offices whose answers reach one of `plans`)."""
     by_office = answers_for_org(db, org_id)
     if not by_office:
@@ -109,7 +109,8 @@ def widen_filter(db: Session, org_id: str, plan_names, show_unknown: bool, claus
     """`clause` (the plain `insurances` filter, routers/offices.py) with the roll-up applied: offices whose node
     answers reach one of the named plans are decided here, every other office by `clause` as before. No answer
     reaches them: `clause` itself."""
-    from .models import InsurancePlan as P, Office
+    from .models import InsurancePlan as P
+    from .models import Office
 
     if not answers_for_org(db, org_id):
         return clause

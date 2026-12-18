@@ -13,6 +13,7 @@ import pytest
 
 from app.models import ChangeRequest, Office, OfficeClosure, Organization, Status
 from app.scheduled_closures import today_eastern
+
 from .conftest import auth_headers
 
 STAFF = "staff@example.org"

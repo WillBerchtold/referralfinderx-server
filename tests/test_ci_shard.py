@@ -6,9 +6,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import pytest
-
 import ci_shard
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 IDS = [f"tests/test_{name}.py::t{i}" for name, n in (("a", 50), ("b", 30), ("c", 30), ("d", 10), ("e", 5))

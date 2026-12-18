@@ -18,6 +18,7 @@ import pytest
 
 from app.models import ChangeRequest
 from app.serializers import INSURANCE_VERIFIED_METHOD
+
 from .conftest import auth_headers
 
 STAFF = "staff@example.org"

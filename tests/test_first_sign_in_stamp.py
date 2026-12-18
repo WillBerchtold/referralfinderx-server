@@ -10,16 +10,14 @@ from types import SimpleNamespace
 
 import jwt
 import pytest
-
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
-from ._auth_providers import token_sign_in
 from app import auth
 from app.models import User
 
+from ._auth_providers import token_sign_in
 from .conftest import auth_headers
-
 
 # ---------------------------------------------------------------------------
 # users.first_signed_in_at: stamped once, on the two clinic sign-in paths only.

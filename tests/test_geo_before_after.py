@@ -2,9 +2,8 @@
 import json
 from collections import Counter
 
-import pytest
-
 import geo_before_after as g
+import pytest
 
 
 def test_hash_and_canonical_are_stable():

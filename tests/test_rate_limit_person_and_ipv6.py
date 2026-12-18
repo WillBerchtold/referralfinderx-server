@@ -7,14 +7,12 @@ Fictional keys, tokens and addresses only; no call leaves the process.
 """
 from __future__ import annotations
 
-
 import pytest
 
 import app.main as main_module
 from app import client_ip
 
 from .test_per_person_rate_limit import _request, hit, lim, sent, token  # noqa: F401  (fixtures)
-
 
 # --- a bearer never moves a key-guarded route off its address bucket ----------------------------------------------
 
@@ -35,6 +33,7 @@ def test_an_ipv6_address_is_limited_by_its_64():
 
 def test_one_64_shares_the_sign_in_lookup_bucket(lim):  # noqa: F811
     import asyncio
+
     from starlette.responses import Response
 
     async def _ok(_request):

@@ -14,8 +14,14 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from app import phi_guard
 from app.models import (
-    ChangeRequest, Office, OfficeClosure, OfficeCustomValue, PersonalNote,
-    Organization, SupportTicket, TicketMessage,
+    ChangeRequest,
+    Office,
+    OfficeClosure,
+    OfficeCustomValue,
+    Organization,
+    PersonalNote,
+    SupportTicket,
+    TicketMessage,
 )
 
 from .conftest import _core_insert, auth_headers
@@ -454,6 +460,7 @@ def test_a_plain_session_writer_is_also_guarded(seeded, db_session):
 # onto the result. The walk below reads that call too.
 import ast as _ast  # noqa: E402
 import re as _re  # noqa: E402
+
 from ._schema_template import create_schema
 
 # Every function/method name whose call shape can write without going through

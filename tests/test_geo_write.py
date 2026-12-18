@@ -14,7 +14,13 @@ from app.models import ChangeRequest, LocationMapping, Office, Town
 
 from .conftest import auth_headers
 from .geo_rows import (
-    BOSTON_MA, JAMAICA_PLAIN, NARRAGANSETT_RI, SOUTH_KINGSTOWN_RI, WAKEFIELD_SK, WARWICK_RI, load_geo,
+    BOSTON_MA,
+    JAMAICA_PLAIN,
+    NARRAGANSETT_RI,
+    SOUTH_KINGSTOWN_RI,
+    WAKEFIELD_SK,
+    WARWICK_RI,
+    load_geo,
 )
 
 STEWARD = auth_headers("steward@example.org")

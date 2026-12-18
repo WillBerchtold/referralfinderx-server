@@ -1,7 +1,14 @@
 import pytest
 
 from app.models import (
-    DirectoryGroup, Office, OfficeSubspecialty, Practice, Provider, Specialty, Subspecialty, Tag,
+    DirectoryGroup,
+    Office,
+    OfficeSubspecialty,
+    Practice,
+    Provider,
+    Specialty,
+    Subspecialty,
+    Tag,
 )
 
 from .conftest import auth_headers
@@ -125,8 +132,9 @@ def _near_duplicates_unbounded(values, cutoff=0.86):
 def test_near_duplicates_matches_the_unbounded_list_below_the_cap():
     # The cheap pre-checks and the reused
     # matcher change no pair and no order while the list fits under the cap.
-    from app.routers.specialties import _near_duplicates
     import random
+
+    from app.routers.specialties import _near_duplicates
     rng = random.Random(7)
     words = ["Cardiology", "Cardiologyy", "Cardio logy", "Dermatology", "Dermatolgy",
              "Neurology", "Neurolgy", "Pediatrics", "Pediatric", "Oncology", "Onkology",

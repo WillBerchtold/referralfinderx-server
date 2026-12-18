@@ -21,13 +21,14 @@ import hashlib
 import re
 
 import pytest
+from route_audit import _endpoint_routes
 from sqlalchemy import select
 
 from app.db import Base
 from app.main import app
-from route_audit import _endpoint_routes
 
 from .conftest import auth_headers
+
 # The tenant walk's own fixtures (a full parallel set of
 # rows per clinic, directory rows included) and its object-route table, so the
 # two walks fill a path with the same real row.

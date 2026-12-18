@@ -13,8 +13,17 @@ import pytest
 
 from app import phi_sweep
 from app.models import (
-    ChangeRequest, CustomColumn, Notification, Office, OfficeClosure,
-    OfficeCustomValue, PersonalNote, Snapshot, SupportTicket, TicketMessage, UsageEvent,
+    ChangeRequest,
+    CustomColumn,
+    Notification,
+    Office,
+    OfficeClosure,
+    OfficeCustomValue,
+    PersonalNote,
+    Snapshot,
+    SupportTicket,
+    TicketMessage,
+    UsageEvent,
 )
 from app.routers.phi_review import MAX_REMOVALS, _removals
 
@@ -826,7 +835,7 @@ def test_notice_cap_summary_still_folds_correctly_across_sources(db_session, see
                      text=f"SYNTHETIC MRN TEST{i:04d}")
     # A second source's match for the same recipient, after the cap is
     # already past on the first source.
-    cr = _core_insert(
+    _core_insert(
         db_session, ChangeRequest, org_id=seeded["org"].id, submitted_by=staff.id,
         change_type="update", office_id=office.id, payload={}, changes_summary=SYNTHETIC_SSN,
         status="Approved",

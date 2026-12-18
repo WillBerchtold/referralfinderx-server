@@ -21,7 +21,14 @@ from app.models import Role, SignInSetupLink, UsageEvent, User, UserSession
 
 from ._fake_issuer import BASE_ENV, DROP, TENANT, FakeIssuer, install
 from .test_oidc_accounts import (
-    NEW_OID, OWNER_OID, _admin, _client_on, _code, _link_owner, _oidc_environ, bearer,
+    NEW_OID,
+    OWNER_OID,
+    _admin,
+    _client_on,
+    _code,
+    _link_owner,
+    _oidc_environ,
+    bearer,
     server_db,  # noqa: F401 -- the fixture
 )
 

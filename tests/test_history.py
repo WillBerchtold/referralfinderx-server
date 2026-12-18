@@ -15,6 +15,7 @@ import pytest
 
 from app.models import ChangeRequest, Office, Organization, Role, Status, User
 from app.scheduled_closures import today_eastern
+
 from .conftest import auth_headers
 
 LITE = "lite@example.org"
