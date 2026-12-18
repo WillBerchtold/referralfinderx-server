@@ -742,7 +742,7 @@ def test_no_core_update_targets_a_guarded_column():
     root = pathlib.Path(__file__).resolve().parent.parent
 
     offenders = []
-    for path in list(root.glob("app/**/*.py")) + list(root.glob("*.py")):
+    for path in list(root.glob("app/**/*.py")) + list(root.glob("*.py")) + list(root.glob("tools/*.py")):
         if path.name.startswith("test_"):
             continue
         source = path.read_text(encoding="utf-8")

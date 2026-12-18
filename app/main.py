@@ -728,7 +728,7 @@ class _AccessLogNoQueryFilter(logging.Filter):
 
 # Registered at import time -- always before the first request, whether this
 # module is imported by uvicorn's own startup, by a test's TestClient, or by
-# route_audit.py -- and never cleared by uvicorn's own logging setup: Python's
+# tools/route_audit.py -- and never cleared by uvicorn's own logging setup: Python's
 # `logging.config.dictConfig` only replaces a named logger's *filters* when its
 # own config for that logger supplies a "filters" list, which uvicorn's default
 # LOGGING_CONFIG does not for "uvicorn.access". `addFilter` is idempotent
@@ -1602,7 +1602,7 @@ from .routers import map_places as map_places_router  # noqa: E402
 app.include_router(map_places_router.router)
 app.include_router(map_places_router.offices_router)
 # Self-service password reset: the one public route in its own
-# module, POST /auth/forgot-password. Allow-listed in route_audit.py.
+# module, POST /auth/forgot-password. Allow-listed in tools/route_audit.py.
 app.include_router(forgot_password_router.router)
 # POST /auth/oidc/link: a setup link redeemed with a fresh access token from the clinic's own identity system
 # (AUTH_PROVIDER=oidc; app/sign_in_links.py). 404 with any other provider.

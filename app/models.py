@@ -154,7 +154,7 @@ class Organization(Base):
     # answers 404 while it is false. A Master turns it in Master settings (PUT /map/switch, app/map_places.py, with
     # the address lookups), or the admin command `org map` alone.
     map_view = Column(Boolean, nullable=False, default=False, server_default="false")
-    # One computer and one phone per person (app/user_sessions.py). False only while session_limit.py has
+    # One computer and one phone per person (app/user_sessions.py). False only while tools/session_limit.py has
     # switched one clinic off.
     session_limit = Column(Boolean, nullable=False, default=True, server_default="true")
 

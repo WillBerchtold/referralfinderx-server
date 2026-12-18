@@ -1,6 +1,6 @@
 """ci_shard.py: split the test files into N groups of about equal size for CI.
 
-    python -m pytest --collect-only -q | python ci_shard.py SHARD COUNT
+    python -m pytest --collect-only -q | python tools/ci_shard.py SHARD COUNT
 
 Reads the collected test ids on stdin, counts tests per file and deals the
 files out largest first, each to the group with the fewest tests so far

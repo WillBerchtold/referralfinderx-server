@@ -155,7 +155,7 @@ def test_the_worklists_leave_them_out(client, clinic):
 def test_the_master_engine_path_does_not_use_it():
     root = Path(__file__).resolve().parent.parent
     for name in ("backfill_specialty_links.py",):
-        src = (root / name).read_text(encoding="utf-8")
+        src = (root / "tools" / name).read_text(encoding="utf-8")
         assert "reserved_read" not in src, name
 
 

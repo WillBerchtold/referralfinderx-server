@@ -1,6 +1,6 @@
 """The standard-list mapping: every existing clinic option onto the standard lists.
 
-Pure functions, no database. The map is proved by `standard_lists_map_proof.py`.
+Pure functions, no database. The map is proved by `tools/standard_lists_map_proof.py`.
 
 Insurance, one class per option name, in this order:
   exact             the name is a reference display name (case, spacing and the dash ignored)

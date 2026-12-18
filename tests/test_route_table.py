@@ -1,6 +1,6 @@
 """Route table and tenancy doc drift.
 
-The committed route table (tests/route_table.txt) equals `route_audit.py` output, and
+The committed route table (tests/route_table.txt) equals `tools/route_audit.py` output, and
 the test fails on drift. The tool is run as a separate process, so nothing here changes
 this process's environment. The comparison is exact: add a route and forget the table,
 and this fails.
@@ -22,7 +22,7 @@ TENANCY = ROOT / "TENANCY.md"
 
 def _run(*args):
     env = {**os.environ}
-    return subprocess.run([sys.executable, "route_audit.py", *args], cwd=ROOT, env=env,
+    return subprocess.run([sys.executable, "tools/route_audit.py", *args], cwd=ROOT, env=env,
                           capture_output=True, text=True, timeout=180)
 
 
@@ -31,7 +31,7 @@ def test_the_route_table_equals_the_audit_output():
     assert out.returncode == 0, out.stderr
     committed = TABLE.read_text(encoding="utf-8").strip("\n")
     assert committed == out.stdout.strip("\n"), (
-        "tests/route_table.txt has drifted from `python route_audit.py`; "
+        "tests/route_table.txt has drifted from `python tools/route_audit.py`; "
         "regenerate it")
 
 

@@ -1,4 +1,4 @@
-"""`ticket_integrity.py --check`: the read-only N1 to N4 check."""
+"""`tools/ticket_integrity.py --check`: the read-only N1 to N4 check."""
 from sqlalchemy import func, select, update
 
 import ticket_integrity

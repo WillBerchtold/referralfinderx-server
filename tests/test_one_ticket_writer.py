@@ -26,6 +26,9 @@ def _files():
     for path in sorted((BACKEND / "app").rglob("*.py")):
         yield path
     yield from sorted(BACKEND.glob("*.py"))
+    # The maintenance scripts in tools/. The fuzz seed is left out: it fills a throwaway local database
+    # for the fuzz run and is never pointed at a clinic's data.
+    yield from sorted(p for p in (BACKEND / "tools").glob("*.py") if p.name != "api_fuzz_seed.py")
 
 
 def _names_ticket(node) -> bool:

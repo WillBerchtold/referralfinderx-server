@@ -1139,7 +1139,7 @@ def test_ledger_dir_inside_the_repo_is_refused():
 
 
 def test_no_module_under_app_assigns_typed_tags():
-    """ONLY backfill_clinic_tags.py --execute flips the switch: no module
+    """ONLY tools/backfill_clinic_tags.py --execute flips the switch: no module
     under app/ may assign it (read-only everywhere else)."""
     offenders = []
     root = Path(__file__).resolve().parent.parent / "app"

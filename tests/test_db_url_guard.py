@@ -1,5 +1,5 @@
 """
-db_url_guard.py: the hostile-URL suite.
+tools/db_url_guard.py: the hostile-URL suite.
 
 Every shape of database URL a data tool could be handed, and how the guard
 classifies or refuses it.

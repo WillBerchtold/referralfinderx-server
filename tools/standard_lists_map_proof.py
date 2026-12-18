@@ -4,7 +4,7 @@
 For every org: every insurance option, specialty and subspecialty catalog row -> one class (app/standard_map.py)
 and its target reference id or vocabulary key; plus every insurance merge conflict (office id, plan ids).
 
-  python3 standard_lists_map_proof.py \
+  python3 tools/standard_lists_map_proof.py \
       --db postgresql://postgres@127.0.0.1:54317/<local copy> \
       --reference <data dir>/insurance/insurance-tree-<version>.json \
       --engine <data repo root> \
@@ -28,9 +28,11 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent  # tools/
+ROOT = HERE.parent  # the repository root, which holds the `app` package
+for _path in (HERE, ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from app import standard_map as sm  # noqa: E402
 from app.vocabulary import Vocabulary  # noqa: E402
@@ -241,8 +243,8 @@ def main(argv=None) -> int:
     ap.add_argument("--reference", required=True, help="engine data/insurance/insurance-tree-*.json (vendored bytes)")
     ap.add_argument("--engine", required=True, help="engine repo root (vocab/data/insurance-lines.json, "
                                                     "insurer-table.json)")
-    ap.add_argument("--vocabulary", default=str(HERE / "app" / "vocabulary.json"))
-    ap.add_argument("--aliases", default=str(HERE / "app" / "vocabulary_sources" / "insurer-aliases.json"))
+    ap.add_argument("--vocabulary", default=str(ROOT / "app" / "vocabulary.json"))
+    ap.add_argument("--aliases", default=str(ROOT / "app" / "vocabulary_sources" / "insurer-aliases.json"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--owner-dir", required=True)
     a = ap.parse_args(argv)

@@ -19,7 +19,7 @@ Run the same checks the CI workflow (`.github/workflows/ci.yml`) runs. All of th
 
 ```sh
 python -m pytest -q -n 3                 # the tests, on SQLite
-python route_audit.py --check            # every route has an authorization check
+python tools/route_audit.py --check      # every route has an authorization check
 python tools/check_lock_hashes.py requirements.lock --require-hashes
 ```
 
@@ -55,10 +55,10 @@ The CI workflow runs [gitleaks](https://github.com/gitleaks/gitleaks) over the w
 ## Adding a route
 
 1. Put the route in the router file for its area under `app/routers/` (or a new one, included in `app/main.py`).
-2. Give it an authorization dependency: `Depends(require_role(Role.lite))` (or `Role.staff`, `Role.steward`, `Role.owner`), with `require_role` from `app/auth.py` and `Role` from `app/models.py`. The roles are described in `docs/api.md`. A route without one fails `python route_audit.py --check`. The only routes served without sign-in are the three in `UNAUTHENTICATED_ALLOWLIST` in `route_audit.py`; adding to that list needs a written reason there.
+2. Give it an authorization dependency: `Depends(require_role(Role.lite))` (or `Role.staff`, `Role.steward`, `Role.owner`), with `require_role` from `app/auth.py` and `Role` from `app/models.py`. The roles are described in `docs/api.md`. A route without one fails `python tools/route_audit.py --check`. The only routes served without sign-in are the three in `UNAUTHENTICATED_ALLOWLIST` in `tools/route_audit.py`; adding to that list needs a written reason there.
 3. Read and write only the caller's own organization's rows: filter every query on the caller's `org_id`, and look up any id the request names among that organization's rows only. `TENANCY.md` gives the rules. Then add the route to one of the four tables in `tests/test_tenant_isolation.py` (an id in the path, a list, a vocabulary value, or allow-listed with a reason). That test fails for a route in none of them, and proves that another organization's id answers 404 and its rows never appear.
 4. Run every free-text value a request stores through the patient-information check (`app/phi_guard.py`) and the page-code check (`app/markup_guard.py`), as the existing routes do (`docs/patient-information.md`).
-5. Regenerate the route table and commit it with the route: `python route_audit.py > tests/route_table.txt`. `tests/test_route_table.py` fails when the table and the app differ.
+5. Regenerate the route table and commit it with the route: `python tools/route_audit.py > tests/route_table.txt`. `tests/test_route_table.py` fails when the table and the app differ.
 6. Add tests beside the others in `tests/`, and document the route in `docs/api.md` if the [web app](https://github.com/WillBerchtold/referralfinderx-app) does not call it.
 
 ## Rules for changes

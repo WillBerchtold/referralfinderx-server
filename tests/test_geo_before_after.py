@@ -1,4 +1,4 @@
-"""geo_before_after.py: classing, comparison, summary, URL guard (no network)."""
+"""tools/geo_before_after.py: classing, comparison, summary, URL guard (no network)."""
 import json
 from collections import Counter
 

@@ -47,6 +47,11 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
 
+# Run as `python tools/<name>.py`: the repository root, which holds the `app` package, goes on the path.
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 CLASSES = ("village", "wrong_state", "split", "unresolved", "trimmed", "county_fixed", "respelled", "refiled",
            "label_outside_county", "other")
 

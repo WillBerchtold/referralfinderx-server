@@ -15,9 +15,9 @@ always refused (its links are written by its own tooling); production needs
 `--production`, even for a dry run.
 
 Usage:
-    python3 backfill_specialty_links.py --db-url URL [--execute] [--production]
+    python3 tools/backfill_specialty_links.py --db-url URL [--execute] [--production]
         [--org <id> --include-held] [--keep-text] [--ledger-dir DIR]
-    python3 backfill_specialty_links.py --db-url URL --undo-from FILE --execute
+    python3 tools/backfill_specialty_links.py --db-url URL --undo-from FILE --execute
 """
 from __future__ import annotations
 
@@ -29,8 +29,11 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent  # tools/
+ROOT = HERE.parent  # the repository root, which holds the `app` package
+for _path in (HERE, ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 # Nothing here uses app.db's engine; keep any import from reaching a credential.
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 

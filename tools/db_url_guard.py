@@ -55,8 +55,15 @@ This module never opens a connection. It reads text and raises `DbUrlRefused`
 before anything is ever attempted."""
 import os
 import re
+import sys
+from pathlib import Path
 
 from sqlalchemy.engine import make_url
+
+# Run as `python tools/<name>.py`: the repository root, which holds the `app` package, goes on the path.
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import app.pg_driver  # noqa: F401  (bare postgresql:// stays on psycopg2 under SQLAlchemy 2.1)
 

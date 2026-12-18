@@ -40,7 +40,7 @@ def test_a_collection_error_or_nothing_collected_stops_the_job(lines):
 
 
 def test_the_cli_prints_one_group():
-    out = subprocess.run([sys.executable, str(ROOT / "ci_shard.py"), "1", "3"], input="\n".join(IDS),
+    out = subprocess.run([sys.executable, str(ROOT / "tools" / "ci_shard.py"), "1", "3"], input="\n".join(IDS),
                          capture_output=True, text=True, check=True).stdout.split()
     assert out == ["tests/test_a.py"]
 

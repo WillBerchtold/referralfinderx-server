@@ -147,9 +147,9 @@ These are read by the maintenance scripts in the repository root and `tools/`, a
 
 | Setting | Read by | Meaning |
 |---|---|---|
-| `DB_GUARD_PRODUCTION_REF`, `DB_GUARD_SHARED_REF` | `db_url_guard.py` and the scripts that use it | The project refs of a hosted production database and of a hosted shared directory database, letters and digits only. Unset, no URL is recognized as either, and every script refuses any remote host. |
-| `RFX_BACKFILL_ALLOW_SQLITE` | `backfill_clinic_tags.py`, `backfill_specialty_links.py` | `1` lets the backfill run against a SQLite file, for trying it locally. |
+| `DB_GUARD_PRODUCTION_REF`, `DB_GUARD_SHARED_REF` | `tools/db_url_guard.py` and the scripts that use it | The project refs of a hosted production database and of a hosted shared directory database, letters and digits only. Unset, no URL is recognized as either, and every script refuses any remote host. |
+| `RFX_BACKFILL_ALLOW_SQLITE` | `tools/backfill_clinic_tags.py`, `tools/backfill_specialty_links.py` | `1` lets the backfill run against a SQLite file, for trying it locally. |
 | `RFX_ADD_ENTRIES_ALLOW_SQLITE` | `tools/add_standard_entries.py` | The same, for that tool. |
-| `PGHOST`, `PGHOSTADDR`, `PGSERVICE`, `PGSERVICEFILE` | `db_url_guard.py` | Not settings: the scripts refuse to run while one of them is set (`PGHOST` only when the URL names no host), because the Postgres client would honor it whatever the URL says. |
+| `PGHOST`, `PGHOSTADDR`, `PGSERVICE`, `PGSERVICEFILE` | `tools/db_url_guard.py` | Not settings: the scripts refuse to run while one of them is set (`PGHOST` only when the URL names no host), because the Postgres client would honor it whatever the URL says. |
 | `RFX_TEST_PG_URL`, `RFX_TEST_PG_DSN`, `RFX_TEST_PG_MASTER_SHAPE_URL` | the tests | Local throwaway Postgres databases for the Postgres tests (`CONTRIBUTING.md`). Unset, those tests skip. |
 | `APP_NAME`, `TEMPLATE_CONTACT_ADDRESS`, `TEMPLATE_SECURITY_ADDRESS`, `TEMPLATE_LOGO_URL` | `auth-email-templates/gen.py` | The name, addresses and optional logo written into the Supabase email templates (`auth-email-templates/README.md`). |

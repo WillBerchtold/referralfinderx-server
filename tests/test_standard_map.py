@@ -1,4 +1,4 @@
-"""`standard_map` mapping (app/standard_map.py) and the proof script (standard_lists_map_proof.py). Fixtures only; no database."""
+"""`standard_map` mapping (app/standard_map.py) and the proof script (tools/standard_lists_map_proof.py). Fixtures only; no database."""
 from __future__ import annotations
 
 import csv

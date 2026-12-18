@@ -1,4 +1,4 @@
-"""The insurer aliases file stays: standard_lists_map_proof.py reads it.
+"""The insurer aliases file stays: tools/standard_lists_map_proof.py reads it.
 """
 from __future__ import annotations
 

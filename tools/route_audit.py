@@ -11,8 +11,8 @@ this prints it as MISSING GUARD whether or not anyone remembered to update a doc
 
 Run it to regenerate the table in tests/route_table.txt, or any time a router changes:
 
-    python route_audit.py            # grouped table
-    python route_audit.py --check    # exit 1 if any route lacks a guard
+    python tools/route_audit.py            # grouped table
+    python tools/route_audit.py --check    # exit 1 if any route lacks a guard
 
 `--check` is the CI-friendly form. UNAUTHENTICATED_ALLOWLIST below is the set of
 routes deliberately served without authentication; anything else unguarded is a
@@ -20,6 +20,12 @@ failure, so the allow-list is the one place that decision is recorded.
 """
 import os
 import sys
+from pathlib import Path
+
+# Run as `python tools/<name>.py`: the repository root, which holds the `app` package, goes on the path.
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 # Routes intentionally reachable without a token, and why.
 UNAUTHENTICATED_ALLOWLIST = {
@@ -152,7 +158,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     from tempfile import TemporaryDirectory
-    from pathlib import Path
 
     # Inspect a fresh schema independently of any deployment settings.
     with TemporaryDirectory() as folder:

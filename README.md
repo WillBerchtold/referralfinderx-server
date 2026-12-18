@@ -22,7 +22,7 @@ invented sample directory and the development sign-in, in a few commands, then c
 ```sh
 pip install -r requirements-dev.txt
 python -m pytest -q -n 3              # the tests, on SQLite
-python route_audit.py --check         # every route has an authorization check
+python tools/route_audit.py --check   # every route has an authorization check
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers the Postgres tests and adding a route.

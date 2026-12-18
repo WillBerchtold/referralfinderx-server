@@ -39,7 +39,7 @@ jobs:
         run: python tools/check_lock_hashes.py requirements.lock --require-hashes
 
       - name: Route audit
-        run: python route_audit.py --check
+        run: python tools/route_audit.py --check
 
       - name: Tests
         run: python -m pytest -q -n 4 -p no:cacheprovider

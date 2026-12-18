@@ -5,7 +5,7 @@ With more than one clinic in the same database, every route's org scoping is
 what keeps one clinic's rows from another. This module proves that boundary
 route by route rather than asserting it.
 
-It is the tenant counterpart to route_audit.py. That script walks `app.routes`
+It is the tenant counterpart to tools/route_audit.py. That script walks `app.routes`
 and proves every route carries an authorization guard; this walks the same
 route table and proves every route carries a tenant one. Both work the same way
 and for the same reason: a hand-maintained list of routes is a snapshot of what

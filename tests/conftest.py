@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# The maintenance scripts in tools/ (route_audit, db_url_guard, the backfills) are imported by name.
+sys.path.append(str(Path(__file__).resolve().parent.parent / "tools"))
 # First, before any app module reads its settings: the no-live guard (tests/no_live.py). No test reaches a database
 # off this machine, a live host or a production .env file; inherited production settings are removed for the session.
 from .no_live import install as _install_no_live, scrub_environ as _scrub_environ  # noqa: E402

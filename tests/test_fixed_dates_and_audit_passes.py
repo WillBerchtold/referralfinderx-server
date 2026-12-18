@@ -277,7 +277,7 @@ def test_active_lists_the_passes_still_running(tmp_path, capsys):
 OPENER_RE = re.compile(r"\bcreate_engine\(|\bpsycopg2?\.connect\(|\bopen_(?:readonly|target)_engine\(")
 WITH_IDLE_DROP_TEST: dict[str, str] = {}   # tool -> its dropped-connection test
 # The repo-root data tools that hold two connections and have no idle-drop test yet.
-KNOWN_SLICE_6 = {"geo_before_after.py"}
+KNOWN_SLICE_6 = {"tools/geo_before_after.py"}
 ONE_PER_COMMAND = {
     "tools/api_fuzz_seed.py": "seed and reset each open the one local fuzz database, never two at once",
 }
@@ -306,7 +306,7 @@ def test_no_data_tool_opens_two_connections_without_its_idle_drop_test():
     # Any tool that opens two connections gets a dropped-connection test; the repo-root data tools are
     # scanned too. A new one fails here until it has its test (WITH_IDLE_DROP_TEST) or is listed.
     found = {name for name, n in _data_tools().items() if n >= 2}
-    assert "geo_before_after.py" in found      # the detector sees a two-engine tool
+    assert "tools/geo_before_after.py" in found      # the detector sees a two-engine tool
     listed = set(WITH_IDLE_DROP_TEST) | KNOWN_SLICE_6 | set(ONE_PER_COMMAND)
     assert found - listed == set(), f"two connections and no idle-drop test: {sorted(found - listed)}"
     assert listed - found == set(), f"listed but no longer found (drop from the list): {sorted(listed - found)}"
