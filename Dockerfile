@@ -21,4 +21,5 @@ COPY tools/fake_oidc_issuer.py ./tools/
 
 USER 10001:10001
 EXPOSE 8000
+# One worker process, always: the rate limiter keeps its counts in memory (docs/hosting.md, One worker process).
 CMD ["uvicorn", "app.main:app", "--no-proxy-headers", "--host", "0.0.0.0", "--port", "8000"]

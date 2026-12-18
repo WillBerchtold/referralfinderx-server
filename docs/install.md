@@ -94,6 +94,9 @@ origin the API allows off production. Its own README covers it.
    uvicorn app.main:app --no-proxy-headers --host 0.0.0.0 --port 8000
    ```
 
+   Run it as one worker process (no `--workers`): the rate limiter keeps its counts in memory
+   ([docs/hosting.md](hosting.md#one-worker-process)).
+
 The API refuses to start, with one sentence naming the problem, if the database is not at the current schema
 revision, or if a setting is missing or wrong. It never changes the schema itself.
 

@@ -7,10 +7,11 @@ scale where that stops being true. Keyed by the client's address
 recorded) so one account or one script can't hammer the API unbounded even
 with a valid session.
 
-ONE WORKER PROCESS: every count below lives in this process's memory. Run the
-API as a single uvicorn worker (the shipped image and compose files do). With
-two or more workers each keeps its own tables, so every limit is multiplied by
-the number of workers and a probe's refusals are split between them.
+ONE WORKER PROCESS: every count below lives in this process's memory, so the
+server must run as a single uvicorn worker, one instance (the shipped image and
+./setup do; docs/hosting.md, "One worker process"). With two or more workers
+each keeps its own tables, so every limit is multiplied by the number of
+workers and a probe's refusals are split between them.
 
 app/main.py makes one `RateLimiter` at import (`RateLimiter.from_environ`) and
 wraps `RateLimiter.dispatch` as its `rate_limit` middleware.

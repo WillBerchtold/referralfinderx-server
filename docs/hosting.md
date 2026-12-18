@@ -54,19 +54,27 @@ Treat it like the database password. For the least access:
 
 1. Run `python -m app.admin db upgrade` before starting a new version. The API refuses to start unless the
    database is at exactly the schema revision its code expects, and it never changes the schema itself.
-2. Start it, for example `uvicorn app.main:app --no-proxy-headers --host 0.0.0.0 --port 8000`.
+2. Start it as ONE worker process, for example `uvicorn app.main:app --no-proxy-headers --host 0.0.0.0 --port 8000`
+   (no `--workers` option, one instance). See [One worker process](#one-worker-process).
 3. Point your host's health check at `GET /health`. It answers `{"status": "ok"}`, needs no sign-in, and is never
    refused by the host-name check or the in-flight cap.
 
 Under load the API answers 503 with `Retry-After: 1` rather than queueing without limit (`MAX_REQUESTS_IN_FLIGHT`,
 `DB_POOL_TIMEOUT`), and 429 when one caller or one address goes over its rate limit.
 
-The rate limits and the "Forgot password" daily cap are counted in each process's memory. Several processes
-(uvicorn `--workers`, or several instances behind a load balancer) each keep their own counts, so the limits a
-caller meets are that many times the documented numbers, and a restart starts them again. Run one process where you
-can. With more, divide the `RATE_LIMIT_*` and `SELF_SERVICE_RESET_DAILY_CAP` settings by the number of processes
-(`docs/configuration.md`), and add a per-address limit at your proxy for the two public routes, `POST
-/sign-in-address` and `POST /auth/forgot-password`, whose own limits are fixed.
+### One worker process
+
+The server must run as one worker process: one uvicorn process with no `--workers` option, and one instance of it.
+The rate limiter keeps its counts in that process's memory (`app/rate_limiter.py`), and so do the "Forgot password"
+daily cap and the count of requests in flight. A second process keeps a second set of counts, so every limit a
+caller meets is multiplied by the number of processes, and a probe's refused requests are split between them and may
+never add up to an alert. A restart starts the counts again. The image (`Dockerfile`) and `./setup` run one process.
+
+To serve more, give that one process more CPU and memory; `MAX_REQUESTS_IN_FLIGHT` and the database pool settings
+(`docs/configuration.md`) scale with it. Several processes are not supported. If you run them anyway, divide the
+`RATE_LIMIT_*` and `SELF_SERVICE_RESET_DAILY_CAP` settings by the number of processes, and add a per-address limit at
+your proxy for the two public routes, `POST /sign-in-address` and `POST /auth/forgot-password`, whose own limits are
+fixed.
 
 ## Proxies and the visitor's address
 
