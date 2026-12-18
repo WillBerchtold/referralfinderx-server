@@ -27,20 +27,17 @@ from types import SimpleNamespace
 
 import jwt
 import pytest
-
 from fastapi import HTTPException
 from starlette.requests import Request
 from starlette.responses import Response
 
-from ._auth_providers import token_sign_in
 from app import alerts, auth, auth_provider
 from app.auth_provider.supabase import SigningKeyCache
 from app.db import get_db
 from app.models import Organization, Role, User
 
 from ._app_main import reloaded_app_main
-
-
+from ._auth_providers import token_sign_in
 
 SECRET = "clinic-ready-test-secret-not-used-anywhere-real"
 ISSUER = "https://your-project-ref.supabase.co/auth/v1"
@@ -566,7 +563,7 @@ def test_an_expired_token_is_not_served_from_the_cache(lim, spy, monkeypatch):
     assert len(spy) == 1  # served from the cache
 
     later = time.time() + 2 * 3600  # past the token's one-hour life
-    monkeypatch.setattr(lim, "_wall_clock", lambda: later)
+    monkeypatch.setattr(lim._limiter, "wall_clock", lambda: later)
     hit(lim, [("/offices", me)])
     assert len(spy) == 2  # a stranger again: checked
 

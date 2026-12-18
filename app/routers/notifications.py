@@ -91,7 +91,6 @@ def list_notifications(
     to re-filter a growing history on every request. History is one query
     parameter away for anything that wants it.
     """
-    owner_id = user.id
     q = db.query(Notification).filter(Notification.user_id == user.id)
     if not include_dismissed:
         q = q.filter(Notification.dismissed_at.is_(None))

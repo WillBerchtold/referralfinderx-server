@@ -1,6 +1,6 @@
 """Read-only check that a clinic's town rows agree with their own offices.
 
-    python geo_town_check.py --check [--org ORG] [--json OUT]
+    python tools/geo_town_check.py --check [--org ORG] [--json OUT]
                              [--db-url-env FILE | --db-url URL]
 
 A town row filed to a Census town (towns.geoid) puts every office on it in that town's county
@@ -33,9 +33,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent  # tools/
+ROOT = HERE.parent  # the repository root, which holds the `app` package
+for _path in (HERE, ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 STATE_NAMES = {
     "alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA",

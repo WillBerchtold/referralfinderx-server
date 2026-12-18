@@ -17,7 +17,15 @@ from sqlalchemy.orm import Session
 from app import insurer_reference
 from app.admin import cli
 from app.admin import reference as admin_reference
-from app.models import Office, Organization, InsuranceNode, InsurancePlan, InsurerReference, OfficeInsuranceNodeAnswer, OfficeInsuranceStatus
+from app.models import (
+    InsuranceNode,
+    InsurancePlan,
+    InsurerReference,
+    Office,
+    OfficeInsuranceNodeAnswer,
+    OfficeInsuranceStatus,
+    Organization,
+)
 
 PG_URL = (os.environ.get("RFX_TEST_PG_URL") or os.environ.get("RFX_TEST_PG_DSN") or "").strip()
 SUCCESSORS = {"renamed-ins": "ashcombe-health", "renamed-ins.medicaid": "ashcombe-health.medicaid"}

@@ -47,8 +47,7 @@ def _team_sets():
     yield ()
     for c in CEILINGS:
         yield (c,)
-    for pair in itertools.combinations(CEILINGS, 2):
-        yield pair
+    yield from itertools.combinations(CEILINGS, 2)
     yield tuple(CEILINGS)
 
 

@@ -12,7 +12,6 @@ import pytest
 
 from app import vocabulary
 
-
 ALL_KINDS = ("specialty", "subspecialty", "procedure", "condition", "test", "service")
 
 
@@ -151,7 +150,6 @@ def test_close_calls_are_not_mapped():
 
 def test_every_replaces_spelling_maps_to_its_own_entry():
     data = _raw()
-    by_key = {e["key"]: e for e in data["entries"]}
     for e in data["entries"]:
         if e["rule"] == "search_only":
             continue

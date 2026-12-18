@@ -23,9 +23,8 @@ from app.models import (
     User,
 )
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
-
+from .conftest import auth_headers
 
 R1_SLUG = "r1-tags-clinic"
 
@@ -527,6 +526,7 @@ def test_like_contains_only_doubles_backslashes():
 
 def test_backslash_filters_emit_an_explicit_escape_in_postgres_sql(r1, db_session):
     from sqlalchemy.dialects import postgresql
+
     from app.routers.offices import _apply_filters
     q = db_session.query(Office)
     q = _apply_filters(q, r1["org"].id, "", [], ["end\\"], [], False, False,

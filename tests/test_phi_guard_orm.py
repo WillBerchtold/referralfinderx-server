@@ -14,8 +14,14 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from app import phi_guard
 from app.models import (
-    ChangeRequest, Office, OfficeClosure, OfficeCustomValue, PersonalNote,
-    Organization, SupportTicket, TicketMessage,
+    ChangeRequest,
+    Office,
+    OfficeClosure,
+    OfficeCustomValue,
+    Organization,
+    PersonalNote,
+    SupportTicket,
+    TicketMessage,
 )
 
 from .conftest import _core_insert, auth_headers
@@ -454,6 +460,7 @@ def test_a_plain_session_writer_is_also_guarded(seeded, db_session):
 # onto the result. The walk below reads that call too.
 import ast as _ast  # noqa: E402
 import re as _re  # noqa: E402
+
 from ._schema_template import create_schema
 
 # Every function/method name whose call shape can write without going through
@@ -742,7 +749,7 @@ def test_no_core_update_targets_a_guarded_column():
     root = pathlib.Path(__file__).resolve().parent.parent
 
     offenders = []
-    for path in list(root.glob("app/**/*.py")) + list(root.glob("*.py")):
+    for path in list(root.glob("app/**/*.py")) + list(root.glob("*.py")) + list(root.glob("tools/*.py")):
         if path.name.startswith("test_"):
             continue
         source = path.read_text(encoding="utf-8")

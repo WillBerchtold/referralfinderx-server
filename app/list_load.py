@@ -68,12 +68,22 @@ from fastapi import HTTPException
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
-from . import (audit, list_import, list_import_add, list_names, plain_answers, snapshots, standard_names,
-               vocabulary)
+from . import audit, list_import, list_import_add, list_names, plain_answers, snapshots, standard_names, vocabulary
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
-from .models import (GeoTown, InsuranceNode, InsurancePlan, Office, OfficeInsuranceStatus, OfficeProvider,
-                     Organization, Provider, Status, Town, User)
+from .models import (
+    GeoTown,
+    InsuranceNode,
+    InsurancePlan,
+    Office,
+    OfficeInsuranceStatus,
+    OfficeProvider,
+    Organization,
+    Provider,
+    Status,
+    Town,
+    User,
+)
 from .schemas import MAX_SUBSPECIALTY
 
 LOAD_EVENT = "directory.list_loaded"
@@ -343,7 +353,7 @@ class _Towns:
             self._held[geoid] = row[0] if row else None
         return self._held[geoid]
 
-    def find(self, typed: str, state: str, zip5: str = "", county: str = "") -> "TownAnswer":
+    def find(self, typed: str, state: str, zip5: str = "", county: str = "") -> TownAnswer:
         text = _Towns.written(typed)
         zip5 = zip5 if re.fullmatch(r"[0-9]{5}", zip5 or "") else ""
         key = (state, _town_key(text), zip5, _county_key(county))
@@ -351,7 +361,7 @@ class _Towns:
             self._found[key] = self._find(text, state, zip5, " ".join((county or "").split()))
         return self._found[key]
 
-    def _find(self, text: str, state: str, zip5: str, county: str) -> "TownAnswer":
+    def _find(self, text: str, state: str, zip5: str, county: str) -> TownAnswer:
         own = self._own.get((state, _town_key(text)), [])
         kept = [r for r in own if r[2] is None]
         if len(kept) == 1:
@@ -374,7 +384,7 @@ class _Towns:
             return TownAnswer("choose", text, None, choices=options[:8])
         return TownAnswer("none", text, None, suggestions=[])
 
-    def geo(self, geoid: str, state: str) -> Optional[tuple]:
+    def geo(self, geoid: str, state: str) -> Optional[str]:
         """(name shown) of a Census town the database holds, or None: a pick the person sent is checked here."""
         return self._shown(geoid)
 
@@ -591,7 +601,7 @@ class _Names:
     Each distinct value is answered once. A kind with more than `MAX_DISTINCT` different values (towns aside: a
     long list has many) has the rest kept as typed, unread, and the review says how many (`unread`)."""
 
-    def __init__(self, towns: "_Towns", answers: dict, insurance=None, insurance_state: str = ""):
+    def __init__(self, towns: _Towns, answers: dict, insurance=None, insurance_state: str = ""):
         self.towns = towns
         self.answers = answers
         self.insurance = insurance
@@ -858,7 +868,7 @@ class _Seen:
     fax: str
     street: str
 
-    def same(self, other: "_Seen") -> bool:
+    def same(self, other: _Seen) -> bool:
         def differ(a, b):
             return bool(a) and bool(b) and a != b
 

@@ -22,16 +22,15 @@ import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
-from ._auth_providers import sign_in_service, token_sign_in, use
-from app import auth_provider
+from app import auth, auth_provider
 from app.auth_provider import DevProvider, SupabaseProvider
-from app import auth
 from app.models import User
 
-from .conftest import auth_headers
-from .test_session_revocation_survives_refresh import ISSUER, SECRET, SUBJECT, assert_refused, present, supabase_token
+from ._auth_providers import sign_in_service, token_sign_in, use
 from ._minimal_insert import minimal_insert
 from ._schema_template import create_schema
+from .conftest import auth_headers
+from .test_session_revocation_survives_refresh import ISSUER, SECRET, SUBJECT, assert_refused, present, supabase_token
 
 ROUTE = "/me/password-changed"
 SERVICE_URL = "https://project.example.test"

@@ -1,3 +1,4 @@
+from datetime import date as _date
 from datetime import datetime, timezone
 from typing import Any, Optional
 
@@ -6,35 +7,65 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
-from .. import link_scheme, reserved_read  # link_scheme: the one website rule
-from .. import (
-    age_filter, ages, audit, clinic_tags, markup_guard,
-    normalize_office, phi_guard,
-    scheduled_closures, specialty_links, teams_access, touch,
+from .. import (  # link_scheme: the one website rule
+    age_filter,
+    ages,
+    audit,
+    clinic_tags,
+    geo_write,
+    link_scheme,
+    markup_guard,
+    normalize_office,
+    office_rename,  # a matched office keeps the master's name
+    phi_guard,
+    reserved_read,
+    scheduled_closures,
+    specialty_links,
+    teams_access,  # noqa: F401  (unused here; kept so the router loads the same modules as before)
+    touch,
 )
-from ..lead_keys import (
-    LEAD_KEYS, URL_MAX as LEAD_URL_MAX, check_same_group_office, validate_changed_lead_keys, validate_lead_keys,
-)
-from ..phone import canonicalise_fields
+from .. import snapshots as snapshot_store  # the clinic's list lock
 from ..auth import require_role
 from ..db import get_db
-from datetime import date as _date
-
+from ..lead_keys import (
+    LEAD_KEYS,
+    check_same_group_office,
+    validate_changed_lead_keys,
+    validate_lead_keys,
+)
+from ..lead_keys import URL_MAX as LEAD_URL_MAX
 from ..models import (
-    UNREVIEWED_CHANGE_TYPES, AgeRange, ChangeRequest, Office, OfficeClosure, Role,
-    Status, User,
+    UNREVIEWED_CHANGE_TYPES,
+    AgeRange,
+    ChangeRequest,
+    Office,
+    OfficeClosure,
+    Role,
+    Status,
+    User,
 )
 from ..new_values import new_values_in, page_known, pending_value_index
-from .. import geo_write
-from .. import snapshots as snapshot_store  # the clinic's list lock
-from .. import office_rename  # a matched office keeps the master's name
 from ..notifications import create_notification
-from ..unique_clash import lock_rows
+from ..phone import canonicalise_fields
 from ..schemas import (
-    MAX_ADDRESS_LINE, MAX_BOOKING_DELAY, MAX_BULK_OFFICES, MAX_CLOSURE_REASON, MAX_FAX,
-    MAX_LOCATION, MAX_OFFICE_NOTES, MAX_PHONE, MAX_PROVIDER_NAME, MAX_REGION, MAX_SPECIALTY,
-    MAX_SUBSPECIALTY, MAX_WEBSITE, ChangeRequestCreate, ChangeRequestOut, RejectIn,
+    MAX_ADDRESS_LINE,
+    MAX_BOOKING_DELAY,
+    MAX_BULK_OFFICES,
+    MAX_CLOSURE_REASON,
+    MAX_FAX,
+    MAX_LOCATION,
+    MAX_OFFICE_NOTES,
+    MAX_PHONE,
+    MAX_PROVIDER_NAME,
+    MAX_REGION,
+    MAX_SPECIALTY,
+    MAX_SUBSPECIALTY,
+    MAX_WEBSITE,
+    ChangeRequestCreate,
+    ChangeRequestOut,
+    RejectIn,
 )
+from ..unique_clash import lock_rows
 from .offices import _apply_insurance_and_custom
 
 
@@ -734,7 +765,7 @@ def _page_context(db: Session, org_id: str, rows: list[ChangeRequest]) -> dict |
     return {"known": page_known(db, org_id), "offices": by_id}
 
 
-def _affected(db: Session, cr: ChangeRequest, page_offices: list[Office] | None = None) -> list[dict]:
+def _affected(db: Session, cr: ChangeRequest, page_offices: dict | None = None) -> list[dict]:
     """Per-office effect, including offices where nothing would change.
 
     A steward approving a change across twenty sites needs to see which of them
@@ -1387,7 +1418,7 @@ def _resolve_take(raw_take) -> None:
 @router.post("/{request_id}/approve", response_model=ChangeRequestOut, response_model_exclude_unset=True)
 def approve_change_request(
     request_id: str,
-    body: RemapApproveIn = RemapApproveIn(),
+    body: RemapApproveIn = RemapApproveIn(),  # noqa: B008  (an empty body's default; read, never changed)
     db: Session = Depends(get_db),
     user: User = Depends(require_role(Role.steward)),
 ):
@@ -1825,7 +1856,7 @@ def approve_change_request(
 @router.post("/{request_id}/reject", response_model=ChangeRequestOut, response_model_exclude_unset=True)
 def reject_change_request(
     request_id: str,
-    body: RejectIn = RejectIn(),
+    body: RejectIn = RejectIn(),  # noqa: B008  (an empty body's default; read, never changed)
     db: Session = Depends(get_db),
     user: User = Depends(require_role(Role.steward)),
 ):

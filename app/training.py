@@ -24,9 +24,9 @@ from sqlalchemy.orm import Session
 
 from . import tour_chapters
 from .auth import require_role
+from .clinic_people import clinic_people
 from .db import get_db
 from .models import Role, User
-from .clinic_people import clinic_people
 
 router = APIRouter(prefix="/training", tags=["training"])
 

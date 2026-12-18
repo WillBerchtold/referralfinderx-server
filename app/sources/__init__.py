@@ -12,8 +12,19 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from .base import (FINDING_FIELDS, STATUS_VALUES, Candidate, CheckRequest, ClosedState, Closure, DirectorySource,
-                   Finding, Match, NullSource, SourceOffice)
+from .base import (
+    FINDING_FIELDS,
+    STATUS_VALUES,
+    Candidate,
+    CheckRequest,
+    ClosedState,
+    Closure,
+    DirectorySource,
+    Finding,
+    Match,
+    NullSource,
+    SourceOffice,
+)
 from .file_source import OFFICES_FILE, FileSource, FileSourceError
 
 SETTING = "DIRECTORY_SOURCE"

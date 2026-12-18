@@ -17,6 +17,7 @@ import threading
 import time
 
 import pytest
+
 from ._schema_template import create_schema
 
 RFX_TEST_PG_URL = os.environ.get("RFX_TEST_PG_URL")
@@ -45,12 +46,12 @@ def _local_url() -> str:
 def pg_me():
     """A scratch database with one synthetic organization and one account,
     the app wired to it with one session per request, as a deployment runs it."""
+    import db_url_guard
     from fastapi.testclient import TestClient
     from sqlalchemy import create_engine, text
     from sqlalchemy.engine import make_url
     from sqlalchemy.orm import sessionmaker
 
-    import db_url_guard
     from app.db import Base, get_db
     from app.main import app
     from app.models import Organization, Role, User

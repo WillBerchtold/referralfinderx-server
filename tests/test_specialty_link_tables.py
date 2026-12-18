@@ -33,9 +33,8 @@ from app.models import (
 )
 from app.snapshots import build_snapshot_payload, create_snapshot, restore_snapshot
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
-
+from .conftest import auth_headers
 
 AT = datetime(2026, 10, 3, 12, 0, tzinfo=timezone.utc)
 
@@ -226,8 +225,8 @@ def test_another_orgs_row_and_catalog_ids_are_refused(db_session, data, kind, ro
     other = Organization(name="Fixture Other Clinic", slug="fixture-other-clinic")
     db.add(other)
     db.flush()
-    row_id = getattr(data[{"office": "office", "practice": "practice",
-                           "provider": "provider", "sub": "sub"}[kind]], "id")
+    row_id = (data[{"office": "office", "practice": "practice",
+                           "provider": "provider", "sub": "sub"}[kind]]).id
     other_spec = Specialty(org_id=other.id, name="Other Cardiology")
     db.add(other_spec)
     db.flush()
@@ -292,7 +291,7 @@ def test_an_ended_link_is_not_counted_in_the_options(api, db_session, data):
 
 def test_a_live_link_still_finds_and_counts(api, db_session, data):
     db = db_session
-    org, office, ids = data["org"], data["office"], data["ids"]
+    org, office, _ids = data["org"], data["office"], data["ids"]
     specialty_links.set_specialties(db, org.id, office, ["Oncology"], main="Oncology")
     db.commit()
     found = _search_offices(api, data, "staff", specialty="Oncology")
@@ -376,7 +375,7 @@ def test_a_plain_delete_drops_practice_links(api, db_session, data):
 
 def test_merge_carries_vocab_key_with_no_unique_index_error(api, db_session, data):
     db = db_session
-    org, ids = data["org"], data["ids"]
+    org, _ids = data["org"], data["ids"]
     data["specs"]["Cardiology"].vocab_key = "specialty:cardiology"
     data["specs"]["Pulmonology"].vocab_key = "specialty:pulmonology"
     db.commit()
@@ -658,7 +657,7 @@ def test_undo_restores_vocab_key_on_all_three_catalog_tables(db_session, data):
     from app.models import Tag
 
     db = db_session
-    org, ids = data["org"], data["ids"]
+    org, _ids = data["org"], data["ids"]
     data["specs"]["Cardiology"].vocab_key = "specialty:cardiology"
     data["sub"].vocab_key = "subspecialty:fixture"
     tag = Tag(org_id=org.id, name="Fixture Keyed Tag", tag_type="service")
@@ -924,7 +923,7 @@ def test_undo_of_a_key_carrying_specialty_merge_puts_both_keys_back(api, db_sess
     back on the source and leaves the survivor's own key alone -- no UNIQUE
     crash."""
     db = db_session
-    org, ids = data["org"], data["ids"]
+    org, _ids = data["org"], data["ids"]
     data["specs"]["Oncology"].vocab_key = "specialty:oncology"
     data["specs"]["Pulmonology"].vocab_key = "specialty:pulmonology"
     db.commit()

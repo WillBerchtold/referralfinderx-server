@@ -24,14 +24,23 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy import update
 
-from ._auth_providers import sign_in_service
 from app import auth
 from app import user_sessions as us
 from app.models import UserSession
 from app.routers import sign_out as sign_out_router
 
+from ._auth_providers import sign_in_service
 from .test_one_session_per_device_kind import (  # noqa: F401  -- fixtures
-    IPHONE, S_A, S_B, WINDOWS_CHROME, _present, _refused, _rows, _token, hs256, staff,
+    IPHONE,
+    S_A,
+    S_B,
+    WINDOWS_CHROME,
+    _present,
+    _refused,
+    _rows,
+    _token,
+    hs256,
+    staff,
 )
 from .test_session_revocation_survives_refresh import supabase_token
 
@@ -263,7 +272,10 @@ def _claims_token(*, drop: str) -> str:
     """A clinic token like Supabase's, minus one claim the server's limits key on."""
     import jwt as _jwt
 
-    from .test_session_revocation_survives_refresh import ISSUER as _ISS, SECRET as _SECRET, SUBJECT as _SUB, _ts
+    from .test_session_revocation_survives_refresh import ISSUER as _ISS
+    from .test_session_revocation_survives_refresh import SECRET as _SECRET
+    from .test_session_revocation_survives_refresh import SUBJECT as _SUB
+    from .test_session_revocation_survives_refresh import _ts
     now = datetime.now(timezone.utc)
     claims = {"sub": _SUB, "email": "staff@example.org", "aud": "authenticated", "iss": _ISS,
               "iat": _ts(now), "exp": _ts(now + timedelta(hours=1)), "aal": "aal2", "session_id": S_A,

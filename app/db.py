@@ -8,8 +8,9 @@ code path is exercised in tests and in production -- no SQLite-only
 shortcuts.
 """
 import os
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./referralfinderx.db")
 
@@ -113,10 +114,15 @@ def get_db():
         db.close()
 
 
+# The two imports below run for their effect, in this order (each registers a listener); `isort: split`
+# keeps the import sorter from merging or reordering them.
+
 # Imported for its effect: registers the after-flush screen that leaves a
 # `text_flags` row for instruction-like text in a clinic free-text field (app/text_flag_screen.py). It never
 # refuses a save and never changes the text. It imports the models only inside the listener, so no cycle.
 from . import text_flag_screen  # noqa: E402, F401
+
+# isort: split
 
 # Imported for its effect: registers the patient-information flush guard on
 # every SQLAlchemy Session in this process (see app/phi_guard.py). Imported

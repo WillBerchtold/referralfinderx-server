@@ -34,9 +34,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable, Sequence
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Iterable, Sequence
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
@@ -47,8 +47,19 @@ from sqlalchemy.orm.attributes import get_history
 
 from . import audit, markup_guard, phi_guard, teams_access, ticket_tech
 from .models import (
-    LOCKED_CATEGORIES, ROUTED_CATEGORIES, ChangeRequest, Notification, Office,
-    Role, SupportTicket, Team, TeamMember, TicketEvent, TicketMessage, TicketRoute, User,
+    LOCKED_CATEGORIES,
+    ROUTED_CATEGORIES,
+    ChangeRequest,
+    Notification,
+    Office,
+    Role,
+    SupportTicket,
+    Team,
+    TeamMember,
+    TicketEvent,
+    TicketMessage,
+    TicketRoute,
+    User,
     VendorRequest,
 )
 from .notifications import create_notification

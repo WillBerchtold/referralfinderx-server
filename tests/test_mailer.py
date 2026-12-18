@@ -17,7 +17,13 @@ import pytest
 
 from app import emailer, mailer
 from app.mailer import (
-    CloudflareMailer, LogMailer, MailAttachment, MailConfigError, MailMessage, SmtpMailer, select_mailer,
+    CloudflareMailer,
+    LogMailer,
+    MailAttachment,
+    MailConfigError,
+    MailMessage,
+    SmtpMailer,
+    select_mailer,
 )
 from app.mailer import smtp as smtp_module
 

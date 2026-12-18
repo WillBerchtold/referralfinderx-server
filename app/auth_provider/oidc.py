@@ -376,7 +376,7 @@ class OidcProvider(AuthProvider):
             raise jwt.PyJWKClientError(f"the signing keys could not be read ({type(exc).__name__})") from None
 
     @classmethod
-    def from_environ(cls, environ) -> "OidcProvider":
+    def from_environ(cls, environ) -> OidcProvider:
         return cls(OidcSettings(environ))
 
     # --- who is calling ----------------------------------------------------

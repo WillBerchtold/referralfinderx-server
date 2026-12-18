@@ -33,13 +33,13 @@ support-identity row is never a worker, never counted, never listed.
 """
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
-from .models import ROLE_LABELS, Role, Team, TeamMember, User
 from .clinic_people import clinic_people
+from .models import ROLE_LABELS, Role, Team, TeamMember, User
 
 # Comparison order only. The one copy outside `app/auth.py`, which this module
 # is allowed to hold (see "One chokepoint" in the module docstring).
@@ -257,7 +257,7 @@ def queue_workers(db: Session, team: Team) -> list[User]:
     return [p for p in people if rank(p.role) >= rank(Role.staff)]
 
 
-def can_work_tickets(db: Session, team: Team | None, preloaded: "ClinicTeams | None" = None) -> bool:
+def can_work_tickets(db: Session, team: Team | None, preloaded: ClinicTeams | None = None) -> bool:
     """Master triage always; an active team of kind team or all_staff
     with ceiling Basic or Advanced and at least one enabled member whose
     team role is Basic or above. With `preloaded` (a `ClinicTeams` holding
@@ -387,7 +387,7 @@ class ClinicTeams:
             self.members.setdefault(m.team_id, []).append(m)
 
     @classmethod
-    def load(cls, db: Session, org_id: str, teams: list[Team], *, all_teams: bool = False) -> "ClinicTeams":
+    def load(cls, db: Session, org_id: str, teams: list[Team], *, all_teams: bool = False) -> ClinicTeams:
         team_ids = [t.id for t in teams]
         if not team_ids:
             return cls(org_id, [], [], {}, all_teams)

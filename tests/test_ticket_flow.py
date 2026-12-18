@@ -8,8 +8,15 @@ from sqlalchemy.exc import IntegrityError
 
 from app import ticket_flow
 from app.models import (
-    ChangeRequest, Notification, Office,
-    SupportTicket, Team, TicketEvent, TicketMessage, UsageEvent, VendorRequest,
+    ChangeRequest,
+    Notification,
+    Office,
+    SupportTicket,
+    Team,
+    TicketEvent,
+    TicketMessage,
+    UsageEvent,
+    VendorRequest,
 )
 
 from ._teams_helpers import add_member, clinic, headers, make_org, make_team, make_user, set_route, triage

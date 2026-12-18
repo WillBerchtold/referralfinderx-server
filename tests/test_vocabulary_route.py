@@ -1,4 +1,5 @@
 import pytest
+
 """GET /vocabulary/suggest.
 
 Answers from the shared vocabulary file only: no table, no org, no id. Bad

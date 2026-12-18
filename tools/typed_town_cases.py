@@ -133,7 +133,7 @@ def main(argv=None) -> int:
         rows = towns[st]
         by_name = defaultdict(list)
         kind_of = {}
-        for g, name, census, kind in rows:
+        for g, name, _census, kind in rows:
             by_name[name.casefold()].append(g)
             kind_of[g] = kind
         ranked = sorted(rows, key=lambda t: (-pop.get(t[0], 0), t[0]))

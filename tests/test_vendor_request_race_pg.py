@@ -20,6 +20,7 @@ import pytest
 from sqlalchemy import create_engine, event, insert, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
+
 from ._schema_template import create_schema
 
 pytestmark = pytest.mark.pg

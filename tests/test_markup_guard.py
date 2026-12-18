@@ -17,10 +17,18 @@ from app import markup_guard
 from app.models import ChangeRequest, CustomColumn, Office, OfficeClosure, OfficeCustomValue, UsageEvent, User
 
 from .conftest import auth_headers
+
 # The PHI door's own route table and fixtures, reused so both door checks
 # walk the same write routes.
+from .test_phi_guard_routes import CASES as PHI_CASES
 from .test_phi_guard_routes import (
-    CASES as PHI_CASES, OWNER, STAFF, STEWARD, _clean_change_request, _do, _office_id, _table_counts,
+    OWNER,
+    STAFF,
+    STEWARD,
+    _clean_change_request,
+    _do,
+    _office_id,
+    _table_counts,
     _worker_team,
 )
 

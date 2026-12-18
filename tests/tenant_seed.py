@@ -8,13 +8,25 @@ from datetime import datetime, timezone
 from sqlalchemy import insert
 
 from app.models import (
-    ChangeRequest, CustomColumn, InsurancePlan, LocationMapping, Notification, Office,
-    OfficeClosure, OfficeCustomValue, OfficeInsuranceStatus, PersonalNote,
-    SavedFilter, Specialty, Status, Subspecialty, SupportTicket, TicketMessage,
+    ChangeRequest,
+    CustomColumn,
+    InsurancePlan,
+    LocationMapping,
+    Notification,
+    Office,
+    OfficeClosure,
+    OfficeCustomValue,
+    OfficeInsuranceStatus,
+    PersonalNote,
+    SavedFilter,
+    Specialty,
+    Status,
+    Subspecialty,
+    SupportTicket,
+    TicketMessage,
     UsageEvent,
 )
 from app.snapshots import create_snapshot
-
 
 MARKER_A = "ORGA-MARKER"
 MARKER_B = "ORGB-MARKER"

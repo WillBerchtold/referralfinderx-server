@@ -13,7 +13,13 @@ from app import auth
 from app.models import User
 
 from .test_one_session_per_device_kind import (  # noqa: F401  -- fixtures
-    S_A, S_B, WINDOWS_CHROME, _rows, _token, hs256, staff,
+    S_A,
+    S_B,
+    WINDOWS_CHROME,
+    _rows,
+    _token,
+    hs256,
+    staff,
 )
 
 ROUTE = "/me/sign-out-everywhere"

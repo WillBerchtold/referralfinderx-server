@@ -35,7 +35,7 @@ def load_geo(session, geoids=DEFAULT_TOWNS) -> None:
             session.add(GeoTown(**{k: t[k] for k in geo_reference.TOWN_FIELDS}))
     session.flush()
     wanted = set(geoids) - have_towns
-    for pid, p in sorted(ref.places.items()):
+    for _pid, p in sorted(ref.places.items()):
         if p["geoid"] in wanted:
             session.add(GeoPlace(**{k: p[k] for k in geo_reference.PLACE_FIELDS}))
     session.flush()

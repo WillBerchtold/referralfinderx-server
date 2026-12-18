@@ -12,8 +12,8 @@ import uuid
 
 import pytest
 
-from tools import add_standard_entries as A
 from app.models import Office, Organization, Specialty, Tag
+from tools import add_standard_entries as A
 
 from ._specialty_links import turn_on_specialty_links
 
@@ -144,13 +144,14 @@ def _local_pg() -> str:
 def test_on_a_throwaway_local_postgres_database(tmp_path, monkeypatch):
     from sqlalchemy import create_engine, text
     from sqlalchemy.orm import sessionmaker
+
     from app.db import Base
 
     pg = _local_pg()
-    name = "rfx_p0_addentries_%s" % uuid.uuid4().hex[:8]
+    name = f"rfx_p0_addentries_{uuid.uuid4().hex[:8]}"
     admin = create_engine(pg, isolation_level="AUTOCOMMIT")
     with admin.connect() as c:
-        c.execute(text("CREATE DATABASE %s" % name))
+        c.execute(text(f"CREATE DATABASE {name}"))
     url = pg.rsplit("/", 1)[0] + "/" + name
     try:
         eng = create_engine(url)
@@ -172,5 +173,5 @@ def test_on_a_throwaway_local_postgres_database(tmp_path, monkeypatch):
         eng.dispose()
     finally:
         with admin.connect() as c:
-            c.execute(text("DROP DATABASE IF EXISTS %s WITH (FORCE)" % name))
+            c.execute(text(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
         admin.dispose()

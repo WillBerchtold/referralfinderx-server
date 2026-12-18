@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import audit, phi, snapshots as snapshot_store, touch
+from .. import audit, phi, touch
+from .. import snapshots as snapshot_store
 from ..auth import require_role
 from ..db import get_db
 from ..models import Role, Snapshot, User

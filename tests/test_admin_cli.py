@@ -36,7 +36,7 @@ from app import emailer, migrations
 from app.admin import cli, recovery
 from app.db import get_db
 from app.main import app
-from app.models import AdminAction, Notification, Organization, Role, User, UsageEvent
+from app.models import AdminAction, Notification, Organization, Role, UsageEvent, User
 
 from .test_session_revocation_survives_refresh import hs256_mode, supabase_token  # noqa: F401  -- fixture
 
@@ -532,7 +532,7 @@ def test_the_api_never_imports_the_admin_command():
 
 def test_recovery_never_makes_a_password():
     """Recovery never makes or sets a password, not even a temporary one."""
-    for path in list((ROOT / "app").rglob("*.py")) + list(ROOT.glob("*.py")):
+    for path in list((ROOT / "app").rglob("*.py")) + list(ROOT.glob("*.py")) + list((ROOT / "tools").glob("*.py")):
         assert "def generate_temp_password" not in path.read_text(encoding="utf-8"), path
     for path in (ROOT / "app" / "admin").rglob("*.py"):
         body = path.read_text(encoding="utf-8")

@@ -175,8 +175,8 @@ def test_the_addition_request_gets_one_example_per_kind_and_each_answers_201_for
 
 
 def test_the_plan_add_gets_each_listed_line_and_each_answers_201_for_a_master(client, db_session):
-    from tests.conftest import auth_headers
     from app.models import InsuranceNode
+    from tests.conftest import auth_headers
 
     tool = _tool()
     db_session.add(InsuranceNode(id="ins-x", level="insurer", name="Synthetic Insurer", insurer="Synthetic Insurer",

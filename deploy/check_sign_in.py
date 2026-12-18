@@ -38,7 +38,6 @@ import urllib.error
 import urllib.request
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-
 TIMEOUT = 15
 ENTRA = re.compile(r"^https://login\.microsoftonline\.com/([^/]+)/v2\.0$")
 GUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")

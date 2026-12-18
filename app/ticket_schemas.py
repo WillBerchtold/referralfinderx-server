@@ -12,7 +12,6 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from . import markup_guard
-
 from .models import TicketCategory
 
 TicketState = Literal["open", "in_progress", "waiting", "resolved"]

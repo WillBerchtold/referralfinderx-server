@@ -14,7 +14,7 @@ another clinic's office); this module adds the name rule on top, and checks the 
 """
 from __future__ import annotations
 
-from typing import Iterable
+from collections.abc import Iterable
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session

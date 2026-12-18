@@ -30,9 +30,24 @@ from sqlalchemy import event
 
 from app import filter_counts as fc
 from app.models import (
-    DirectoryGroup, Facility, InsurancePlan, LocationMapping, Office,
-    OfficeInsuranceStatus, OfficeProvider, OfficeTag, Organization, Practice,
-    Provider, ProviderTag, Role, Specialty, Status, Tag, Town, User,
+    DirectoryGroup,
+    Facility,
+    InsurancePlan,
+    LocationMapping,
+    Office,
+    OfficeInsuranceStatus,
+    OfficeProvider,
+    OfficeTag,
+    Organization,
+    Practice,
+    Provider,
+    ProviderTag,
+    Role,
+    Specialty,
+    Status,
+    Tag,
+    Town,
+    User,
 )
 from app.routers.specialties import _specialty_option_counts
 
@@ -227,7 +242,6 @@ def test_the_numbers_themselves(db_session, worlds):
 def test_the_app_default_toggles_match_the_live_office_list(client, db_session, worlds):
     """The same numbers from the route the app searches with (`GET /offices`,
     X-Total-Count's own query)."""
-    w = worlds["held"]
     h = auth_headers("fc-held-lite@example.org")
     for mods in ({}, {"new_patients": "true", "show_unknown": "true"},
                  {"new_patients": "true", "show_unknown": "false", "include_closed": "true"}):
@@ -236,7 +250,7 @@ def test_the_app_default_toggles_match_the_live_office_list(client, db_session, 
         body = got.json()
 
         def listed(**criterion):
-            resp = client.get("/offices", params={**mods, **criterion, "limit": 500}, headers=h)
+            resp = client.get("/offices", params={**mods, **criterion, "limit": 500}, headers=h)  # noqa: B023  (called within this iteration)
             assert resp.status_code == 200, resp.text
             return {o["id"] for o in resp.json()}
 
@@ -345,7 +359,6 @@ def test_the_specialty_numbers_themselves(db_session, spec_worlds):
 def test_the_specialty_counts_agree_with_the_live_office_list(client, db_session, spec_worlds):
     """The same numbers from `GET /offices?specialty=` (the search the click
     runs)."""
-    w = spec_worlds["held"]
     h = auth_headers("fc-held-lite@example.org")
     for mods in ({}, {"new_patients": "true", "show_unknown": "true"},
                  {"new_patients": "true", "show_unknown": "false", "include_closed": "true"}):
@@ -545,6 +558,7 @@ def test_every_typed_place_count_equals_its_one_criterion_search(db_session, see
     """`places` comes from geo_filter.option_counts, the filter's own (office, id) pairs: each id's count is the
     search for it alone under the same toggles, and an option it leaves out finds nothing."""
     from app import geo_filter
+
     from .test_geo_filter import build_geo_org, load_reference_rows
     load_reference_rows(db_session)
     org = _org(db_session, "Fixture Geo Clinic", "fixture-geo-clinic")

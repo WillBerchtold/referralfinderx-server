@@ -178,7 +178,7 @@ def redeem(db: Session, code: str, identity) -> User:
 
     t = SignInSetupLink.__table__
     won = db.execute(update(t).where(t.c.id == link.id, t.c.used_at.is_(None), t.c.expires_at > now)
-                     .values(used_at=now)).rowcount
+                     .values(used_at=now)).rowcount  # type: ignore[attr-defined]  # an UPDATE's CursorResult
     if won != 1:
         raise _refuse(db, target, "used", 400, not_valid)
     previous = target.auth_subject

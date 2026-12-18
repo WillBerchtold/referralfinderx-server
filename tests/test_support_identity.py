@@ -15,6 +15,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.clinic_people import clinic_people
 from app.models import Organization, Role, User
+
 from ._schema_template import create_schema
 
 APP_DIR = Path(__file__).resolve().parent.parent / "app"
@@ -79,7 +80,7 @@ def _iter_user_query_calls(tree: ast.AST):
 # numbers current when you touch a file anyway.
 ALLOWED_SITES: dict[tuple[str, int], str] = {
     ("phi_sweep.py", 203): "role == Role.owner (Masters-only fallback): the clinic's Masters, never a roster",
-    ("snapshots.py", 222): "role == Role.owner (Masters-only notification): the clinic's Masters, never a roster",
+    ("snapshots.py", 258): "role == Role.owner (Masters-only notification): the clinic's Masters, never a roster",
     # The sign-in lookup builds its filter in a variable, so the lookup shape is not recognized on this line.
     ("auth.py", 172): "the sign-in lookup by subject (a real token) or by the dev email (_account): "
                       "one account, never a roster",

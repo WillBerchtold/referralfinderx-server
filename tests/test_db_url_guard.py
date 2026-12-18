@@ -1,5 +1,5 @@
 """
-db_url_guard.py: the hostile-URL suite.
+tools/db_url_guard.py: the hostile-URL suite.
 
 Every shape of database URL a data tool could be handed, and how the guard
 classifies or refuses it.
@@ -9,9 +9,8 @@ Nothing here opens a connection: `classify_url` only ever parses text.
 The two project refs are invented and set through the guard's settings
 (`DB_GUARD_PRODUCTION_REF`, `DB_GUARD_SHARED_REF`) for every test here.
 """
-import pytest
-
 import db_url_guard as guard
+import pytest
 
 POOLER = "aws-0-us-east-1.pooler.supabase.com"
 PRODUCTION_REF = "exampleproductionref"

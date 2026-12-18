@@ -66,7 +66,7 @@ def build_search_tree(db: Session, org_id: str, f, limit: int, offset: int):
     page_keys = entry_keys[offset: offset + limit]
 
     entries = []
-    for tier, _, kind, eid in page_keys:
+    for _tier, _, kind, eid in page_keys:
         if kind == "group":
             entries.append(_hydrate_group_entry(
                 db, org_id, eid, groups[eid], f, layer_rows_by_group.get(eid, []), matched_ids, passing))

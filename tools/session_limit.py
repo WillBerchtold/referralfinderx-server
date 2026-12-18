@@ -4,9 +4,9 @@ The limit (one computer and one phone per person, app/user_sessions.py) is on fo
 administrator runs this only when a clinic must be let off it, for instance during onboarding; sessions are still
 recorded either way. No route or screen writes it.
 
-    python3 session_limit.py --org <org-id-or-slug> --off --db-url URL              # dry run: says what it would set
-    python3 session_limit.py --org <org-id-or-slug> --off --db-url URL --execute
-    python3 session_limit.py --org <org-id-or-slug> --on --target-db-var DATABASE_URL --target-production --execute
+    python3 tools/session_limit.py --org <org-id-or-slug> --off --db-url URL              # dry run: says what it would set
+    python3 tools/session_limit.py --org <org-id-or-slug> --off --db-url URL --execute
+    python3 tools/session_limit.py --org <org-id-or-slug> --on --target-db-var DATABASE_URL --target-production --execute
 
 The database is named by `resolve_database_url` below: a local URL, or a
 remote one only through `--target-db-var`; the master is refused; production needs `--target-production`. Nothing
@@ -19,12 +19,14 @@ import os
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-
-from sqlalchemy import create_engine, text  # noqa: E402
+HERE = Path(__file__).resolve().parent  # tools/
+ROOT = HERE.parent  # the repository root, which holds the `app` package
+for _path in (HERE, ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 import db_url_guard as _guard  # noqa: E402
+from sqlalchemy import create_engine, text  # noqa: E402
 
 
 class Refused(Exception):

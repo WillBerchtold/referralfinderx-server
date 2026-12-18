@@ -6,7 +6,7 @@ from __future__ import annotations
 import logging
 from email.utils import parseaddr
 
-from .base import MailMessage, MailResult, Mailer
+from .base import Mailer, MailMessage, MailResult
 
 logger = logging.getLogger(__name__)
 

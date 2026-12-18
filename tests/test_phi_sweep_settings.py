@@ -7,8 +7,8 @@ import ast
 import os
 import runpy
 import shutil
-import sys
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,8 +39,9 @@ def test_the_script_reads_no_file_and_sets_no_setting():
 
 
 def test_command_uses_the_application_database_in_a_fresh_process(tmp_path):
-    from app import migrations
     from sqlalchemy import create_engine
+
+    from app import migrations
 
     target = tmp_path / "referralfinderx.db"
     env = dict(os.environ, PYTHONPATH=str(ROOT))

@@ -24,14 +24,22 @@ closed office's facts are left out of every reader here except
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
 from .models import (
-    Facility, FacilityTag, GroupTag, Office, OfficeProvider, OfficeTag, Practice, PracticeTag,
-    Provider, ProviderTag, Tag,
+    Facility,
+    FacilityTag,
+    GroupTag,
+    Office,
+    OfficeProvider,
+    OfficeTag,
+    Practice,
+    PracticeTag,
+    Provider,
+    ProviderTag,
+    Tag,
 )
 
 # Display order for a page that groups tags by type.
@@ -169,7 +177,7 @@ def _add_office_and_person_facts(db: Session, org_id: str, accum: _Accumulator, 
     parent_of = dict(offices_by_parent)
     for office_id, tag_id, provider_id, full_name in _person_facts(db, org_id, office_ids):
         accum.add(parent_of[office_id], tag_id, "person", provider_id=provider_id, name=full_name)
-    for office_id, tag_id, source_url in _office_facts(db, org_id, office_ids):
+    for office_id, tag_id, _source_url in _office_facts(db, org_id, office_ids):
         accum.add(parent_of[office_id], tag_id, "office")  # office-level source is not "own" above office
 
 
@@ -245,7 +253,7 @@ def group_tags_for(db: Session, org_id: str, group_ids) -> dict:
                 .filter(FacilityTag.org_id == org_id, FacilityTag.facility_id.in_(facility_group))
                 .all()
             )
-            for facility_id, tag_id, source_url in own_place:
+            for facility_id, tag_id, _source_url in own_place:
                 accum.add(facility_group[facility_id], tag_id, "place")  # not the group's own level
 
         practice_rows = (
@@ -260,7 +268,7 @@ def group_tags_for(db: Session, org_id: str, group_ids) -> dict:
                 .filter(PracticeTag.org_id == org_id, PracticeTag.practice_id.in_(practice_group))
                 .all()
             )
-            for practice_id, tag_id, source_url in own_practice:
+            for practice_id, tag_id, _source_url in own_practice:
                 accum.add(practice_group[practice_id], tag_id, "practice")  # not the group's own level
 
         own_group = (

@@ -13,7 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from app import insurer_reference, standard_names as sn, vocabulary
+from app import insurer_reference, vocabulary
+from app import standard_names as sn
 
 ROOT = Path(__file__).resolve().parent.parent
 S, G, N = "standard", "suggestion", "none"
@@ -304,6 +305,7 @@ def test_the_route_answers_each_kind_from_the_list_the_database_holds(client, db
 
 def test_a_clinic_own_name_is_a_filter_option(client, db_session, seeded):
     from app.models import Office
+
     from .conftest import auth_headers
     db_session.add(Office(org_id=seeded["org"].id, provider_name="Harrowgate Feet", specialty="Foot Care Clinic",
                           location="Waukesha", region="Waukesha County"))

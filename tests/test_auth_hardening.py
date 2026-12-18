@@ -14,9 +14,10 @@ import jwt
 import pytest
 from fastapi import HTTPException
 
-from ._auth_providers import token_sign_in
 from app import auth
 from app.models import Organization, Role, User
+
+from ._auth_providers import token_sign_in
 
 SECRET = "test-signing-secret-not-used-anywhere-real"
 ISSUER = "https://your-project-ref.supabase.co/auth/v1"

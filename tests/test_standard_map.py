@@ -1,15 +1,14 @@
-"""`standard_map` mapping (app/standard_map.py) and the proof script (standard_lists_map_proof.py). Fixtures only; no database."""
+"""`standard_map` mapping (app/standard_map.py) and the proof script (tools/standard_lists_map_proof.py). Fixtures only; no database."""
 from __future__ import annotations
 
 import csv
 import json
 
 import pytest
+import standard_lists_map_proof as proof
 
 from app import standard_map as sm
 from app.vocabulary import Vocabulary
-
-import standard_lists_map_proof as proof
 
 REFERENCE = {
     "version": "fixture.1",

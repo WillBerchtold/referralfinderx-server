@@ -5,8 +5,8 @@ stamps exactly the fields whose stored value that request changed. A pipeline
 write (the directory source seed, the daily phi_sweep) never stamps.
 
 """
+from collections.abc import Iterable, Mapping
 from datetime import datetime, timezone
-from typing import Iterable, Mapping
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session

@@ -13,19 +13,24 @@ import logging
 import os
 from datetime import datetime, timedelta, timezone
 
-from fastapi import Depends, HTTPException, Header, Request, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy import func, update
 from sqlalchemy.orm import Session
 
-from . import auth_provider
-from . import user_sessions
+from . import auth_provider, user_sessions
 from .auth_provider import (  # noqa: F401 -- re-exported: the routes and tests read them here
-    AAL_MULTI_FACTOR, AAL_PASSWORD_ONLY, PROVIDER_SIGN_IN_REFUSED, SESSION_SIGNED_OUT, dev_mode_boot_refusal,
-    token_session_id, token_signed_in_at, token_totp_at,
+    AAL_MULTI_FACTOR,
+    AAL_PASSWORD_ONLY,
+    PROVIDER_SIGN_IN_REFUSED,
+    SESSION_SIGNED_OUT,
+    dev_mode_boot_refusal,
+    token_session_id,
+    token_signed_in_at,
+    token_totp_at,
 )
-from .engine_user import is_engine_username
 from .db import get_db
-from .models import ROLE_LABELS, User, Role
+from .engine_user import is_engine_username
+from .models import Role, User
 
 logger = logging.getLogger(__name__)
 
@@ -196,7 +201,8 @@ def _stamp_first_sign_in(db: Session, user: User, request: Request) -> User:
     table = User.__table__
     try:
         with db.get_bind().begin() as conn:
-            conn.execute(update(table).where(table.c.id == user.id, table.c.first_signed_in_at.is_(None))
+            # The ignore below: the session is bound to an Engine, so get_bind() has begin().
+            conn.execute(update(table).where(table.c.id == user.id, table.c.first_signed_in_at.is_(None))  # type: ignore[union-attr]
                          .values(first_signed_in_at=func.now()))
     except Exception as exc:  # noqa: BLE001 -- never fail a sign-in on the stamp
         logger.warning("first sign-in stamp not written (%s)", type(exc).__name__)

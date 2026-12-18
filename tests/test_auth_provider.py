@@ -21,7 +21,12 @@ from app import auth, auth_provider
 from app.admin.cli import select_admin_provider
 from app.admin.common import Refused
 from app.auth_provider import (
-    DevProvider, Identity, ProviderConfigError, SupabaseProvider, refuse_outside_identity, select_provider,
+    DevProvider,
+    Identity,
+    ProviderConfigError,
+    SupabaseProvider,
+    refuse_outside_identity,
+    select_provider,
 )
 from app.models import Organization, Role, User
 

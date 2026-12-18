@@ -38,19 +38,35 @@ from sqlalchemy import desc, or_
 from sqlalchemy.orm import Session, selectinload
 
 from .. import age_filter, engine_user, reserved_read, scheduled_closures, specialty_links
-from ..normalize_office import SPECIALTIES_KEY
 from ..auth import require_role
 from ..db import get_db
+from ..engine_user import ENGINE_AUTHOR
 from ..models import (
-    AgeRange, ChangeRequest, Office, OfficeClosure, OfficeInsuranceStatus, OfficeScheduledClosure, Role, Specialty,
-    Status, UsageEvent, User,
+    AgeRange,
+    ChangeRequest,
+    Office,
+    OfficeClosure,
+    OfficeInsuranceStatus,
+    OfficeScheduledClosure,
+    Role,
+    Specialty,
+    Status,
+    UsageEvent,
+    User,
 )
+from ..normalize_office import SPECIALTIES_KEY
 from ..schemas import HistoryPage, OfficeHistory
 from ..serializers import INSURANCE_VERIFIED_METHOD
-from ..engine_user import ENGINE_AUTHOR
 from .change_requests import (
-    CLOSURE_FIELDS, LIFECYCLE_TYPES, PROVENANCE_KEY, SITES_KEY, STATIC_FIELDS, _office_ids,
-    _office_refs, _user_labels, normalized_sites,
+    CLOSURE_FIELDS,
+    LIFECYCLE_TYPES,
+    PROVENANCE_KEY,
+    SITES_KEY,
+    STATIC_FIELDS,
+    _office_ids,
+    _office_refs,
+    _user_labels,
+    normalized_sites,
 )
 
 router = APIRouter(tags=["history"])

@@ -10,7 +10,14 @@ from sqlalchemy.exc import IntegrityError
 
 from app import alerts, teams_access, ticket_flow
 from app.models import (
-    Notification, Role, SupportTicket, Team, TeamMember, TicketRoute, UsageEvent, User,
+    Notification,
+    Role,
+    SupportTicket,
+    Team,
+    TeamMember,
+    TicketRoute,
+    UsageEvent,
+    User,
 )
 
 from ._teams_helpers import add_member, clinic, headers, make_org, make_team, make_user, triage

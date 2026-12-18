@@ -15,8 +15,7 @@ office reads it; the people who may change its address directly (a steward and a
 """
 from typing import Optional
 
-from fastapi import HTTPException
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 

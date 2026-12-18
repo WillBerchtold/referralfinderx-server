@@ -5,7 +5,7 @@ With more than one clinic in the same database, every route's org scoping is
 what keeps one clinic's rows from another. This module proves that boundary
 route by route rather than asserting it.
 
-It is the tenant counterpart to route_audit.py. That script walks `app.routes`
+It is the tenant counterpart to tools/route_audit.py. That script walks `app.routes`
 and proves every route carries an authorization guard; this walks the same
 route table and proves every route carries a tenant one. Both work the same way
 and for the same reason: a hand-maintained list of routes is a snapshot of what
@@ -41,19 +41,33 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from app.main import app
-from app.models import (
-    CoreMatch, DirectoryGroup, Facility, Office, OfficeAlias, OfficeSpecialty, Practice, PracticeSpecialty,
-    Provider, ProviderSpecialty, Specialty, Subspecialty, SubspecialtySpecialty, Team, TeamMember, TicketRoute,
-)
-from app.models import Region  # one marked area per side
-from app.models import OfficeScheduledClosure  # a tenant table of its own
-
 # Reused rather than reimplemented so both audits enumerate identically. An
 # included router is wrapped rather than spliced into `app.routes`, so a plain
 # iteration sees a handful of routes and misses the rest; if that flattening
 # ever changes, the guard audit and this one change together.
 from route_audit import _FRAMEWORK_MODULES, _endpoint_routes
+
+from app.main import app
+from app.models import (
+    CoreMatch,
+    DirectoryGroup,
+    Facility,
+    Office,
+    OfficeAlias,
+    OfficeScheduledClosure,  # a tenant table of its own
+    OfficeSpecialty,
+    Practice,
+    PracticeSpecialty,
+    Provider,
+    ProviderSpecialty,
+    Region,  # one marked area per side
+    Specialty,
+    Subspecialty,
+    SubspecialtySpecialty,
+    Team,
+    TeamMember,
+    TicketRoute,
+)
 
 from .conftest import MARKER_A, MARKER_B, auth_headers
 

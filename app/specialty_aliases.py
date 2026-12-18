@@ -83,7 +83,7 @@ class InvalidAliasFile(ValueError):
     """The file's shape, or one of its entries, breaks a rule of the name list."""
 
 
-def _require(condition: bool, message: str) -> None:
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise InvalidAliasFile(message)
 

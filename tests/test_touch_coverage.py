@@ -98,7 +98,7 @@ class _FunctionInfo:
 
 
 def _collect(file_path: str) -> dict[str, _FunctionInfo]:
-    with open(file_path, "r", encoding="utf-8-sig") as fh:
+    with open(file_path, encoding="utf-8-sig") as fh:
         tree = ast.parse(fh.read(), filename=file_path)
 
     funcs: dict[str, _FunctionInfo] = {}

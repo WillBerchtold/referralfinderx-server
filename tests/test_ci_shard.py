@@ -6,9 +6,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import pytest
-
 import ci_shard
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 IDS = [f"tests/test_{name}.py::t{i}" for name, n in (("a", 50), ("b", 30), ("c", 30), ("d", 10), ("e", 5))
@@ -40,7 +39,7 @@ def test_a_collection_error_or_nothing_collected_stops_the_job(lines):
 
 
 def test_the_cli_prints_one_group():
-    out = subprocess.run([sys.executable, str(ROOT / "ci_shard.py"), "1", "3"], input="\n".join(IDS),
+    out = subprocess.run([sys.executable, str(ROOT / "tools" / "ci_shard.py"), "1", "3"], input="\n".join(IDS),
                          capture_output=True, text=True, check=True).stdout.split()
     assert out == ["tests/test_a.py"]
 

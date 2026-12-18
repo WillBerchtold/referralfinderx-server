@@ -1,9 +1,10 @@
 from unittest.mock import MagicMock, patch
 
-from ._auth_providers import dev_sign_in_supabase_accounts
 import httpx
+
 from app.routers import users as users_module
 
+from ._auth_providers import dev_sign_in_supabase_accounts
 from .conftest import auth_headers
 
 

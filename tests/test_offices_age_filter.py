@@ -10,8 +10,24 @@ from app.models import Organization, Role, Status, User
 from app.routers import offices as offices_router
 
 from ._age_helpers import (
-    ADULT, AGE2, AGE3, AGE7, AGE18, AGE90, CHILD, STAFF, STEWARD, code, forge, link, listing,
-    office, person, rng, tag, tiers,
+    ADULT,
+    AGE2,
+    AGE3,
+    AGE7,
+    AGE18,
+    AGE90,
+    CHILD,
+    STAFF,
+    STEWARD,
+    code,
+    forge,
+    link,
+    listing,
+    office,
+    person,
+    rng,
+    tag,
+    tiers,
 )
 from .conftest import auth_headers
 
@@ -480,7 +496,7 @@ def test_sort_pedi_falls_back_to_the_default(client, seeded):
 
 
 def test_a_total_order_across_pages(client, db_session, seeded):
-    for i in range(7):
+    for _i in range(7):
         office(db_session, seeded["org"], "Same Name", pedi=Status.accepted)
     db_session.commit()
     full = [o["id"] for o in listing(client, CHILD)]
@@ -582,7 +598,6 @@ def test_age_ranges_and_clinician_ranges_fields(client, matrix, seeded, db_sessi
 
 def test_ages_note_for_seeded_confirmed_and_edited_offices(client, db_session, seeded):
     org = seeded["org"]
-    steward = seeded["users"]["steward"]
     seeded_mark = office(db_session, org, "Seeded Mark", pedi=Status.accepted, touched=TOUCHED_BOTH)
     rng(db_session, seeded_mark, 0, 228, origin="clinic_pedi_mark")
     from_notes = office(db_session, org, "Seeded Notes", touched=TOUCHED_BOTH)

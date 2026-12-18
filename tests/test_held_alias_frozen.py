@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+
 from ._specialty_links import turn_on_specialty_links
 
 

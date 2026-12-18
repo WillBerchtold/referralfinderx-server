@@ -52,9 +52,9 @@ is refused outside tests (`RFX_BACKFILL_ALLOW_SQLITE=1`). The master is
 always refused; production needs `--production`, even for a dry run.
 
 Usage:
-    python3 backfill_clinic_tags.py --db-url URL --map tag-map.json --org <id>
-    python3 backfill_clinic_tags.py --db-url URL --map tag-map.json --org <id> --execute --ledger-dir DIR
-    python3 backfill_clinic_tags.py --db-url URL --org <id> --undo-from LEDGER --execute
+    python3 tools/backfill_clinic_tags.py --db-url URL --map tag-map.json --org <id>
+    python3 tools/backfill_clinic_tags.py --db-url URL --map tag-map.json --org <id> --execute --ledger-dir DIR
+    python3 tools/backfill_clinic_tags.py --db-url URL --org <id> --undo-from LEDGER --execute
 
 Fictional fixture data only in tests; the map itself is never committed.
 """
@@ -68,15 +68,18 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent  # tools/
+ROOT = HERE.parent  # the repository root, which holds the `app` package
+for _path in (HERE, ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 # Nothing here uses app.db's engine; keep any import from reaching a credential.
 os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 
+import db_url_guard as _guard  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.orm import sessionmaker  # noqa: E402
 
-import db_url_guard as _guard  # noqa: E402
 from app import clinic_tags as _clinic_tags  # noqa: E402
 from app import specialty_links as _links  # noqa: E402
 from app import vocabulary as _vocab_mod  # noqa: E402

@@ -8,9 +8,9 @@ from sqlalchemy.exc import IntegrityError
 from app import age_filter
 from app.ages import canonical_range_token
 from app.models import AgeRange, DirectorySource, Organization, Tag
-from ._specialty_links import turn_on_specialty_links
 
 from ._age_helpers import office, person, rng, tag
+from ._specialty_links import turn_on_specialty_links
 
 
 def _cite(db, subject, token):

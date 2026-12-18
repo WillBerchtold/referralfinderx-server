@@ -16,7 +16,6 @@ import pytest
 from ._app_main import reloaded_app_main
 from .conftest import auth_headers
 
-
 # --- Rate limiter: X-Forwarded-For handling -----------------------------------
 
 @pytest.fixture()

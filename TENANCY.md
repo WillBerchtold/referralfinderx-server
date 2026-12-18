@@ -102,7 +102,7 @@ is added in the app by that Master. `python -m app.admin seed` can then fill its
 ## What the harness proves
 
 `tests/test_tenant_isolation.py` seeds two organizations with the same shapes of row and walks the live route
-table, the same way `route_audit.py` does for authorization. Every route is in one of four tables:
+table, the same way `tools/route_audit.py` does for authorization. Every route is in one of four tables:
 
 | | Checked |
 |---|---|

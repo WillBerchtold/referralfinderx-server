@@ -79,6 +79,7 @@ def test_ear_nose_throat_ent_slash_otolaryngology_is_a_spelling_not_a_joint():
     """"Ear, Nose & Throat (ENT) / Otolaryngology" (all parts the same entry) resolves to the one entry
     Otolaryngology (ENT) and no joint of that name exists (committed vocabulary)."""
     import json as _json
+
     from app import vocabulary
 
     name = "Ear, Nose & Throat (ENT) / Otolaryngology"

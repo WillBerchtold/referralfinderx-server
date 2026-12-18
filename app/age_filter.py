@@ -21,8 +21,9 @@ sentence; none is built from a submitted value.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Optional
+from typing import Any, Optional
 
 from fastapi import HTTPException
 from sqlalchemy import and_, case, exists, func, literal, null, or_, true
@@ -30,7 +31,14 @@ from sqlalchemy.orm import Session, aliased
 
 from . import ages, touch
 from .models import (
-    AgeRange, DirectorySource, Office, OfficeProvider, Organization, Provider, Status, Tag,
+    AgeRange,
+    DirectorySource,
+    Office,
+    OfficeProvider,
+    Organization,
+    Provider,
+    Status,
+    Tag,
     User,
 )
 
@@ -286,7 +294,7 @@ def age_tier(q: AgeQuery, tenant: bool):
     chip = q.chip
     clinician = _counted_clinician_overlap(q, tenant)
 
-    whens = []
+    whens: list = []
     # 1 match: an own row overlaps Q; for a chip, one own set covers the core span.
     whens.append((_cover_clause(CORE_SPANS[chip]) if chip else own_overlap, literal(0)))
     if tenant:
@@ -805,7 +813,7 @@ def repoint_age_range_tags(db: Session, org_id: str, old_ids: Iterable[int], sur
         held[key].append(bounds)
         plan.append((r, "move"))
 
-    for r, action in plan:
+    for r, _action in plan:
         old_tag = tags[r.tag_id]
         old_token = ages.canonical_range_token(r.min_age_months, r.under_age_months,
                                                tag_type=old_tag.tag_type, tag_name=old_tag.name)

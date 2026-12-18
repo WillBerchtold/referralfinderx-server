@@ -12,12 +12,20 @@ from __future__ import annotations
 import pytest
 
 from app.models import (
-    DirectoryGroup, Facility, FacilityTag, Office, OfficeTag, Organization, Role,
-    Tag, Town, User,
+    DirectoryGroup,
+    Facility,
+    FacilityTag,
+    Office,
+    OfficeTag,
+    Organization,
+    Role,
+    Tag,
+    Town,
+    User,
 )
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 SPECIALTY = "Cardiology"
 PICK = "procedure:Holter Monitoring"

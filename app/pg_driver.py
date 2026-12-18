@@ -11,7 +11,7 @@ the driver the code base was written and tested against. An explicit
 if a later change ever installs psycopg 3 and asks for it by name.
 
 Imported from `app/__init__.py`, so anything that imports the `app` package
-gets it before its first engine, and from `db_url_guard.py`, which every
+gets it before its first engine, and from `tools/db_url_guard.py`, which every
 stand-alone script that opens a database already imports.
 """
 from sqlalchemy.dialects import registry

@@ -23,17 +23,32 @@ from sqlalchemy.orm import Session
 
 from .. import add_result, audit, engine_user, markup_guard, phi_guard, teams_access, ticket_flow
 from ..auth import require_role
+from ..clinic_people import clinic_people
 from ..db import get_db
 from ..models import (
-    LOCKED_CATEGORIES, ROUTED_CATEGORIES, Role, SupportTicket, Team, TeamMember, TicketRoute, User,
+    LOCKED_CATEGORIES,
+    ROUTED_CATEGORIES,
+    Role,
+    SupportTicket,
+    Team,
+    TeamMember,
+    TicketRoute,
+    User,
 )
 from ..notifications import create_notification
-from ..clinic_people import clinic_people
-from ..unique_clash import once_more_on_clash
 from ..team_schemas import (
-    CeilingPreviewOut, MemberOut, MembershipIn, PreviewPerson, PreviewTicket, RouteOut, TeamArchiveIn,
-    TeamCreateIn, TeamOut, TeamUpdateIn,
+    CeilingPreviewOut,
+    MemberOut,
+    MembershipIn,
+    PreviewPerson,
+    PreviewTicket,
+    RouteOut,
+    TeamArchiveIn,
+    TeamCreateIn,
+    TeamOut,
+    TeamUpdateIn,
 )
+from ..unique_clash import once_more_on_clash
 
 router = APIRouter(tags=["teams"])
 
@@ -497,7 +512,7 @@ def _last_team_people(db: Session, team: Team, person_ids=None) -> list[User]:
 
 
 @router.post("/teams/{team_id}/archive", response_model=TeamOut)
-def archive_team(team_id: str, body: TeamArchiveIn = Body(default=TeamArchiveIn()),
+def archive_team(team_id: str, body: TeamArchiveIn = Body(default=TeamArchiveIn()),  # noqa: B008  (an empty body's default; read, never changed)
                  db: Session = Depends(get_db), user: User = Depends(require_role(Role.owner))):
     team = _team_or_404(db, user, team_id)
     if team.kind == "master_triage":
@@ -535,7 +550,7 @@ def archive_team(team_id: str, body: TeamArchiveIn = Body(default=TeamArchiveIn(
 
 
 @router.put("/teams/{team_id}/members/{user_id}", response_model=MemberOut)
-def put_member(team_id: str, user_id: str, body: MembershipIn = Body(default=MembershipIn()),
+def put_member(team_id: str, user_id: str, body: MembershipIn = Body(default=MembershipIn()),  # noqa: B008  (an empty body's default; read, never changed)
                db: Session = Depends(get_db), user: User = Depends(require_role(Role.owner))):
     """Place a person on a team (which takes them off All staff),
     or change their lead flag. Adding someone to an Advanced team grants

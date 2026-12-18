@@ -24,7 +24,17 @@ from app.auth_provider import ProviderConfigError, select_provider
 from app.auth_provider.oidc import OidcProvider, OidcSettings
 
 from ._fake_issuer import (
-    API_ID, BASE_ENV, CLIENT_ID, DROP, FRONTEND, GRAPH, ISSUER, OTHER_TENANT, TENANT, FakeIssuer, provider_for,
+    API_ID,
+    BASE_ENV,
+    CLIENT_ID,
+    DROP,
+    FRONTEND,
+    GRAPH,
+    ISSUER,
+    OTHER_TENANT,
+    TENANT,
+    FakeIssuer,
+    provider_for,
     unsigned,
 )
 
@@ -88,7 +98,10 @@ def test_the_algorithm_swap_to_a_shared_secret_is_refused(issuer, provider):
     public_pem = issuer.keys[issuer.current].public_key().public_bytes(
         serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
     header = {"alg": "HS256", "typ": "JWT", "kid": issuer.current}
-    import base64, hashlib, hmac, json  # noqa: E401
+    import base64  # noqa: E401
+    import hashlib
+    import hmac
+    import json
     def part(obj):
         return base64.urlsafe_b64encode(json.dumps(obj).encode()).rstrip(b"=").decode()
     signing_input = f"{part(header)}.{part(issuer.claims(OID, EMAIL))}"

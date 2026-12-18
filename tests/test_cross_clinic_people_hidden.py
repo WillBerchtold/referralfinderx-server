@@ -15,7 +15,6 @@ from app.serializers import serialize_office
 
 from .conftest import auth_headers
 
-
 # --- the office serializer stays inside the office's clinic ------------------
 
 

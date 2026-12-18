@@ -16,7 +16,7 @@ def test_no_source_file_deletes_offices_by_a_null_core_source_id():
     null_test = re.compile(r"core_source_id\s+IS\s+NULL|core_source_id\s*==\s*None|core_source_id\.is_\(\s*None\s*\)",
                            re.I)
     delete = re.compile(r"\bdelete\b", re.I)
-    files = [p for p in list(ROOT.glob("*.py")) + list((ROOT / "app").rglob("*.py"))]
+    files = [p for p in list(ROOT.glob("*.py")) + list((ROOT / "tools").glob("*.py")) + list((ROOT / "app").rglob("*.py"))]
     flagged = []
     for path in files:
         source = path.read_text(encoding="utf-8", errors="replace")

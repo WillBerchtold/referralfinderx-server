@@ -11,7 +11,6 @@ from app.models import Office, Status
 
 from .test_filter_counts import worlds  # noqa: F401 -- fixture by name
 
-
 # ---------------------------------------------------------------------------
 # new_patients_taking.
 # ---------------------------------------------------------------------------

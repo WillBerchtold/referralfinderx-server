@@ -16,7 +16,12 @@ from .. import directory_search, filter_counts
 from ..auth import require_verified_user
 from ..db import get_db
 from ..directory_schemas import (
-    DirectoryEntry, GroupRecord, LayerMatch, OfficeDirectory, PersonRecord, PlaceRecord,
+    DirectoryEntry,
+    GroupRecord,
+    LayerMatch,
+    OfficeDirectory,
+    PersonRecord,
+    PlaceRecord,
 )
 from ..models import User
 from .offices import OfficeQuery

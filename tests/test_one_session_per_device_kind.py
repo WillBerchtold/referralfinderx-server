@@ -22,13 +22,13 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy import create_engine
 
-from ._auth_providers import token_sign_in
 from app import auth
 from app import user_sessions as us
 from app.models import Organization, User, UserSession
 
-from .test_session_revocation_survives_refresh import ISSUER, SECRET, SUBJECT, supabase_token
+from ._auth_providers import token_sign_in
 from ._schema_template import create_schema
+from .test_session_revocation_survives_refresh import ISSUER, SECRET, SUBJECT, supabase_token
 
 WINDOWS_CHROME = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
                   "Chrome/130.0.0.0 Safari/537.36")

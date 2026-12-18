@@ -1,5 +1,5 @@
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 
 def test_tutorial_starts_undismissed_and_can_be_dismissed(client, seeded):
@@ -263,8 +263,8 @@ def test_the_server_sends_a_date_header_on_every_answer():
     import time
     import urllib.error
     import urllib.request
-    from email.utils import parsedate_to_datetime
     from datetime import datetime, timedelta, timezone
+    from email.utils import parsedate_to_datetime
 
     import uvicorn
 

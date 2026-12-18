@@ -23,7 +23,6 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db import Base
 
-
 NEW_TABLES = ("office_specialties", "office_aliases", "core_matches")
 
 

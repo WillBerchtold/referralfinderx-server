@@ -11,7 +11,7 @@ counts as one -- psycopg2 sends an ORM batch update row by row.
 """
 from sqlalchemy import event
 
-from app.models import Organization, Office, Provider, Specialty
+from app.models import Office, Organization, Provider, Specialty
 from app.snapshots import create_snapshot
 
 from .conftest import auth_headers

@@ -9,7 +9,12 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from .. import audit, phi, phi_guard, phi_sweep
+from .. import (
+    audit,
+    phi,
+    phi_guard,
+    phi_sweep,  # noqa: F401  (unused here; kept so the router loads the same modules as before)
+)
 from ..auth import require_role
 from ..db import get_db
 from ..models import Office, PersonalNote, Role, SupportTicket, TicketMessage, UsageEvent, User

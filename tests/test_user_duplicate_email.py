@@ -8,13 +8,13 @@ past the check answers 409 and removes the account it provisioned.
 """
 from unittest.mock import MagicMock, patch
 
+import httpx
 import pytest
 
-from ._auth_providers import dev_sign_in_supabase_accounts
-import httpx
 from app.models import User
 from app.routers import users as users_module
 
+from ._auth_providers import dev_sign_in_supabase_accounts
 from .conftest import auth_headers
 
 OWNER = auth_headers("owner@example.org")

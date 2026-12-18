@@ -53,7 +53,8 @@ word characters. Marker alternatives ending in a hash accept a space next.
 """
 import re
 import unicodedata
-from typing import Container, NamedTuple
+from collections.abc import Container
+from typing import NamedTuple
 
 # --- the shared pre-pass -----------------------------------------------------
 #

@@ -15,11 +15,10 @@ organization's links never reach a clinic's screens.
 """
 from __future__ import annotations
 
-import pytest
-
 import json
 from pathlib import Path
 
+import pytest
 from sqlalchemy import text
 
 from app.models import Office, OfficeAlias, OfficeSpecialty, Organization, Specialty
@@ -146,10 +145,9 @@ def test_a_demo_and_a_second_clinic_beside_the_clinic_change_nothing(tmp_path):
     sit in the same database as the clinic. Every read and edit the
     clinic's people make answers byte for byte as in the earlier capture."""
     from app import specialty_links
-
+    from app.models import Role, User
 
     from ._specialty_links import turn_on_specialty_links
-    from app.models import Role, User
 
     db = clinic_golden.make_session(str(tmp_path / "clinic.db"))
     try:

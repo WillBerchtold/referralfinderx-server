@@ -1,13 +1,13 @@
-"""`geo_town_check.py --check`: a town row whose Census town sits in a county or state
+"""`tools/geo_town_check.py --check`: a town row whose Census town sits in a county or state
 that its own offices' region text contradicts. Read only; prints ids, codes and county names."""
 import json
 import os
 import stat
 
+import geo_town_check as g
 import pytest
 from sqlalchemy import text
 
-import geo_town_check as g
 from app.models import GeoCounty, GeoTown, Office, Organization, Town
 
 PLANTED = "SYNTHETIC Planted Dermatology Office"

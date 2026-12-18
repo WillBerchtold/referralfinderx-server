@@ -17,6 +17,7 @@ import time
 import uuid
 
 import pytest
+
 from ._schema_template import create_schema
 
 pytestmark = pytest.mark.pg

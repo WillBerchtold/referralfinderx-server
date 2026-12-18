@@ -79,7 +79,7 @@ def _hits(field: str, raw: object) -> tuple[list[str], tuple[str, ...]]:
     """The rules the field's strings trip, and those strings (only to match one value saved in two places
     in one flush; never stored)."""
     found: list[str] = []
-    flagged: list[str] = []
+    flagged: list = []
     for value in _values(field, raw):
         hits = find_flags(value)
         if hits:

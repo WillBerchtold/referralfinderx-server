@@ -16,14 +16,12 @@ import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 
+import httpx
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from ._auth_providers import dev_sign_in_supabase_accounts
-import httpx
-from app import auth_provider
-from app import emailer, turnstile
+from app import auth_provider, emailer, turnstile
 from app.db import get_db
 from app.models import Role, UsageEvent, User
 from app.routers import forgot_password as fp
@@ -31,6 +29,7 @@ from app.routers import users as users_module
 
 from . import _mail_fake
 from ._app_main import reloaded_app_main
+from ._auth_providers import dev_sign_in_supabase_accounts
 
 PATH = "/auth/forgot-password"
 EVENT = "user.password_reset_requested"

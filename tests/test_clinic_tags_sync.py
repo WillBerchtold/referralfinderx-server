@@ -11,8 +11,12 @@ Fictional fixture data only.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event
+from sqlalchemy.orm import sessionmaker
 
 from app import clinic_tags
 from app.db import get_db
@@ -31,11 +35,6 @@ from app.models import (
 )
 
 from .conftest import auth_headers
-
-from contextlib import contextmanager
-
-from sqlalchemy import event
-from sqlalchemy.orm import sessionmaker
 
 SLEEP_KEY = "subspecialty:sleep-medicine"
 ECHO_KEY = "test:echocardiography"
@@ -934,6 +933,7 @@ _TS = "<ts>"
 _SNAP = "<snap>"
 
 import re as _re
+
 from ._specialty_links import turn_on_specialty_links
 
 _TS_LIKE = _re.compile(r"^\d{4}-\d{2}-\d{2}[T ]")
@@ -1393,6 +1393,7 @@ def test_rename_collision_still_refuses_keyless_clashes_in_a_tags_only_org(
     still refuse the rename."""
     import pytest
     from fastapi import HTTPException
+
     from app import label_follow
     org = held["org"]
     _switch_on(db_session, org)
@@ -1411,6 +1412,7 @@ def test_rename_collision_skip_stays_off_in_a_links_on_org(db_session, held):
 
     import pytest
     from fastapi import HTTPException
+
     from app import label_follow, specialty_links
     org = held["org"]
     org.specialty_links = True

@@ -260,8 +260,9 @@ HONEYPOTS: set = set()
 
 
 def _body_models():
-    from app.main import app
     from route_audit import _endpoint_routes
+
+    from app.main import app
 
     seen: set = set()
 

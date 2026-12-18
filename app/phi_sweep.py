@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import sys
 from collections import defaultdict
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
@@ -55,9 +56,19 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from . import phi, phi_guard
 from .models import (
-    ChangeRequest, Notification, Office, OfficeClosure, OfficeCustomValue,
-    Organization, PersonalNote, Role,
-    Snapshot, SupportTicket, TicketMessage, UsageEvent, User,
+    ChangeRequest,
+    Notification,
+    Office,
+    OfficeClosure,
+    OfficeCustomValue,
+    Organization,
+    PersonalNote,
+    Role,
+    Snapshot,
+    SupportTicket,
+    TicketMessage,
+    UsageEvent,
+    User,
 )
 from .notifications import create_notification
 from .snapshots import SNAPSHOT_RETENTION_DAYS, cleanup_old_snapshots
@@ -221,7 +232,7 @@ def _live_user_id(db, user_id: str | None, org_id: str | None = None) -> str | N
     return user.id
 
 
-def _record(db, notifier: "_Notifier | None", results: SweepResult, *, source: str,
+def _record(db, notifier: _Notifier | None, results: SweepResult, *, source: str,
             field_key: str, field_label: str, org_id: str, office_id: int | None,
             office_name: str, ref_id: str, rules: tuple[str, ...], labels: tuple[str, ...],
             recipients: list[str], extra_payload: dict | None = None) -> None:
@@ -692,7 +703,7 @@ def _sweep_ticket_messages(db, org_id, max_rows, dry_run, notifier, results) -> 
 _MAX_NESTED_DEPTH = phi_guard.MAX_WALK_DEPTH
 
 
-def _clear_matches(value, baseline_strings: set, depth: int = 0, rules=None, *, path=None):
+def _clear_matches(value, baseline_strings: Collection, depth: int = 0, rules=None, *, path=None):
     """`value` with every string leaf that is (a) absent from
     `baseline_strings` and (b) a `phi.detect` match, replaced with `""`, and
     every dict *key* meeting the same two conditions dropped
@@ -999,8 +1010,18 @@ def _removed_label(db, row) -> str:
 
 def _short_rows(db, table: str, org_id):
     """Yield each row with its organization, author and office where applicable."""
-    from .models import (AdminAction, CustomColumn, InsurancePlan, Region, SavedFilter, TicketEvent,
-                         Specialty, Subspecialty, Tag, VendorRequest)
+    from .models import (
+        AdminAction,
+        CustomColumn,
+        InsurancePlan,
+        Region,
+        SavedFilter,
+        Specialty,
+        Subspecialty,
+        Tag,
+        TicketEvent,
+        VendorRequest,
+    )
 
     if table == "organizations":
         q = db.query(Organization).order_by(Organization.id)

@@ -19,11 +19,11 @@ import random
 from datetime import datetime, timezone
 
 import pytest
+import ticket_integrity
 from fastapi import HTTPException
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
-import ticket_integrity
 from app import teams_access, ticket_flow
 from app.models import Role, SupportTicket, Team, TeamMember, TicketEvent, TicketRoute, User
 

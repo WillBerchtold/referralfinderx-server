@@ -19,7 +19,8 @@ outermost offices do not sit on the edge. Pure: no database, no network.
 from __future__ import annotations
 
 import math
-from typing import Iterable, Optional
+from collections.abc import Iterable
+from typing import Optional
 
 Box = tuple[tuple[float, float], tuple[float, float]]  # ((west, south), (east, north))
 

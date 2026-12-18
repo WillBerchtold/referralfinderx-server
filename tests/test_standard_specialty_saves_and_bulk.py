@@ -14,8 +14,8 @@ from app.db import get_db
 from app.main import app
 from app.models import Office, OfficeSpecialty, OfficeTag, Organization, Role, Specialty, Subspecialty, Tag, User
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 OB = "Obstetrics and Gynecology"
 OB_KEY = "specialty:obstetrics-and-gynecology"

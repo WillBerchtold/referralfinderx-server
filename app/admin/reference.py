@@ -33,6 +33,7 @@ moves it to this code's version of that list; it never switches lists.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Engine
@@ -48,7 +49,7 @@ BATCH = 500
 @dataclass
 class _Set:
     label: str
-    version_table: type
+    version_table: Any  # a model class
     tables: tuple  # (model, rows) in insert order
     successors: dict = None  # the insurance list's {dropped id: id that took its place}
 
@@ -210,7 +211,8 @@ def _release_insurance(db: Session, gone: set, have: dict, successors: dict) -> 
     moves to its successor, or, with none, is removed once its effect is written onto the plans it reached. One
     line of counts."""
     from .. import insurance_tree as tree_mod
-    from ..models import InsurancePlan, OfficeInsuranceNodeAnswer as A, OfficeInsuranceStatus, Status
+    from ..models import InsurancePlan, OfficeInsuranceStatus, Status
+    from ..models import OfficeInsuranceNodeAnswer as A
 
     tree = tree_mod.Tree((k, r.get("parent_id")) for k, r in have.items())
     live = {k: name for k, name in db.execute(select(InsuranceNode.id, InsuranceNode.name))}

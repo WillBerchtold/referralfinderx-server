@@ -11,8 +11,9 @@ Fictional fixture data only. SQLite throughout.
 """
 from __future__ import annotations
 
-import pytest
 from datetime import datetime, timezone
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app import specialty_links
@@ -30,8 +31,8 @@ from app.models import (
     User,
 )
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 AT = datetime(2026, 10, 3, 12, 0, tzinfo=timezone.utc)
 
@@ -191,7 +192,7 @@ def _dump(db_session, org_id):
     """Every link row of all four kinds plus every main column and office
     text -- the "database unchanged" comparison."""
     out = {}
-    for row_model, (model, column) in specialty_links.LINKS.items():
+    for _row_model, (model, column) in specialty_links.LINKS.items():
         out[model.__name__] = sorted(
             (getattr(l, column), l.specialty_id, bool(l.is_main), l.position,
              l.ended_at is not None)

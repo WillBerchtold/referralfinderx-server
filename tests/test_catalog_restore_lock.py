@@ -15,8 +15,9 @@ import os
 import pytest
 
 from app import snapshots, touch
-from .conftest import auth_headers
+
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 STEWARD = "steward@example.org"
 

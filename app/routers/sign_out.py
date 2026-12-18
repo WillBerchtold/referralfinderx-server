@@ -36,9 +36,8 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import Depends, HTTPException, Request, Response
-from sqlalchemy.orm import Session
-
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from .. import audit, auth_provider, engine_user, user_sessions
 from ..auth import get_current_user, require_verified_user

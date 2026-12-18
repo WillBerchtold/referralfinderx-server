@@ -5,7 +5,14 @@ import pytest
 
 from app import vocabulary
 from app.models import (
-    ChangeRequest, InsurancePlan, Office, OfficeInsuranceStatus, Snapshot, Specialty, Subspecialty, Tag,
+    ChangeRequest,
+    InsurancePlan,
+    Office,
+    OfficeInsuranceStatus,
+    Snapshot,
+    Specialty,
+    Subspecialty,
+    Tag,
 )
 from app.snapshots import PRE_LIST_UNDO, create_snapshot
 

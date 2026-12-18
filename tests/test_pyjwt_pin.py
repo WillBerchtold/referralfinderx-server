@@ -25,8 +25,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from ._auth_providers import token_sign_in
 from app import auth
+
+from ._auth_providers import token_sign_in
 
 BACKEND = Path(__file__).resolve().parent.parent
 FIXED = (2, 15, 0)

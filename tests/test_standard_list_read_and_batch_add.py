@@ -18,11 +18,19 @@ from app import tag_search, vocabulary
 from app.db import get_db
 from app.main import app
 from app.models import (
-    Office, OfficeTag, Organization, Role, Snapshot, Specialty, Subspecialty, Tag, User,
+    Office,
+    OfficeTag,
+    Organization,
+    Role,
+    Snapshot,
+    Specialty,
+    Subspecialty,
+    Tag,
+    User,
 )
 
-from .conftest import auth_headers
 from ._specialty_links import turn_on_specialty_links
+from .conftest import auth_headers
 
 KIND_ORDER = ("specialty", "subspecialty", "service", "condition", "procedure", "test")
 OB_KEY = "specialty:obstetrics-and-gynecology"

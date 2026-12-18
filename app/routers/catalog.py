@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -19,12 +18,23 @@ from ..auth import require_role
 from ..db import get_db
 from ..geo_legacy import legacy_to_typed
 from ..models import (
-    CustomColumn, InsurancePlan, InsuranceStatusSource, LocationMapping, Office, OfficeCustomValue,
-    OfficeInsuranceStatus, Role, Town, User,
+    CustomColumn,
+    InsurancePlan,
+    LocationMapping,
+    Office,
+    OfficeCustomValue,
+    Role,
+    Town,
+    User,
 )
 from ..schemas import (
-    CustomColumnCreate, CustomColumnOut, InsurancePlanCreate, InsurancePlanOut, InsurancePlanRename,
-    LocationOptionOut, PlacesOut,
+    CustomColumnCreate,
+    CustomColumnOut,
+    InsurancePlanCreate,
+    InsurancePlanOut,
+    InsurancePlanRename,
+    LocationOptionOut,
+    PlacesOut,
 )
 from ..snapshots import create_snapshot
 
@@ -83,7 +93,6 @@ def _add_or_existing(db: Session, response: Response, row, find):
 # reference name adds from the list, any other new name is refused; a rename
 # is gone (410); DELETE hides.
 
-from fastapi import Query  # noqa: E402
 from sqlalchemy.orm import joinedload  # noqa: E402
 
 from .. import insurer_reference as _insurer_reference  # noqa: E402

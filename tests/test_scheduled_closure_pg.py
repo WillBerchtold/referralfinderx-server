@@ -19,6 +19,7 @@ import threading
 from datetime import date, datetime, timezone
 
 import pytest
+
 from ._schema_template import create_schema
 
 RFX_TEST_PG_URL = os.environ.get("RFX_TEST_PG_URL")
@@ -36,8 +37,8 @@ def pg():
     from sqlalchemy import create_engine, text
     from sqlalchemy.engine import make_url
 
-    from app.db import Base
     import app.models  # noqa: F401
+    from app.db import Base
 
     role = db_url_guard.classify_url(RFX_TEST_PG_URL)
     if role in (db_url_guard.MASTER, db_url_guard.PRODUCTION):

@@ -14,7 +14,6 @@ from app.models import SupportTicket, TicketMessage, VendorRequest
 
 from ._teams_helpers import clinic, headers
 
-
 TEXT = "SYNTHETIC Qqadditiontext Northwind Health"
 ROUTE = "/requests/addition"
 

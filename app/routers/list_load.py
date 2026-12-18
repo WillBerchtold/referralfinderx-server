@@ -5,7 +5,7 @@ no route takes an organization, so a load can only ever reach the signed-in pers
     POST /list-import/preview  what a load would do; writes nothing
     POST /list-import/apply    the load: one transaction, a snapshot first, one audit row with counts only
 """
-from typing import Literal, Optional, Union
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
@@ -18,7 +18,7 @@ from ..models import Role, User
 
 router = APIRouter(prefix="/list-import", tags=["list-import"])
 
-Cell = Optional[Union[str, int, float]]
+Cell = Optional[str | int | float]
 
 
 class PlanChoice(BaseModel):

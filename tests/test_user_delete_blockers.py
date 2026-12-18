@@ -12,14 +12,14 @@ assignee_id), ON DELETE SET NULL), but a database built from the models
 `ticket_flow.before_person_delete` clears both before the delete. The tests
 below pin that too.
 """
+import httpx
 import pytest
 
-from ._auth_providers import dev_sign_in_supabase_accounts
-import httpx
 from app.db import Base
 from app.models import SupportTicket, Team, TeamMember, User
 from app.routers import users as users_module
 
+from ._auth_providers import dev_sign_in_supabase_accounts
 from .conftest import auth_headers
 
 OWNER = auth_headers("owner@example.org")

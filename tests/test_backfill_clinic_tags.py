@@ -14,9 +14,9 @@ import json
 import os
 from pathlib import Path
 
+import backfill_clinic_tags as B
 import pytest
 
-import backfill_clinic_tags as B
 from app.models import (
     DirectoryGroup,
     Facility,
@@ -33,8 +33,9 @@ from app.models import (
     Subspecialty,
     Tag,
 )
-from ._specialty_links import turn_on_specialty_links
+
 from ._schema_template import create_schema
+from ._specialty_links import turn_on_specialty_links
 
 ALLOW = "RFX_BACKFILL_ALLOW_SQLITE"
 
@@ -1139,7 +1140,7 @@ def test_ledger_dir_inside_the_repo_is_refused():
 
 
 def test_no_module_under_app_assigns_typed_tags():
-    """ONLY backfill_clinic_tags.py --execute flips the switch: no module
+    """ONLY tools/backfill_clinic_tags.py --execute flips the switch: no module
     under app/ may assign it (read-only everywhere else)."""
     offenders = []
     root = Path(__file__).resolve().parent.parent / "app"

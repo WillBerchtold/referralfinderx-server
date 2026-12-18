@@ -29,8 +29,13 @@ from app.main import app
 from app.models import Office, Organization, Role, Town, TownCenter, UsageEvent, User
 
 from .conftest import auth_headers
-from .test_tenant_isolation import LIST_ROUTES, OBJECT_ROUTES, VALUE_ROUTES, _fill
-from .test_tenant_isolation import tenant_pair  # noqa: F401  (the walk's own fixture, reused)
+from .test_tenant_isolation import (
+    LIST_ROUTES,
+    OBJECT_ROUTES,
+    VALUE_ROUTES,
+    _fill,
+    tenant_pair,  # noqa: F401  (the walk's own fixture, reused)
+)
 
 APP = Path(__file__).resolve().parent.parent / "app"
 POINTS = "/offices/points"

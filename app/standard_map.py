@@ -1,6 +1,6 @@
 """The standard-list mapping: every existing clinic option onto the standard lists.
 
-Pure functions, no database. The map is proved by `standard_lists_map_proof.py`.
+Pure functions, no database. The map is proved by `tools/standard_lists_map_proof.py`.
 
 Insurance, one class per option name, in this order:
   exact             the name is a reference display name (case, spacing and the dash ignored)
@@ -25,8 +25,8 @@ from __future__ import annotations
 import difflib
 import re
 import unicodedata
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import Iterable, Mapping
 
 from app.vocabulary import TOKEN_KINDS, Vocabulary, normalise
 
@@ -81,7 +81,7 @@ class Reference:
     by_insurer: dict = field(default_factory=dict)
 
     @classmethod
-    def from_doc(cls, doc) -> "Reference":
+    def from_doc(cls, doc) -> Reference:
         """Accepts a list of entries or a dict holding one under nodes / lines / entries. From a tree only the
         line nodes are options; an entry without a level is a line. Duplicate ids or duplicate names (by name_key)
         are refused."""
@@ -124,7 +124,7 @@ class InsuranceInputs:
     aliases: dict                 # name_key -> tuple of insurer names
 
     @classmethod
-    def build(cls, reference_doc, lines_doc, table_doc, aliases_doc) -> "InsuranceInputs":
+    def build(cls, reference_doc, lines_doc, table_doc, aliases_doc) -> InsuranceInputs:
         ref = reference_doc if isinstance(reference_doc, Reference) else Reference.from_doc(reference_doc)
         emap: dict = {}
         for name, entry in (lines_doc.get("map") or {}).items():
@@ -295,10 +295,10 @@ def propose(text: str, vocab: Vocabulary, kind: str) -> str:
         if e.abbreviation and normalise(e.abbreviation) == norm:
             return "same_as:" + e.key
     spellings = [(normalise(s), e) for e in pool for s in (e.canonical, *e.replaces) if normalise(s)]
-    inside = [(len(s), e) for s, e in spellings if len(s) >= 4 and re.search(r"\b%s\b" % re.escape(s), norm)]
+    inside = [(len(s), e) for s, e in spellings if len(s) >= 4 and re.search(rf"\b{re.escape(s)}\b", norm)]
     if inside:
         return "same_as:" + max(inside, key=lambda t: (t[0], t[1].key))[1].key
-    holders = {e.key for s, e in spellings if len(norm) >= 4 and re.search(r"\b%s\b" % re.escape(norm), s)}
+    holders = {e.key for s, e in spellings if len(norm) >= 4 and re.search(rf"\b{re.escape(norm)}\b", s)}
     if len(holders) == 1:
         return "same_as:" + holders.pop()
     close = difflib.get_close_matches(norm, [s for s, _ in spellings], n=1, cutoff=0.85)

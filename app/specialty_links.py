@@ -33,8 +33,9 @@ Rules:
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from datetime import datetime
-from typing import Iterable, Optional
+from typing import Optional
 
 from sqlalchemy import and_, func
 from sqlalchemy.orm import Session

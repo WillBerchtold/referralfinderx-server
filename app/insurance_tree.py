@@ -18,7 +18,8 @@ answer".
 """
 from __future__ import annotations
 
-from typing import Iterable, Optional
+from collections.abc import Iterable
+from typing import Optional
 
 ACCEPTED, DECLINED, UNKNOWN = "accepted", "declined", "unknown"
 

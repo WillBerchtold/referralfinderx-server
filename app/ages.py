@@ -620,7 +620,6 @@ def _merge_intervals(intervals: list[Range]) -> list[Range]:
     for lo, hi in ivs[1:]:
         m_lo, m_hi = merged[-1]
         m_hi_v = m_hi if m_hi is not None else float("inf")
-        hi_v = hi if hi is not None else float("inf")
         if lo <= m_hi_v:
             merged[-1] = (m_lo, None if m_hi is None or hi is None else max(m_hi, hi))
             if m_hi is None or (hi is not None and hi > (m_hi or -1)):
@@ -643,12 +642,12 @@ def _subtract(span: Range, covering: list[Range]) -> list[Range]:
         if c_lo >= hi_v:
             break
         if c_lo > cur:
-            leftover.append((cur, c_lo))
+            leftover.append((cur, c_lo))  # type: ignore[arg-type]  # cur is a whole month here
         cur = max(cur, c_hi_v)
         if cur >= hi_v:
             break
     if cur < hi_v:
-        leftover.append((cur, hi))
+        leftover.append((cur, hi))  # type: ignore[arg-type]  # cur is a whole month here
     return leftover
 
 

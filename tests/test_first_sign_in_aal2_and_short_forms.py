@@ -17,10 +17,10 @@ from types import SimpleNamespace
 import jwt
 import pytest
 
-from ._auth_providers import token_sign_in
 from app import auth, vocabulary
 from app.models import User
 
+from ._auth_providers import token_sign_in
 from .conftest import auth_headers
 
 APP_DIR = Path(__file__).resolve().parent.parent / "app"

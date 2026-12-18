@@ -15,12 +15,19 @@ from fastapi.testclient import TestClient
 from sqlalchemy import event, text
 
 from app import scheduled_closures as sc
-from app.engine_user import engine_user_id
+from app.engine_user import ENGINE_AUTHOR, engine_user_id
 from app.main import app
 from app.models import (
-    ChangeRequest, Notification, Office, OfficeClosure, OfficeScheduledClosure, Organization, UsageEvent, User,
+    ChangeRequest,
+    Notification,
+    Office,
+    OfficeClosure,
+    OfficeScheduledClosure,
+    Organization,
+    UsageEvent,
+    User,
 )
-from app.engine_user import ENGINE_AUTHOR
+
 from .conftest import auth_headers
 
 STAFF = auth_headers("staff@example.org")

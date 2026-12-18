@@ -14,7 +14,15 @@ from sqlalchemy.orm import Session
 
 from app import phi, phi_guard, phi_sweep
 from app.models import (
-    ChangeRequest, CustomColumn, Notification, Office, Region, SavedFilter, SupportTicket, UsageEvent, User,
+    ChangeRequest,
+    CustomColumn,
+    Notification,
+    Office,
+    Region,
+    SavedFilter,
+    SupportTicket,
+    UsageEvent,
+    User,
 )
 
 from .conftest import _core_insert, auth_headers

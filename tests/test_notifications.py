@@ -19,7 +19,9 @@ import pytest
 
 from app.models import ChangeRequest, Notification, Office, OfficeInsuranceStatus
 from app.notifications import (
-    MAX_NOTIFICATION_PAYLOAD_CHARS, NOTIFY_TYPES, create_notification,
+    MAX_NOTIFICATION_PAYLOAD_CHARS,
+    NOTIFY_TYPES,
+    create_notification,
 )
 
 from .conftest import auth_headers

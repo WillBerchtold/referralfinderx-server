@@ -22,14 +22,12 @@ import httpx
 import pytest
 from sqlalchemy import update
 
-from ._auth_providers import token_sign_in
-from ._auth_providers import dev_sign_in_supabase_accounts
-from app import auth_provider
-from app import auth
+from app import auth, auth_provider
 from app.models import Organization, Role, User
 from app.routers import password_changed
 from app.routers import users as users_module
 
+from ._auth_providers import dev_sign_in_supabase_accounts, token_sign_in
 from .conftest import auth_headers
 from .test_session_revocation_survives_refresh import ISSUER, SECRET, SUBJECT, supabase_token
 

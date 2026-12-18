@@ -28,9 +28,28 @@ from app import directory_search
 from app.auth import require_verified_user
 from app.db import get_db
 from app.models import (
-    DirectoryGroup, Facility, FacilityTag, GroupAlias, GroupTag, InsurancePlan, LocationMapping,
-    Office, OfficeInsuranceStatus, OfficeProvider, OfficeTag, Organization, Practice, PracticeTag,
-    Provider, ProviderTag, Role, Specialty, Status, Tag, Town, User,
+    DirectoryGroup,
+    Facility,
+    FacilityTag,
+    GroupAlias,
+    GroupTag,
+    InsurancePlan,
+    LocationMapping,
+    Office,
+    OfficeInsuranceStatus,
+    OfficeProvider,
+    OfficeTag,
+    Organization,
+    Practice,
+    PracticeTag,
+    Provider,
+    ProviderTag,
+    Role,
+    Specialty,
+    Status,
+    Tag,
+    Town,
+    User,
 )
 from app.routers import directory as directory_router
 
@@ -389,7 +408,7 @@ def test_another_organizations_rows_never_appear(db_session, bulk, params):
         groups, places, offices, people = _all_ids(body)
         assert offices, params
         own = lambda model, ids: {r.id for r in db_session.query(model).filter(model.id.in_(ids)).all()
-                                  if r.org_id == org.id}
+                                  if r.org_id == org.id}  # noqa: B023  (called within this iteration)
         assert own(DirectoryGroup, groups) == groups
         assert own(Facility, places) == places
         assert own(Office, offices) == offices

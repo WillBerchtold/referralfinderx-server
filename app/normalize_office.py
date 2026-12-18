@@ -61,7 +61,7 @@ class Normalized:
     appended_ids: list[int] = field(default_factory=list)
     #: The subspecialty cell, token by token: `(token, entry)`; `entry` is
     #: None for a kept, unknown or reserved token.
-    tokens: list[tuple[str, Optional["vocabulary.Entry"]]] = field(default_factory=list)
+    tokens: list[tuple[str, Optional[vocabulary.Entry]]] = field(default_factory=list)
     #: Kept as typed: `[{"field": ..., "value": ...}]`.
     unknown: list[dict] = field(default_factory=list)
     #: Reserved canonicals, kept as typed, never linked, never created.
@@ -211,7 +211,7 @@ def normalize_office_fields(db: Session, org_id: str, fields: dict) -> Normalize
     main_only: Optional[str] = None
     main_duplicate: bool = False
     appended_ids: list[int] = []
-    tokens: list[tuple[str, Optional["vocabulary.Entry"]]] = []
+    tokens: list[tuple[str, Optional[vocabulary.Entry]]] = []
 
     raw_specialty = fields.get("specialty")
     raw_specialties = fields.get(SPECIALTIES_KEY)
@@ -303,7 +303,7 @@ def _subspecialty_by_key(db: Session, org_id: str, key: str) -> Optional[Subspec
         Subspecialty.org_id == org_id, Subspecialty.vocab_key == key).first()
 
 
-def _parent_specialty_id(db: Session, org_id: str, entry: "vocabulary.Entry") -> Optional[int]:
+def _parent_specialty_id(db: Session, org_id: str, entry: vocabulary.Entry) -> Optional[int]:
     if not entry.parents:
         return None
     row = _specialty_by_key(db, org_id, entry.parents[0])
@@ -311,7 +311,7 @@ def _parent_specialty_id(db: Session, org_id: str, entry: "vocabulary.Entry") ->
 
 
 def _key_or_create_subspecialty(
-        db: Session, org_id: str, entry: "vocabulary.Entry") -> Optional[Subspecialty]:
+        db: Session, org_id: str, entry: vocabulary.Entry) -> Optional[Subspecialty]:
     """The org's subspecialty catalog row for `entry.key`: found by key, else
     the one keyless same-name row (then keyed), else created with
     `specialty_id` = the org's row for the entry's main parent key (else
@@ -340,7 +340,7 @@ def _key_or_create_subspecialty(
     return None
 
 
-def _duplicate_keyless(db: Session, org_id: str, entry: "vocabulary.Entry") -> bool:
+def _duplicate_keyless(db: Session, org_id: str, entry: vocabulary.Entry) -> bool:
     """Whether `entry`'s catalog has two or more keyless same-name rows in
     `org_id` (the backfill's merge-first shape): the save then creates and
     links nothing for the token, like the backfill."""
@@ -370,7 +370,7 @@ def _same_name_subspecialty(db: Session, org_id: str, token: str) -> Optional[Su
 
 
 def _find_or_create_tag(
-        db: Session, org_id: str, entry: "vocabulary.Entry",
+        db: Session, org_id: str, entry: vocabulary.Entry,
         sub_row_id: Optional[int]) -> Optional[Tag]:
     """The org's tag for `entry.key` (`tag_type` = kind; a subspecialty tag's
     `subspecialty_id` = the catalog row of the same key). Two or more

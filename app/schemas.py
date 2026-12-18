@@ -4,16 +4,16 @@ import re
 from datetime import date, datetime
 from typing import Annotated, Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_serializer
-from pydantic import model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_serializer, model_validator
 
-from .models import Status, Role, TicketCategory, TicketStatus
 from . import markup_guard, phi_guard
-from .engine_user import ENGINE_USERNAME_PREFIX, is_engine_username
+
 # OfficeOut.specialty_match and OfficeOut.derived need these two shapes,
 # already built in directory_schemas.py for the /directory/* routes -- one
 # pydantic class per name, not two.
 from .directory_schemas import DerivedValues, SpecialtyMatch, SpecialtyName, StatusOut
+from .engine_user import ENGINE_USERNAME_PREFIX, is_engine_username
+from .models import Role, Status, TicketCategory, TicketStatus
 
 _USERNAME_RE = re.compile(r"^[a-z0-9._-]+$")
 

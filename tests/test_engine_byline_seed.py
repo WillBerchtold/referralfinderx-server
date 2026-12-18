@@ -11,6 +11,7 @@ still reads as nobody listed.
 from datetime import datetime, timezone
 
 from app.models import ChangeRequest
+
 from .conftest import auth_headers
 
 STEWARD = "steward@example.org"

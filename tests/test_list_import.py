@@ -16,8 +16,15 @@ import pytest
 
 from app import list_import, list_import_add, models
 from app.list_import import (
-    COLUMNS, CELL_COLUMNS, ListLead, ListRefused, NOTES_SENTENCE, PatientInformationRefused, leads_from_rows,
-    parse_list, screen_for_patient_information,
+    CELL_COLUMNS,
+    COLUMNS,
+    NOTES_SENTENCE,
+    ListLead,
+    ListRefused,
+    PatientInformationRefused,
+    leads_from_rows,
+    parse_list,
+    screen_for_patient_information,
 )
 from app.list_import_add import ListAdded, add_list_offices, match
 from app.models import ChangeRequest, InsurancePlan, Office, OfficeInsuranceStatus, Status, Town

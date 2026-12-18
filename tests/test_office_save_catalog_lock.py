@@ -11,6 +11,7 @@ save naming neither never reaches the catalog and never waits on the lock.
 On SQLite the lock is a no-op (one writer): these tests prove the order of the calls. Fictional fixture data only.
 """
 from app import snapshots, touch
+
 from .conftest import auth_headers
 
 STEWARD = auth_headers("steward@example.org")

@@ -13,12 +13,18 @@ from __future__ import annotations
 import pytest
 
 from app import auth_provider
-from app.auth_provider import AuthProvider
 from app.admin import recovery
+from app.auth_provider import AuthProvider
 from app.routers import users as users_router
 
 from .test_one_session_per_device_kind import (  # noqa: F401  -- fixtures
-    S_A, WINDOWS_CHROME, _refused, _rows, _token, hs256, staff,
+    S_A,
+    WINDOWS_CHROME,
+    _refused,
+    _rows,
+    _token,
+    hs256,
+    staff,
 )
 
 MASTER_SUBJECT = "auth-subject-master"

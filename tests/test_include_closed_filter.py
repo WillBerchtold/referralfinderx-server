@@ -108,7 +108,7 @@ def test_the_only_closing_write_in_app_is_apply_closure():
     sql = re.compile(r"\bSET\s+is_closed\s*=\s*true\b", re.IGNORECASE)  # raw SQL
     hits = []
     for path in sorted(root.rglob("*.py")):
-        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for _n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if code.search(line) or sql.search(line):
                 hits.append(f"{path.relative_to(root)}:{line.strip()}")
     assert hits == ["scheduled_closures.py:office.is_closed = True", "sources/seed.py:office.is_closed = True"], hits

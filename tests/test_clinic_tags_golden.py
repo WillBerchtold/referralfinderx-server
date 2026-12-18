@@ -12,14 +12,13 @@ Fictional fixture data only (the golden clinic itself is synthetic).
 """
 from __future__ import annotations
 
-import pytest
-
 import json
 from pathlib import Path
 
+import backfill_clinic_tags as B
+import pytest
 from fastapi.testclient import TestClient
 
-import backfill_clinic_tags as B
 from app.db import get_db
 from app.main import app
 from app.models import OfficeTag, Organization, Tag

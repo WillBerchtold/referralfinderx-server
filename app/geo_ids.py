@@ -19,6 +19,7 @@ the router turns into a 400. The message names the kind only, never the value (c
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 KINDS = ("town", "county", "place", "area", "own")
 
@@ -114,7 +115,7 @@ def format_own(town_row_id: int) -> str:
     return f"own:{_check_own(town_row_id)}"
 
 
-_FORMAT = {"town": format_town, "county": format_county, "place": format_place, "area": format_area,
+_FORMAT: dict[str, Callable[..., str]] = {"town": format_town, "county": format_county, "place": format_place, "area": format_area,
            "own": format_own}
 
 

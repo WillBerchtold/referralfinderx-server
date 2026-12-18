@@ -1,6 +1,6 @@
 """Read-only integrity check of every clinic's tickets.
 
-    python3 ticket_integrity.py --check [--org ORG_ID]
+    python3 tools/ticket_integrity.py --check [--org ORG_ID]
 
 Checks N1 to N4 on every open ticket, and the structure around them:
 - N1: the ticket sits in exactly one queue -- an active team that can work
@@ -29,9 +29,11 @@ import argparse
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
+HERE = Path(__file__).resolve().parent  # tools/
+ROOT = HERE.parent  # the repository root, which holds the `app` package
+for _path in (HERE, ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 
 def check(db, org_id: str | None = None) -> dict:

@@ -341,8 +341,10 @@ PG_URL = __import__("os").environ.get("RFX_TEST_PG_URL", "").strip()
 @pytest.mark.skipif(not PG_URL, reason="needs RFX_TEST_PG_URL (a local throwaway Postgres)")
 def test_two_people_racing_one_link_have_one_winner_postgres(issuer, monkeypatch):
     import uuid as _uuid
+
     from sqlalchemy import text
     from sqlalchemy.engine import make_url
+
     from app import migrations
     from app.models import Organization
 
