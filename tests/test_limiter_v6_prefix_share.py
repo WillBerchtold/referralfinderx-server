@@ -23,8 +23,8 @@ def _from(module, address: str, path: str = "/offices") -> int:
 
 
 def test_one_v6_prefix_cannot_fill_the_table(lim, monkeypatch):
-    monkeypatch.setattr(lim, "_MAX_TRACKED_CLIENTS", 40)
-    monkeypatch.setattr(lim, "_MAX_KEYS_PER_V6_GROUP", 10)
+    monkeypatch.setattr(lim._limiter, "max_tracked_clients", 40)
+    monkeypatch.setattr(lim._limiter, "max_keys_per_v6_group", 10)
     codes = [_from(lim, f"2001:db8:1:{n:x}::1") for n in range(1, 31)]
     assert codes[0] == 200
     assert len(lim._request_log) < 40  # the /48 never took the whole table
@@ -34,7 +34,7 @@ def test_one_v6_prefix_cannot_fill_the_table(lim, monkeypatch):
 
 
 def test_a_tracked_v6_client_keeps_working_at_its_share(lim, monkeypatch):
-    monkeypatch.setattr(lim, "_MAX_KEYS_PER_V6_GROUP", 4)
+    monkeypatch.setattr(lim._limiter, "max_keys_per_v6_group", 4)
     first = "2001:db8:5:1::1"
     assert _from(lim, first) == 200
     for n in range(2, 8):

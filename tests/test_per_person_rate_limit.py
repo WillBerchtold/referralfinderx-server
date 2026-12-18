@@ -566,7 +566,7 @@ def test_an_expired_token_is_not_served_from_the_cache(lim, spy, monkeypatch):
     assert len(spy) == 1  # served from the cache
 
     later = time.time() + 2 * 3600  # past the token's one-hour life
-    monkeypatch.setattr(lim, "_wall_clock", lambda: later)
+    monkeypatch.setattr(lim._limiter, "wall_clock", lambda: later)
     hit(lim, [("/offices", me)])
     assert len(spy) == 2  # a stranger again: checked
 
