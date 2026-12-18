@@ -201,7 +201,7 @@ def _stamp_first_sign_in(db: Session, user: User, request: Request) -> User:
     table = User.__table__
     try:
         with db.get_bind().begin() as conn:
-            # type: ignore[union-attr] below: the session is bound to an Engine.
+            # The ignore below: the session is bound to an Engine, so get_bind() has begin().
             conn.execute(update(table).where(table.c.id == user.id, table.c.first_signed_in_at.is_(None))  # type: ignore[union-attr]
                          .values(first_signed_in_at=func.now()))
     except Exception as exc:  # noqa: BLE001 -- never fail a sign-in on the stamp
