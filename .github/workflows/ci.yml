@@ -1,7 +1,7 @@
 name: Checks
 
 # On every pull request into main and every push to main: the tests on SQLite, the tests on Postgres 17, the
-# route audit, the lock check, ruff and mypy, and a secret scan. Actions are pinned to full commits; the gitleaks binary is pinned
+# route audit, the lock check, ruff, mypy and shellcheck, and a secret scan. Actions are pinned to full commits; the gitleaks binary is pinned
 # and its sha256 is checked before unpacking.
 on:
   push:
@@ -90,7 +90,7 @@ jobs:
         run: python -m pytest -q -n 4 -p no:cacheprovider
 
   lint:
-    name: Lint and type check
+    name: Lint, type check and shell check
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -112,6 +112,10 @@ jobs:
 
       - name: mypy
         run: mypy
+
+      - name: shellcheck
+        # -x follows the settings file setup reads (deploy/versions.env).
+        run: shellcheck -x setup tools/*.sh
 
   secret-scan:
     name: Secret scan

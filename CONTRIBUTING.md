@@ -23,6 +23,7 @@ python tools/route_audit.py --check      # every route has an authorization chec
 python tools/check_lock_hashes.py requirements.lock --require-hashes
 ruff check .                             # lint and import order (settings in pyproject.toml)
 mypy                                     # type check of app/ (settings in pyproject.toml)
+shellcheck -x setup tools/*.sh            # the shell scripts
 ```
 
 ### The tests on SQLite
