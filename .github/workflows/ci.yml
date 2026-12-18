@@ -1,8 +1,8 @@
 name: Checks
 
 # On every pull request into main and every push to main: the tests on SQLite, the tests on Postgres 17, the
-# route audit, the lock check, ruff, mypy and shellcheck, and a secret scan. Actions are pinned to full commits; the gitleaks binary is pinned
-# and its sha256 is checked before unpacking.
+# route audit, the lock check, ruff, mypy and shellcheck, a smoke test of `./setup try`, and a secret scan.
+# Actions are pinned to full commits; the gitleaks binary is pinned and its sha256 is checked before unpacking.
 on:
   push:
     branches: [main]
@@ -116,6 +116,63 @@ jobs:
       - name: shellcheck
         # -x follows the settings file setup reads (deploy/versions.env).
         run: shellcheck -x setup tools/*.sh
+
+  try-smoke:
+    name: Smoke test of ./setup try
+    runs-on: ubuntu-latest
+    # The first build of the two images takes most of this; the checks themselves take seconds.
+    timeout-minutes: 30
+    env:
+      TRY: http://localhost:8484
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Docker version (the trial needs 28 or newer)
+        run: docker version --format '{{.Server.Version}}'
+
+      - name: ./setup try
+        # The trial refuses to run without a terminal (it prints a one-time setup link), so `script` gives it
+        # one. The link only works on this runner's 127.0.0.1; it is masked in the log all the same.
+        run: |
+          rc=0
+          script -q -e -c "./setup try" /dev/null > try.out || rc=$?
+          sed -E 's#(https?://localhost:[0-9]+)/[^[:space:]]*#\1/...#g' try.out
+          exit "$rc"
+
+      - name: Health and a few endpoints
+        run: |
+          set -eu
+          for _ in $(seq 1 30); do
+            curl -fsS "$TRY/api/health" > health.json && break
+            sleep 2
+          done
+          test "$(cat health.json)" = '{"status":"ok"}'
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          # The web app, through the trial's web server.
+          test "$(code "$TRY/")" = 200
+          # Signed-in routes refuse a request without a token.
+          test "$(code "$TRY/api/me")" = 401
+          test "$(code "$TRY/api/offices")" = 401
+          # The one public lookup answers its fixed shape.
+          curl -fsS -H 'Content-Type: application/json' -d '{"identifier":"someone@example.org"}' \
+            "$TRY/api/sign-in-address" | grep -qx '{"sign_in":null}'
+          # The stand-in sign-in publishes its settings.
+          test "$(code http://localhost:5484/.well-known/openid-configuration)" = 200
+          echo "The trial answers."
+
+      - name: What the trial logged
+        if: failure()
+        run: |
+          tail -n 40 site-try/logs/*.log || true
+          for c in $(docker ps -aq --filter label=com.docker.compose.project=referralfinderx-try); do
+            docker logs --tail 80 "$c" 2>&1 | sed "s/^/$c | /" || true
+          done
+
+      - name: ./setup try --stop
+        if: always()
+        run: ./setup try --stop
 
   secret-scan:
     name: Secret scan
