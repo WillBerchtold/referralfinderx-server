@@ -23,4 +23,4 @@ You will get a reply when the report has been read. This project is shared as it
 
 ## Supported versions
 
-Only the latest commit on the main branch. There are no maintained release branches.
+The newest release and the latest commit on the main branch. Older releases get no fixes: `./setup update` moves an installation to the newest one.
