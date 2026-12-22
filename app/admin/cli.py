@@ -71,6 +71,10 @@ def _parser() -> argparse.ArgumentParser:
 
     org = sub.add_parser("org", help="a clinic's settings that no route changes")
     orgsub = org.add_subparsers(dest="org_command", required=True)
+    oname = orgsub.add_parser("name", help="change a clinic's name (its short name stays)")
+    oname.add_argument("--org", required=True, help="the clinic's short name")
+    oname.add_argument("--name", required=True, help="the clinic's new full name")
+    oname.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
     omap = orgsub.add_parser("map", help="turn a clinic's map on or off (docs/map.md)")
     omap.add_argument("--org", required=True, help="the clinic's short name")
     omap.add_argument("state", choices=("on", "off"))
@@ -227,10 +231,13 @@ def _town_centers(args, engine, out: TextIO) -> int:
 
 
 def _org(args, db: Session, out: TextIO) -> int:
-    from . import org_map, org_specialty_links
+    from . import org_map, org_name, org_specialty_links
 
-    command = org_specialty_links if args.org_command == "specialty-links" else org_map
-    result = command.switch(db, args.org, args.state == "on", apply=args.apply)
+    if args.org_command == "name":
+        result = org_name.rename(db, args.org, args.name, apply=args.apply)
+    else:
+        command = org_specialty_links if args.org_command == "specialty-links" else org_map
+        result = command.switch(db, args.org, args.state == "on", apply=args.apply)
     _say(out, result.sentence())
     if result.was != result.now:
         _say(out, "Recorded in the clinic's Logs." if result.applied

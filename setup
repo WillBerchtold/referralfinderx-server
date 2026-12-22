@@ -5,7 +5,7 @@
 #   ./setup try              start a trial on this computer (invented data, nothing real)
 #   ./setup try --stop       end the trial and delete its data
 #   ./setup install          install for your clinic: asks a few questions, then does the rest; safe to run again
-#                            (--states RI,MA changes the states the map has streets for)
+#   ./setup change           change an answer you gave: the web address, the clinic's name, the sign-in values ...
 #   ./setup unlock           get a Master back in: shows the Masters and makes a new setup link
 #   ./setup status           is everything healthy, in plain words
 #   ./setup update           take a backup, then update to the newest release
@@ -149,7 +149,9 @@ pmtiles_run() {
 # ---------------------------------------------------------------------------------------------------------------
 # Questions
 
-person=""; kind=""; tenant=""; api_id=""; web_id=""; answer=""
+person=""; contact=""; kind=""; answer=""
+changing=""     # 1 while an answer is given again: its question then has no number before it
+title() { if [ -n "$changing" ]; then printf '%s' "${1#[0-9]*. }"; else printf '%s' "$1"; fi; }
 
 # A typed value goes into site/settings.env, which Docker Compose reads: quotes, $, `, \ or a control character
 # there could change other settings, so no answer may hold them. Only names (and the list of states) may hold
@@ -162,7 +164,7 @@ plain_value() { # plain_value VALUE spaces-allowed(1|0)
 }
 
 ask() { # ask VAR "question" "why" "default" [spaces]
-  printf '\n%s%s%s\n' "$bold" "$2" "$off"
+  printf '\n%s%s%s\n' "$bold" "$(title "$2")" "$off"
   [ -z "$3" ] || printf '  %s%s%s\n' "$dim" "$3" "$off"
   while :; do
     if [ -n "$4" ]; then printf '  [%s] > ' "$4"; else printf '  > '; fi
@@ -194,10 +196,15 @@ valid_email() { printf '%s' "$1" | grep -Eq '^[^@[:space:]"$`\\]{1,64}@[A-Za-z0-
 guid() { printf '%s' "$1" | grep -Eqi '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; }
 safe_text() { printf '%s' "$1" | grep -Eq "^[A-Za-z0-9 .,'&()/+-]{2,80}\$"; }
 
-q_address() {
-  [ -z "$(get RFX_WEB_ADDRESS)" ] || return 0
-  guess=$(hostname -f 2>/dev/null || hostname)
-  case "$guess" in *.*) guess="https://$guess" ;; *) guess="" ;; esac
+# Each question is asked once. With "again" (./setup change) it is asked anew, with the answer it has in brackets.
+
+q_address() { # q_address [again]
+  guess=$(get RFX_WEB_ADDRESS)
+  [ -n "${1:-}" ] || [ -z "$guess" ] || return 0
+  if [ -z "$guess" ]; then
+    guess=$(hostname -f 2>/dev/null || hostname)
+    case "$guess" in *.*) guess="https://$guess" ;; *) guess="" ;; esac
+  fi
   while :; do
     ask address "1. The web address people will open" \
       "A name in your DNS (for example https://referrals.yourclinic.org) that points to this server, with ports 80 and 443 open to it. The server gets its own HTTPS certificate for it." \
@@ -215,36 +222,46 @@ q_address() {
       continue
     fi
     good "$hostname_only is in DNS"
-    put RFX_WEB_ADDRESS "$address"
+    case "$(get RFX_WEB_ADDRESS)" in ""|"$address") ;; *) mark new-address ;; esac   # said at the end (go_on)
     put RFX_HOST "$hostname_only"
     case "$host" in *:*) put RFX_HTTPS_SUFFIX ":${host##*:}" ;; *) put RFX_HTTPS_SUFFIX "" ;; esac
+    put RFX_WEB_ADDRESS "$address"
     return 0
   done
 }
 
-q_clinic() {
-  [ -z "$(get RFX_CLINIC_NAME)" ] || return 0
+# The clinic's short name and the first person's username go into the database with the first account. From the moment
+# that is tried, a changed answer leaves them as they are: the admin command finds the clinic and the account by them.
+account_made() { done_step account || done_step account-tried; }
+
+q_clinic() { # q_clinic [again]
+  [ -n "${1:-}" ] || [ -z "$(get RFX_CLINIC_NAME)" ] || return 0
   while :; do
-    ask name "2. Your clinic's name" "Shown in the app and in its records. Letters, digits, spaces and . , ' & ( ) - only." "" spaces
+    ask name "2. Your clinic's name" "Shown in the app and in its records. Letters, digits, spaces and . , ' & ( ) - only." "$(get RFX_CLINIC_NAME)" spaces
     if ! safe_text "$name"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
+    if account_made; then
+      mark rename-pending   # the database gets it in go_on
+      put RFX_CLINIC_NAME "$name"
+      return 0
+    fi
     slug=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | sed "s/&/and/g; s/[^a-z0-9]\\{1,\\}/-/g; s/^-//; s/-\$//" | cut -c1-40 | sed 's/-$//')
     [ "${#slug}" -ge 2 ] || slug="clinic"
-    put RFX_CLINIC_NAME "$name"
     put RFX_CLINIC_SLUG "$slug"
+    put RFX_CLINIC_NAME "$name"
     note "Its short name in the records: $slug"
     return 0
   done
 }
 
-q_person() {
-  [ -z "$(get RFX_PERSON_EMAIL)" ] || return 0
+q_person() { # q_person [again]
+  [ -n "${1:-}" ] || [ -z "$(get RFX_PERSON_EMAIL)" ] || return 0
   while :; do
-    ask person "3. The first person's name" "They get the first account, the Master, and add everyone else in the app." "" spaces
+    ask person "3. The first person's name" "They get the first account, the Master, and add everyone else in the app." "$(get RFX_PERSON_NAME)" spaces
     if ! safe_text "$person"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
     break
   done
   while :; do
-    ask email "4. Their work email address" "The address they sign in with at your organization. The setup link works for this address only." ""
+    ask email "4. Their work email address" "The address they sign in with at your organization. The setup link works for this address only." "$(get RFX_PERSON_EMAIL)"
     email=$(printf '%s' "$email" | tr '[:upper:]' '[:lower:]')
     valid_email "$email" && break
     bad "That is not an email address."
@@ -252,8 +269,21 @@ q_person() {
   user=$(printf '%s' "$person" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/./g; s/^\.//; s/\.$//' | cut -c1-40)
   [ -n "$user" ] || user=$(printf '%s' "${email%@*}" | tr -c 'a-z0-9._-\n' '.')
   put RFX_PERSON_NAME "$person"
-  put RFX_PERSON_EMAIL "$email"
   put RFX_USERNAME "$user"
+  put RFX_PERSON_EMAIL "$email"
+}
+
+q_contact() { # q_contact [again]
+  [ -n "${1:-}" ] || [ -z "$(get RFX_CONTACT_EMAIL)" ] || return 0
+  while :; do
+    ask contact "5. An email address for people who cannot open the app" \
+      "The loading screen shows it to anyone who opens the web address, signed in or not. A shared one is best, such as your help desk's." \
+      "$(get RFX_CONTACT_EMAIL)"
+    # The web app's build takes one plain address, without the characters a web page would have to escape.
+    valid_email "$contact" && ! printf '%s' "$contact" | grep -q "[<>'&()]" && break
+    bad "That is not a plain email address."
+  done
+  put RFX_CONTACT_EMAIL "$contact"
 }
 
 check_sign_in() { # check_sign_in ISSUER CLIENT_ID SCOPE: prints the checks; returns the checker's exit code
@@ -264,11 +294,22 @@ check_sign_in() { # check_sign_in ISSUER CLIENT_ID SCOPE: prints the checks; ret
   return $rc
 }
 
-q_sign_in() {
-  [ -z "$(get RFX_OIDC_ISSUER)" ] || return 0
+q_sign_in() { # q_sign_in [again]
+  issuer=$(get RFX_OIDC_ISSUER)
+  [ -n "${1:-}" ] || [ -z "$issuer" ] || return 0
   web=$(get RFX_WEB_ADDRESS)
+  # Each value has the last answer in brackets: what is in use, or what was just typed and did not pass the check.
+  tenant=""; api_id=""; web_id=""; client_id=""; audience=""; web_scope=""; claim=""
+  if [ "$(get RFX_SIGN_IN)" = entra ]; then
+    tenant=${issuer#https://login.microsoftonline.com/}; tenant=${tenant%/v2.0}; issuer=""
+    api_id=$(get RFX_OIDC_AUDIENCE); web_id=$(get RFX_OIDC_CLIENT_ID)
+  else
+    client_id=$(get RFX_OIDC_CLIENT_ID); audience=$(get RFX_OIDC_AUDIENCE); web_scope=$(get RFX_OIDC_WEB_SCOPE)
+    claim=$(get RFX_OIDC_EMAIL_CLAIM)
+  fi
+  second=n; [ "$(get RFX_OIDC_SECOND_STEP)" != provider ] || second=y
   while :; do
-    ask kind "5. How do people at your clinic sign in to their work accounts?" \
+    ask kind "6. How do people at your clinic sign in to their work accounts?" \
       "ReferralFinderX keeps no passwords: people sign in with your organization's own system, with its second step.
     1  Microsoft Entra ID (Microsoft 365 work accounts)
     2  Another OpenID Connect system (for example Okta or Keycloak)
@@ -288,19 +329,15 @@ q_sign_in() {
     say "  First do parts 1 to 7 of docs/sign-in-with-microsoft-entra.md in the Entra admin center."
     say "  The web app's redirect addresses are $web/sign-in/callback and $web/"
     while :; do
-      while :; do ask tenant "6a. Your tenant id" "Entra ID > Overview > Tenant ID." ""; guid "$tenant" && break; bad "A tenant id looks like 00000000-0000-0000-0000-000000000000."; done
-      while :; do ask api_id "6b. The API's Application (client) ID" "Part 1: the ReferralFinderX API registration's Overview screen." ""; guid "$api_id" && break; bad "An application id looks like 00000000-0000-0000-0000-000000000000."; done
-      while :; do ask web_id "6c. The web app's Application (client) ID" "Part 4: the ReferralFinderX web app registration's Overview screen." ""; guid "$web_id" && break; bad "An application id looks like 00000000-0000-0000-0000-000000000000."; done
+      while :; do ask tenant "7a. Your tenant id" "Entra ID > Overview > Tenant ID." "$tenant"; guid "$tenant" && break; bad "A tenant id looks like 00000000-0000-0000-0000-000000000000."; done
+      while :; do ask api_id "7b. The API's Application (client) ID" "Part 1: the ReferralFinderX API registration's Overview screen." "$api_id"; guid "$api_id" && break; bad "An application id looks like 00000000-0000-0000-0000-000000000000."; done
+      while :; do ask web_id "7c. The web app's Application (client) ID" "Part 4: the ReferralFinderX web app registration's Overview screen." "$web_id"; guid "$web_id" && break; bad "An application id looks like 00000000-0000-0000-0000-000000000000."; done
       issuer="https://login.microsoftonline.com/$(printf '%s' "$tenant" | tr '[:upper:]' '[:lower:]')/v2.0"
       api_scope="access_as_user"
       web_scope="api://$api_id/access_as_user"
       audience=$api_id
       claim=""
-      if yes_no "  6d. Does a Conditional Access policy require the second step for the ReferralFinderX API (part 6)?" n; then
-        second=provider
-      else
-        second=token
-      fi
+      if yes_no "  $(title "7d. Does a Conditional Access policy require the second step for the ReferralFinderX API (part 6)?")" "$second"; then second=y; else second=n; fi
       step "Checking these values with Microsoft"
       if check_sign_in "$issuer" "$web_id" "$web_scope"; then break; fi
       say "  Fix it in the Entra admin center or here, and answer again."
@@ -312,36 +349,38 @@ q_sign_in() {
     say "  docs/sign-in-with-microsoft-entra.md, \"Other OpenID Connect systems\", lists what it needs."
     say "  Register the web app with the return addresses $web/sign-in/callback and $web/"
     while :; do
-      ask issuer "6a. The issuer" "Exactly as your system's tokens name it, for example https://login.example.org/realms/clinic" ""
-      ask client_id "6b. The web app's client id" "The public client (no secret) you registered for ReferralFinderX's web app." ""
-      ask audience "6c. The API's audience" "The value your system puts in the API's access tokens as aud." ""
-      ask web_scope "6d. The scope the web app asks for" "The API's scope, as your system names it (for example rfx-api/access)." ""
-      ask claim "6e. The claim that holds the person's email address" "Usually email." "email"
-      if yes_no "  6f. Does your system itself require the second step for this app?" n; then second=provider; else second=token; fi
+      ask issuer "7a. The issuer" "Exactly as your system's tokens name it, for example https://login.example.org/realms/clinic" "$issuer"
+      ask client_id "7b. The web app's client id" "The public client (no secret) you registered for ReferralFinderX's web app." "$client_id"
+      ask audience "7c. The API's audience" "The value your system puts in the API's access tokens as aud." "$audience"
+      ask web_scope "7d. The scope the web app asks for" "The API's scope, as your system names it (for example rfx-api/access)." "$web_scope"
+      ask claim "7e. The claim that holds the person's email address" "Usually email." "${claim:-email}"
+      if yes_no "  $(title "7f. Does your system itself require the second step for this app?")" "$second"; then second=y; else second=n; fi
       api_scope=$web_scope
       step "Checking these values with your sign-in system"
       if check_sign_in "$issuer" "$client_id" "$web_scope"; then break; fi
       say "  Fix it in your sign-in system or here, and answer again."
     done
   fi
+  if account_made && [ "$(get RFX_OIDC_ISSUER)" != "$issuer" ]; then mark new-issuer; fi   # said at the end (go_on)
   put RFX_SIGN_IN "$( [ "$kind" = 1 ] && echo entra || echo oidc )"
   put RFX_OIDC_CLIENT_ID "$client_id"
   put RFX_OIDC_AUDIENCE "$audience"
   put RFX_OIDC_SCOPE "$api_scope"
   put RFX_OIDC_WEB_SCOPE "$web_scope"
-  put RFX_OIDC_SECOND_STEP "$second"
+  put RFX_OIDC_SECOND_STEP "$( [ "$second" = y ] && echo provider || echo token )"
   put RFX_OIDC_EMAIL_CLAIM "$claim"
   put RFX_OIDC_ISSUER "$issuer"
 }
 
-q_states() { # q_states [answer given with --states]
+q_states() { # q_states [again | the answer given with --states]
   [ -n "${1:-}" ] || [ -z "$(get RFX_MAP_STATES)" ] || return 0
+  [ "${1:-}" != again ] || set --
   while :; do
     if [ -n "${1:-}" ]; then
       states=$1; set --
     else
-      ask states "7. Which states do you refer patients to?" \
-        "Two-letter codes, separated by commas (RI, MA). The map gets street detail there, fetched into this server; the rest of the country is shown zoomed out. \"none\" for no streets." "none" spaces
+      ask states "8. Which states do you refer patients to?" \
+        "Two-letter codes, separated by commas (RI, MA). The map gets street detail there, fetched into this server; the rest of the country is shown zoomed out. \"none\" for no streets." "$(get RFX_MAP_STATES | grep . || echo none)" spaces
     fi
     states=$(printf '%s' "$states" | tr '[:lower:]' '[:upper:]' | tr -d ' ')
     [ "$states" = NONE ] && { put RFX_MAP_STATES none; return 0; }
@@ -464,8 +503,8 @@ EOF
 }
 
 map_later() {
-  note "Streets can be added later: run ./setup install again (./setup install --states RI,MA to change the"
-  note "states). Everything else works without them."
+  note "Streets can be added later: run ./setup install again (./setup change for other states). Everything else"
+  note "works without them."
 }
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -581,8 +620,52 @@ install() { # install [--states RI,MA]
   else
     say "  A few questions, one at a time; then it builds and starts everything. It takes 10 to 20 minutes."
     say "  If it stops, run ./setup install again: it goes on from where it stopped."
+    say "  To correct an answer, stop with Ctrl-C and run ./setup change."
   fi
-  q_address; q_clinic; q_person; q_sign_in; q_states "$new_states"
+  q_address; q_clinic; q_person; q_contact; q_sign_in; q_states "$new_states"
+  go_on
+}
+
+# Any answer can be given again. What depends on it is then built or set up again (go_on).
+change() {
+  need_docker
+  [ -f "$settings" ] || die "Nothing is installed here yet: run ./setup install."
+  [ -t 0 ] && [ -t 1 ] || die "Run ./setup change in a terminal, with its output on the screen (not into a file or a pipe): it asks questions."
+  changing=1
+  while :; do
+    step "Your answers"
+    say "  1  The web address: $(get RFX_WEB_ADDRESS)"
+    say "  2  The clinic's name: $(get RFX_CLINIC_NAME)"
+    say "  3  The email address on the loading screen: $(get RFX_CONTACT_EMAIL)"
+    say "  4  How people sign in: $(case "$(get RFX_SIGN_IN)" in entra) echo Microsoft Entra ID ;; oidc) get RFX_OIDC_ISSUER ;; esac)"
+    say "  5  The states on the map: $(get RFX_MAP_STATES)"
+    if account_made; then note "(./setup unlock corrects a Master's work address.)"
+    else say "  6  The first person: $(get RFX_PERSON_NAME) $(get RFX_PERSON_EMAIL)"; fi
+    ask pick "Which one do you want to change?" "Type its number, or Enter when they are all right." ""
+    case "$pick" in
+      "") break ;;
+      1) q_address again ;;
+      2) q_clinic again ;;
+      3) q_contact again ;;
+      4) q_sign_in again ;;
+      5) q_states again ;;
+      6) if account_made; then bad "Type a number from the list."; else q_person again; fi ;;
+      *) bad "Type a number from the list." ;;
+    esac
+  done
+  q_address; q_clinic; q_person; q_contact; q_sign_in; q_states
+  go_on
+}
+
+# The answers that are built into the web app.
+web_answers() {
+  for each in RFX_WEB_ADDRESS RFX_OIDC_ISSUER RFX_OIDC_CLIENT_ID RFX_OIDC_WEB_SCOPE RFX_APP_NAME RFX_CONTACT_EMAIL; do
+    printf '%s ' "$(get $each)"
+  done
+}
+
+# Everything after the questions: build what is not built from these answers yet, start it, and finish what is left.
+go_on() {
   [ -n "$(get RFX_TLS)" ] || put RFX_TLS "${RFX_TLS:-public}"
   [ -n "$(get RFX_HTTP_PORT)" ] || put RFX_HTTP_PORT 80
   [ -n "$(get RFX_HTTPS_PORT)" ] || put RFX_HTTPS_PORT 443
@@ -591,7 +674,7 @@ install() { # install [--states RI,MA]
   compose_env
 
   was_built=$(get RFX_BUILT_VERSION)
-  if ! done_step built || [ "$was_built" != "$RFX_VERSION" ]; then
+  if ! done_step built || [ "$was_built" != "$RFX_VERSION" ] || [ "$(get RFX_BUILT_FROM)" != "$(web_answers)" ]; then
     root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)
     free_mb=$(df -Pk "${root:-/}" 2>/dev/null | awk 'NR==2 { print int($4/1024) }')
     if [ -n "$free_mb" ] && [ "$free_mb" -lt 6144 ]; then
@@ -600,6 +683,7 @@ install() { # install [--states RI,MA]
     step "Building (5 to 15 minutes the first time)"
     quietly build dc build --pull api web || die "The build failed (above). Run ./setup install again; if it fails the same way, see \"When something goes wrong\" in docs/set-up-your-clinic.md."
     put RFX_BUILT_VERSION "$RFX_VERSION"
+    put RFX_BUILT_FROM "$(web_answers)"
     mark built
   fi
 
@@ -620,8 +704,10 @@ install() { # install [--states RI,MA]
         --reason "The setup stopped before it finished" --actor "ReferralFinderX setup" --apply \
         || die "No new setup link could be made (above)."
     else
+      mark account-tried
       admin_link dc bootstrap --org "$slug" --org-name "$(get RFX_CLINIC_NAME)" \
-        --username "$user" --email "$email" --apply || die "The first account could not be made (above)."
+        --username "$user" --email "$email" --apply \
+        || { unmark account-tried; die "The first account could not be made (above). ./setup change corrects an answer."; }
     fi
     mark account
     good "made for $(get RFX_PERSON_NAME); the setup link is shown at the end"
@@ -635,6 +721,12 @@ install() { # install [--states RI,MA]
         --actor "ReferralFinderX setup" --apply || die "No new setup link could be made (above)."
       good "a new setup link is shown at the end"
     fi
+  fi
+  if done_step rename-pending; then
+    admin org name --org "$(get RFX_CLINIC_SLUG)" --name "$(get RFX_CLINIC_NAME)" --apply \
+      || die "The clinic's name could not be changed (above)."
+    unmark rename-pending
+    good "the clinic's name is now $(get RFX_CLINIC_NAME)"
   fi
   setup_link_for="The setup link for $(get RFX_PERSON_NAME). It works once, for $(get RFX_PERSON_EMAIL), for 72 hours; hand it over in person or over a channel you trust:"
 
@@ -654,8 +746,21 @@ install() { # install [--states RI,MA]
   fi
 
   step "Done"
-  say "  ReferralFinderX is at $(get RFX_WEB_ADDRESS)"
-  say "  Next: docs/set-up-your-clinic.md, \"Your first day\", and set up the daily backup it describes."
+  web=$(get RFX_WEB_ADDRESS)
+  say "  ReferralFinderX is at $web"
+  if done_step new-address; then
+    say "  In your sign-in system, change the redirect addresses to $web/sign-in/callback and $web/"
+    say "  Setup links with the old address no longer work: a Master makes new ones in the app, ./setup unlock makes a Master's."
+  fi
+  if done_step new-issuer; then
+    say "  Every account was linked to the sign-in system you had, so nobody can sign in yet. Run ./setup unlock for a"
+    say "  Master's new setup link. They give everyone else a new one in the app."
+  fi
+  if done_step new-address || done_step new-issuer; then
+    unmark new-address; unmark new-issuer
+  else
+    say "  Next: docs/set-up-your-clinic.md, \"Your first day\", and set up the daily backup it describes."
+  fi
   show_link
 }
 
@@ -1117,10 +1222,13 @@ update_continue() {
     fi
     exit 1
   }
+  # An installation from before this question is asked it now; until then its page shows the first person's address.
+  if [ -t 0 ] && [ -t 1 ]; then changing=1; q_contact; fi
   step "Building $RFX_VERSION"
   was_built=$(get RFX_BUILT_VERSION)
   quietly build dc build --pull api web || fail "the build failed (above)."
   put RFX_BUILT_VERSION "$RFX_VERSION"
+  put RFX_BUILT_FROM "$(web_answers)"
   db_touched=1
   dc stop web api sweep >/dev/null 2>&1
   admin db upgrade || fail "the database could not be upgraded (above)."
@@ -1233,6 +1341,7 @@ command=${1:-}
 case "$command" in
   try) try "$@" ;;
   install) install "$@" ;;
+  change) change ;;
   unlock) unlock ;;
   status) status ;;
   update)

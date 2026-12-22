@@ -23,10 +23,9 @@ from .. import audit, sign_in_links, ticket_flow
 from ..auth_provider import AuthProvider as Provider
 from ..auth_provider import ProviderError
 from ..models import AdminAction, Organization, Role, User
-from .common import EMAIL_RE, USERNAME_RE, Failed, Refused, _screen, check_slug, mailable
+from .common import EMAIL_RE, USERNAME_RE, Failed, Refused, _screen, check_org_name, check_slug, mailable
 
 COMMAND = "bootstrap"
-MAX_ORG_NAME = 120
 
 
 @dataclass
@@ -41,10 +40,7 @@ class Request:
 
 def _check(req: Request) -> None:
     req.org = check_slug(req.org)
-    req.org_name = " ".join((req.org_name or "").split())
-    if not req.org_name or len(req.org_name) > MAX_ORG_NAME:
-        raise Refused(f"--org-name is required, up to {MAX_ORG_NAME} characters.")
-    _screen("admin.org_name", req.org_name, "clinic name")
+    req.org_name = check_org_name(req.org_name, "--org-name")
     _screen("admin.slug", req.org, "clinic slug")
     req.username = (req.username or "").strip()
     if not USERNAME_RE.match(req.username):

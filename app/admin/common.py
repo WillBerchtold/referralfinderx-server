@@ -90,6 +90,17 @@ def check_slug(slug: str | None) -> str:
     return slug
 
 
+MAX_ORG_NAME = 120
+
+
+def check_org_name(name: str | None, option: str) -> str:
+    name = " ".join((name or "").split())
+    if not name or len(name) > MAX_ORG_NAME:
+        raise Refused(f"{option} is required, up to {MAX_ORG_NAME} characters.")
+    _screen("admin.org_name", name, "clinic name")
+    return name
+
+
 def mailable(address: str | None) -> bool:
     """Whether the sign-in service can mail `address` (a real mailbox)."""
     address = (address or "").strip().lower()

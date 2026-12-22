@@ -20,10 +20,11 @@ WEB_ID = "6b2f0c3d-4e5a-4f7b-9c8d-0e1f2a3b4c5d"
 ADDRESS = [("The web address", "referrals.example.org")]
 CLINIC = [("Your clinic's name", "Eastside Community Health")]
 PERSON = [("The first person's name", "Pat Rivera"), ("Their work email", "pat@eastside.example.org")]
+CONTACT = [("cannot open the app", "help@eastside.example.org")]
 ENTRA = [("How do people", "1"), ("Your tenant id", TENANT), ("The API's Application", API_ID),
          ("The web app's Application", WEB_ID), ("Conditional Access", "n")]
 STATES = [("Which states", "none")]
-INSTALL = [*ADDRESS, *CLINIC, *PERSON, *ENTRA, *STATES]
+INSTALL = [*ADDRESS, *CLINIC, *PERSON, *CONTACT, *ENTRA, *STATES]
 WHY = [("Who asked", "Pat called from the front desk"), ("Your own name", "Jordan Example")]
 
 
@@ -86,7 +87,7 @@ def live_links(db: Session, who: User) -> list[SignInSetupLink]:
 def test_help_lists_every_command(fresh):
     code, screen = fresh.run("help")
     assert code == 0
-    for command in ("try", "install", "unlock", "status", "update", "backup", "restore FILE", "restore --undo"):
+    for command in ("try", "install", "change", "unlock", "status", "update", "backup", "restore FILE", "restore --undo"):
         assert f"./setup {command} " in screen, command
     assert screen.strip().endswith("the map's streets.")
 
@@ -171,3 +172,138 @@ def test_unlock_stopped_part_way_changes_nothing_and_can_start_again(installed, 
 def test_unlock_before_an_install_says_what_to_run(fresh):
     code, screen = fresh.run("unlock")
     assert code == 1 and "run ./setup install first" in screen
+
+
+# --- changing an answer -----------------------------------------------------------------------------------------
+
+THAT_IS_ALL = ("want to change", "")
+NO_LINK = ("Make a new setup link", "")
+
+
+def builds(lab: Lab) -> int:
+    return sum(call.startswith("build ") for call in lab.calls())
+
+
+def test_the_loading_screen_shows_the_contact_address_not_the_first_persons(installed):
+    assert installed.built()["VITE_CONTACT_EMAIL"] == "help@eastside.example.org"
+
+
+def test_install_again_changes_nothing_and_builds_nothing(installed):
+    before = (installed.site / "settings.env").read_text(encoding="utf-8")
+    code, screen = installed.run("install", answers=[NO_LINK])
+    assert code == 0, screen
+    assert (installed.site / "settings.env").read_text(encoding="utf-8") == before and builds(installed) == 0
+
+
+def test_a_new_web_address_builds_the_web_app_again_and_says_what_is_left(installed):
+    installed.tell("dns", "directory.example.org")
+    code, screen = installed.run("change", answers=[
+        ("want to change", "1"), ("The web address", "https://directry.example.org"),
+        ("is not in DNS yet", "https://directory.example.org"), THAT_IS_ALL, ("Make a new setup link", "y")])
+    assert code == 0, screen
+    new = "https://directory.example.org/"
+    assert installed.built()["VITE_API_URL"] == f"{new}api" and builds(installed) == 1
+    assert f"change the redirect addresses to {new}sign-in/callback and {new}" in screen
+    assert LINK.findall(screen)[0].startswith(new) and "Your first day" not in screen
+    assert "1. The web address people will open" not in screen  # a question on its own has no number
+
+
+def test_a_new_clinic_name_keeps_the_way_back_in(installed, db):
+    code, screen = installed.run("change", answers=[
+        ("want to change", "2"), ("Your clinic's name", "Harbor Community Health"), THAT_IS_ALL, NO_LINK])
+    assert code == 0 and "the clinic's name is now Harbor Community Health" in screen, screen
+    assert builds(installed) == 0  # the name is in the database only
+    org = db.scalars(select(Organization).where(Organization.kind == "tenant")).one()
+    assert (org.name, org.slug) == ("Harbor Community Health", "eastside-community-health")
+    renamed = db.scalars(select(UsageEvent).where(UsageEvent.event_type == "organization.renamed")).one()
+    assert renamed.details == {"previous": "Eastside Community Health", "current": "Harbor Community Health",
+                               "source": "admin_command"}
+    code, screen = installed.run("unlock", answers=[
+        ("The Masters of Harbor Community Health", "1"), *WHY, ("Their work email", ""), ("Make the link", "")])
+    assert code == 0 and len(LINK.findall(screen)) == 1, screen
+    installed.calls()
+    assert installed.run("install", answers=[NO_LINK])[0] == 0
+    assert not any("org name" in call for call in installed.calls())
+
+
+def test_the_sign_in_values_keep_what_is_not_typed_again(installed):
+    new_web_id = "7c3f1d4e-5f6b-4a8c-8d9e-1f2a3b4c5d6e"
+    code, screen = installed.run("change", answers=[
+        ("want to change", "4"), ("How do people", ""), ("Your tenant id", ""), ("The API's Application", ""),
+        ("The web app's Application", new_web_id), ("Conditional Access", "y"), THAT_IS_ALL, NO_LINK])
+    assert code == 0 and "nobody can sign in yet" not in screen, screen
+    assert installed.built()["VITE_OIDC_CLIENT_ID"] == new_web_id and builds(installed) == 1
+    assert installed.setting("RFX_OIDC_AUDIENCE") == API_ID and TENANT in installed.setting("RFX_OIDC_ISSUER")
+    assert installed.setting("RFX_OIDC_SECOND_STEP") == "provider"
+
+
+def test_a_new_tenant_says_how_people_get_back_in(installed):
+    tenant = "1e7a4d2f-8c6b-4d3f-8a52-3c9b7f4e0d81"
+    installed.tell("sign-in-rc", "1")
+    code, screen = installed.run("change", stop_at="no such tenant", answers=[
+        ("want to change", "4"), ("How do people", ""), ("Your tenant id", tenant), ("The API's Application", ""),
+        ("The web app's Application", ""), ("Conditional Access", "")])
+    assert code == 130 and TENANT in installed.setting("RFX_OIDC_ISSUER"), screen  # values that fail are not kept
+    installed.tell("sign-in-rc", "0")
+    # Stopped between the answer and the work it asks for: the next run does the work and still says what is left.
+    code, screen = installed.run("change", stop_at="Which one do you want to change?", answers=[
+        ("want to change", "4"), ("How do people", ""), ("Your tenant id", tenant), ("The API's Application", ""),
+        ("The web app's Application", ""), ("Conditional Access", "")])
+    assert code == 130 and tenant in installed.setting("RFX_OIDC_ISSUER"), screen
+    code, screen = installed.run("install", answers=[NO_LINK])
+    assert code == 0 and "nobody can sign in yet. Run ./setup unlock" in screen, screen
+    assert tenant in installed.built()["VITE_OIDC_ISSUER"]
+    code, screen = installed.run("install", answers=[NO_LINK])
+    assert code == 0 and "nobody can sign in yet" not in screen, screen  # said once
+
+
+def test_a_change_that_stopped_is_finished_by_the_next_run(installed):
+    installed.tell("fail-build", "")
+    contact = [("want to change", "3"), ("cannot open the app", "o'brien@eastside.example.org"),
+               ("not a plain email address", "desk@eastside.example.org"), THAT_IS_ALL]
+    code, screen = installed.run("change", answers=contact)
+    assert code == 1 and "The build failed" in screen, screen
+    (installed.docker / "fail-build").unlink()
+    installed.calls()
+    code, screen = installed.run("install", answers=[NO_LINK])
+    assert code == 0 and builds(installed) == 1, screen
+    assert installed.built()["VITE_CONTACT_EMAIL"] == "desk@eastside.example.org"
+
+
+def test_other_states_do_not_build_the_web_app_again(installed):
+    code, screen = installed.run("change", answers=[
+        ("want to change", "5"), ("Which states", "ri, xx"), ("Not a state: XX", "ri, ma"), THAT_IS_ALL, NO_LINK])
+    assert code == 0 and installed.setting("RFX_MAP_STATES") == "RI,MA" and builds(installed) == 0, screen
+
+
+def test_an_installation_from_before_is_asked_for_its_contact_address(installed):
+    settings = installed.site / "settings.env"
+    kept = [line for line in settings.read_text(encoding="utf-8").splitlines(keepends=True)
+            if not line.startswith(("RFX_CONTACT_EMAIL", "RFX_BUILT_FROM"))]
+    settings.write_text("".join(kept), encoding="utf-8")
+    code, screen = installed.run("update", "--continue", "-", "a-backup.dump", answers=CONTACT)
+    assert code == 0 and "Updated to" in screen, screen
+    assert installed.built()["VITE_CONTACT_EMAIL"] == "help@eastside.example.org"
+    installed.calls()
+    assert installed.run("install", answers=[NO_LINK])[0] == 0 and builds(installed) == 0
+
+
+def test_a_wrong_answer_is_corrected_before_the_first_account_is_made(fresh):
+    code, screen = fresh.run("install", stop_at="cannot open the app", answers=[
+        *ADDRESS, ("Your clinic's name", "Test"), ("The first person's name", "Pet Rivera"),
+        ("Their work email", "pat@users.referralfinderx.internal")])
+    assert code == 130 and "run ./setup install again" in screen, screen
+    # The rest is asked too, and the account's address turns out to be one that cannot be used.
+    code, screen = fresh.run("change", answers=[
+        ("want to change", "2"), ("Your clinic's name", "Eastside Community Health"), THAT_IS_ALL,
+        *CONTACT, *ENTRA, *STATES])
+    assert code == 1 and "The first account could not be made" in screen, screen
+    code, screen = fresh.run("change", answers=[
+        ("6  The first person: Pet Rivera", "6"), ("The first person's name", "Pat Rivera"),
+        ("Their work email", "pat@eastside.example.org"), THAT_IS_ALL])
+    assert code == 0 and "for pat@eastside.example.org" in screen and len(LINK.findall(screen)) == 1, screen
+    assert fresh.setting("RFX_CLINIC_SLUG") == "eastside-community-health"
+    assert fresh.setting("RFX_USERNAME") == "pat.rivera"
+    # From now on the first person is no answer to change here.
+    code, screen = fresh.run("change", answers=[("want to change", "6"), THAT_IS_ALL, NO_LINK])
+    assert code == 0 and "The first person:" not in screen and "a number from the list" in screen, screen

@@ -85,9 +85,9 @@ that Enter accepts. Then it builds, starts the database, loads the reference dat
 starts everything and fetches the map. At the very end it prints the web address and, last and alone, a **setup link**
 for the first person.
 
-If anything stops it, a wrong answer, a lost connection or Ctrl-C, run `./setup install` again: it keeps the
-answers and the work already done and goes on from there. Running it again once everything is installed is safe
-and changes nothing.
+If anything stops it, such as a lost connection or Ctrl-C, run `./setup install` again: it keeps the answers and the
+work already done and goes on from there. To correct a wrong answer, run `./setup change`. Running the install again
+once everything is installed is safe and changes nothing.
 
 Your answers are kept in `site/settings.env`; the database password is made on the server and kept in
 `site/secrets.env`, which only you can read. Neither is ever printed.
@@ -101,12 +101,13 @@ Your answers are kept in `site/settings.env`; the database password is made on t
 3. **The first person's name.** They get the first account, the Master, and add everyone else in the app.
 4. **Their work email address,** exactly as your sign-in system knows it. For Entra that is the person's sign-in
    name (Entra ID > Users > the person > User principal name); see
-   [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links). The app's loading screen
-   also shows this address as the one to write to, so anyone who opens the web address can read it.
-5. **How people sign in:** 1 for Microsoft Entra ID, 2 for another OpenID Connect system, 3 if you do not have
+   [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links).
+5. **An email address for people who cannot open the app.** The loading screen shows it, so anyone who opens the web
+   address can read it. A shared one is best, such as your help desk's.
+6. **How people sign in:** 1 for Microsoft Entra ID, 2 for another OpenID Connect system, 3 if you do not have
    one. Answer 3 stops the setup cleanly and points to [options.md](options.md#a-sign-in-system); your answers so
    far are kept for when you run it again.
-6. **The sign-in values.**
+7. **The sign-in values.**
    - For Entra: the **tenant id** (Entra ID > Overview > Tenant ID), the **API's Application (client) ID** (the
      ReferralFinderX API registration's Overview, part 1), the **web app's Application (client) ID** (the web app
      registration's Overview, part 4), and whether a **Conditional Access policy** requires the second step
@@ -118,25 +119,21 @@ Your answers are kept in `site/settings.env`; the database password is made on t
    The setup checks the values with your sign-in system before it goes on, and asks again, saying which value to
    look at, when one is wrong. Microsoft checks the API id, the scope and the redirect address only when someone
    signs in, so for Entra the first sign-in with the setup link is the last check.
-7. **The states you refer patients to,** as two-letter codes (`RI, MA`), or `none`. The map gets street detail
+8. **The states you refer patients to,** as two-letter codes (`RI, MA`), or `none`. The map gets street detail
    there; the rest of the country is drawn zoomed out. Near the end the setup shows the download size and asks
    before it fetches anything.
 
 ### Changing an answer later
 
-For the web address or the sign-in values, delete the answer's line in `site/settings.env` (`RFX_WEB_ADDRESS`, or
-`RFX_OIDC_ISSUER` for all the sign-in values) and the line `built` in `site/progress`, then run `./setup install`. It
-asks again and builds the web app again, which needs about 6 GB free.
+Run `./setup change`. It lists your answers, asks the one you pick again, and then does what follows from it. A new web
+address, contact address or sign-in value builds the web app again, which needs about 6 GB free.
 
 - **A new web address:** change the redirect addresses in your sign-in system too. Setup links not yet used stop
   working.
 - **A new tenant or issuer:** nobody's account matches any more, the Masters' included. Give a Master a new setup link
   with `./setup unlock`; they give everyone else a new one in the app. Correcting only the application IDs or the scope
   in the same tenant does not do this.
-- **The first person's address:** `./setup unlock` corrects the account. For the loading screen, change
-  the `RFX_PERSON_EMAIL` line (do not delete it), delete the line `built`, and run `./setup install`.
-- **The states:** `./setup install --states RI,MA`.
-- **The clinic's name:** do not change it this way. The recovery commands would no longer find the clinic.
+- **The first person:** once their account is made, `./setup unlock` corrects its work address.
 
 ### The map's streets
 
@@ -150,8 +147,7 @@ A state takes 32 MB (Hawaii) to 1.5 GB (California, New York, Texas), most of th
 the country about 21 MB. The setup needs about twice the download free on disk while it works.
 
 Everything else works without the streets. If the download is cut off, the parts already fetched are kept and the
-next `./setup install` goes on from there. To add streets later, or to change the states, run
-`./setup install --states RI,MA` with your own codes.
+next `./setup install` goes on from there. To add streets later, or to change the states, run `./setup change`.
 
 ## Your first day
 
@@ -177,6 +173,7 @@ next `./setup install` goes on from there. To add streets later, or to change th
 | Command | What it does |
 |---|---|
 | `./setup status` | Says in plain words whether each part is running, whether the address answers, the database size, the map's age, the last backup and the free disk. It ends with "All is well." or with what needs attention, and exits with 1 when something does. |
+| `./setup change` | Changes an answer you gave: the web address, the clinic's name, the contact address, the sign-in values or the states. |
 | `./setup unlock` | Gets a Master back in: lists the Masters and makes a new setup link for one of them, turning a disabled account back on first if you say so. When the only Master has left, it makes someone else a Master ([locked-out.md](locked-out.md)). |
 | `./setup backup` | Takes a backup of the database into `site/backups/` and keeps the newest 14. |
 | `./setup restore FILE` | Puts a backup back. It asks first, then checks the file and reads it into a new database beside the one in use, while ReferralFinderX keeps running; only when the copy is whole and at this version does it switch to it. A damaged, cut-short or wrong file, a full disk or a stop part way changes nothing. The data it replaced is kept until the next backup: `./setup restore --undo` goes back to it. |

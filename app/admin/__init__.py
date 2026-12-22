@@ -12,6 +12,7 @@
     python -m app.admin seed --org SLUG --source FOLDER [--apply]
     python -m app.admin source sync --org SLUG [--source FOLDER] [--apply]
     python -m app.admin org map --org SLUG on|off [--apply]
+    python -m app.admin org name --org SLUG --name NAME [--apply]
 
 Whoever runs the server runs this from a shell on it. It is never reachable
 over HTTP: no module of the API imports this package, and
@@ -25,7 +26,7 @@ It needs `DATABASE_URL`; `bootstrap` and `recover` also need a sign-in
 provider (`app/auth_provider/`, the same `AUTH_PROVIDER` setting as the API):
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, except on a local
 development database with `AUTH_DEV_MODE=1` and `APP_ENV=development`, where the development sign-in
-stands in for Supabase. `seed`, `source sync`, `org map`, `db upgrade-reference` and
+stands in for Supabase. `seed`, `source sync`, `org`, `db upgrade-reference` and
 `db load-town-centers` need no sign-in provider; `source sync` reads the
 server's directory source (`DIRECTORY_SOURCE`, docs/directory-source.md)
 unless `--source` names a folder.

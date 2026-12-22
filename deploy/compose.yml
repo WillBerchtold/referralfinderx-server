@@ -107,7 +107,7 @@ services:
         VITE_OIDC_SCOPE: ${RFX_OIDC_WEB_SCOPE}
         VITE_APP_ORIGIN: ${RFX_WEB_ADDRESS}
         VITE_APP_NAME: ${RFX_APP_NAME:-ReferralFinderX}
-        VITE_CONTACT_EMAIL: ${RFX_PERSON_EMAIL}
+        VITE_CONTACT_EMAIL: ${RFX_CONTACT_EMAIL:-${RFX_PERSON_EMAIL}}
         VITE_MAP_TILES_URL: /map/streets.pmtiles
     image: ${RFX_IMAGE_PREFIX}-web:${RFX_VERSION}
     environment:

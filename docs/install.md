@@ -116,6 +116,7 @@ Everything that sets up or repairs an installation runs from a shell on the serv
 | `python -m app.admin recover ...` | Gets a clinic back into an account it cannot unlock (`docs/locked-out.md`). |
 | `python -m app.admin seed ...` | Adds a directory source's offices to a clinic (`docs/directory-source.md`). |
 | `python -m app.admin source sync ...` | Files a directory source's suggested changes and closures for review. |
+| `python -m app.admin org name ...` | Changes a clinic's name. Its short name, which the commands find it by, stays. |
 | `python -m app.admin org map ...` | Turns a clinic's map on or off (`docs/map.md`). |
 | `python -m app.admin org specialty-links ...` | Turns a clinic's specialty links on or off (`docs/first-run.md`). |
 

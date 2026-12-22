@@ -34,7 +34,7 @@ class Lab:
 
     def run(self, *args: str, answers=(), stop_at: str = "") -> tuple[int, str]:
         """Run `./setup ARGS`; return its exit code and everything on the screen. `answers` are (part of the question,
-        what the person types), in order; "" is Enter alone. With `stop_at`, Ctrl-C once that text is there."""
+        what the person types), in order; "" is Enter alone. With `stop_at`, Ctrl-C once that text comes after the last answer."""
         terminal, its_end = pty.openpty()
         proc = subprocess.Popen([os.environ.get("RFX_TEST_SH", "/bin/sh"), str(ROOT / "setup"), *args],
                                 stdin=its_end, stdout=its_end, stderr=its_end, env=self.env, start_new_session=True)
@@ -43,7 +43,7 @@ class Lab:
         deadline = time.monotonic() + PATIENCE
         try:
             while True:
-                if stop_at and stop_at in screen:
+                if stop_at and not todo and stop_at in screen[read_to:]:
                     os.killpg(proc.pid, signal.SIGINT)
                     stop_at = ""
                 if todo and todo[0][0] in screen[read_to:] and screen.endswith("> "):
