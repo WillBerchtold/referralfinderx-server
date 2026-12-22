@@ -2,9 +2,14 @@
 requirements.lock is an exact pin, hashes are all or nothing, and each hash is one PyPI publishes for that exact
 version (a hash copied from another version fails, naming the package)."""
 import importlib.util
+import io
+import json
 import subprocess
 import sys
+import urllib.error
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOL = ROOT / "tools" / "check_lock_hashes.py"
@@ -80,6 +85,41 @@ def test_require_hashes_fails_a_lock_without_them():
     ok, lines = _check("fastapi==0.141.1\n", require_hashes=True)
     assert not ok
     assert any("fastapi" in line for line in lines)
+
+
+def _answers(monkeypatch, tool, *answers):
+    """PyPI answers with each of these in turn: an exception is raised, anything else is the file list. Returns the
+    list of addresses asked."""
+    asked, queue = [], list(answers)
+
+    def urlopen(url, timeout):
+        asked.append(url)
+        answer = queue.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return io.BytesIO(json.dumps({"urls": [{"digests": {"sha256": h}} for h in answer]}).encode())
+
+    monkeypatch.setattr(tool.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(tool.time, "sleep", lambda seconds: None)
+    return asked
+
+
+def _http(code):
+    return urllib.error.HTTPError("https://pypi.org/", code, "no", None, None)
+
+
+def test_a_timeout_or_a_server_fault_is_asked_again(monkeypatch):
+    tool = _tool()
+    asked = _answers(monkeypatch, tool, urllib.error.URLError("timed out"), _http(503), [H1])
+    assert tool.pypi_digests("h11", "0.16.0") == {H1} and len(asked) == 3
+
+
+@pytest.mark.parametrize("answers, times", [([_http(404)], 1), ([TimeoutError("timed out")] * 3, 3)])
+def test_a_missing_version_is_final_and_a_lasting_fault_fails_the_check(monkeypatch, answers, times):
+    tool = _tool()
+    asked = _answers(monkeypatch, tool, *answers)
+    ok, lines = tool.check(f"h11==0.16.0 --hash=sha256:{H1}\n")
+    assert not ok and len(asked) == times and "could not read PyPI's file list" in lines[0]
 
 
 def test_the_real_lock_passes_the_pin_check():
