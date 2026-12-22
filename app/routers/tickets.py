@@ -13,7 +13,7 @@ and the isolation tests. There is no `PATCH /tickets/{id}` and no
 `POST /tickets/{id}/escalate`: a reply reopens, and "send to Master triage"
 takes the place of an escalation flag.
 
-No GET here writes: Overdue, the counts, `rfx_updates` and
+No GET here writes: Overdue, the counts and
 the about-link labels are computed when read.
 """
 from __future__ import annotations
@@ -401,9 +401,8 @@ def ticket_summary(db: Session = Depends(get_db), user: User = Depends(require_r
     if master:
         triage_new = len([t for t in _view(db, user, "triage", None) if t.status == "open"])
         overdue = len(_overdue(db, user))
-    # `rfx_updates` stays in the answer, always empty, for the web app's summary shape.
     return TicketSummaryOut(for_me=len(_for_me(db, user)), queues=queues, triage_new=triage_new,
-                            overdue=overdue, rfx_updates=[])
+                            overdue=overdue)
 
 
 @router.get("", response_model=list[TicketOut])
@@ -523,8 +522,8 @@ def change_ticket_category(ticket_id: str, body: CategoryIn, db: Session = Depen
 
 @router.post("/{ticket_id}/seen", status_code=204)
 def mark_ticket_seen(ticket_id: str, db: Session = Depends(get_db), user: User = Depends(require_role(Role.lite))):
-    """Dismisses the caller's own notification rows for this ticket and sets
-    the ReferralFinderX seen marker. Writes only the caller's rows."""
+    """Dismisses the caller's own notification rows for this ticket and marks
+    the request behind it as seen. Writes only the caller's rows."""
     ticket_flow.mark_seen(db, user, ticket_id)
     db.commit()
     return Response(status_code=204)

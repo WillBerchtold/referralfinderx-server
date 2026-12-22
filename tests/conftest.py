@@ -202,7 +202,7 @@ def sqlite_real_savepoints(db_session):
     write starts the transaction itself and its RELEASE commits -- a later rollback cannot undo it, which Postgres
     never does. SQLAlchemy's documented pysqlite recipe; opt-in, because a read now holds SQLite's shared lock until
     the session ends its transaction. Used where a flow writes inside `begin_nested()`
-    (for example `ticket_flow.send_to_vendor`)."""
+    (for example `ticket_flow.file_ticket`)."""
     engine = db_session.get_bind()
     db_session.close()
     engine.dispose()
