@@ -459,11 +459,13 @@ map_step() { # map_step [offer-only-if-missing]
   fi
   step "The map"
   build=$(cat "$site/map/parts/build" 2>/dev/null || true)
+  # A download that began left a log. A "no" to it leaves none.
   if [ -n "$build" ] && [ "$(cat "$site/map/parts/states" 2>/dev/null)" = "${states:-none}" ] \
+     && ls "$site/map/parts/"*.log >/dev/null 2>&1 \
      && py "$RFX_PYTHON_IMAGE" python -I /deploy/map_plan.py has "$build"; then
     note "Going on with the download that stopped (build $build)."
   else
-    rm -f "$site/map/parts/"*.pmtiles "$site/map/parts/"*.geojson
+    rm -f "$site/map/parts/"*
     if ! build=$(py "$RFX_PYTHON_IMAGE" python -I /deploy/map_plan.py latest 2>&1); then
       bad "The map's builds could not be reached: $build"
       map_later; return 0
@@ -688,7 +690,7 @@ change() {
   need_docker
   [ -f "$settings" ] || die "Nothing is installed here yet: run ./setup install."
   [ -t 0 ] && [ -t 1 ] || die "Run ./setup change in a terminal, with its output on the screen (not into a file or a pipe): it asks questions."
-  changing=1
+  changing=1; map_asked=""
   while :; do
     step "Your answers"
     say "  1  The web address: $(get RFX_WEB_ADDRESS)"
@@ -705,12 +707,14 @@ change() {
       2) q_clinic again ;;
       3) q_contact again ;;
       4) q_sign_in again ;;
-      5) q_states again ;;
+      5) q_states again; map_asked=yes ;;
       6) if account_made; then bad "Type a number from the list."; else q_person again; fi ;;
       *) bad "Type a number from the list." ;;
     esac
   done
   q_address; q_clinic; q_person; q_contact; q_sign_in; q_states
+  # On a finished install, the map's download is offered again only to someone who came for the map.
+  if done_step started && [ -z "$map_asked" ]; then leave_map=yes; fi
   go_on
 }
 
@@ -797,7 +801,7 @@ go_on() {
     docker image rm "$project-api:$was_built" "$project-web:$was_built" >/dev/null 2>&1 || true
   fi
 
-  map_step
+  [ -n "${leave_map:-}" ] || map_step
 
   if [ -z "$(ls "$site/backups" 2>/dev/null)" ]; then
     step "A first backup"

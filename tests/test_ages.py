@@ -306,17 +306,18 @@ def test_whitelist_shapes_compiled_once_per_combination():
 
 
 def test_whitespace_run_is_linear_time():
-    # 100 KB of spaces and non-breaking spaces must normalize (and the
-    # whole sentence must read) in well under 100 ms.
+    # 100 KB of spaces and non-breaking spaces must normalize, and the whole
+    # sentence must read, in a fraction of a second of computing time. A
+    # pattern that starts over at every space takes more than ten seconds.
     import time
 
     s = "We see kids" + (" " * 60000) + (" " * 40000) + "5-12."
-    t0 = time.time()
+    t0 = time.process_time()  # not the clock: a busy machine makes others wait
     reading = ages.read_sentence(
         s, subject="office", own_names=["Bracklewood Valley Pediatrics"]
     )
-    elapsed = time.time() - t0
-    assert elapsed < 0.1, f"took {elapsed:.3f}s"
+    elapsed = time.process_time() - t0
+    assert elapsed < 1, f"took {elapsed:.3f}s"
     assert reading.rows == [(60, 156)], reading
 
 

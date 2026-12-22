@@ -5,7 +5,8 @@ are the real ones, run here by this Python on a SQLite file, with the settings d
 A build only notes the web app's build values. Every call is noted in $FAKE_DOCKER_DIR/calls. What a test wants
 answered otherwise is in files beside it: dns (lines of "name address ..."), own-addresses, compose-version, sign-in-rc,
 volume-list and ps-list (what is on the server already), fail-build, fail-admin (the words of the admin command that
-fails, such as "db upgrade").
+fails, such as "db upgrade"), map-build (the map's newest build: without it none can be reached), map-stops (its download
+breaks off).
 """
 from __future__ import annotations
 
@@ -133,18 +134,34 @@ def python_job(args: list[str]) -> int:
         print("not ok: no such tenant" if rc else "ok: the identity system answered")
         return rc
     if script.endswith("map_plan.py"):
-        return 1  # the map's builds are not reachable from a test
+        if words[-1] == "latest":
+            print(told("map-build", "no answer"))
+        return 0 if (HERE / "map-build").exists() else 1
     if script.endswith("check_address.py"):
         return check_address(words[-1], env, on_host="--network host" in " ".join(args))
     local = [w.replace("/deploy/", f"{ROOT}/deploy/") for w in words[1:]]
     return subprocess.run([sys.executable, *local], env={**os.environ, **env}).returncode
 
 
+def map_job(args: list[str]) -> int:
+    """`docker run ... <the pinned map tool> extract or merge ...`: the size, or a file of the asked name."""
+    folder = Path(args[args.index("-v") + 1].removesuffix(":/map"))
+    words = args[next(i for i, a in enumerate(args) if "go-pmtiles" in a) + 1:]
+    if "--dry-run" in words:
+        print("archive size of 21 MB")
+        return 0
+    note("map", words[0])
+    if words[0] == "extract" and (HERE / "map-stops").exists():
+        return 1
+    (folder / words[2 if words[0] == "extract" else -1]).write_text("a map", encoding="utf-8")
+    return 0
+
+
 def main(args: list[str]) -> int:
     if args[0] == "compose":
         return compose(args[1:])
     if args[0] == "run":
-        return python_job(args[1:])
+        return (map_job if any("go-pmtiles" in a for a in args) else python_job)(args[1:])
     if args[0] == "info" and "--format" in args:
         print(HERE)
     if args[0] in ("volume", "ps"):

@@ -312,7 +312,35 @@ def test_a_change_that_stopped_is_finished_by_the_next_run(installed):
 def test_other_states_do_not_build_the_web_app_again(installed):
     code, screen = installed.run("change", answers=[
         ("want to change", "5"), ("Which states", "ri, xx"), ("Not a state: XX", "ri, ma"), THAT_IS_ALL, NO_LINK])
-    assert code == 0 and installed.setting("RFX_MAP_STATES") == "RI,MA" and builds(installed) == 0, screen
+    assert "The map" in screen and code == 0 and installed.setting("RFX_MAP_STATES") == "RI,MA" and builds(installed) == 0, screen
+
+
+MAP_NO = ("Download it now?", "n")
+
+
+def test_a_no_to_the_maps_download_is_not_a_download_that_stopped(installed):
+    installed.tell("map-build", "20261222")
+    code, screen = installed.run("install", answers=[NO_LINK, MAP_NO])
+    assert code == 0 and "about 21 MB to download" in screen, screen
+    code, screen = installed.run("change", answers=[
+        ("want to change", "3"), ("cannot open the app", "desk@eastside.example.org"), THAT_IS_ALL, NO_LINK])
+    assert code == 0 and "The map" not in screen and "Download it now?" not in screen, screen  # nobody came for the map
+    code, screen = installed.run("install", answers=[NO_LINK, MAP_NO])
+    assert code == 0 and "the download that stopped" not in screen, screen
+
+
+def test_a_map_download_that_stopped_goes_on_with_its_build(installed):
+    installed.tell("map-build", "20261222")
+    installed.tell("map-stops", "")
+    code, screen = installed.run("install", answers=[NO_LINK, ("Download it now?", "")])
+    assert code == 0 and "The download stopped" in screen, screen
+    (installed.docker / "map-stops").unlink()
+    installed.tell("map-build", "20261223")
+    code, screen = installed.run("install", answers=[NO_LINK, ("Download it now?", "")])
+    assert code == 0 and "Going on with the download that stopped (build 20261222)" in screen, screen
+    assert "The map's streets are in place" in screen and list((installed.site / "map" / "parts").iterdir()) == []
+    code, screen = installed.run("install", answers=[NO_LINK])
+    assert code == 0 and "The map" not in screen, screen
 
 
 def test_an_installation_from_before_is_asked_for_its_contact_address(installed):
