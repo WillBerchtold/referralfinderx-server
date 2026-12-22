@@ -8,8 +8,6 @@ office's flag, its `office_closures` row (reason, notes and successor read from 
 the approval's own guards), the touch stamp and one audit row, signed by the organization's data hygiene engine
 account. The scheduled row is deleted in the same commit, one commit per office, so a second run changes nothing.
 
-Clinic-local only: nothing here reads or writes the master, files an engine job or leaves a hint.
-
 "Today" for closures is the Eastern day (`today_eastern`); a closure opens at the start of its day, Eastern. A day
 more than `MAX_DAYS_AHEAD` days after today is refused (`TOO_FAR`).
 
@@ -141,7 +139,7 @@ def _apply_one(db: Session, office_id: int, today: date, at: datetime) -> str:
     if office is None or office.org_id != row.org_id or office.is_closed or org is None or org.kind == "core":
         # Not an open office of the same clinic any more: nothing to close. The row goes, with one audit row
         # (ids only) signed by the clinic's engine account so the history can say the closing day ended; nothing
-        # else changes. Never in the master, which has no engine account and never had a closing day.
+        # else changes. Never in the shared directory, which has no engine account and never had a closing day.
         if org is not None and org.kind != "core":
             engine = db.get(User, engine_user.get_or_create(db, row.org_id))
             audit.record(db, engine, DROPPED_EVENT, office_id=row.office_id, request_id=row.change_request_id,

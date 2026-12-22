@@ -1530,7 +1530,7 @@ def _host_of(url: str) -> str:
 
 
 def _cited_specialties(db: Session, org_id: str, provider_id: int) -> str:
-    """A person with no main specialty (the master's link script sets one
+    """A person with no main specialty (one is set
     only when their cites resolve to exactly one canonical name, so a person
     printing two is left blank): the specialties their own
     citations print (`directory_sources.field = 'specialty'`) that this

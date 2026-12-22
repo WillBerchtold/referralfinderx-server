@@ -8,15 +8,14 @@ covered -- the routes, change-request approval copying a payload onto an office,
   insert inside a savepoint (Postgres), so even a failed flag write cannot fail or roll back the save;
   a failure logs one line naming the table and field only.
 - **Kept as typed.** Nothing here writes to the screened row. The flag row holds no copy of the text.
-- **Never shown to other clinics** (nor to the clinic that typed it): the rows are read only by the
-  platform's own staff.
+- **Never shown in the app**: the rows are for whoever runs the server.
 - A new row is screened on every listed field it holds; an existing row only on a field whose value
   changed in this flush, so re-saving an unchanged note leaves no second flag.
 
 `SCREENED_FIELDS` is the full list of clinic free-text fields: the clinic-typed columns of
 `phi_guard.GUARDED_COLUMNS` (the code's own list of typed free text, door-checked and swept), plus the
-custom column names a Master types. Left out on purpose: `vendor_requests.owner_note`, which only
-ReferralFinderX staff type.
+custom column names a Master types. Left out on purpose: `vendor_requests.owner_note`, which no
+clinic types.
 """
 from __future__ import annotations
 

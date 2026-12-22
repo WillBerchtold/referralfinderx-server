@@ -558,8 +558,8 @@ def _me_payload(user: User, db: Session | None = None) -> MeOut:
     care which one it called. Plus `acting_role` and `teams`, derived now
     and never stored; `release1` True for an organization on the widened
     search, absent otherwise (MeOut's wrap serializer leaves the key out when
-    null, so a held clinic's answer has no such key); and `tag_types` True
-    only for a held clinic with the typed-tags switch on, absent otherwise
+    null, so a clinic without specialty links has no such key); and `tag_types` True
+    only for a clinic without them and with the typed-tags switch on, absent otherwise
     (0 new statements: the org row is already loaded)."""
     from . import clinic_tags
     from .specialty_links import release1_search_applies
