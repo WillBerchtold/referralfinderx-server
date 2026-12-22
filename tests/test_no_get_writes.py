@@ -124,9 +124,10 @@ def test_the_known_writers_are_live_get_routes(client):
         assert len(reason) > 40
 
 
-def test_the_log_export_is_not_a_get():
-    assert "/logs/export" not in _get_routes()
-    assert "/logs/export" not in KNOWN_WRITERS
+@pytest.mark.parametrize("path", ["/logs/export", "/list-export"])
+def test_an_export_is_not_a_get(path):
+    assert path not in _get_routes()
+    assert path not in KNOWN_WRITERS
 
 
 def test_no_get_route_writes_a_row(client, db_session, tenant_pair):

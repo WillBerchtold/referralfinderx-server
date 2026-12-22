@@ -209,10 +209,11 @@ def test_no_list_read_carries_a_point_at_any_role_or_page_size(client, placed, p
         _assert_no_point(resp, f"GET {path} as {role}")
 
 
-def test_the_logs_export_carries_no_point(client, placed):
-    resp = client.post("/logs/export", headers=auth_headers("owner@example.org"), json={})
+@pytest.mark.parametrize("path", ["/logs/export", "/list-export"])
+def test_no_export_carries_a_point(client, placed, path):
+    resp = client.post(path, headers=auth_headers("owner@example.org"), json={})
     assert resp.status_code == 200, resp.text[:300]
-    _assert_no_point(resp, "POST /logs/export")
+    _assert_no_point(resp, f"POST {path}")
 
 
 # --- 3. only the admin command changes the switch ----------------------------------------------------------------

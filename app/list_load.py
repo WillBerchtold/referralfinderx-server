@@ -68,7 +68,17 @@ from fastapi import HTTPException
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
-from . import audit, list_import, list_import_add, list_names, plain_answers, snapshots, standard_names, vocabulary
+from . import (
+    audit,
+    geo_names,
+    list_import,
+    list_import_add,
+    list_names,
+    plain_answers,
+    snapshots,
+    standard_names,
+    vocabulary,
+)
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
 from .models import (
@@ -125,6 +135,12 @@ CREDENTIALS = frozenset({
 _CRED_KEY = re.compile(r"[^A-Z]")
 _HONORIFIC = re.compile(r"^\s*(?:dr|doctor)\.?\s+", re.I)
 _PAREN = re.compile(r"\s*\([^)]*\)")
+_BLANKS = re.compile(r"[^\S\n]+")
+_NEXT_DOCTOR = re.compile(r"\s*(?:;|\n|\s/\s)\s*")
+# "Rita Ames [LMHCA]": the name exactly as written, then the credentials. The directory's own download
+# (app/list_export.py) writes a doctor this way when the rules below would read the plain form as another name.
+_AS_WRITTEN = re.compile(r"^([^\[\]]*[^\[\]\s])\s*\[([^\[\]]*)\]$")
+_BRACKETS_OR_NEXT = re.compile(r"\[[^\[\]]*\]|" + _NEXT_DOCTOR.pattern)
 
 
 def is_credential(word: str) -> bool:
@@ -149,13 +165,38 @@ class Doctor:
         return _fold(self.full_name)
 
 
-def doctors_in(cell: str) -> list[Doctor]:
+def _doctor_parts(cell: str, own_list: bool) -> list[str]:
+    """A doctor cell, one part per doctor. A run of blanks is one blank first, so a cell of them costs nothing. In the
+    directory's own download, what is inside square brackets is one doctor's credentials ("[MD / PhD]")."""
+    text = _BLANKS.sub(" ", cell or "")
+    if not own_list:
+        return _NEXT_DOCTOR.split(text)
+    parts, start = [], 0
+    for found in _BRACKETS_OR_NEXT.finditer(text):
+        if not found.group().startswith("["):
+            parts.append(text[start:found.start()])
+            start = found.end()
+    return [*parts, text[start:]]
+
+
+def doctors_in(cell: str, own_list: bool = False) -> list[Doctor]:
     """The doctors one cell names: "Ames, Rita MD", "Rita Ames, M.D.", "Dr. Sam Bowen DO", several split by ; or a
-    line break. "Last, First" is turned round; credentials are kept apart; a note in brackets stays with the name."""
+    line break. "Last, First" is turned round; credentials are kept apart; a note in brackets stays with the name.
+    In the directory's own download (`own_list`), "Rita Ames [LMHCA]" is taken as written, the credentials in the
+    square brackets."""
     out: list[Doctor] = []
-    for part in re.split(r"\s*(?:;|\n|\s/\s)\s*", cell or ""):
-        notes = " ".join(m.strip() for m in _PAREN.findall(part))
-        text = _HONORIFIC.sub("", _PAREN.sub("", part)).strip(" ,")
+    for part in _doctor_parts(cell, own_list):
+        written = _AS_WRITTEN.match(part.strip()) if own_list else None
+        if written and _fold(written.group(1)):
+            full = " ".join(written.group(1).split())
+            first, _, last = full.rpartition(" ")
+            out.append(Doctor(full_name=full, first_name=first, last_name=last,
+                              credentials=" ".join(written.group(2).split())))
+            continue
+        # Read up to the last ")" only: past it no "(" closes, and looking for one from each is slow.
+        closed = part.rfind(")") + 1
+        notes = " ".join(m.strip() for m in _PAREN.findall(part[:closed]))
+        text = _HONORIFIC.sub("", _PAREN.sub("", part[:closed]) + part[closed:]).strip(" ,")
         if not _fold(text):
             continue
         words = re.split(r"(?<=,)\s*|\s+", text)
@@ -330,15 +371,33 @@ class LoadReport:
 # Towns: the clinic's own, then the loaded geography.
 # ---------------------------------------------------------------------------
 
+def town_answer(text: str, state: str, zip5: str = "", county: str = "") -> standard_names.Answer:
+    """A town of the directory's own download: the standard-names answer, and past it two questions the row has already
+    answered:
+    a county that settles the name outranks a ZIP whose land lies in the next town (one post office often serves
+    both), and a part of a town written as the directory shows it ("Jamaica Plain (Boston)") is that place."""
+    got = standard_names.answer(text, "town", state, zip5=zip5 or None, county=county or None)
+    if got.outcome == standard_names.STANDARD:
+        return got
+    if zip5 and county:
+        by_county = standard_names.answer(text, "town", state, county=county)
+        if by_county.outcome == standard_names.STANDARD:
+            return by_county
+    place = geo_names.place_shown_as(text, state, county or None)
+    return standard_names.place_answer(text, place) if place else got
+
+
 class _Towns:
     """Finds a typed town in one state, with the row's ZIP and county: the clinic's own town kept as typed under that
     spelling first; then the standard-names answer (app/standard_names.py, the one `GET /vocabulary/standard` gives),
     which reads the geography with the ZIP and county; then a town of the clinic carrying that name. A Census town
-    is used only when the database holds it (`db load-reference`)."""
+    is used only when the database holds it (`db load-reference`). The directory's own download (`own_list`) is read
+    by `town_answer`."""
 
-    def __init__(self, db: Session, org_id: str):
+    def __init__(self, db: Session, org_id: str, own_list: bool = False):
         self.db = db
         self.org_id = org_id
+        self.own_list = own_list
         self.loaded = db.query(GeoTown.geoid).first() is not None
         self._own: dict = {}
         for town_id, name, state, geoid in db.query(Town.id, Town.name, Town.state, Town.geoid).filter(
@@ -369,7 +428,8 @@ class _Towns:
             return TownAnswer("own", text, name, town_id=town_id, geoid=geoid)
         got = None
         if self.loaded and state:
-            got = standard_names.answer(text, "town", state, zip5=zip5 or None, county=county or None)
+            got = (town_answer(text, state, zip5, county) if self.own_list else
+                   standard_names.answer(text, "town", state, zip5=zip5 or None, county=county or None))
             if got.outcome == standard_names.STANDARD and self._shown(got.standard["geoid"]):
                 town = got.standard
                 place = town.get("place_id")
@@ -402,7 +462,8 @@ class _Towns:
 # Insurance columns -> the clinic's plans.
 # ---------------------------------------------------------------------------
 
-def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list, heading) -> dict:
+def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list, heading,
+                 own_list: bool = False) -> dict:
     """{insurer column name: ("plan", InsurancePlan) | ("lines", [InsuranceNode]) | ("own", [names])
     | ("each", ({state: InsuranceNode or own plan name}, heading))}.
 
@@ -416,7 +477,8 @@ def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list
     for the heading (`heading(name)`): a suggestion accepted, or "keep". With neither, a heading the insurance list
     knows exactly ("Aetna Medicare", "TennCare") is that line; anything else, a suggestion included, is the
     clinic's own plan named by its heading. Two columns may answer one plan: their answers are combined where they
-    agree (`_combined_answers`)."""
+    agree (`_combined_answers`). In the directory's own download (`own_list`) a heading is a plan's name, kept as it
+    is."""
     chosen: dict = {}
     for item in plans or []:
         name = item.get("column")
@@ -465,7 +527,7 @@ def _check_plans(db: Session, org_id: str, insurer_names: list[str], plans: list
             continue
         lines = [ln for ln in LINES if ln in (item.get("lines") or [])]
         # The plan is named by what the heading names ("Takes Sunshine Health?" is "Sunshine Health").
-        plain = list_names.plain_heading(name)
+        plain = name if own_list else list_names.plain_heading(name)
         plan_names = [f"{plain} {LINES[ln]}" for ln in lines] or [plain]
         out[name] = ("own", plan_names)
     return out
@@ -583,12 +645,13 @@ def _leads(parsed) -> list[LoadLead]:
             children=row["children"], spanish=row["spanish"], street=_said(row["street"]),
             postal_code=_said(row["postal_code"]), website=_said(row["website"]), tags=row["tags"], county=" ".join(row["county"].split()),
             statuses={kind: status_of(row[cell], kind, cell in binary) for cell, kind in _STATUS_CELLS},
-            insurers=dict(row["insurers"] or {}), typed_state=row["state"], doctors=doctors_in(row["doctor"])))
+            insurers=dict(row["insurers"] or {}), typed_state=row["state"],
+            doctors=doctors_in(row["doctor"], parsed.own_list)))
         lead = out[-1]
         if not _fold(lead.provider_name) and lead.doctors:
             # A row with a doctor and no office name: the office is named after the doctor, as it would be when
             # added by hand.
-            lead.provider_name = lead.doctors[0].shown
+            lead.provider_name = lead.doctors[0].shown[:list_import.MAX_PROVIDER_NAME]
     return out
 
 
@@ -599,9 +662,14 @@ class _Names:
     sends back. A town settled only by its row's ZIP or county is a value of its own (keyed by the town it is).
 
     Each distinct value is answered once. A kind with more than `MAX_DISTINCT` different values (towns aside: a
-    long list has many) has the rest kept as typed, unread, and the review says how many (`unread`)."""
+    long list has many) has the rest kept as typed, unread, and the review says how many (`unread`).
 
-    def __init__(self, towns: _Towns, answers: dict, insurance=None, insurance_state: str = ""):
+    In the directory's own download (`own_list`) an insurance heading is a plan's name: the list's line of that very
+    name, else the clinic's own plan, with nothing suggested or asked."""
+
+    def __init__(self, towns: _Towns, answers: dict, insurance=None, insurance_state: str = "",
+                 own_list: bool = False):
+        self.own_list = own_list
         self.towns = towns
         self.answers = answers
         self.insurance = insurance
@@ -618,6 +686,12 @@ class _Names:
         written = " ".join(typed.split())
         self.insurance_rows.setdefault(written, Counter())[state or ""] += 1
 
+    def _plan_named(self, got, written: str):
+        """The answer for an insurance heading; in the directory's own download, only one that keeps its name."""
+        if not self.own_list or (got.outcome == "standard" and got.standard == written):
+            return got
+        return list_names.NameAnswer("own")
+
     def settle_insurance(self) -> None:
         """Each insurance heading's entry, read in the states of the rows that use it
         (`list_names.insurance_in_states`), with the person's answer for it."""
@@ -630,8 +704,8 @@ class _Names:
                 self.unread["insurance"] = self.unread.get("insurance", 0) + 1
                 got = list_names.NameAnswer("own")
             else:
-                got = list_names.insurance_in_states(written, states, self.insurance,
-                                                     fallback=self.insurance_state)
+                got = self._plan_named(list_names.insurance_in_states(written, states, self.insurance,
+                                                                      fallback=self.insurance_state), written)
                 self.counted["insurance"] = self.counted.get("insurance", 0) + 1
             entry = self._entry(key, "insurance", written, "", got)
             entry["offices"] = sum(states.values())
@@ -699,7 +773,8 @@ class _Names:
         key = ("insurance", "", written.casefold())
         entry = self.entries.get(key)
         if entry is None:
-            got = list_names.suggest("insurance", written, state=self.insurance_state, insurance=self.insurance)
+            got = self._plan_named(list_names.suggest("insurance", written, state=self.insurance_state,
+                                                      insurance=self.insurance), written)
             entry = {"outcome": got.outcome, "node": got.node, "suggestions": got.suggestions, "chosen": None}
             answer = self.answers.get(key)
             if answer == KEEP or answer in [o["value"] for o in got.suggestions]:
@@ -1027,13 +1102,13 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
                 picks[(kind, st, _town_key(_Towns.written(typed)))] = choice_
         else:
             picks[(kind, "", " ".join(typed.split()).casefold())] = choice_
-    towns = _Towns(db, org.id)
+    towns = _Towns(db, org.id, parsed.own_list)
     report.towns_loaded = towns.loaded
     leads = _leads(parsed)
     report.unclear = _unclear(parsed)
     report.unread_columns = list(parsed.unread_columns)
     index = standard_names.insurance_index(db) if parsed.insurer_names else None
-    names = _Names(towns, picks, index, _clinic_state(db, org.id, leads, choice))
+    names = _Names(towns, picks, index, _clinic_state(db, org.id, leads, choice), parsed.own_list)
     found: list[LoadLead] = []
     for lead in leads:
         reason = _place(lead, towns, choice, names)
@@ -1046,7 +1121,7 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
     names.settle_insurance()
     report.names = names.shown()
     report.unread = [{"kind": k, "count": n} for k, n in sorted(names.unread.items())]
-    chosen = _check_plans(db, org.id, parsed.insurer_names, plans or [], names.heading)
+    chosen = _check_plans(db, org.id, parsed.insurer_names, plans or [], names.heading, parsed.own_list)
     # The match and the add read the town by name: the town row's own name (an other name's town included).
     # A town of the geography is shown by its display name, an other name by its card.
     geo_names = {g: (n, d) for g, n, d in db.query(GeoTown.geoid, GeoTown.name, GeoTown.display).filter(
@@ -1199,15 +1274,17 @@ def _add_doctors(db: Session, org_id: str, pairs, at: datetime) -> int:
 
 
 def load(db: Session, user: User, columns: list, rows: list, *, state: str = "", plans: Optional[list] = None,
-         answers: Optional[list] = None, apply: bool, at: Optional[datetime] = None) -> LoadReport:
+         answers: Optional[list] = None, own_list: bool = False, apply: bool,
+         at: Optional[datetime] = None) -> LoadReport:
     """The preview (`apply=False`: read only, no lock, nothing written) or the load (`apply=True`: under the
-    clinic's list lock, every step read again, then written and committed)."""
+    clinic's list lock, every step read again, then written and committed). `own_list`: the rows are the directory's
+    own download (app/list_export.py), whose cells are read by its own rules; no other list is."""
     at = at or datetime.now(timezone.utc)
     org = db.get(Organization, user.org_id)
     if org is None or org.kind != "tenant":
         raise HTTPException(409, NOT_A_CLINIC)
     try:
-        parsed = list_import.parse_list(columns, rows)
+        parsed = list_import.parse_list(columns, rows, own_list)
     except ListRefused as exc:
         raise HTTPException(422, exc.detail()) from None
     choice = list_import.state_code(state) if state else ""

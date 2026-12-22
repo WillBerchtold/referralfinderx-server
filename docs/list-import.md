@@ -155,6 +155,35 @@ and the office page lists them. One person at three offices is one provider link
 - A row with no office name but a doctor is loaded under the doctor. Only a row with neither needs a look.
 - Undo of a load removes the doctors that load added, never one who was already there or is linked elsewhere.
 
+## Your own list, downloaded
+
+**Download your list**, on the same tab, saves the clinic's whole list as `referralfinderx-offices.csv`: every open
+office, one row each, under the column names above, with one `insurer:<name>` column for each plan. The columns match
+by themselves when the file is chosen again, and loading it into an empty directory gives the same offices.
+
+The app knows the file by its header row, which has all sixteen columns, and tells the server (`own_list`). The rules
+here are for that file only; any other spreadsheet is read as described above.
+
+- **Cells are taken as written.** A street is not split and a phone number is not rewritten. Names still go through
+  the review.
+- **Longer cells.** A name or subspecialty may have 400 characters, a street 300, a website 500 and a doctor cell
+  10,000.
+- **Plans keep their names.** "Takes Medicaid?" or "Non-Medicaid" is a plan of that name, with its answers. A plan
+  named exactly as a line of the insurance list is linked to that line; any other is your own plan.
+- **Formulas.** A cell that starts with =, +, - or @ gets an apostrophe in front, so a spreadsheet program shows it as
+  text. The load takes that apostrophe off again.
+- **Doctors** are written as "Rita Ames, MD", with ";" between two. Credentials that would not be read that way go in
+  brackets, "Rita Ames [LMHCA]", and are kept as they are.
+- **Line breaks** in a cell are read back as spaces.
+- **Not in the file:** closed offices, hidden plans, notes, wait times, ages seen, an office's second and later
+  specialties, site labels, NPI and license numbers, links to a group or practice, your own columns and the dates
+  offices were checked. The file is not a backup; see [upgrade-and-backup.md](upgrade-and-backup.md).
+- **What the load leaves out or joins.** An office with a name and nothing else is in the file, but is not loaded. Two
+  offices with the same name, town and specialty load as one when they have no different phone, fax or street: one of
+  them has none, or only their site labels differ.
+- **More than 5,000 offices** must be split to be loaded: keep the column names at the top of each part, and load the
+  parts one after another.
+
 ## Undo
 
 The load takes the clinic's list lock and makes an undo point first, in one transaction. **Advanced settings > Undo
@@ -166,7 +195,8 @@ added stay (they hold no office).
 
 Each office gets a history row, "Added from your list". The load writes one `directory.list_loaded` row in the
 clinic's Logs with counts only: rows, to add, already there, needs a look, towns and plans added, insurance answers
-and the undo point's id. Never a cell, a column name or a file name.
+and the undo point's id. A download writes one `directory.list_exported` row with the number of offices and plans.
+Never a cell, a column name or a file name.
 
 ## The routes
 
@@ -175,10 +205,11 @@ and the undo point's id. Never a cell, a column name or a file name.
 | GET | `/list-import` | Master | The clinic's open office count, its towns' states, whether the town list is loaded. |
 | POST | `/list-import/preview` | Master | What a load would do. Writes nothing. |
 | POST | `/list-import/apply` | Master | The load. |
+| POST | `/list-export` | Master | The clinic's whole list as a CSV file. No body. |
 
-Both POST routes take `{columns, rows, state, plans, answers}`: `state` is the two-letter state for rows that give
-none; `plans` has one entry per `insurer:` column: `{column}` or `{column, lines}` (the clinic's own plan by the
-heading, one per line), `{column, plan_id}` (one of the clinic's plans), `{column, ref_ids}` or `{column, ref_id}`
+Both `/list-import` POST routes take `{columns, rows, state, plans, answers, own_list}`: `own_list` is true only for
+the clinic's own downloaded list; `state` is the two-letter state for rows that give none; `plans` has one entry per
+`insurer:` column: `{column}` or `{column, lines}` (the clinic's own plan by the heading, one per line), `{column, plan_id}` (one of the clinic's plans), `{column, ref_ids}` or `{column, ref_id}`
 (lines of the insurance list) or `{column, keep: true}` (the clinic's own plan even for a heading the list knows);
 `answers` is `[{kind, typed, ref, choice}]`, where `ref` is the `names` entry's own key, sent back as it came, and
 `choice` is `"keep"` or one of the value's suggestions (anything else is not applied). They answer the counts (`to_add`, `already_there`, `needs_look`,

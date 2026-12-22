@@ -55,13 +55,15 @@ class ListLoadIn(BaseModel):
     plans: list[PlanChoice] = Field(default_factory=list, max_length=list_import.MAX_COLUMNS)
     # The person's answers in the review's list of typed values (towns, specialties, subspecialties).
     answers: list[NameChoice] = Field(default_factory=list, max_length=list_import.MAX_ROWS)
+    # The rows are the directory's own download (POST /list-export), read by its own rules.
+    own_list: bool = False
 
 
 def _run(body: ListLoadIn, db: Session, user: User, *, apply: bool) -> dict:
     touch.refuse_core_write(db, user.org_id)
     report = list_load.load(db, user, body.columns, body.rows, state=body.state,
                             plans=[p.model_dump() for p in body.plans],
-                            answers=[a.model_dump() for a in body.answers], apply=apply)
+                            answers=[a.model_dump() for a in body.answers], own_list=body.own_list, apply=apply)
     return report.out()
 
 

@@ -743,8 +743,9 @@ NOT_ALERTED |= {
 }
 
 # A Master loading the clinic's own spreadsheet: directory maintenance, like the seed. Each added office is in the
-# clinic's history with an Undo point, and the audit trail records the counts.
-NOT_ALERTED |= {"directory.list_loaded"}
+# clinic's history with an Undo point, and the audit trail records the counts. The download of the same list is a
+# routine Master action, like the activity log's: the audit trail records it.
+NOT_ALERTED |= {"directory.list_loaded", "directory.list_exported"}
 
 # The map's switch and the specialty links switch turned on or off, and the clinic's name changed, from the server's
 # shell (`python -m app.admin org map`, `org specialty-links`, `org name`): what the clinic's pages show changes, not who can sign in or what they may do.

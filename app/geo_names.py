@@ -36,7 +36,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from functools import lru_cache
+from functools import cache, lru_cache
 
 from . import geo_reference
 
@@ -320,6 +320,28 @@ def _by_place(ix: _StateIndex, forms: list, zip5: str | None, county_ids: set | 
         return Resolution("town", geoid=g, place_id=by_town[g]["id"])
     return Resolution("unsettled", candidates=tuple(sorted(keep or by_town)),
                       reason="That name belongs to part of two or more towns; a ZIP or county settles it.")
+
+
+@cache
+def _shown_places(state: str) -> dict:
+    """{a place shown with its town in brackets, in lower case: [its rows]} for one state."""
+    out: dict = {}
+    for p in geo_reference.reference().places.values():
+        if p["state"] == state and p["card"].endswith(")"):
+            out.setdefault(p["card"].casefold(), []).append(p)
+    return out
+
+
+def place_shown_as(text: str, state: str, county=None) -> dict | None:
+    """The other name of a town written the way an office shows it, its town in brackets ("Jamaica Plain (Boston)").
+    Two of one spelling in a state are told apart by the county; None when that does not settle it, and for a name
+    alone, which says no town."""
+    state = (state or "").strip().upper()
+    rows = _shown_places(state).get(" ".join((text or "").split()).casefold(), [])
+    if len(rows) > 1 and county:
+        inside = _county_ids(_index(state), county) or set()
+        rows = [p for p in rows if (geo_reference.town(p["geoid"]) or {}).get("county_id") in inside]
+    return rows[0] if len(rows) == 1 else None
 
 
 def zip_state(zip5: str | None) -> str | None:

@@ -13,6 +13,9 @@ sent). This module checks it and writes nothing:
   refusal names the column's position, never its header (a header is the clinic's own text).
 * **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell (`MAX_TAGS_CELL` for `tags`, a list of names); the process-wide 1 MB body cap
   (app/main.py, the middleware's 413) stays in front of any route that takes a list.
+* **The directory's own download** (app/list_export.py), sent with `own_list`, is read by two rules of its own: a cell
+  may be as long as the office keeps it (`OWN_CELL_CAPS`), and an insurer column is a plan of the clinic whatever its
+  name ("Remarkable Health", "Non-Medicaid"). Its names and cells get every screen below.
 * **The screens.** `phi_guard.check_value` on every row, then the patient-information screen
   (`screen_for_patient_information`, below) on each row as a dict. A refusal names the row number
   only (its 1-based position in `rows[]`), never a value. Each insurer column's name is kept, so it gets the
@@ -40,6 +43,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from . import markup_guard, phi_guard, plain_answers
+from .schemas import MAX_ADDRESS_LINE, MAX_PROVIDER_NAME, MAX_SUBSPECIALTY, MAX_WEBSITE
 
 MAX_ROWS = 5000
 MAX_COLUMNS = 200
@@ -48,6 +52,11 @@ MAX_CELL = 200
 # A tags cell holds several names ("Sleep studies; EMG; Botox"). They are kept with the subspecialty in one text, the
 # one the office editor saves, so the cap is the editor's (the load also checks the two together).
 MAX_TAGS_CELL = 400
+CELL_CAPS = {"tags": MAX_TAGS_CELL}
+# The directory's own download holds what an office may hold, and its doctor cell names everyone at the office.
+MAX_DOCTOR_CELL = 10_000
+OWN_CELL_CAPS = {"name": MAX_PROVIDER_NAME, "subspecialty": MAX_SUBSPECIALTY, "street": MAX_ADDRESS_LINE,
+                 "website": MAX_WEBSITE, "tags": MAX_TAGS_CELL, "doctor": MAX_DOCTOR_CELL}
 INSURER_PREFIX = "insurer:"
 MAX_INSURER_NAME = 120
 
@@ -178,6 +187,8 @@ class ParsedList:
     # name says NOT.
     unclear: Counter = field(default_factory=Counter)
     unread_columns: list[str] = field(default_factory=list)
+    # The directory's own download, read by its own rules (the module docstring).
+    own_list: bool = False
 
 
 def _clean(value) -> str:
@@ -207,8 +218,9 @@ def _screen_header(i: int, insurer: str) -> None:
             column=i) from None
 
 
-def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
-    """[(cell name or "insurer", insurer name or None)] per column, or `ListRefused`."""
+def check_columns(columns: list, own_list: bool = False) -> list[tuple[str, Optional[str]]]:
+    """[(cell name or "insurer", insurer name or None)] per column, or `ListRefused`. In the directory's own download
+    (`own_list`) an insurer column is a plan's name, whatever words it holds."""
     if not isinstance(columns, list) or not columns:
         raise ListRefused(CODE_COLUMN, "Their list has no columns we take.")
     if len(columns) > MAX_COLUMNS:
@@ -220,7 +232,8 @@ def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
             raise ListRefused(CODE_COLUMN, f"Column {i} is not one we take. Only the columns shown are sent.",
                               column=i)
         insurer_name = header[len(INSURER_PREFIX):] if header.startswith(INSURER_PREFIX) else None
-        if is_notes_column(header):
+        own_plan = own_list and insurer_name is not None
+        if is_notes_column(header) and not own_plan:
             # Checked first, so an insurer column named like notes (`insurer:Notes`) is refused too.
             raise ListRefused(CODE_COLUMN, NOTES_SENTENCE, column=i)
         if insurer_name is not None and insurer_name == _clean(insurer_name) \
@@ -228,7 +241,7 @@ def check_columns(columns: list) -> list[tuple[str, Optional[str]]]:
             # An insurer column: its cells are read by the yes or no rule; its name is screened like a cell.
             key, insurer = "insurer", insurer_name
             _screen_header(i, insurer)
-            if says_not(insurer):
+            if says_not(insurer) and not own_plan:
                 # "Ins NOT accepted", "No Medicaid": a Y there would be a no. Its answers are not read (left
                 # unknown), whatever sent it; the web app sends such a column by its plan's own name, read the way
                 # the person chose.
@@ -314,10 +327,12 @@ def fingerprint_of(rows: list[dict], columns: list[tuple[str, Optional[str]]], h
     return hashlib.sha256(canonical_bytes(rows, columns, headers)).hexdigest()
 
 
-def parse_list(columns: list, rows: list) -> ParsedList:
+def parse_list(columns: list, rows: list, own_list: bool = False) -> ParsedList:
     """The whole check, in order: columns, row count, row shape and cell caps, then each row's screens.
-    Raises `ListRefused` (or `phi_guard`'s own refusals for an insurer header); writes nothing."""
-    spec = check_columns(columns)
+    Raises `ListRefused` (or `phi_guard`'s own refusals for an insurer header); writes nothing. `own_list`: the
+    directory's own download, by its own rules (the module docstring)."""
+    spec = check_columns(columns, own_list)
+    caps = OWN_CELL_CAPS if own_list else CELL_CAPS
     if not isinstance(rows, list):
         raise ListRefused(CODE_SHAPE, "The rows are not a list.")
     if len(rows) > MAX_ROWS:
@@ -336,7 +351,7 @@ def parse_list(columns: list, rows: list) -> ParsedList:
             if cell is not None and not isinstance(cell, (str, int, float)):
                 raise ListRefused(CODE_SHAPE, f"Row {i} has a cell that is not text.", row=i)
             value = _clean(cell)
-            cap = MAX_TAGS_CELL if key == "tags" else MAX_CELL
+            cap = caps.get(key, MAX_CELL)
             if len(value) > cap:
                 raise ListRefused(CODE_CELL, f"Row {i} has a cell longer than {cap} characters.", row=i)
             if key in ("insurer", "unread"):
@@ -374,7 +389,7 @@ def parse_list(columns: list, rows: list) -> ParsedList:
     headers = list(columns)
     return ParsedList(columns=headers, rows=stored, locations=len(locations),
                       fingerprint=fingerprint_of(stored, spec, headers), insurer_names=insurer_names,
-                      unclear=unclear, unread_columns=unread)
+                      unclear=unclear, unread_columns=unread, own_list=own_list)
 
 
 # ---------------------------------------------------------------------------

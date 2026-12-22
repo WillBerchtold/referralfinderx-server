@@ -954,6 +954,7 @@ NO_FREE_TEXT_WRITES: dict[tuple[str, str], str] = {
     ("post", "/logs/export"): "no body; query filters only (an event-type code held to "
                               "logs.EVENT_TYPE_PATTERN, a person id, a day count); a POST, "
                               "writing only its own audit row",
+    ("post", "/list-export"): "no body and no parameters; a POST, writing only its own audit row",
     ("post", "/notifications/{notification_id}/dismiss"): "a flag, no body",
     ("post", "/offices/{office_id}/verify"): "a timestamp/verifier id, no body",
     ("post", "/saved-filters"): "a filter name and JSON, read under the name rules (tests/test_phi_coverage_sweep.py)",

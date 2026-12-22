@@ -78,6 +78,7 @@ from .routers import (
     users,
 )
 from .routers import forgot_password as forgot_password_router
+from .routers import list_export as list_export_router
 from .routers import list_load as list_load_router
 from .routers import map_places as map_places_router
 from .routers import password_changed as password_changed_router
@@ -477,6 +478,8 @@ app.include_router(teams.router)
 app.include_router(addition_requests_router.router)
 # A Master's own spreadsheet of offices, loaded into the clinic's own directory (/list-import).
 app.include_router(list_load_router.router)
+# The same list back out, as a spreadsheet that import can read (POST /list-export).
+app.include_router(list_export_router.router)
 # The map's switch and its progress in Master settings (app/map_places.py).
 app.include_router(map_places_router.router)
 app.include_router(map_places_router.offices_router)
