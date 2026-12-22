@@ -25,7 +25,7 @@ OWNER = auth_headers("owner@example.org")
 # Not on the standard list, never held by a seeded office.
 UNKNOWN = "Zq Synthetic Line"
 UNKNOWN_SUB = "Zq Synthetic Focus"
-ASK = "Ask us to add it."
+ASK = "That name is not on the list. Pick one from the list, or ask for it to be added."
 UNKNOWN_DETAIL = {"code": "unknown_specialty"}
 
 

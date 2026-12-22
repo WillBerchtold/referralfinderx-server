@@ -129,7 +129,7 @@ def test_an_area_is_still_census_towns_only(client, wyoming):
     resp = client.post("/catalog/areas", json={"name": "Prairie", "towns": [f"own:{wyoming['cheyenne'].id}"]},
                        headers=STEWARD)
     assert resp.status_code == 400
-    assert resp.json()["detail"] == "That town is not on our list yet. Pick one from the list, or ask us to add it."
+    assert resp.json()["detail"] == "That town is not on the list yet. Pick one from the list, or ask for it to be added."
 
 
 def test_the_option_counts_use_the_one_key_relation(db_session, wyoming):

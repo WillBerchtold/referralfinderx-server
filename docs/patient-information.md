@@ -23,7 +23,7 @@ The API makes the decision when a person saves.
 | Text | Rules |
 |---|---|
 | Office notes and booking delays, personal notes, closure reasons and notes, custom values, change summaries and rejection reasons | All five |
-| Team names and descriptions, ticket subjects, messages, internal notes, replies, retained technical details, addition requests including proposed names, vendor notes | All five |
+| Team names and descriptions, ticket subjects, messages, internal notes, replies, retained technical details, addition requests including proposed names, notes on a request | All five |
 | Display names and display preferences, including nested strings and keys | All five |
 | Office and group names, specialties and subspecialties, town and region text, streets, phone and fax numbers, catalog, tag and area names, custom column names, saved filter names and contents, insurance plan and custom column names used as keys, usernames and email addresses | Four identifier rules |
 | Office and group websites, including decoded URL parameters | SSN, birth date and medical record number |

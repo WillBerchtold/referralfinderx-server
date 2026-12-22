@@ -124,7 +124,7 @@ class SearchTagOption(ValueCount):
     # The short form people also use, when the option has one (Physical
     # Therapy carries "PT", so typing "PT" finds it). Left OUT of the JSON
     # when absent, so answers without one stay byte for byte the same --
-    # including the default answer and held clinics with tags off.
+    # including the default answer and clinics with specialty links and tags off.
     abbreviation: Optional[str] = None
 
     # The specialist-referred note for a subspecialty or procedure option
@@ -455,7 +455,7 @@ def list_specialties(
 # target) must be a vocabulary name, else 409 with one fixed sentence (never
 # the typed name). A name the clinic already holds answers as it does.
 
-ASK_TO_ADD = "Ask us to add it."
+ASK_TO_ADD = "That name is not on the list. Pick one from the list, or ask for it to be added."
 # A rename onto a standard name the clinic's list already carries under another key.
 DIFFERENT_SPECIALTY = "That name is already on your list as a different specialty."
 DIFFERENT_SUBSPECIALTY = "That name is already on your list as a different subspecialty."
@@ -663,7 +663,7 @@ def _same_through_list(entry, value: str, value_row, keyed=None) -> bool:
     value's row, or with no keyed row the value is the entry's standard name.
     A keyed row other than the value's is another row, and a variant spelled
     apart from its standard name ("Cardio" onto "Cardiology") still merges --
-    the engine maps variants to the master name."""
+    a variant maps to its standard name."""
     if entry is None:
         return False
     if keyed is not None:
@@ -1083,7 +1083,7 @@ def delete_specialty(
         if n_practices or n_providers:
             raise HTTPException(
                 409,
-                f"{n_practices} practices and {n_providers} people copied from the master use "
+                f"{n_practices} practices and {n_providers} people have "
                 f"{stored!r} as their main specialty. Merge it into another specialty instead of "
                 "deleting it, so their offices can still be found.",
             )
@@ -1354,7 +1354,7 @@ def create_subspecialty(
     db.flush()
     if parent is not None and specialty_links.save_paths_write_links(db, user.org_id):
         # With a parent, the main `subspecialty_specialties` link is written
-        # through the link writer; a held clinic writes no link.
+        # through the link writer; a clinic without specialty links writes no link.
         specialty_links.set_specialty_ids(db, user.org_id, row, [parent.id], main_id=parent.id)
     row_id = row.id
     db.commit()

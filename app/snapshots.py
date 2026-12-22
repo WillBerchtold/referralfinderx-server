@@ -673,8 +673,8 @@ def restore_snapshot(db, org_id, snapshot: Snapshot, user=None):
             create_notification(db, master.id, "phi_removed", payload_out)
 
 
-AREA_NAME_CLASH = ("A switched-off area from an older town list still holds a name this restore needs. Ask us to "
-                   "clear it, then restore again.")
+AREA_NAME_CLASH = ("A switched-off area from an older town list still holds a name this restore needs. Ask "
+                   "whoever runs your server to clear it, then restore again.")
 
 
 def check_restorable(snapshot: Snapshot) -> None:
@@ -730,9 +730,8 @@ def _restore_areas(db, org_id: str, payload: dict) -> None:
 
 def _cited_statuses(db, org_id: str) -> set[tuple[int, int]]:
     """(office_id, plan_id) of every status row an insurance citation names.
-    The table is the engine's: it holds rows on the master only (a clinic's
-    copy leaves it empty), and a database that
-    has not run the engine migration has no such table at all -- checked
+    A clinic's own copy usually leaves the table empty, and an older database
+    may have no such table at all -- checked
     first, because a failed read would abort the restore's transaction."""
     if not sa_inspect(db.connection()).has_table(InsuranceStatusSource.__tablename__):
         return set()
@@ -750,12 +749,12 @@ def _restore_insurance_statuses(db, payload: dict, office_map: dict, cited: set,
     takes the snapshot's status; a row only in the snapshot is added; a row
     only in the current state is deleted -- unless an insurance citation
     names it. Deleting every row and inserting the snapshot's (the old way)
-    answered 500 on the master, where `insurance_status_sources` cites
-    status rows with ON DELETE RESTRICT; it also dropped every row's engine
+    answered 500 where `insurance_status_sources` cites
+    status rows with ON DELETE RESTRICT; it also dropped every row's
     `verified_at` date. A row whose status the restore changes loses its
-    date (the engine verified the status being replaced); an unchanged row
-    keeps it. A cited row the snapshot lacks is kept as it is: it is the
-    engine's sourced record, and the master is the reservoir.
+    date (the date belongs to the status being replaced); an unchanged row
+    keeps it. A cited row the snapshot lacks is kept as it is: it is a
+    sourced record.
     """
     office_ids = list(office_map.keys())
     if not office_ids:

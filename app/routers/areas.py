@@ -5,9 +5,9 @@ id ('town:<geoid>'); the clinic's towns row is found or made by geoid (app/geo_w
 holds filed towns of its own clinic (the composite keys refuse anything else). The search finds an office in an
 area by its town (app/geo_filter.py); GET /catalog/places lists the areas that hold towns.
 
-Steward and above on every route (it is the clinic's own catalog, like the plan list's writes). The master refuses
-like every catalog write (touch.refuse_core_write). A rename, a new town list and a delete take a snapshot first, as
-the catalog's rename and delete do; an add takes none (catalog adds take none either).
+Steward and above on every route (it is the clinic's own catalog, like the plan list's writes). The shared
+directory refuses like every catalog write (touch.refuse_core_write). A rename, a new town list and a delete take a
+snapshot first, as the catalog's rename and delete do; an add takes none (catalog adds take none either).
 
 Names: trimmed, at most 60 characters (schemas.AreaCreate), unique in the clinic ignoring case. A regions row that is
 not an area -- a legacy town grouping that towns.region_id points at and that holds no towns of its own -- is never

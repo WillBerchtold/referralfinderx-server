@@ -740,7 +740,7 @@ def _new_setup_link(db: Session, user: User, target: User, body: ResetPasswordIn
 # (org_id, assignee_id) cannot hold such a row; a database built from the
 # models can. Refused before anything changes; the words name no other clinic.
 HELD_ELSEWHERE_DELETE = ("This person is still named on a ticket this clinic cannot see. "
-                         "Disable them instead, and contact ReferralFinderX support.")
+                         "Disable them instead, and tell whoever runs your server.")
 
 
 @router.delete("/{user_id}", status_code=204)
