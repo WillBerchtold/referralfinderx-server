@@ -169,7 +169,6 @@ class TicketDetailOut(TicketOut):
     # the clinic's Masters only (routers/tickets.py `_tech_for`); null else.
     tech_details: Optional[dict[str, Any]] = None
     events: list[TicketEventOut] = []
-    vendor: None = None   # kept null for the web's ticket shape; the vendor strip is gone
     # The actions this caller may take now so the action bar
     # shows only the permitted ones.
     actions: list[str] = []
@@ -184,24 +183,8 @@ class QueueCount(BaseModel):
     new: int
 
 
-class RfxUpdate(BaseModel):
-    ticket_id: str
-    number: Optional[int] = None
-    vendor_status: str
-    answered_at: Optional[datetime] = None
-
-
 class TicketSummaryOut(BaseModel):
     for_me: int
     queues: list[QueueCount] = []
     triage_new: Optional[int] = None
     overdue: Optional[int] = None
-    rfx_updates: list[RfxUpdate] = []
-
-
-class VendorRequestOut(BaseModel):
-    id: str
-    ticket_id: str
-    status: str
-    sent_at: Optional[datetime] = None
-    closed_at: Optional[datetime] = None

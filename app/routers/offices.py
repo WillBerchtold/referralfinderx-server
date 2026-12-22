@@ -13,7 +13,7 @@ from .. import (
     geo_write,  # the typed town on an office write
     markup_guard,
     normalize_office,
-    office_rename,  # a matched office keeps the master's name
+    office_rename,  # a copied office keeps the shared directory's name
     phi_guard,
     scheduled_closures,
     specialty_links,
@@ -498,7 +498,7 @@ def _with_ages(db: Session, user: User, offices: list, extras: Optional[dict] = 
 
     `specialties` ([{name, main}]) is merged in for every id lacking it,
     read by `serialize_office`. `specialty_lists.office_lists` returns None
-    for a held clinic, so nothing is merged there."""
+    for a clinic without specialty links, so nothing is merged there."""
     extras = dict(extras or {})
     ages = age_filter.office_age_extras(db, user.org_id, offices, user, tiers, aq)
     for oid, entry in ages.items():
@@ -1019,7 +1019,7 @@ class OfficeRecordOut(OfficeOut):
     `address_line`, a value the clinic reads (never a source). Null when the
     office has none. The list and write routes keep `OfficeOut`."""
     address_line: Optional[str] = None
-    # True when the clinic may rename this office (it is not matched to the master).
+    # True when the clinic may rename this office (it is not copied from the shared directory).
     name_editable: bool = False
 
 
@@ -1203,13 +1203,13 @@ def create_office(
         db, user.org_id, {"specialty": fields.get("specialty"), "specialties": specialties_in,
                           "subspecialty": fields.get("subspecialty")}, [])
     normalize_office.refuse_hidden_plans(db, user.org_id, list(body.insurance or {}), [])
-    # The one switch, shared with search -- a held clinic keeps the plain
+    # The one switch, shared with search -- a clinic without specialty links keeps the plain
     # behavior below. Warm the org row first, so the held-side `tags_only`
     # below reuses it (no extra statement).
     clinic_tags.org_row(db, user.org_id)
     release1 = specialty_links.release1_search_applies(db, user.org_id)
     if specialties_sent and specialties_in and "specialty" not in fields and not release1:
-        # A held clinic sending only `specialties`: the first name saves as
+        # A clinic without specialty links sending only `specialties`: the first name saves as
         # typed, with no links -- exactly as a plain `specialty` save would.
         fields["specialty"] = specialties_in[0]
     # A Pedi mark of yes or no is refused before anything is written;
@@ -1250,13 +1250,13 @@ def create_office(
             for key in normalize_office.apply_office_vocabulary(db, user.org_id, office, norm):
                 touch.mark_touched(db, office, key, user, None, at=at)
     if not release1 and office.subspecialty and clinic_tags.tags_only(db, user.org_id):
-        # A held clinic with the switch on re-links the new office's tags from
+        # A clinic without specialty links but with the switch on re-links the new office's tags from
         # its text (a new office has no previous cell, so nothing is deleted).
         clinic_tags.sync_office_tags(db, user.org_id, office, None)
     touch_keys = _apply_insurance_and_custom(db, office, user.org_id, body.insurance, body.custom)
     # Every key the request wrote is stamped, with the column's default as
-    # `previous`: a clinic's own value on a fresh row stays protected if a
-    # later design links the row to the master.
+    # `previous`: a clinic's own value on a fresh row stays protected if
+    # the row is later linked to the shared directory.
     for key in fields:
         touch.mark_touched(db, office, key, user, None, at=at)
     for key in touch_keys:
@@ -1309,7 +1309,7 @@ def update_office(
     phi_guard.check_office_fields(fields, current=office)
     _check_office_markup(db, user.org_id, office, fields, body.custom)
     _office_website_rule(office, fields)
-    # A new name only for an office not matched to the master (409 otherwise).
+    # A new name only for an office not copied from the shared directory (409 otherwise).
     if "provider_name" in fields:
         office_rename.refuse_matched_rename(db, user.org_id, [office], fields["provider_name"])
     # A changed Pedi mark is refused; one equal to the office's mark (a
@@ -1341,7 +1341,7 @@ def update_office(
         db, user.org_id, {"specialty": fields.get("specialty"), "specialties": specialties_in,
                           "subspecialty": fields.get("subspecialty")}, [office])
     normalize_office.refuse_hidden_plans(db, user.org_id, list(body.insurance or {}), [office.id])
-    # The one switch, shared with search. A held clinic sending only
+    # The one switch, shared with search. A clinic without specialty links sending only
     # `specialties` saves the first name as typed, with no links -- exactly
     # as a plain `specialty` save would.
     release1 = specialty_links.release1_search_applies(db, user.org_id)

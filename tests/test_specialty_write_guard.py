@@ -25,7 +25,8 @@ OWNER = auth_headers("owner@example.org")
 # Not on the standard list, never held by a seeded office.
 UNKNOWN = "Zq Synthetic Line"
 UNKNOWN_SUB = "Zq Synthetic Focus"
-ASK = "Ask us to add it."
+ASK = "That name is not on the list. Pick one from the list, or ask for it to be added."
+SAME = "Choose a different name to replace it with."
 UNKNOWN_DETAIL = {"code": "unknown_specialty"}
 
 
@@ -135,20 +136,21 @@ def test_subspecialty_delete_and_merge_refuse_a_new_unknown_target(client, db_se
 
 
 @pytest.mark.parametrize("replacement", ["Cardiology", "cardiology", " Cardiology "])
-def test_delete_specialty_onto_itself_is_409_as_unknown_and_writes_no_undo_point(
+def test_delete_specialty_onto_itself_is_409_and_writes_no_undo_point(
         client, db_session, seeded, replacement):
     before, snaps = _counts(db_session), _snapshots(db_session)
     resp = client.delete("/specialties/Cardiology", params={"replacement": replacement}, headers=STEWARD)
     unknown = client.delete("/specialties/Cardiology", params={"replacement": UNKNOWN}, headers=STEWARD)
     assert resp.status_code == unknown.status_code == 409
-    assert resp.json() == unknown.json() == {"detail": ASK}
+    assert resp.json() == {"detail": SAME}
+    assert unknown.json() == {"detail": ASK}
     assert _counts(db_session) == before
     assert _snapshots(db_session) == snaps
     assert db_session.get(Office, seeded["offices"]["cardio_pdvc"].id).specialty == "Cardiology"
 
 
 @pytest.mark.parametrize("replacement", ["Breast Surgery", "breast surgery"])
-def test_delete_subspecialty_onto_itself_is_409_as_unknown_and_writes_no_undo_point(
+def test_delete_subspecialty_onto_itself_is_409_and_writes_no_undo_point(
         client, db_session, seeded, replacement):
     seeded["offices"]["cardio_pdvc"].subspecialty = "Breast Surgery"
     db_session.commit()
@@ -156,7 +158,8 @@ def test_delete_subspecialty_onto_itself_is_409_as_unknown_and_writes_no_undo_po
     resp = client.delete("/subspecialties/Breast Surgery", params={"replacement": replacement}, headers=STEWARD)
     unknown = client.delete("/subspecialties/Breast Surgery", params={"replacement": UNKNOWN_SUB}, headers=STEWARD)
     assert resp.status_code == unknown.status_code == 409
-    assert resp.json() == unknown.json() == {"detail": ASK}
+    assert resp.json() == {"detail": SAME}
+    assert unknown.json() == {"detail": ASK}
     assert _counts(db_session) == before
     assert _snapshots(db_session) == snaps
     assert db_session.get(Office, seeded["offices"]["cardio_pdvc"].id).subspecialty == "Breast Surgery"
@@ -194,12 +197,13 @@ def _held_specialty(db, seeded, name, key):
 SAME_CARDIOLOGY = ["Cardiology", "cardiology", " Cardiology ", "cardio", " CARDIO ", "Cardiovascular Disease"]
 
 
-def _assert_refused_as_unknown(client, path, replacement, db, before, snaps, stamps):
+def _assert_refused_as_itself(client, path, replacement, db, before, snaps, stamps):
     resp = client.delete(path, params={"replacement": replacement}, headers=STEWARD)
     unknown = client.delete(path, params={"replacement": UNKNOWN if "/specialties/" in path else UNKNOWN_SUB},
                             headers=STEWARD)
     assert resp.status_code == unknown.status_code == 409
-    assert resp.json() == unknown.json() == {"detail": ASK}
+    assert resp.json() == {"detail": SAME}
+    assert unknown.json() == {"detail": ASK}
     assert _counts(db) == before
     assert _snapshots(db) == snaps
     assert _stamps(db, list(stamps)) == stamps
@@ -211,7 +215,7 @@ def test_delete_specialty_onto_its_text_only_alias_is_409_and_touches_nothing(
     """Offices carry the text, no catalog row: an alias would mint the row and rewrite the text to the alias."""
     offices = _cardiology_offices(seeded)
     before, snaps, stamps = _counts(db_session), _snapshots(db_session), _stamps(db_session, offices)
-    _assert_refused_as_unknown(client, "/specialties/Cardiology", replacement, db_session, before, snaps, stamps)
+    _assert_refused_as_itself(client, "/specialties/Cardiology", replacement, db_session, before, snaps, stamps)
     assert [db_session.get(Office, oid).specialty for oid in offices] == ["Cardiology", "Cardiology"]
 
 
@@ -222,7 +226,7 @@ def test_delete_specialty_onto_its_own_row_through_an_alias_is_409_and_keeps_the
     row_id = _held_specialty(db_session, seeded, "Cardiology", key)
     offices = _cardiology_offices(seeded)
     before, snaps, stamps = _counts(db_session), _snapshots(db_session), _stamps(db_session, offices)
-    _assert_refused_as_unknown(client, "/specialties/Cardiology", replacement, db_session, before, snaps, stamps)
+    _assert_refused_as_itself(client, "/specialties/Cardiology", replacement, db_session, before, snaps, stamps)
     row = db_session.get(Specialty, row_id)
     assert (row.name, row.vocab_key) == ("Cardiology", key)
     assert [db_session.get(Office, oid).specialty for oid in offices] == ["Cardiology", "Cardiology"]
@@ -235,7 +239,7 @@ def test_delete_specialty_keyed_under_the_aliases_entry_is_refused_too(client, d
     row_id = _held_specialty(db_session, seeded, "Heart Center", "specialty:cardiology")
     before, snaps = _counts(db_session), _snapshots(db_session)
     stamps = _stamps(db_session, [seeded["offices"]["cardio_pdvc"].id])
-    _assert_refused_as_unknown(client, "/specialties/Heart Center", "cardio", db_session, before, snaps, stamps)
+    _assert_refused_as_itself(client, "/specialties/Heart Center", "cardio", db_session, before, snaps, stamps)
     assert db_session.get(Specialty, row_id).vocab_key == "specialty:cardiology"
 
 
@@ -282,7 +286,7 @@ def test_delete_subspecialty_onto_its_own_alias_is_409_and_touches_nothing(
     office.subspecialty = "Pulmonology"
     db_session.commit()
     before, snaps, stamps = _counts(db_session), _snapshots(db_session), _stamps(db_session, [office.id])
-    _assert_refused_as_unknown(client, "/subspecialties/Pulmonology", replacement, db_session, before, snaps, stamps)
+    _assert_refused_as_itself(client, "/subspecialties/Pulmonology", replacement, db_session, before, snaps, stamps)
     assert db_session.get(Office, office.id).subspecialty == "Pulmonology"
     if held:
         assert db_session.get(Subspecialty, ids["Pulmonology"]).vocab_key == "subspecialty:pulmonology"

@@ -1672,7 +1672,7 @@ def join_ranges(items) -> list[tuple[int, Optional[int], Optional[int]]]:
 
     Only the editor's save path calls this (`age_filter.check_age_payload`,
     which then runs the strict `validate_ranges` on the result, so the maximum
-    of 4 is judged on the joined list). The harvest, the master and the seed
+    of 4 is judged on the joined list). Other writers
     never call it: a reading that overlaps is still refused there."""
     if not isinstance(items, list):
         raise AgeRangeValidationError("Ages must be a list.")

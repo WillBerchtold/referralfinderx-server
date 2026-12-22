@@ -8,7 +8,7 @@ How to run the API for real people when you put the pieces together yourself. `d
 
 | Piece | What it is |
 |---|---|
-| The API | This repository: one Python process (or several) behind a TLS proxy. |
+| The API | This repository: one Python process behind a TLS proxy ([one, not several](#one-worker-process)). |
 | Postgres | Holds every organization's directory, accounts and logs. PostgreSQL 17 is the version the tests run on. |
 | A sign-in provider | Proves who is calling: Supabase Auth, or the clinic's own identity system over OpenID Connect such as Microsoft Entra ID (`docs/auth-providers.md`, `docs/sign-in-with-microsoft-entra.md`). |
 | A mail service | Optional. Sends invites, password-reset links and account notices (`docs/mail.md`). |
@@ -100,8 +100,8 @@ right place. Terminate TLS at a proxy you control, and have it append the addres
   table with no policies, and revokes table access from the `anon` and `authenticated` roles when they exist (they
   do on a Supabase project), so a client that reaches the database with those roles, such as a project's REST
   endpoint, reads and writes nothing. Tenant separation itself is in the API's code (`docs/data-model.md`).
-- **Connections.** Each process keeps up to `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connections (15 by default). The
-  total across processes must fit under the database's connection limit, or its pooler's.
+- **Connections.** The API keeps up to `DB_POOL_SIZE` plus `DB_MAX_OVERFLOW` connections (15 by default). That must
+  fit under the database's connection limit, or its pooler's.
 - **Time limits.** Each connection sets a 120-second statement timeout and a 60-second limit on an idle
   transaction, so a stalled request fails instead of holding a connection.
 
@@ -117,7 +117,7 @@ except to a relay on the same machine. See `docs/mail.md`.
 ## Scheduled work
 
 - **Closing days.** The API closes each office on its approved closing day, in an hourly pass inside the process.
-  Leave `SCHEDULED_CLOSURES` unset. Several processes running it at once is safe.
+  Leave `SCHEDULED_CLOSURES` unset.
 - **Offices on the map.** Once a Master turns the map on, the API places the clinic's offices from their street
   addresses in a pass inside the process, every 15 seconds (docs/map.md). The API needs to reach
   `geocoding.geo.census.gov` over HTTPS. Set `ADDRESS_LOOKUPS=0` on a system that may not send addresses out.
@@ -138,9 +138,9 @@ has the steps.
 
 The code cannot make these choices for you.
 
-- **No patient information, ever.** The directory is about offices, not patients. The API refuses text that looks
-  like patient information and a daily sweep clears what gets through, but no check catches everything
-  (`docs/patient-information.md`). Train your staff, and decide what you will do if it happens.
+- **No patient information.** The directory is about offices, not patients. The API's check is a safety net, not a
+  guarantee ([patient-information.md](patient-information.md)). Train your staff, and decide what you will do if some
+  gets in.
 - **Who may sign in.** Decide who gets an account, at which role (Lite, Basic, Advanced, Master), and who removes
   accounts when people leave. Keep the number of Masters small. Decide who on your side may run
   `python -m app.admin recover` (`docs/locked-out.md`).

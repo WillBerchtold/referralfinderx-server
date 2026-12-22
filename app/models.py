@@ -149,7 +149,7 @@ class Organization(Base):
     # case-sensitive on both databases (Postgres text, SQLite BINARY collation).
     access_code = Column(String, nullable=True, unique=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-    # 'core' marks the one ReferralFinderX-owned dataset new tenants are copied
+    # 'core' marks the one shared directory new tenants may be copied
     # from; every clinic is a 'tenant'. A partial unique index in the migration
     # allows a single core.
     kind = Column(String, nullable=False, default="tenant", server_default="tenant")
@@ -1444,7 +1444,7 @@ class TicketCategory(str, enum.Enum):
     prior_auth = "prior_auth"
     # A steward or Master asks for an insurer, a specialty or a town to be added to the standard
     # lists (POST /requests/addition, app/routers/addition_requests.py). Master-only by default (not shared); it is
-    # also a LOCKED category, so it always lands in Master triage and is sent to ReferralFinderX in the same commit.
+    # also a LOCKED category, so it always lands in Master triage.
     addition = "addition"
 
 
@@ -2413,11 +2413,10 @@ TICKET_EVENT_TYPES = (
     "created", "routed", "taken", "assigned", "released", "moved", "sent_to_triage",
     "asked_raiser", "resolved", "reopened", "withdrawn", "raiser_gone", "category_changed",
     "sent_to_vendor", "vendor_withdrawn", "text_removed", "migrated",
-    # The engine marks a sent request received (ticket_flow.engine_mark_received, actor system).
     "vendor_received",
 )
 VENDOR_STATUSES = ("sent", "received", "working", "need_detail", "fixed", "not_planned", "withdrawn")
-# What an addition request asks for (vendor_requests.addition_kind; NULL on every other request).
+# What an addition request asks for (vendor_requests.addition_kind).
 ADDITION_KINDS = ("insurer", "specialty", "town")
 
 # The split between a routed category (goes to a team through
@@ -2576,8 +2575,8 @@ class TicketEvent(Base):
 
 
 class VendorRequest(Base):
-    """A ticket a Master sent outside the organization (the clinic-to-vendor channel), or an addition request
-    (`addition_kind`)."""
+    """A request to the clinic's Masters to add a name to the standard lists: one row beside its ticket.
+    `addition_kind` says which list."""
     __tablename__ = "vendor_requests"
     id = Column(String, primary_key=True, default=_uuid)
     org_id = Column(String, nullable=False)
@@ -2594,7 +2593,7 @@ class VendorRequest(Base):
     closed_at = Column(DateTime(timezone=True), nullable=True)
     masters_seen_at = Column(DateTime(timezone=True), nullable=True)
     raiser_seen_at = Column(DateTime(timezone=True), nullable=True)
-    # The kind of an addition request; NULL otherwise.
+    # Which list the name is for.
     addition_kind = Column(String, nullable=True)
 
     __table_args__ = (

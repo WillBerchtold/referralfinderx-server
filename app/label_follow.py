@@ -286,9 +286,9 @@ def check_rename_collision(db: Session, org_id: str, old_name: str, new_name: st
         if clash is not None:
             raise HTTPException(
                 409,
-                f"{old_name} and {new_name} are both labels. Joining two labels is not in the "
-                f"app yet, so this change would stop offices labelled {old_name} being found. "
-                "Ask ReferralFinderX to join the labels first.",
+                f"{old_name} and {new_name} are both labels, and labels cannot be joined. "
+                f"This change would stop offices labeled {old_name} from being found. "
+                "Choose a different name.",
             )
     old_sub = db.query(Subspecialty).filter(
         Subspecialty.org_id == org_id, func.lower(Subspecialty.name) == old_name.strip().lower(),

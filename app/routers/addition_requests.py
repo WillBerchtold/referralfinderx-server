@@ -1,19 +1,19 @@
-"""`POST /requests/addition`: a steward or Master asks ReferralFinderX to add an insurer, a specialty or a town to
-the standard lists.
+"""`POST /requests/addition`: a steward or Master asks for an insurer, a specialty or a town to be added to
+the standard lists. The request is a ticket for the clinic's own Masters.
 
 Body `{kind: insurer|specialty|town, text: 1-120 characters, lines?: [..]}` and nothing else. `lines` (insurers only,
 at most four of Commercial, Medicaid, Medicare, Duals) says which lines the clinic wants. The text is the clinic's own
 words: it is stored once, as the first message of a support ticket (`addition` category, Master triage), after
 `phi_guard` and `markup_guard` as every ticket text is. One transaction (`ticket_flow.file_addition_request`): the
 ticket and its message, the `vendor_requests` row with `addition_kind`, the `sent_to_vendor` event, the audit row and
-one content-free `ticket_received` operator alert, written only after this route's commit lands. The operator's inbox
-shows the kind (`addition_kind`) and never the text; the name reaches the operator only through the triage summary.
+one content-free `ticket_received` line in the server's log, written only after this route's commit lands. The line
+names the ticket and never the text.
 
 Answers 201 `{ticket_id, ref, kind}`. A kind outside the three, or none, is 400; lite is 403, and so is staff for the
 text form (the role check; see the names form below); a text of the wrong length or with patient-shaped content is
 refused before anything is written.
 
-The town picker ("Ask us to add it") calls this route with kind `town`; the contract is the one above.
+The town picker ("Ask to add it") calls this route with kind `town`; the contract is the one above.
 
 The names form: the same route also takes `names: [{name, list}]` (1-10 items; `name` 1-80 characters after trim;
 `list` `specialty` or `subspecialty`) with kind `specialty` and NO `text` -- exactly one of the two, else 400. Names
@@ -23,7 +23,7 @@ character, which would break the one-line-per-name body) refuses the whole reque
 its text. A name the standard list already offers (`vocabulary.standard_name_for`, the type-ahead's whole-form match)
 refuses the whole request: 400 `{code: "on_standard_list", items: [{index, name, key, kind}]}` with standard data
 only (`index` is the item's 0-based position in the sent `names`). Staff (Basic) may send `names`; the `text` form
-stays steward and up; Lite is 403 for both. Held clinics send either form. Answers 201
+stays steward and up; Lite is 403 for both. Every clinic may send either form. Answers 201
 `{ticket_id, ref, kind, names: <count stored>}`; the text form's answer has no `names`.
 """
 from __future__ import annotations

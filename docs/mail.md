@@ -5,6 +5,12 @@ person you add, the reset link someone asks for on the sign-in screen, and a
 short notice when an administrator changes an account from the server. A
 **mail backend** does the sending. You choose one with a single setting.
 
+On a `./setup` server, put the settings below in a file `site/api.env`, one
+`NAME=value` a line, make it readable by you only (`chmod 600 site/api.env`),
+and run `./setup install` again. Put a password that holds `$` or `#` in
+single quotes. In a container `localhost` is the container
+itself, so give a relay on the same server by its network name or address.
+
 ## The setting
 
 `MAIL_BACKEND` chooses the backend:

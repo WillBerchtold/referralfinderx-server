@@ -3,7 +3,9 @@
 The API reads its settings from environment variables, once, when it starts (a few are read again on each use,
 noted below). The admin command (`python -m app.admin`) reads the same variables. `.env.example` lists every
 setting with a placeholder; the API itself does not read a `.env` file, so export the values or let your host
-set them.
+set them. On a `./setup` server, put your own in `site/api.env`, one `NAME=value` a line, and run `./setup install`
+again. Never put `DATABASE_URL` there: it would replace the one `./setup` made. The address and the sign-in settings
+that `./setup` makes win over that file.
 
 A setting that is wrong in a way that matters stops the start with one plain sentence, rather than quietly
 meaning something else. Most number settings are the exception: an unreadable number falls back to its default, so a
@@ -116,8 +118,8 @@ regular expressions that keep an office shown (its own name, its printed subspec
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `SCHEDULED_CLOSURES` | on | The hourly pass inside the API that closes each office on its approved closing day. `0` turns it off in this process; turn it off only when another process runs it. Two processes running it at once on Postgres is safe. |
-| `ADDRESS_LOOKUPS` | on | The pass inside the API that places offices on the map from their street addresses, with the U.S. Census Bureau's geocoder, for each clinic whose Master turned the map on (docs/map.md). `0` turns every outside lookup off for the whole server: nothing is sent, the map still turns on, and offices keep the points a directory source gave them. Two processes running it at once never send the same rows twice. |
+| `SCHEDULED_CLOSURES` | on | The hourly pass inside the API that closes each office on its approved closing day. `0` turns it off, and then nothing closes those offices. |
+| `ADDRESS_LOOKUPS` | on | The pass inside the API that places offices on the map from their street addresses, with the U.S. Census Bureau's geocoder, for each clinic whose Master turned the map on (docs/map.md). `0` turns every outside lookup off for the whole server: nothing is sent, the map still turns on, and offices keep the points a directory source gave them. |
 | `ADDRESS_LOOKUP_BATCH` | 1000 | The most addresses in one file sent to the geocoder (at most 10,000, the geocoder's own limit). |
 | `ADDRESS_LOOKUP_TIMEOUT` | 300 | Seconds one file may take to come back before it counts as unanswered and waits to be sent again. |
 | `ADDRESS_LOOKUP_URL` | the Census Bureau's batch address form | Where files are sent. Change it only for a copy of the same service. |
@@ -130,7 +132,7 @@ The defaults suit one API process on about one CPU. Each is a whole number; an u
 | Setting | Default | Meaning |
 |---|---|---|
 | `DB_POOL_SIZE` | `5` | Postgres connections each process keeps open. |
-| `DB_MAX_OVERFLOW` | `10` | More connections each process may open under load. `DB_POOL_SIZE` plus this must fit under the database's (or its pooler's) connection limit, times the number of API processes. |
+| `DB_MAX_OVERFLOW` | `10` | More connections each process may open under load. `DB_POOL_SIZE` plus this must fit under the database's (or its pooler's) connection limit. |
 | `DB_POOL_TIMEOUT` | `10` | Seconds a request waits for a free connection before it gets a 503 with `Retry-After`. |
 | `DB_QUERY_CACHE_SIZE` | `100` | Compiled statements SQLAlchemy keeps per engine. Higher uses more memory. |
 | `MAX_REQUESTS_IN_FLIGHT` | `80` | Requests inside the process at once; more get a 503 with `Retry-After`. `/health` is never refused. |

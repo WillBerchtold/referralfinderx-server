@@ -439,8 +439,8 @@ def alert_owners(db, actor: User, event_type: str, details: dict) -> int:
 
 # ---------------------------------------------------------------------------
 # Operational alerts: signals about the installation itself (a client piling up
-# refused sign-ins, the request limiter at capacity, a ticket sent out of the
-# organization). They belong to whoever runs the installation, not to a
+# refused sign-ins, the request limiter at capacity, a request to add a name to
+# the standard lists). They belong to whoever runs the installation, not to a
 # clinic's Masters, so they are written to the application log (logger
 # `app.alerts`, level WARNING) as one line each: the kind, a fixed sentence and
 # the allow-listed details. Nothing here is stored in the database.

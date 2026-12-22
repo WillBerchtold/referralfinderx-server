@@ -83,27 +83,14 @@ MAX_TICKET_BODY = 4_000
 # The largest legitimate payload is a 50-office bulk edit, which is far under.
 MAX_PAYLOAD_CHARS = 100_000
 
-# The operator accounts' sign-in identities, and the clinic's one support
-# identity, each live in a reserved namespace no clinic account may enter.
-# Kept as constants here, the one place both `app/routers/users.py`
-# (route-level refusals) and the validators below read them from, so the
-# two can never drift.
-#
-# Matches the database check `ck_operators_auth_email_domain` byte for byte
-# -- this is a courtesy check on the client's behalf (Supabase's own auth
-# API would accept any email with the anon key regardless), so it has to
-# name the exact domain the database itself enforces.
+# Sign-in names and addresses no clinic account may take. Kept as constants
+# here, the one place both `app/routers/users.py` (route-level refusals) and
+# the validators below read them from, so the two can never drift.
 OPERATOR_EMAIL_DOMAIN = "operators.referralfinderx.internal"
-# `support_identity.get_or_create` names every support identity
-# `rfx-support-<12 hex chars>`. Reserving the whole prefix, not just names
-# it has already used, means nobody can squat a future clinic's support
-# username before that clinic's first maintenance visit creates it.
+# An account made for support work. The whole prefix is reserved, so nobody
+# can take such a name first.
 SUPPORT_USERNAME_PREFIX = "rfx-support-"
-# `demo-<random>` is the synthetic namespace of demo accounts, whose sign-in
-# identity `demo-...@users.referralfinderx.internal` the email block holds
-# to "no mail, no email change". A clinic account named into the prefix
-# would fall under that block, so the prefix is reserved here the same way
-# the support one is. Neither demo path goes through this schema.
+# A demo account, whose made-up address gets no mail and cannot be changed.
 DEMO_USERNAME_PREFIX = "demo-"
 
 
@@ -606,8 +593,8 @@ class HistoryProvenance(BaseModel):
     Only a `harvest_apply` event carries one: the record has to be able to say
     where a pipeline-written value came from. Read from the payload's
     `_provenance`; the local check-file paths in it stay out, they are the
-    pipeline's own bookkeeping. Served to the platform's own principals only:
-    every clinic caller reads null here and the engine's name as the decider.
+    pipeline's own bookkeeping. No answer carries it:
+    every caller reads null here and the engine's name as the decider.
     """
     collector: list[str] = []
     checker: list[str] = []
@@ -643,8 +630,7 @@ class HistoryEvent(BaseModel):
     changes: list[HistoryChange] = []
     sites: list[HistorySite] = []
     closure: Optional[HistoryClosureDetail] = None
-    # Set on a harvest fill, for the platform's own reads only; None on every
-    # request a person made and on every clinic caller's read.
+    # Null in every answer (see HistoryProvenance).
     provenance: Optional[HistoryProvenance] = None
 
 

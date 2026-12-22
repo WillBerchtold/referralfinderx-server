@@ -9,10 +9,14 @@ second step; the API checks every access token Entra issues for it, and
 applies its own rules (roles, disabled accounts, sessions) as it does with any
 provider.
 
-> **Status.** This mode is built and tested against a local fake issuer that
-> issues tokens shaped like Entra's. It has not yet been tested against a real
-> Entra tenant. The checklist at the end of this page is what a first real
-> tenant must confirm.
+> **Status.** The automated tests use a local stand-in for Entra. In December
+> 2026 this was also tried by hand with one real tenant; no clinic has used it
+> yet. [The checklist at the end](#what-a-real-entra-tenant-must-confirm) says
+> what held there and what is still to confirm in yours.
+
+With `./setup install`, do parts 1 to 7, read
+[Before you hand out links](#before-you-hand-out-links), and run it: it does
+parts 8 to 10.
 
 ## How it works
 
@@ -37,8 +41,7 @@ provider.
   **Application Developer**, or **Cloud Application Administrator** to grant
   consent for everyone) and, for the second step, **Conditional Access
   Administrator**.
-- The web app's address, for example `https://referrals.example.org`, and the
-  API's address.
+- The address people will open, for example `https://referrals.example.org`.
 - Your **tenant id** (Entra admin center > **Entra ID** > **Overview** >
   **Tenant ID**).
 
@@ -190,8 +193,19 @@ policy and `provider` instead.
 ## 7. Guests
 
 A guest in your tenant (a person from another organization or a personal
-account) is refused by default. To let guests in, set `OIDC_ALLOW_GUESTS=1`;
-a Master still has to add and link each one.
+account) is refused by default. To let guests in, set `OIDC_ALLOW_GUESTS=1`
+(on a `./setup` server, in `site/api.env`, then run `./setup install`); a
+Master still has to add and link each one.
+
+## Before you hand out links
+
+A setup link works only when the address Entra sends equals the address
+entered in ReferralFinderX. Entra sends the person's sign-in name, the **User
+principal name** in **Entra ID** > **Users**. If it differs from their mail
+address (`p.master@eastside.onmicrosoft.com` against
+`pat@eastside.example.org`), enter the sign-in name. (An installation run by
+hand can set `OIDC_EMAIL_CLAIM=email` instead, and add the `email` optional
+claim to the API registration's access tokens.)
 
 ## 8. The API's settings
 
@@ -204,7 +218,7 @@ a Master still has to add and link each one.
 | `OIDC_SCOPE` | `access_as_user` (the full `api://<API id>/access_as_user` works too) |
 | `OIDC_SECOND_STEP` | `provider` with the Conditional Access policy, else `token` (step 6) |
 | `FRONTEND_URL` | the web app's address; setup links open there |
-| `OIDC_EMAIL_CLAIM` | optional; default `preferred_username` for Entra (the person's sign-in name). See "Before you hand out links" below. |
+| `OIDC_EMAIL_CLAIM` | optional; default `preferred_username` for Entra (the person's sign-in name). See "Before you hand out links" above. |
 | `OIDC_ALLOW_GUESTS` | optional; `1` lets guests link |
 | `OIDC_ALGORITHMS` | optional; default `RS256`. Only asymmetric algorithms are accepted. |
 | `OIDC_SETUP_LINK_HOURS` | optional; how long a setup link works, 1 to 168 hours (default 72) |
@@ -234,17 +248,6 @@ Built into the web app's files (see the web app's `docs/hosting.md`):
 The web app's security headers then allow `https://login.microsoftonline.com`
 and nothing wider.
 
-## Before you hand out links
-
-A setup link works only when the address the token carries equals the work
-address the Master entered. For Entra that is `preferred_username`, the
-person's sign-in name. Check, in **Entra ID** > **Users**, that each person's
-**User principal name** is their work address. If your sign-in names differ
-from the addresses (`p.master@eastside.onmicrosoft.com` against
-`pat@eastside.example.org`), either enter the sign-in name as the address in
-ReferralFinderX, or set `OIDC_EMAIL_CLAIM=email` and add the `email` optional
-claim to the API registration's access tokens.
-
 ## 10. Add the first person
 
 On the server, after `python -m app.admin db upgrade` and
@@ -266,8 +269,9 @@ already signed in to Microsoft 365 in that browser.
 ## 11. Add everyone else
 
 In the app, a Master opens **Master settings** > **Users** > **Add a user**,
-enters the person's work address, and gets a setup link to hand over (or has it
-mailed, when the API's mail is set up). The link is shown once. The person opens
+enters the person's work address, chooses their access level and team (make a
+team first, in the **Teams** tab), and gets a setup link to hand over (or has
+it mailed, when the API's mail is set up). The link is shown once. The person opens
 it and signs in with Microsoft at that address; signed in as anyone else, the
 link is refused. A Master's **New setup link** in a person's row replaces their
 link (their Microsoft account was rebuilt, say) and signs them out everywhere.
@@ -296,19 +300,9 @@ Microsoft account holds. No link is issued for a made-up address.
 
 ## 13. When you are locked out
 
-Nothing here depends on Entra being right about ReferralFinderX's roles, so
-the server's admin command can always get a clinic back in
-(`docs/locked-out.md`):
-
-```
-python -m app.admin recover status --org eastside-health
-python -m app.admin recover setup-link --org eastside-health --username pat.master \
-    --reason "Pat called the front desk line; new laptop account" --actor "Jordan Example"
-```
-
-Run the second line again with `--apply`, on a terminal. It prints a new
-setup link once and signs the account out everywhere. If the only Master has
-left, `promote-master` a trusted person first, then give them a setup link.
+Whoever runs the server can always get a clinic back in: see
+[locked-out.md](locked-out.md). The second step itself (a lost phone) is reset
+in Entra.
 
 Moving an existing installation from Supabase: the accounts keep their
 roles, but their links to Supabase sign in to nothing, and accounts that
@@ -316,8 +310,6 @@ signed in with a username hold a made-up sign-in address. Give each Master a
 setup link with `recover setup-link --email <their work address>`; the
 Masters then give everyone else a **New setup link** from the app, with each
 person's work address.
-
-The second step itself (a lost phone) is reset in Entra, not here.
 
 ## Other OpenID Connect systems
 
@@ -382,9 +374,8 @@ web app); see the top of that file.
 
 ## What a real Entra tenant must confirm
 
-The automated tests use a local fake issuer. In December 2026 this mode was
-also tried by hand with one real tenant (Entra ID, `OIDC_SECOND_STEP=token`, a
-passkey, one computer). The ticked lines held there; the others have not been
+The ticked lines held in the one real tenant tried by hand (Entra ID,
+`OIDC_SECOND_STEP=token`, a passkey, one computer). The others have not been
 tried with a real tenant yet. Check all of them in yours before you rely on it.
 
 - [x] A sign-in yields a v2.0 access token with `aud` = the API id, `azp` =
@@ -393,8 +384,8 @@ tried with a real tenant yet. Check all of them in yours before you rely on it.
 - [x] `auth_time` is in that access token; it stays the same after a silent
       renewal; and it is newer after a sign-in the app started with
       `prompt=login` (an ended session, or a setup link).
-- [x] `preferred_username` holds the person's work address (or set
-      `OIDC_EMAIL_CLAIM`).
+- [x] `preferred_username` holds the person's work address (if not, an
+      installation run by hand can set `OIDC_EMAIL_CLAIM`).
 - [x] With `OIDC_SECOND_STEP=token`, `amr` holds `mfa` after a real second
       step, and a token without it is refused.
 - [ ] With the Conditional Access policy on, a sign-in without the second

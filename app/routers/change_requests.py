@@ -16,7 +16,7 @@ from .. import (  # link_scheme: the one website rule
     link_scheme,
     markup_guard,
     normalize_office,
-    office_rename,  # a matched office keeps the master's name
+    office_rename,  # a copied office keeps the shared directory's name
     phi_guard,
     reserved_read,
     scheduled_closures,
@@ -1647,8 +1647,9 @@ def approve_change_request(
     if cr.change_type == "add_offices":
         markup_guard.check_sites(cr.payload.get(SITES_KEY))
     _link_backstop(db, cr, static_updates)
-    # The approval backstop: an office matched to the master since the request was filed
-    # (or a remap that added a name) keeps the master's name; 409 and the request stays Pending.
+    # The approval backstop: an office copied from the shared directory since
+    # the request was filed (or a remap that added a name) keeps that
+    # directory's name; 409 and the request stays Pending.
     if cr.change_type in ("update", "bulk_update") and "provider_name" in static_updates:
         office_rename.refuse_matched_rename(
             db, user.org_id, _target_offices(db, cr), static_updates["provider_name"])
@@ -1683,7 +1684,7 @@ def approve_change_request(
     _validate_specialties_key(cr.payload)
     stored_specialties = normalize_office.validate_specialties(
         cr.payload.get(normalize_office.SPECIALTIES_KEY))
-    # A held clinic sending only `specialties` saves the first name as typed,
+    # A clinic without specialty links sending only `specialties` saves the first name as typed,
     # with no links -- exactly as a plain `specialty` save would. Through
     # `static_updates`, so every approval branch below (add_offices per site,
     # add_office, update) carries it.
@@ -1807,7 +1808,7 @@ def approve_change_request(
             updates = dict(static_updates)
             norm = None
             # Normalize-on-save, inside the one switch shared with search -- the main
-            # column follows the main link, a held clinic keeps the plain behavior,
+            # column follows the main link, a clinic without specialty links keeps the plain behavior,
             # and the stored payload is never rewritten.
             if specialty_links.release1_search_applies(db, user.org_id):
                 updates, norm = _normalize_for_approval(

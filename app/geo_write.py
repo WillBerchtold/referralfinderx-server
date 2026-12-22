@@ -16,7 +16,7 @@ else the town's display name).
 Text alone is still accepted (open tabs, older app builds): it is kept as the office's own text, never
 resolved here (this module holds no name rules), never makes a towns row, and on an edit that changes it the office is
 unfiled (town_id and place_alias_id NULL) so the old town no longer answers for it. A later typed town, or the
-"Ask us to add it" path, files it.
+"Ask to add it" path, files it.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from .models import Office, Town
 from .unique_clash import insert_or_refind
 
 NOT_A_TOWN = "Choose the town from the list."
-NOT_ON_LIST = "That town is not on our list yet. Pick one from the list, or ask us to add it."
+NOT_ON_LIST = "That town is not on the list yet. Pick one from the list, or ask for it to be added."
 PLACE_NOT_IN_TOWN = "That place is not part of the town chosen."
 MESSAGES = (NOT_A_TOWN, NOT_ON_LIST, PLACE_NOT_IN_TOWN)
 

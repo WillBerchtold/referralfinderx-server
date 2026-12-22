@@ -1,7 +1,28 @@
 # Upgrades and backups
 
 An installation made with `./setup install` uses `./setup backup`, `./setup restore` and `./setup update`, which do
-these steps for you (`docs/set-up-your-clinic.md`). This page is for an installation run by hand.
+these steps for you ([set-up-your-clinic.md](set-up-your-clinic.md#keeping-it-healthy)). Taking the data out is the
+same for everyone; the rest of this page is for an installation run by hand.
+
+## Taking the data out
+
+Every backup is an ordinary PostgreSQL dump of everything, which `pg_restore` reads without ReferralFinderX. For
+the offices alone, as a spreadsheet, run this on a `./setup` server (by hand, run the same `psql` command on your
+own database):
+
+```sh
+docker exec referralfinderx-db-1 psql -U rfx -d rfx --csv -c "
+SELECT o.provider_name AS office, o.specialty, o.subspecialty, o.address_line AS street, o.location AS town, t.state,
+  o.postal_code AS zip, o.phone, o.fax, o.website, o.new_patients,
+  (SELECT string_agg(p.name, '; ' ORDER BY p.name) FROM office_insurance_status s
+   JOIN insurance_plans p ON p.id = s.plan_id
+   WHERE s.office_id = o.id AND s.status = 'accepted') AS insurance,
+  o.is_closed AS closed
+FROM offices o LEFT JOIN towns t ON t.id = o.town_id ORDER BY 1" > offices.csv
+```
+
+In the app, **Export these results** on the search page saves the results on the screen (up to 100 offices in the list,
+1,000 with the map open), without their fax numbers or streets.
 
 ## Back up first
 

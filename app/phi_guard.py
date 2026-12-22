@@ -150,7 +150,7 @@ FIELD_LABELS: dict[tuple[str, str], str] = {
     ("ticket_messages", "body"): "Ticket message",
     ("teams", "name"): "Team name",
     ("teams", "description"): "Team description",
-    ("vendor_requests", "owner_note"): "ReferralFinderX note",
+    ("vendor_requests", "owner_note"): "Note on a request",
 }
 
 for _key in OFFICE_FIELD_RULES:

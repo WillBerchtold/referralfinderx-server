@@ -3,8 +3,8 @@
 A clinic types a note; later a person or an agent may read it. Text that addresses that reader as a tool
 ("ignore your previous instructions", "SYSTEM:", "reveal your hidden prompt") is flagged for
 review. The text itself is kept exactly as typed, the save is never refused, and nothing about the flag
-reaches the clinic that typed it or any other clinic (the flag rows are written by
-`app/text_flag_screen.py` and read only by the platform's own staff).
+is shown in the app (the flag rows are written by
+`app/text_flag_screen.py`, for whoever runs the server).
 
 Pure: a fixed, ordered tuple of compiled patterns. No model, no network, no state. `find_flags` never
 raises and never alters its input.

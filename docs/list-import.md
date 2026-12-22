@@ -6,48 +6,24 @@ directory. Nothing has to be reformatted first, and nothing is run on the server
 
 ## What happens
 
-1. The person chooses the file. The web app reads it on their own computer; the file itself is never sent.
-2. They see each of their columns beside the directory field it will fill. A column is decided by its heading and
-   its cells together: credentials (MD, DO, NP, LCSW, DPM) and "Last, First" mark a column of doctors; of two
-   name columns the one whose names repeat is the office (a group with several doctors); dates are not loaded. The
-   columns it is sure of fold into one line ("14 columns matched", opened to see or change each). Above them come
-   only the columns it is not sure of, each as a question with sample values and the likeliest answer first
-   ("Type of Doctor: is this the specialty?"); a full column it cannot match is always asked about. A list with
-   no office-name (or doctor) column, or no specialty column, is asked for one ("This file has no specialty
-   column" is an answer) before the review. A file with no column names at all is read from its cells, every row
-   an office. Notes columns are never taken. A heading is read by its words (abbreviations, punctuation, questions such as "Accepting New Pts?",
-   Spanish such as "Habla Español", line breaks), and then by its cells: a column whose cells are mostly insurers
-   is a list of plans, mostly known tags a tags list, whatever it is called. Each place cell (a town, "Key West FL",
-   "Tampa, FL 33602", a whole address with a suite) is split on its own into street, town, state and ZIP; a part
-   with a street number or a suite is never a town, and a cell that cannot be split needs a look. A phone and a
-   fax in one cell are split; an extension is kept ("904-555-0107 x12"). State names ("Ohio", "Oh."), ZIP codes and
-   phone numbers are written one way. A workbook with one sheet per specialty (or region) is read as one list,
-   each sheet's name filling the specialty when no sheet has a specialty column. Two header rows (an insurer
-   above its lines, often merged) are read together ("Aetna Commercial").
-3. A Y/N column is an insurance plan only when its heading names a known insurer or program, has a word of
-   insurance in it, or stands in a run of such columns; any other Y/N column ("Referral needed?") is asked about
-   and not loaded until answered. Each insurance column becomes the clinic's own plan by its heading; it can instead answer one of
-   the clinic's plans, or be left out. A heading asked as a question ("Takes Medicaid?") is read by its plain
-   words. One "Insurance" column listing plans by name ("Aetna; Medicaid") becomes one plan per name, yes where a
-   row names it; words that name no plan ("All major", "Self pay only") are left out and said. Two columns that
-   answer one plan are said in this step and loaded as one: where they agree on a row that answer is kept, where
-   they differ it is left unknown.
-4. The app checks every cell for patient information first and names the rows; the server checks again.
-5. **Review**, in the order a busy person reads it: the counts (offices, doctors, towns, insurance answers) and,
-   for rows with no state, one question with the state most rows give already chosen ("Use Florida for 3 rows
-   with no state"); then the Load button. Below it: "Your choice" (only values with a real decision: a close
-   spelling or shared town name, and one compact row per insurer with a tick for each line, the most common
-   first, the rest behind "Show the rest"); "Tidied" (one closed line by kind, "7 specialties, 5 tags, 1 town",
-   opened to see or change them); "Need a look" (each row with its row number in the file and the reason: no
-   name and no doctor, a totals row, the column names again, a name alone, a place that cannot be split); and
-   "Not loaded" (columns with data that are not loaded). Each answer shows at once and the counts follow; nothing
-   is written yet, and the review takes no lock.
-6. **Load**: one press. Afterwards the person can download the rows that were left out, with the reason beside each,
-   fix them and load the file again; rows already in the directory are in that file too, marked as such. Offices
-   already added are found as already there, so a second load adds only the fixed rows.
-7. **The map.** The done page offers the map's switch (docs/map.md): with the map off, the same switch and sentence
-   as in Master settings; with it on, how many of the clinic's offices are on the map so far. The offices just added
-   are placed from their street addresses after the load is saved, never during it.
+1. **Choose the file.** The web app reads it on your own computer; the file itself is never sent.
+2. **Match the columns.** You see each column beside the directory field it will fill. The ones the app is sure of
+   fold into one line ("14 columns matched"); the others are asked, each with sample values and the likeliest answer
+   first. A list needs an office-name or a doctor column. Notes and dates are never loaded. A town, state and ZIP in
+   one cell, or a phone and a fax in one cell, are split. A workbook with one sheet per specialty is read as one list.
+3. **Match the insurance.** Each insurance column becomes a plan in your clinic's list, answers one you already have,
+   or is left out. One "Insurance" column that lists plans by name ("Aetna; Medicaid") becomes one plan per name. A
+   Y/N column that names no insurer is asked about first.
+4. **Patient information.** The app checks every cell and names the rows that look like it; the server checks again.
+5. **Review.** You see how many offices, doctors, towns and insurance answers will load, one question about the
+   state when some rows give none, and the Load button. Below it: *Your choice* (close spellings, shared town names,
+   an insurer's lines), *Tidied* (what was put into standard names), *Need a look* (rows that cannot load, with their
+   row number and the reason) and *Not loaded* (columns left out). Nothing is written yet.
+6. **Load.** One press. Then download the rows that were left out, with the reason beside each, fix them and load the
+   file again: offices already in the directory are found, not added twice.
+7. **The map.** The last page offers the map's switch ([map.md](map.md)), or says how many offices are on it so far.
+
+To take a load back, see [Undo](#undo).
 
 ## The rules
 

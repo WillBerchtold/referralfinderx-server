@@ -34,8 +34,7 @@ StatusOutOrNull = Annotated[Optional[Status], BeforeValidator(blank_reads_unknow
 def _leave_out_sealed(data, *keys):
     """Drop each of `keys` whose value is None: a source that
     `directory_search.seal_sources` took out of a clinic caller's answer.
-    Absent, not blank, so a clinic answer never carries the key at all. The
-    platform's own reads keep the value, so keep the key."""
+    Absent, not blank, so a clinic answer never carries the key at all."""
     if isinstance(data, dict):
         for key in keys:
             if key in data and data[key] is None:
@@ -55,8 +54,7 @@ class TagOrigin(BaseModel):
     level: Literal["person", "office", "place", "practice", "group"]
     people: int = 0
     names: list[str] = []
-    # Left out of a clinic caller's answer: None there, the stored address (""
-    # for a clinic-made link) in the platform's own reads.
+    # Left out of a clinic caller's answer (None there); "" for a clinic-made link.
     source_url: Optional[str] = ""
 
     @model_serializer(mode="wrap")

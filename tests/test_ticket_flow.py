@@ -385,28 +385,11 @@ def test_two_first_filings_make_one_triage_row(db_session):
     db_session.rollback()
 
 
-def test_a_double_send_to_referralfinderx_returns_the_open_request(db_session, c):
-    t = _file(db_session, c["rosa"])
-    assert _code(ticket_flow.send_to_vendor, db_session, c["priya"], t.id)[0] == 403
-    db_session.rollback()
-    first, created = ticket_flow.send_to_vendor(db_session, c["maureen"], t.id)
-    db_session.commit()
-    again, created_again = ticket_flow.send_to_vendor(db_session, c["maureen"], t.id)
-    assert (created, created_again, again.id) == (True, False, first.id)
-    assert first.owner_note == "" and first.ticket_number == t.number
-    assert {k for k in ("subject", "body") if hasattr(first, k)} == set()
-    ticket_flow.withdraw_vendor(db_session, c["maureen"], t.id)
-    db_session.commit()
-    assert (first.status, first.closed_at is not None) == ("withdrawn", True)
-    ticket_flow.resolve(db_session, c["priya"], t.id, "Done")
-    db_session.commit()
-
-
 def test_the_request_row_follows_the_ticket_state(db_session, c):
-    t = _file(db_session, c["rosa"])
-    req, _ = ticket_flow.send_to_vendor(db_session, c["maureen"], t.id)
+    t, req = ticket_flow.file_addition_request(db_session, c["maureen"], kind="specialty", text="Zq Synthetic Line")
     db_session.commit()
-    ticket_flow.resolve(db_session, c["priya"], t.id, "Done")
+    assert (req.ticket_id, req.ticket_number, req.ticket_state, req.owner_note) == (t.id, t.number, "open", "")
+    ticket_flow.resolve(db_session, c["maureen"], t.id, "Done")
     db_session.commit()
     assert req.ticket_state == "resolved"
     ticket_flow.change_category(db_session, c["maureen"], t.id, "bug")

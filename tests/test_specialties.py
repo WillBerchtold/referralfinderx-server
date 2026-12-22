@@ -267,7 +267,7 @@ def test_deleting_a_specialty_in_use_with_no_replacement_is_refused(client, db_s
 
 
 def test_deleting_a_specialty_nothing_points_at_still_clears_office_text(client, db_session, seeded):
-    """No practice or provider is copied from the master onto this specialty,
+    """No practice or provider has this as its main specialty,
     so a plain delete with no replacement still succeeds."""
     resp = client.delete("/specialties/Cardiology", headers=STEWARD)
     assert resp.status_code == 200

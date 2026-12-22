@@ -141,7 +141,7 @@ def test_catalog_delete_merge_rename_with_links_and_undo(pg):
     assert _link_names(db, a, sleep) == [("Sleep Medicine", True), ("Pulmonology", False)]
 
     # A rename takes a standard name only, and
-    # "Medical Oncology" is not one (409 "Ask us to add it.") -> "Radiation Oncology".
+    # "Medical Oncology" is not one (409, "not on the list") -> "Radiation Oncology".
     resp = api.patch("/specialties/rename", json={"old_value": "Oncology", "new_value": "Radiation Oncology"},
                      headers=_h(data, "a_steward"))
     assert resp.status_code == 200, resp.text

@@ -124,11 +124,11 @@ def _aware(value: datetime | None) -> datetime | None:
 # which marks every system ticket's first message as authored by the name
 # with no author id.
 _SYSTEM_NAMES: dict[str, str] = {"Prior-auth source watch": "Prior-auth source watch",
-                                 # The engine's signed messages on a sent ticket.
+                                 # A name older messages may carry.
                                  "Data hygiene engine": "Data hygiene engine"}
 ENGINE_NAME = "Data hygiene engine"
-# An engine draft a person edited before sending is signed
-# "<operator display name> and Data hygiene engine".
+# Older messages a person edited before sending may be signed
+# "<display name> and Data hygiene engine".
 _SIGNED_SUFFIX = " and " + ENGINE_NAME
 
 
@@ -151,12 +151,6 @@ def system_author_clause(column):
     return or_(column.in_(sorted(_SYSTEM_NAMES)),
                and_(column.like("%" + _SIGNED_SUFFIX), func.length(func.trim(func.substr(
                    column, 1, func.length(column) - len(_SIGNED_SUFFIX)))) > 0))
-
-
-def engine_signature(signed_by: str | None) -> str:
-    """The author name an engine message carries: the engine alone, or "<signed_by> and Data hygiene engine"."""
-    who = (signed_by or "").strip()
-    return f"{who}{_SIGNED_SUFFIX}" if who else ENGINE_NAME
 
 
 # --- locks -----------------------------------------------------
@@ -490,7 +484,7 @@ def _notify_landing(db: Session, ticket: SupportTicket, team: Team, type_: str, 
 
 def dismiss_stale_popups(db: Session, ticket: SupportTicket) -> int:
     """When a ticket leaves New, every undismissed ticket_new, ticket_moved_in
-    and ticket_escalated row for it goes, in the same transaction (6.1)."""
+    and ticket_escalated row for it goes, in the same transaction."""
     rows = (
         db.query(Notification)
         .filter(Notification.type.in_(_STALE_POPUP_TYPES), Notification.dismissed_at.is_(None),
@@ -747,7 +741,7 @@ def _reroute_if_needed(db: Session, actor: User | None, ticket: SupportTicket, t
 
 def add_message(db: Session, actor: User, ticket_id: str, *, body: str, kind: str = "reply",
                 ask_raiser: bool = False) -> SupportTicket:
-    """A reply, an internal note, or a reply that asks the raiser (4.4, 4.5)."""
+    """A reply, an internal note, or a reply that asks the raiser."""
     if kind not in ("reply", "note"):
         raise HTTPException(422, "kind must be reply or note")
     limit = MAX_NOTE if kind == "note" else MAX_BODY
@@ -1099,8 +1093,8 @@ def change_category(db: Session, actor: User, ticket_id: str, category: str) -> 
 
 
 def mark_seen(db: Session, actor: User, ticket_id: str) -> SupportTicket:
-    """Opening a ticket clears the caller's own notes for it and sets the
-    ReferralFinderX seen marker (6.1, 5.5). Writes only the caller's rows."""
+    """Opening a ticket clears the caller's own notes for it and marks the
+    request behind it as seen. Writes only the caller's rows."""
     ticket, team, viewer = visible_ticket(db, actor, ticket_id)
     now = _now()
     for row in (db.query(Notification)
@@ -1116,66 +1110,7 @@ def mark_seen(db: Session, actor: User, ticket_id: str) -> SupportTicket:
     return ticket
 
 
-# --- the Masters' request inbox -------------------------
-
-
-def send_to_vendor(db: Session, actor: User, ticket_id: str) -> tuple[VendorRequest, bool]:
-    """Master only, any category, no body. A second press while one is open
-    returns the open request (`created` False)."""
-    from . import alerts
-
-    ticket, team, viewer = _load_locked(db, actor, ticket_id)
-    if not viewer.is_master:
-        raise HTTPException(403, "Only a Master can send a ticket to ReferralFinderX.")
-    open_req = db.query(VendorRequest).filter(VendorRequest.ticket_id == ticket.id,
-                                              VendorRequest.closed_at.is_(None)).first()
-    if open_req is not None:
-        return open_req, False
-    now = _now()
-    req = VendorRequest(org_id=ticket.org_id, ticket_id=ticket.id, ticket_number=ticket.number or 0,
-                        category=ticket.category,
-                        ticket_state="resolved" if ticket.status == "resolved" else "open",
-                        sent_by_id=actor.id, sent_at=now, status="sent", owner_note="",
-                        updated_at=now)
-    # Every writer takes the ticket
-    # lock above, but a writer that skips it (a reopen run outside the flow) can open a request between the check
-    # and this insert. The insert runs in a savepoint; a collision with uq_vendor_requests_open_ticket rolls back
-    # to it and answers as a second press does (the open request, `created` False: the route's 200). Any other
-    # integrity failure, or a collision that leaves nothing open to read, still raises.
-    try:
-        with db.begin_nested():
-            db.add(req)
-            db.flush()
-    except IntegrityError:
-        open_req = db.query(VendorRequest).filter(VendorRequest.ticket_id == ticket.id,
-                                                  VendorRequest.closed_at.is_(None)).first()
-        if open_req is None:
-            raise
-        return open_req, False
-    _event(db, ticket, "sent_to_vendor", actor, to_value="sent")
-    audit.record(db, actor, "ticket.sent_to_vendor", ticket_id=ticket.id, request_id=req.id)
-    alerts.write_operator_alert(
-        "ticket_received", org_id=ticket.org_id,
-        details={"ticket_id": ticket.id, "ref": f"T-{ticket.number}", "category": ticket.category},
-        after_commit_of=db)
-    return req, True
-
-
-def withdraw_vendor(db: Session, actor: User, ticket_id: str) -> VendorRequest:
-    ticket, team, viewer = _load_locked(db, actor, ticket_id)
-    if not viewer.is_master:
-        raise HTTPException(403, "Only a Master can withdraw a request to ReferralFinderX.")
-    req = db.query(VendorRequest).filter(VendorRequest.ticket_id == ticket.id,
-                                         VendorRequest.closed_at.is_(None)).first()
-    if req is None:
-        raise HTTPException(409, "Nothing is open with ReferralFinderX for this ticket.")
-    now = _now()
-    req.status = "withdrawn"
-    req.closed_at = now
-    req.updated_at = now
-    _event(db, ticket, "vendor_withdrawn", actor, from_value=None, to_value="withdrawn")
-    audit.record(db, actor, "ticket.vendor_withdrawn", ticket_id=ticket.id, request_id=req.id)
-    return req
+# --- asking for a name to be added to the standard lists -------------------------
 
 
 ADDITION_SUBJECTS = {"insurer": "Add an insurer to the standard list", "specialty": "Add a specialty to the standard list",
@@ -1215,108 +1150,6 @@ def file_addition_request(db: Session, actor: User, *, kind: str, text: str = ""
         details={"ticket_id": ticket.id, "ref": f"T-{ticket.number}", "category": ticket.category},
         after_commit_of=db)
     return ticket, req
-
-
-# --- the engine on a sent ticket ----
-
-
-def _engine_locked(db: Session, request_id: str, *, ticket_open: bool = False) -> tuple[VendorRequest, SupportTicket]:
-    """The open request and its ticket, the ticket row locked as `_load_locked` locks it (no-op on SQLite), then the
-    request row re-read FOR UPDATE (`populate_existing`) and checked again under the locks, so an answer or a close
-    that committed after the caller's first read is seen. No `User` actor: the engine is a
-    system author. 404 when the request is unknown, closed or withdrawn, and (with `ticket_open`) when the ticket
-    is resolved."""
-    first = db.get(VendorRequest, str(request_id))
-    if first is None:
-        raise not_found()
-    locked = lock_tickets(db, [first.ticket_id]).get(first.ticket_id)
-    req = (db.query(VendorRequest).filter(VendorRequest.id == str(request_id))
-           .with_for_update().execution_options(populate_existing=True).one_or_none())
-    if req is None or req.closed_at is not None or req.status == "withdrawn":
-        raise not_found()
-    if locked is None or locked.org_id != req.org_id or locked.id != req.ticket_id:
-        raise not_found()
-    if ticket_open and locked.status == "resolved":
-        raise not_found()
-    return req, locked
-
-
-def engine_locked(db: Session, request_id: str, *, ticket_open: bool = False) -> tuple[VendorRequest, SupportTicket]:
-    """The one lock order on an open request's engine flow (send, answer, draft and confirm alike): its ticket row, then its
-    request row (`_engine_locked`), then the caller's triage row, then its draft rows. The draft send, the inbox
-    answer, the machine draft post and the triage confirm take this first, before any triage or draft row, so two
-    of them on one request never wait on each other in opposite orders. Taking it again later in the same
-    transaction (`engine_message` does) waits on nothing."""
-    return _engine_locked(db, request_id, ticket_open=ticket_open)
-
-
-def engine_mark_received(db: Session, request_id: str) -> VendorRequest:
-    """`sent` -> `received` on an open request, with the `vendor_received` event (actor system). A request already
-    past `sent` is left as it is. Changes no ticket status and no assignee; writes no message."""
-    req, ticket = _engine_locked(db, request_id)
-    if req.status != "sent":
-        return req
-    now = _now()
-    req.status = "received"
-    req.updated_at = now
-    _event(db, ticket, "vendor_received", None, from_value="sent", to_value="received")
-    return req
-
-
-def engine_message(db: Session, request_id: str, body: str, signed_by: str | None = None) -> TicketMessage:
-    """One reply on the ticket of an open request, author NULL and signed "Data hygiene engine" (kind reply), or,
-    with `signed_by` (a person edited the engine's draft before sending it), signed
-    "<signed_by> and Data hygiene engine". The raiser (and the holder, if any) is notified as for a staff reply.
-    Changes no ticket status and no assignee. The body is the caller's text, checked here like any reply."""
-    text = _clean(body, "body", "Write a message before sending it")
-    if len(text) > MAX_BODY:
-        raise HTTPException(422, f"At most {MAX_BODY} characters")
-    req, ticket = _engine_locked(db, request_id, ticket_open=True)
-    _check_room(db, ticket)
-    row = _message(db, ticket, None, text, "reply", author_name=engine_signature(signed_by))
-    _touch(ticket)
-    recipients = [r for r in (ticket.user_id, ticket.assignee_id) if r]
-    _notify(db, ticket, recipients, NOTIFY_REPLY, _payload(ticket, team_id=ticket.team_id), None)
-    return row
-
-
-def engine_resolve(db: Session, request_id: str) -> SupportTicket:
-    """The engine's closing reply also resolves the ticket, in the sender's transaction: the
-    `resolved` event with actor system, `resolved_at`, and the open requests' `ticket_state`. Call it after
-    `engine_message` and before the request is closed. A ticket already resolved is left as it is. No status
-    notification: the reply `engine_message` wrote already told the raiser. A clinic reply reopens the ticket as
-    for any resolved ticket."""
-    _req, ticket = _engine_locked(db, request_id)
-    if ticket.status not in OPEN_STATES:
-        return ticket
-    previous = ticket.status
-    _set_status(db, ticket, "resolved")
-    _event(db, ticket, "resolved", None, from_value=previous, to_value="resolved")
-    dismiss_stale_popups(db, ticket)
-    return ticket
-
-
-def engine_resolved_from(db: Session, ticket: SupportTicket) -> str | None:
-    """The status a resolved ticket had before `engine_resolve` closed it, when that is still the ticket's latest
-    close (its latest resolved, reopened or withdrawn event is the engine's `resolved`); else None: a person resolved
-    or withdrew it, or it is not resolved."""
-    if ticket.status != "resolved":
-        return None
-    last = (db.query(TicketEvent)
-            .filter(TicketEvent.ticket_id == ticket.id,
-                    TicketEvent.type.in_(("resolved", "reopened", "withdrawn")))
-            .order_by(TicketEvent.created_at.desc(), TicketEvent.id.desc()).first())
-    if last is None or last.type != "resolved" or last.actor_kind != "system":
-        return None
-    return last.from_value if last.from_value in OPEN_STATES else "open"
-
-
-def engine_reopen(db: Session, ticket: SupportTicket, status: str) -> None:
-    """A Master's undo of an engine close (operator_triage_autonomy.reopen_engine_close) puts a ticket the engine
-    resolved back to `status` (`engine_resolved_from`), with the `reopened` event, actor system. The caller holds the
-    ticket lock and has reopened the request first, so `_set_status` marks its `ticket_state` open."""
-    _set_status(db, ticket, status)
-    _event(db, ticket, "reopened", None, from_value="resolved", to_value=status)
 
 
 # --- the daily check's text removal ------------------------------------------------

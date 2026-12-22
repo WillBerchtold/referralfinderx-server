@@ -25,7 +25,7 @@ clinic already runs, will do.
 
 Choose Ubuntu 24.04 (the system the guide was tested on) or another Linux with Docker. If your clinic needs a
 business associate agreement or a particular data location for its own policies, ask the provider; ReferralFinderX
-holds no patient information, but your policies may still ask.
+is not for patient information, but your policies may still ask.
 
 ## A web address
 
