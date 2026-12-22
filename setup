@@ -951,6 +951,11 @@ update() {
     old=$(git -C "$here" rev-parse HEAD)
     git -C "$here" fetch --tags --quiet origin || die "The new version could not be fetched. Nothing was changed."
     target=${1:-$(git -C "$here" tag --list 'v*' --sort=-version:refname | head -n 1)}
+    # A copy cloned after the newest release already holds it. Only a version named on purpose goes back.
+    if [ -z "${1:-}" ] && [ -n "$target" ] && git -C "$here" merge-base --is-ancestor "$target" "$old"; then
+      target=""
+    fi
+    [ -n "$target" ] || say "  There is no newer release. Building the version you have again."
     if [ -n "$target" ] && [ "$(git -C "$here" rev-parse "$target^{commit}")" != "$old" ]; then
       git -C "$here" -c advice.detachedHead=false checkout --quiet "$target" \
         || die "Could not switch to $target (are there local changes in this folder?). Nothing was changed."
