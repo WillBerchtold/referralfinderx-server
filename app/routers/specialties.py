@@ -124,7 +124,8 @@ class SearchTagOption(ValueCount):
     # The short form people also use, when the option has one (Physical
     # Therapy carries "PT", so typing "PT" finds it). Left OUT of the JSON
     # when absent, so answers without one stay byte for byte the same --
-    # including the default answer and clinics with specialty links and tags off.
+    # including the default answer and clinics without specialty links and with
+    # tags off.
     abbreviation: Optional[str] = None
 
     # The specialist-referred note for a subspecialty or procedure option
@@ -456,6 +457,7 @@ def list_specialties(
 # the typed name). A name the clinic already holds answers as it does.
 
 ASK_TO_ADD = "That name is not on the list. Pick one from the list, or ask for it to be added."
+SAME_NAME = "Choose a different name to replace it with."
 # A rename onto a standard name the clinic's list already carries under another key.
 DIFFERENT_SPECIALTY = "That name is already on your list as a different specialty."
 DIFFERENT_SUBSPECIALTY = "That name is already on your list as a different subspecialty."
@@ -1059,13 +1061,12 @@ def delete_specialty(
     survivor_entry = _vocab_specialty_entry(replacement) if replacement else None
     # A replacement naming the value itself -- its spelling, or through the
     # standard list an alias of it ("cardio" for Cardiology) -- is no
-    # survivor: answered as an unknown one, before any history entry or stamp
-    # is written. A replacement the clinic holds as its own row is that row.
+    # survivor: refused before any history entry or stamp is written. A replacement the clinic holds as its own row is that row.
     if _same_name(replacement, value) or (
             survivor_entry is not None and _catalog_row(db, Specialty, user.org_id, replacement) is None
             and _same_through_list(survivor_entry, value, value_row, keyed=db.query(Specialty).filter(
                 Specialty.org_id == user.org_id, Specialty.vocab_key == survivor_entry.key).first())):
-        raise HTTPException(409, ASK_TO_ADD)
+        raise HTTPException(409, SAME_NAME)
     if replacement and survivor_entry is None and _catalog_row(db, Specialty, user.org_id, replacement) is None:
         raise HTTPException(409, ASK_TO_ADD)
     if not replacement:
@@ -1456,7 +1457,7 @@ def delete_subspecialty(
             or (survivor is not None and _same_name(survivor.name, value))
             or (alias_entry is not None and _same_through_list(
                 alias_entry, value, _catalog_row(db, Subspecialty, user.org_id, value)))):
-        raise HTTPException(409, ASK_TO_ADD)
+        raise HTTPException(409, SAME_NAME)
     # A replacement the clinic does not hold yet is a standard name.
     if (replacement and _vocab_token_entry(replacement) is None
             and _stored_subspecialty(db, user.org_id, replacement) is None):

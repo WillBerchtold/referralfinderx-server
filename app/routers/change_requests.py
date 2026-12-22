@@ -1647,8 +1647,9 @@ def approve_change_request(
     if cr.change_type == "add_offices":
         markup_guard.check_sites(cr.payload.get(SITES_KEY))
     _link_backstop(db, cr, static_updates)
-    # The approval backstop: an office copied from the shared directory
-    # (or a remap that added a name) keeps that directory's name; 409 and the request stays Pending.
+    # The approval backstop: an office copied from the shared directory since
+    # the request was filed (or a remap that added a name) keeps that
+    # directory's name; 409 and the request stays Pending.
     if cr.change_type in ("update", "bulk_update") and "provider_name" in static_updates:
         office_rename.refuse_matched_rename(
             db, user.org_id, _target_offices(db, cr), static_updates["provider_name"])

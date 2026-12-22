@@ -124,11 +124,11 @@ def _aware(value: datetime | None) -> datetime | None:
 # which marks every system ticket's first message as authored by the name
 # with no author id.
 _SYSTEM_NAMES: dict[str, str] = {"Prior-auth source watch": "Prior-auth source watch",
-                                 # The engine's signed messages on a sent ticket.
+                                 # A name older messages may carry.
                                  "Data hygiene engine": "Data hygiene engine"}
 ENGINE_NAME = "Data hygiene engine"
-# An engine draft a person edited before sending is signed
-# "<operator display name> and Data hygiene engine".
+# Older messages a person edited before sending may be signed
+# "<display name> and Data hygiene engine".
 _SIGNED_SUFFIX = " and " + ENGINE_NAME
 
 
