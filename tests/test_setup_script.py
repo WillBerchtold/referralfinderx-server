@@ -194,6 +194,14 @@ def test_unlock_asks_again_after_a_wrong_number_and_changes_nothing_on_a_refusal
     assert person(db, "pat.rivera").auth_email == "pat@eastside.example.org" and recorded(db) == []
 
 
+def test_unlock_asks_again_for_a_name_that_is_not_plain(installed, db):
+    code, screen = installed.run("unlock", answers=[
+        ("Who needs to get back in", "1"), WHY[0], ("Your own name", "Jordan Example (IT)"),
+        ("no numbers, brackets or addresses", "Jordan Example"), ("Their work email", ""), ("Make the link", "")])
+    assert code == 0 and len(LINK.findall(screen)) == 1, screen
+    assert recorded(db) == ["setup_link"]
+
+
 def test_unlock_stopped_part_way_changes_nothing_and_can_start_again(installed, db):
     code, screen = installed.run("unlock", answers=[("Who needs to get back in", "1")], stop_at="Who asked for this")
     assert code == 130 and "Run ./setup unlock again" in screen, screen
@@ -433,6 +441,8 @@ def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clini
     code, screen, _ = update(clinic, answers=CONTACT)
     assert code == 1 and "The database was not changed" in screen and "restore" not in screen, screen
     assert screen.strip().endswith("checkout v1.0.1")
+    _, said = clinic.run("status")
+    assert "Version: v1.0.1" in said and "This folder holds v1.0.2, which does not run yet" in said, said
 
     # From the first change on, every failure names the backup from before it, not its own.
     (clinic.docker / "fail-build").unlink()
@@ -544,6 +554,25 @@ def test_an_old_docker_compose_is_refused_before_any_question(fresh, version, en
     assert code == (130 if enough else 1), screen
     assert enough or f"Docker Compose 2.24 or later is needed, and this server has {version.lstrip('v')}." in screen
     assert not (fresh.site / "settings.env").exists()
+
+
+@pytest.mark.parametrize("containers, said", [
+    ("/home/pat/referralfinderx-server/deploy", "installed from /home/pat/referralfinderx-server. Nothing was changed."),
+    ("", "The database of an earlier install is still on this server"),
+])
+def test_a_second_folder_does_not_install_over_the_first(fresh, containers, said):
+    fresh.tell("volume-list", "rfx-test_db")
+    fresh.tell("ps-list", containers)
+    code, screen = fresh.run("install", stop_at="The web address people will open")
+    assert code == 1, screen
+    assert said in " ".join(screen.split())
+    assert not (fresh.site / "secrets.env").exists() and not any(c.startswith("build") for c in fresh.calls())
+
+
+def test_the_folder_that_was_installed_goes_on_beside_its_own_database(installed):
+    installed.tell("volume-list", "rfx-test_db")
+    code, screen = installed.run("install", answers=[("Make a new setup link", "n")])
+    assert code == 0, screen
 
 
 def test_an_address_that_leads_elsewhere_is_said_with_both_addresses(fresh):

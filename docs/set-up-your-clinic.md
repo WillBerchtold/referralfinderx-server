@@ -181,7 +181,9 @@ next `./setup install` goes on from there. To add streets later, or to change th
 | `./setup restore FILE` | Puts a backup back. It asks first, then checks the file and reads it into a new database beside the one in use, while ReferralFinderX keeps running; only when the copy is whole and at this version does it switch to it. A damaged, cut-short or wrong file, a full disk or a stop part way changes nothing. The data it replaced is kept until the next backup: `./setup restore --undo` goes back to it. |
 | `./setup update` | Takes a backup, then updates to the newest release, and removes the images of the version before. If the update fails, it says exactly how to go back; the version you had keeps running until the new one has been built. It offers fresh map streets once they are more than 6 months old. |
 
-Everything starts again by itself when the server restarts.
+Everything starts again by itself when the server restarts. To stop it for a while, for work on the server, run
+`docker compose --project-name referralfinderx stop`, and `docker compose --project-name referralfinderx start` when
+you are done: a stop you asked for lasts until you start it, even through a restart.
 
 **Who is told when something breaks.** Nothing tells anyone by itself. Point an uptime monitor (your clinic's
 own, or any free one) at `https://<your address>/api/health`: it answers `{"status": "ok"}` while the API is up. It
@@ -206,7 +208,9 @@ account and office, so keep it where only the people who look after the server c
 mail, put the mail settings from [mail.md](mail.md) in a file `site/api.env`, make it readable by you only
 (`chmod 600 site/api.env`), and run `./setup install` again.
 
-**Updates.** Run `./setup update` when a new release comes out; watch the repository's releases to know.
+**Updates.** Run `./setup update` when a new release comes out; watch the repository's releases to know. Run it
+yourself, in a terminal: a release can ask a question the one before did not have. After 1.0.1 it asks for the email
+address shown to people who cannot open the app.
 
 ## When something goes wrong
 

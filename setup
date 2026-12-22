@@ -159,7 +159,7 @@ pmtiles_run() {
 # ---------------------------------------------------------------------------------------------------------------
 # Questions
 
-person=""; contact=""; kind=""; answer=""
+person=""; contact=""; kind=""; answer=""; actor=""
 changing=""     # 1 while an answer is given again: its question then has no number before it
 title() { if [ -n "$changing" ]; then printf '%s' "${1#[0-9]*. }"; else printf '%s' "$1"; fi; }
 
@@ -648,6 +648,17 @@ quietly() {
   return 1
 }
 
+# A database on this server that was not made from this folder: installing here would start this folder's version on it,
+# with a password that does not open it.
+only_one_here() {
+  [ ! -f "$site/secrets.env" ] || return 0
+  [ -n "$(docker volume ls -q --filter "label=com.docker.compose.project=$project" 2>/dev/null)" ] || return 0
+  from=$(docker ps -a --filter "label=com.docker.compose.project=$project" \
+    --format '{{.Label "com.docker.compose.project.working_dir"}}' 2>/dev/null | head -n 1)
+  [ -z "$from" ] || die "ReferralFinderX is already on this server, installed from ${from%/deploy}. Nothing was changed. Run ./setup there."
+  die "The database of an earlier install is still on this server, and this folder does not have its password. Nothing was changed. Run ./setup in the folder it was installed from. If that folder is gone and nobody needs the data, docs/set-up-your-clinic.md, \"Removing it\", says how to delete it for good."
+}
+
 install() { # install [--states RI,MA]
   new_states=""
   case "${1:-}" in
@@ -656,6 +667,7 @@ install() { # install [--states RI,MA]
     *) die "./setup install takes no other options (--states RI,MA changes the map's states)." ;;
   esac
   need_docker
+  only_one_here
   mkdir -p "$site/map" "$site/backups"
   chmod 700 "$site"
   [ -t 0 ] && [ -t 1 ] || die "Run ./setup install in a terminal, with its output on the screen (not into a file or a pipe): it asks questions and shows a setup link."
@@ -886,7 +898,11 @@ ask_reason() {
   done
   while :; do
     ask actor "Your own name" "Kept in the clinic's Logs too." "" spaces
-    [ -n "$actor" ] && break
+    case "$actor" in
+      "") ;;
+      *[0-9@_/:\;,\(\)]*) bad "Just your name, in letters: no numbers, brackets or addresses." ;;
+      *) break ;;
+    esac
   done
 }
 
@@ -1016,7 +1032,9 @@ status() {
   [ -z "$kept" ] || note "Kept until the next backup: $kept, the data from before a restore (./setup restore --undo puts it back)"
   free_mb=$(df -Pk "$site" | awk 'NR==2 { print int($4/1024) }')
   if [ "$free_mb" -gt 2048 ]; then good "Disk: $free_mb MB free"; else bad "Disk: only $free_mb MB free"; problems=$((problems + 1)); fi
-  note "Version: $RFX_VERSION"
+  ran=$(get RFX_BUILT_VERSION)   # the version that runs, even when this folder already holds a newer one
+  note "Version: ${ran:-$RFX_VERSION}"
+  [ "${ran:-$RFX_VERSION}" = "$RFX_VERSION" ] || note "This folder holds $RFX_VERSION, which does not run yet. ./setup update finishes the update."
   say ""
   if [ "$problems" -eq 0 ]; then say "${green}All is well.${off}"; return 0; fi
   say "${red}$problems thing(s) need attention.${off} docs/set-up-your-clinic.md, \"When something goes wrong\", says what to do."

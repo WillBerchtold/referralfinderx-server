@@ -4,7 +4,8 @@ It answers the calls the setup makes. The admin command (`python -m app.admin`) 
 are the real ones, run here by this Python on a SQLite file, with the settings deploy/compose.yml would give them.
 A build only notes the web app's build values. Every call is noted in $FAKE_DOCKER_DIR/calls. What a test wants
 answered otherwise is in files beside it: dns (lines of "name address ..."), own-addresses, compose-version, sign-in-rc,
-fail-build, fail-admin (the words of the admin command that fails, such as "db upgrade").
+volume-list and ps-list (what is on the server already), fail-build, fail-admin (the words of the admin command that
+fails, such as "db upgrade").
 """
 from __future__ import annotations
 
@@ -146,6 +147,8 @@ def main(args: list[str]) -> int:
         return python_job(args[1:])
     if args[0] == "info" and "--format" in args:
         print(HERE)
+    if args[0] in ("volume", "ps"):
+        print(told(f"{args[0]}-list", ""))
     if args[0] == "network" and args[1] == "inspect":
         return 1
     return 0
