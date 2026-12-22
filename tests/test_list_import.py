@@ -16,7 +16,6 @@ import pytest
 
 from app import list_import, list_import_add, models
 from app.list_import import (
-    CELL_CAPS,
     CELL_COLUMNS,
     COLUMNS,
     NOTES_SENTENCE,
@@ -164,23 +163,12 @@ def test_5001_rows_are_refused_and_5000_are_taken():
     assert len(parse_list(["name", "town"], short[:5000]).rows) == 5000
 
 
-def test_a_cell_is_at_most_200_characters_or_its_columns_own_length():
-    """The per-cell cap is 200 characters; a column of the office's own text is as long as the office keeps it, so a
-    clinic's own download always loads again."""
-    long_town = "Harbour " + "x" * 193
-    assert len(long_town) == 201
-    assert _refusal(["name", "town"], [["Example Clinic 0001", long_town]]).code == "cell_too_long"
-    parse_list(["name", "town"], [["Example Clinic 0001", long_town[:200]]])
-    assert CELL_CAPS == {"name": 400, "subspecialty": 400, "street": 300, "website": 500, "tags": 400,
-                         "doctor": 10_000}
-    for column, cap in CELL_CAPS.items():
-        columns = ["name", "town"] if column == "name" else ["name", "town", column]
-        at = columns.index(column)
-        row = ["Example Clinic 0001", "Caledonia", ""][:len(columns)]
-        row[at] = "x" * cap
-        parse_list(columns, [row])
-        row[at] = "x" * (cap + 1)
-        assert _refusal(columns, [row]).code == "cell_too_long", column
+def test_a_cell_is_at_most_200_characters():
+    """The per-cell cap is 200 characters."""
+    long_name = "Harbour " + "x" * 193
+    assert len(long_name) == 201
+    assert _refusal(["name", "town"], [[long_name, "Caledonia"]]).code == "cell_too_long"
+    parse_list(["name", "town"], [[long_name[:200], "Caledonia"]])
 
 
 def test_the_allow_list_and_the_cells_hold_street_postal_code_and_website():
@@ -227,6 +215,15 @@ def test_street_is_taken_and_a_notes_column_beside_it_is_still_refused():
     refusal = _refusal(columns + ["notes"], [r + ["Left a voicemail"] for r in rows])
     assert "Left a voicemail" not in _said(refusal)
     assert parse_list(columns, rows).columns == columns
+
+
+def test_a_street_or_website_cell_is_at_most_200_characters_like_every_cell():
+    """A 201-character street is refused, 200 is taken; likewise website."""
+    street = "1 " + "x" * 199
+    assert len(street) == 201
+    _refusal(["name", "town", "street"], [["Example Clinic 0001", "Caledonia", street]])
+    parse_list(["name", "town", "street"], [["Example Clinic 0001", "Caledonia", street[:200]]])
+    _refusal(["name", "town", "website"], [["Example Clinic 0001", "Caledonia", "https://" + "w" * 193]])
 
 
 def test_a_new_column_cell_that_reads_as_patient_information_refuses_the_list():

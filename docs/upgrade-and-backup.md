@@ -8,7 +8,8 @@ same for everyone; the rest of this page is for an installation run by hand.
 
 **The offices, as a spreadsheet:** a Master opens **Master settings > Load a spreadsheet** and presses **Download
 your list**. The CSV file has every open office with its street, phone, fax, website, doctors and insurance answers,
-and any ReferralFinderX can load it again ([list-import.md](list-import.md#your-own-list-downloaded)).
+and any ReferralFinderX can load it again. It is not a backup: [list-import.md](list-import.md#your-own-list-downloaded)
+says what it leaves out.
 
 **Everything:** every backup is an ordinary PostgreSQL dump, which `pg_restore` reads without ReferralFinderX.
 

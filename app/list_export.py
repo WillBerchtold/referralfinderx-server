@@ -2,7 +2,8 @@
 file can be loaded again: one row per open office, the import's own column names, one `insurer:` column per plan the
 clinic shows.
 
-Each value is written the way the import reads it back as the same value:
+Each value is written the way the import reads it back as the same value. The web app knows the file by its header and
+says so with the load (`own_list`), so the rules for brackets, long cells, plan names and towns are for this file only:
 
 * **Town.** A Census town is written with its state and county, in the first of its written forms that the import's
   own rule (`list_load.town_answer`) answers with that very town: two towns of one county can share a name.
@@ -64,9 +65,11 @@ def _csv(rows) -> str:
 
 
 def doctor_text(full_name: str, credentials: str) -> str:
-    """One doctor as `list_load.doctors_in` reads them back."""
+    """One doctor as `list_load.doctors_in` reads them back. Square brackets mark the credentials there, so any the
+    clinic typed itself become round ones."""
+    full_name, credentials = (v.replace("[", "(").replace("]", ")") for v in (full_name, credentials))
     plain = f"{full_name}, {credentials}" if credentials else full_name
-    read = [(d.full_name, d.credentials) for d in list_load.doctors_in(plain)]
+    read = [(d.full_name, d.credentials) for d in list_load.doctors_in(plain, own_list=True)]
     return plain if read == [(full_name, credentials)] else f"{full_name} [{credentials}]"
 
 

@@ -1,10 +1,12 @@
 """A Master downloads the clinic's whole list (app/list_export.py, POST /list-export) and the list import reads it back.
 
 The round trip is the point: a directory with accents, commas, quotes, leading zeros, formula-like cells, several
-doctors, twin towns, parts of towns and a town of the clinic's own is downloaded, loaded into another clinic's empty
-directory, and compared office by office. `fixtures/list-export/offices.csv` is that download, byte for byte, and
-`offices-as-read.json` is what the web app sends for it: the app's own tests hold the same two files, so the pair is
-proved from both sides.
+doctors, plans with names that read like something else, twin towns, parts of towns and a town of the clinic's own is
+downloaded, loaded into another clinic's empty directory, and compared office by office.
+`fixtures/list-export/offices.csv` is that download, byte for byte, and `offices-as-read.json` is what the web app
+sends for it: the app's own tests hold the same two files, so the pair is proved from both sides.
+
+The rules the file needs are for the file alone (`own_list`): part 5 holds what an ordinary spreadsheet gets instead.
 
 Invented offices only: `.example` names and 555 numbers.
 """
@@ -14,6 +16,7 @@ import csv
 import io
 import json
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -50,6 +53,8 @@ HAMILTON_MERCER, HAMILTON_ATLANTIC = "3402129310", "3400129280"
 # Two towns of one Wisconsin county that share a name: the village and the city of Waukesha.
 WAUKESHA_VILLAGE, WAUKESHA_CITY = "5584275", "5584250"
 LINKED = f"Ashcombe Health{DASH}Commercial"
+# Plans a clinic named itself, that an ordinary list's rules would refuse, turn round or reword.
+NAMED = ("Remarkable Health", "Takes Medicaid?", "Non-Medicaid", "Out of Network Plans")
 LONG_STREET = "1 Long Example Way, " + "Building " * 25 + "Z"
 
 # name, town key, the office's other fields, doctors, {plan: answer}
@@ -61,7 +66,8 @@ OFFICES = [
      [("José Ñandú", "MD"), ("Ana-María D'Souza", "DO, PHD")], {LINKED: Y, "Harbor Example Plan": N}),
     ('"Eyes, Etc." Example', "warwick",
      dict(specialty="Ophthalmology", phone="401-555-0103", postal_code="02886-1234", new_patients=N),
-     [("Rita Ames", "LMHCA"), ("Sam Bowen Jr.", ""), ("Lee Cho (Tuesdays)", "M.D.")], {"Harbor Example Plan": Y}),
+     [("Rita Ames", "LMHCA"), ("Sam Bowen Jr.", ""), ("Lee Cho (Tuesdays)", "M.D."), ("Bea Bowen", "MD / PhD")],
+     {"Harbor Example Plan": Y, "Remarkable Health": Y, "Takes Medicaid?": N, "Non-Medicaid": Y}),
     ("=HYPERLINK(1) Example", "wakefield",
      dict(specialty="Dermatology", subspecialty="-Moles", phone="+1 617 555 0104", fax="-617-555-0105",
           address_line="@ the Example Mall", pedi=Y), [], {}),
@@ -73,7 +79,8 @@ OFFICES = [
     ("Shore Feet Example", "hamilton atlantic", dict(specialty="Podiatry", phone="609-555-0108"), [], {}),
     ("Village Bones Example", "waukesha village",
      dict(specialty="Orthopedics", subspecialty="Hand; wrist (adults)", phone="262-555-0109"), [], {}),
-    ("City Bones Example", "waukesha city", dict(specialty="Orthopedics", phone="262-555-0110"), [], {}),
+    ("City Bones Example", "waukesha city", dict(specialty="Orthopedics", phone="262-555-0110"), [],
+     {"Remarkable Health": N, "Takes Medicaid?": Y, "Non-Medicaid": N, "Out of Network Plans": Y}),
     ("Nowhere Clinic Example", "own", dict(specialty="Example Healing", phone="401-555-0111"), [], {}),
     ("Long Example " + "x" * 300, "warwick", dict(specialty="Cardiology", address_line=LONG_STREET),
      [(f"Doctor{i:03d} Example{i:03d}", "MD") for i in range(40)], {}),
@@ -99,7 +106,8 @@ def _fill(db, org) -> None:
     towns["own"] = Town(org_id=org.id, name="Atlantis Point", state="RI", county="Kent County")
     plans = {LINKED: InsurancePlan(org_id=org.id, name=LINKED, sort_order=1,
                                    insurance_node_id="ashcombe-health.commercial"),
-             "Harbor Example Plan": InsurancePlan(org_id=org.id, name="Harbor Example Plan", sort_order=2)}
+             "Harbor Example Plan": InsurancePlan(org_id=org.id, name="Harbor Example Plan", sort_order=2),
+             **{name: InsurancePlan(org_id=org.id, name=name, sort_order=3 + i) for i, name in enumerate(NAMED)}}
     db.add_all([*towns.values(), *plans.values()])
     db.flush()
     shown = {g: d for g, d in db.query(list_load.GeoTown.geoid, list_load.GeoTown.display)}
@@ -152,12 +160,12 @@ def _picture(db, org_id: str) -> list:
 
 
 def _as_read(text: str) -> dict:
-    """What the web app sends for the file: the cells as written, one apostrophe off a cell the download guarded, and
-    each run of blanks or line breaks as one space."""
+    """What the web app sends for the file: the cells as written, one apostrophe off a cell the download guarded, each
+    run of blanks or line breaks as one space, and the word that this is the directory's own download."""
     columns, *rows = csv.reader(io.StringIO(text.removeprefix("\ufeff"), newline=""))
     guarded = re.compile(r"'(?='*\s*[=+\-@])")
-    return {"columns": columns, "rows": [[" ".join(guarded.sub("", v, count=1).split()) if guarded.match(v)
-                                         else " ".join(v.split()) for v in row] for row in rows]}
+    return {"columns": columns, "own_list": True, "rows": [[" ".join(guarded.sub("", v, count=1).split()) if guarded.match(v)
+                                                          else " ".join(v.split()) for v in row] for row in rows]}
 
 
 def _download(client, headers=FIRST) -> str:
@@ -236,8 +244,8 @@ def test_every_column_is_one_the_import_takes_and_none_is_missing(client, direct
     header = _as_read(_download(client))["columns"]
     assert header[:len(list_export.COLUMNS)] == list(list_export.COLUMNS)
     assert set(list_export.COLUMNS) == set(list_import.COLUMNS)
-    assert header[len(list_export.COLUMNS):] == [f"insurer:{LINKED}", "insurer:Harbor Example Plan"]
-    list_import.check_columns(header)
+    assert header[len(list_export.COLUMNS):] == [f"insurer:{p}" for p in (LINKED, "Harbor Example Plan", *NAMED)]
+    list_import.check_columns(header, own_list=True)
 
 
 def test_a_directory_with_no_offices_is_a_header_alone(client, directory):
@@ -290,11 +298,24 @@ def test_no_cell_of_the_file_starts_like_a_formula(client, directory):
     ("Sam Bowen, Jr.", "MD", "Sam Bowen, Jr. [MD]"),
     ("Sam Bowen Do", "", "Sam Bowen Do []"),
     ("Dr. Lee Cho", "", "Dr. Lee Cho []"),
+    ("Bea Bowen", "MD / PhD", "Bea Bowen [MD / PhD]"),
+    ("Bea Bowen", "MD; PhD", "Bea Bowen [MD; PhD]"),
 ])
 def test_a_doctor_is_written_so_the_import_reads_the_same_person(name, credentials, written):
     text = list_export.doctor_text(name, credentials)
     assert text == written
-    assert [(d.full_name, d.credentials) for d in list_load.doctors_in(text)] == [(name, credentials)]
+    assert [(d.full_name, d.credentials) for d in list_load.doctors_in(f"{text}; Kim Diaz", own_list=True)] == [
+        (name, credentials), ("Kim Diaz", "")]
+
+
+@pytest.mark.parametrize("name, credentials, written, stored", [
+    ("Ames, Rita", "[MD]", "Ames, Rita [(MD)]", ("Ames, Rita", "(MD)")),
+    ("Lee Cole [accepting new patients]", "", "Lee Cole (accepting new patients)", ("Lee Cole (accepting new patients)", "")),
+])
+def test_square_brackets_a_clinic_typed_become_round_once_and_then_stay(name, credentials, written, stored):
+    assert list_export.doctor_text(name, credentials) == written
+    assert [(d.full_name, d.credentials) for d in list_load.doctors_in(written, own_list=True)] == [stored]
+    assert list_export.doctor_text(*stored) == written
 
 
 def test_a_part_of_a_town_is_read_by_its_shown_name_and_a_bare_name_is_not(directory):
@@ -311,14 +332,96 @@ def test_a_county_that_names_the_town_outranks_a_zip_of_the_next_town(directory)
     assert (settled.outcome, settled.standard["geoid"]) == ("standard", HAMILTON_MERCER)
 
 
-# ── 5. The record, and a large list ─────────────────────────────────────────────────────────────────────────────
+# ── 5. The file's own rules are for the file alone ──────────────────────────────────────────────────────────────
+
+SHEET = ["name", "doctor", "specialty", "town", "state", "phone"]
+
+
+def _sheet_row(**cells) -> list:
+    return [{"name": "Quay Heart Example", "specialty": "Cardiology", "town": "Warwick", "state": "RI",
+             "phone": "401-555-0120", **cells}.get(c, "") for c in SHEET]
+
+
+def _load(client, columns, rows, **extra):
+    return client.post("/list-import/apply", json={"columns": columns, "rows": rows, **extra}, headers=EMPTY)
+
+
+def test_in_an_ordinary_sheet_a_doctor_with_brackets_is_the_same_doctor(client, db_session, directory):
+    rows = [_sheet_row(doctor="Ames, Rita [MD]"), _sheet_row(name="Pier Bones Example", doctor="Sam Bowen, DO"),
+            _sheet_row(name="Dock Bones Example", doctor="Dr. Sam Bowen [DO]"),
+            _sheet_row(name="", town="Warwick", doctor="Ames, Rita MD", phone="401-555-0121")]
+    loaded = _load(client, SHEET, rows)
+    assert loaded.status_code == 200, loaded.text
+    assert (loaded.json()["added"], loaded.json()["doctors_added"]) == (4, 2)
+    empty = directory["empty"].id
+    assert sorted(p.full_name for p in db_session.query(Provider).filter_by(org_id=empty)) == ["Rita Ames", "Sam Bowen"]
+    assert db_session.query(Office).filter_by(org_id=empty, provider_name="Rita Ames, MD").count() == 1
+
+
+NOTE = "Call the front desk first; ask for Example; press two / then hold; leave a number; try again at noon; "
+
+
+@pytest.mark.parametrize("cells", [{"doctor": (NOTE * 3)[:280]}, {"name": "The office on the corner " * 11},
+                                   {"specialty": "x" * 201}])
+def test_in_an_ordinary_sheet_a_cell_past_200_characters_is_refused(client, db_session, directory, cells):
+    refused = _load(client, SHEET, [_sheet_row(**cells)])
+    assert refused.status_code == 422
+    assert refused.json()["detail"] == {"code": "cell_too_long", "row": 1,
+                                        "message": "Row 1 has a cell longer than 200 characters."}
+    assert db_session.query(Provider).filter_by(org_id=directory["empty"].id).count() == 0
+
+
+def test_in_an_ordinary_sheet_a_heading_is_read_by_its_words(client, directory):
+    refused = _load(client, ["name", "town", "state", "insurer:Remarkable Health"], [["Quay Example", "Warwick", "RI", "Y"]])
+    assert refused.json()["detail"]["message"] == list_import.NOTES_SENTENCE
+    review = client.post("/list-import/preview", headers=EMPTY, json={
+        "columns": ["name", "town", "state", "insurer:Non-Medicaid", "insurer:Takes Harbor Example?"],
+        "rows": [["Quay Example", "Warwick", "RI", "Y", "Y"]]}).json()
+    assert (review["unread_columns"], review["new_plans"]) == (["Non-Medicaid"], ["Harbor Example"])
+
+
+def test_in_an_ordinary_sheet_a_town_two_places_could_be_is_asked(client, directory):
+    columns, row = ["name", "town", "state", "county", "postal code"], ["Quay Example", "Hamilton", "NJ", "Mercer County", "08608"]
+    for extra, outcome in (({}, "suggest"), ({"own_list": True}, "standard")):
+        names = client.post("/list-import/preview", headers=EMPTY, json={"columns": columns, "rows": [row], **extra}).json()["names"]
+        assert [n["outcome"] for n in names if n["kind"] == "town"] == [outcome]
+
+
+@pytest.mark.parametrize("column", list_import.COLUMNS)
+def test_a_cell_of_the_file_is_as_long_as_the_office_keeps_it(column):
+    cap = list_import.OWN_CELL_CAPS.get(list_import.COLUMNS[column], list_import.MAX_CELL)
+    columns = ["name", column] if column != "name" else ["name"]
+    fits = ["Quay Example"] * (len(columns) - 1) + [("ab " * cap)[:cap - 1] + "c"]
+    list_import.parse_list(columns, [fits], own_list=True)
+    with pytest.raises(list_import.ListRefused) as refused:
+        list_import.parse_list(columns, [[*fits[:-1], fits[-1] + "d"]], own_list=True)
+    assert refused.value.message == f"Row 1 has a cell longer than {cap} characters."
+
+
+def test_the_file_is_still_screened(client, directory):
+    for columns, row in ((["name", "insurer:MRN: 12345"], ["Quay Example", "Yes"]),
+                         (["name", "doctor"], ["Quay Example", "Rita Ames [DOB: 1/2/1980]"])):
+        assert _load(client, columns, [row], own_list=True).status_code == 422
+    assert _load(client, ["name", "notes"], [["Quay Example", "x"]], own_list=True).status_code == 422
+
+
+@pytest.mark.parametrize("filler", [" ", "(", "["])
+def test_a_cell_of_blanks_or_brackets_is_read_at_once(client, directory, filler):
+    rows = [_sheet_row(name=f"Quay {i} Example", doctor="Rita" + filler * 9_800 + "Ames") for i in range(100)]
+    start = time.perf_counter()
+    review = client.post("/list-import/preview", json={"columns": SHEET, "rows": rows, "own_list": True}, headers=EMPTY)
+    assert review.status_code == 200, review.text[:300]
+    assert time.perf_counter() - start < 20
+
+
+# ── 6. The record, and a large list ─────────────────────────────────────────────────────────────────────────────
 
 def test_each_download_is_recorded_with_counts_only(client, db_session, directory):
     _download(client)
     row = db_session.query(UsageEvent).filter_by(event_type="directory.list_exported").one()
     assert row.org_id == directory["first"].id
     details = row.details if isinstance(row.details, dict) else json.loads(row.details)
-    assert (details["offices"], details["plans"]) == (len(OFFICES), 2)
+    assert (details["offices"], details["plans"]) == (len(OFFICES), 2 + len(NAMED))
     assert "Example" not in json.dumps(details)
     assert db_session.query(Snapshot).filter_by(org_id=directory["first"].id).count() == 0
 
