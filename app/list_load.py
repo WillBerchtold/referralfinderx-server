@@ -68,7 +68,17 @@ from fastapi import HTTPException
 from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
-from . import audit, list_import, list_import_add, list_names, plain_answers, snapshots, standard_names, vocabulary
+from . import (
+    audit,
+    geo_names,
+    list_import,
+    list_import_add,
+    list_names,
+    plain_answers,
+    snapshots,
+    standard_names,
+    vocabulary,
+)
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
 from .models import (
@@ -125,6 +135,9 @@ CREDENTIALS = frozenset({
 _CRED_KEY = re.compile(r"[^A-Z]")
 _HONORIFIC = re.compile(r"^\s*(?:dr|doctor)\.?\s+", re.I)
 _PAREN = re.compile(r"\s*\([^)]*\)")
+# "Rita Ames [LMHCA]": the name exactly as written, then the credentials. The directory's own download
+# (app/list_export.py) writes a doctor this way when the rules below would read the plain form as another name.
+_AS_WRITTEN = re.compile(r"^([^\[\]]*[^\[\]\s])\s*\[([^\[\]]*)\]$")
 
 
 def is_credential(word: str) -> bool:
@@ -151,9 +164,17 @@ class Doctor:
 
 def doctors_in(cell: str) -> list[Doctor]:
     """The doctors one cell names: "Ames, Rita MD", "Rita Ames, M.D.", "Dr. Sam Bowen DO", several split by ; or a
-    line break. "Last, First" is turned round; credentials are kept apart; a note in brackets stays with the name."""
+    line break. "Last, First" is turned round; credentials are kept apart; a note in brackets stays with the name.
+    "Rita Ames [LMHCA]" is taken as written, the credentials in the square brackets."""
     out: list[Doctor] = []
     for part in re.split(r"\s*(?:;|\n|\s/\s)\s*", cell or ""):
+        written = _AS_WRITTEN.match(part.strip())
+        if written and _fold(written.group(1)):
+            full = " ".join(written.group(1).split())
+            first, _, last = full.rpartition(" ")
+            out.append(Doctor(full_name=full, first_name=first, last_name=last,
+                              credentials=" ".join(written.group(2).split())))
+            continue
         notes = " ".join(m.strip() for m in _PAREN.findall(part))
         text = _HONORIFIC.sub("", _PAREN.sub("", part)).strip(" ,")
         if not _fold(text):
@@ -330,6 +351,21 @@ class LoadReport:
 # Towns: the clinic's own, then the loaded geography.
 # ---------------------------------------------------------------------------
 
+def town_answer(text: str, state: str, zip5: str = "", county: str = "") -> standard_names.Answer:
+    """The standard-names answer for a town as written, and past it two questions the row has already answered:
+    a county that settles the name outranks a ZIP whose land lies in the next town (one post office often serves
+    both), and a part of a town written as the directory shows it ("Jamaica Plain (Boston)") is that place."""
+    got = standard_names.answer(text, "town", state, zip5=zip5 or None, county=county or None)
+    if got.outcome == standard_names.STANDARD:
+        return got
+    if zip5 and county:
+        by_county = standard_names.answer(text, "town", state, county=county)
+        if by_county.outcome == standard_names.STANDARD:
+            return by_county
+    place = geo_names.place_shown_as(text, state, county or None)
+    return standard_names.place_answer(text, place) if place else got
+
+
 class _Towns:
     """Finds a typed town in one state, with the row's ZIP and county: the clinic's own town kept as typed under that
     spelling first; then the standard-names answer (app/standard_names.py, the one `GET /vocabulary/standard` gives),
@@ -369,7 +405,7 @@ class _Towns:
             return TownAnswer("own", text, name, town_id=town_id, geoid=geoid)
         got = None
         if self.loaded and state:
-            got = standard_names.answer(text, "town", state, zip5=zip5 or None, county=county or None)
+            got = town_answer(text, state, zip5, county)
             if got.outcome == standard_names.STANDARD and self._shown(got.standard["geoid"]):
                 town = got.standard
                 place = town.get("place_id")

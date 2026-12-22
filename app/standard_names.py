@@ -514,6 +514,12 @@ def _town_answer(value: str, state: str | None, zip5: str | None, county: str | 
     return Answer(value, "town", NONE, reason=r.reason or "No town is close; it is kept as typed.")
 
 
+def place_answer(value: str, place: dict) -> Answer:
+    """The standard answer for a part of a town (a `geo_reference` place row): its town, under the place's name."""
+    town = _town_dict(place["geoid"], place["id"], plain=True)
+    return Answer(value, "town", STANDARD, town, changed=value.strip() != town["name"])
+
+
 def _near_towns(value: str, state: str | None) -> list[str]:
     """Towns of the state whose name is a typo away from `value` (ratio >= TOWN_CLOSE)."""
     if not state or state not in geo_names.STATE_NAMES:

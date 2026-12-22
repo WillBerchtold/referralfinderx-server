@@ -48,6 +48,8 @@ MAX_REQUESTS = 120
 EXPENSIVE_ROUTES = {
     "/offices/similar": 10,
     "/logs/export": 5,
+    # The clinic's whole list, read and written out in one call.
+    "/list-export": 5,
     # Not expensive -- abuse-sensitive. The one pre-auth route that answers a
     # question about accounts (see sign_in_address in app/main.py); a small bucket
     # bounds how fast anyone can ask it.
@@ -349,7 +351,7 @@ class RateLimiter:
             # 3x that, rounded. Pick a new number when the real peak comes within a third
             # of it.
             address_ceiling=env_limit("RATE_LIMIT_ADDRESS_CEILING", 5500),
-            # The heavy routes (the two EXPENSIVE_ROUTES that are not public): a verified person
+            # The heavy routes (the EXPENSIVE_ROUTES that are not public): a verified person
             # keeps today's allowance from EXPENSIVE_ROUTES AND the office as a whole is
             # capped, so a hundred staff cannot multiply a CPU-bound route by a hundred.
             # Set from a load test: similar stays 30 (90 a minute held the burst), and the
@@ -359,6 +361,8 @@ class RateLimiter:
             heavy_route_office_caps={
                 "/offices/similar": env_limit("RATE_LIMIT_OFFICE_CAP_SIMILAR", 30),
                 "/logs/export": env_limit("RATE_LIMIT_OFFICE_CAP_LOGS_EXPORT", 2),
+                # The same shape of work as the log's export: the same cap, with no setting of its own.
+                "/list-export": 2,
             },
             token_cache_size=env_limit("RATE_LIMIT_TOKEN_CACHE_SIZE", 10_000),
         )

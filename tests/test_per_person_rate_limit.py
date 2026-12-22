@@ -170,7 +170,7 @@ def test_the_ceiling_and_office_caps_default_to_the_approved_numbers(lim):
     measured peak of ~1,800, rounded); the export's office cap is 2 (5 a
     minute overloaded the server); similar stays 30."""
     assert lim._RATE_LIMIT_ADDRESS_CEILING == 5500
-    assert lim._HEAVY_ROUTE_OFFICE_CAPS == {"/offices/similar": 30, "/logs/export": 2}
+    assert lim._HEAVY_ROUTE_OFFICE_CAPS == {"/offices/similar": 30, "/logs/export": 2, "/list-export": 2}
     assert lim._PUBLIC_ROUTES == {"/sign-in-address", "/auth/forgot-password"}
 
 
@@ -179,7 +179,7 @@ def test_the_ceiling_and_office_caps_are_set_from_the_environment(monkeypatch, s
                    RATE_LIMIT_OFFICE_CAP_SIMILAR="25",
                    RATE_LIMIT_OFFICE_CAP_LOGS_EXPORT="12") as module:
         assert module._RATE_LIMIT_ADDRESS_CEILING == 900
-        assert module._HEAVY_ROUTE_OFFICE_CAPS == {"/offices/similar": 25, "/logs/export": 12}
+        assert module._HEAVY_ROUTE_OFFICE_CAPS == {"/offices/similar": 25, "/logs/export": 12, "/list-export": 2}
     monkeypatch.setenv("RATE_LIMIT_DISABLED", "1")
 
 
@@ -367,7 +367,7 @@ def test_the_sign_in_lookup_is_15_a_minute_for_the_whole_office(lim):
 
 # --- the heavy routes ----------------------------------------------------------------
 
-HEAVY = [("/offices/similar", 10, 30), ("/logs/export", 5, 2)]
+HEAVY = [("/offices/similar", 10, 30), ("/logs/export", 5, 2), ("/list-export", 5, 2)]
 
 
 @pytest.mark.parametrize("path,per_person,office_cap", HEAVY)

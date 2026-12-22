@@ -6,9 +6,14 @@ same for everyone; the rest of this page is for an installation run by hand.
 
 ## Taking the data out
 
-Every backup is an ordinary PostgreSQL dump of everything, which `pg_restore` reads without ReferralFinderX. For
-the offices alone, as a spreadsheet, run this on a `./setup` server (by hand, run the same `psql` command on your
-own database):
+**The offices, as a spreadsheet:** a Master opens **Master settings > Load a spreadsheet** and presses **Download
+your list**. The CSV file has every open office with its street, phone, fax, website, doctors and insurance answers,
+and any ReferralFinderX can load it again ([list-import.md](list-import.md#your-own-list-downloaded)).
+
+**Everything:** every backup is an ordinary PostgreSQL dump, which `pg_restore` reads without ReferralFinderX.
+
+To take the offices out without the app, closed ones too, run this on a `./setup` server (by hand, run the same
+`psql` command on your own database). This file is for reading, not for loading back:
 
 ```sh
 docker exec referralfinderx-db-1 psql -U rfx -d rfx --csv -c "
@@ -21,8 +26,8 @@ SELECT o.provider_name AS office, o.specialty, o.subspecialty, o.address_line AS
 FROM offices o LEFT JOIN towns t ON t.id = o.town_id ORDER BY 1" > offices.csv
 ```
 
-In the app, **Export these results** on the search page saves the results on the screen (up to 100 offices in the list,
-1,000 with the map open), without their fax numbers or streets.
+**Export these results** on the search page is for one search: the results on the screen (up to 100 offices in the
+list, 1,000 with the map open), without their fax numbers or streets.
 
 ## Back up first
 

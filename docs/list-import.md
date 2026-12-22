@@ -30,8 +30,9 @@ To take a load back, see [Undo](#undo).
 - **Master only, own clinic only.** No route takes an organization.
 - **Only the chosen columns are sent**, under the list's own names (`name`, `town`, `state`, `phone`, `fax`,
   `county`, `specialty`, `subspecialty`, `tags`, `street`, `postal code`, `website`, `new patients`, `children`,
-  `Spanish`, `doctor`, `insurer:<name>`). A list needs a `name` or a `doctor` column. At most 5,000 rows and 200 characters a cell (400 for `tags` and the
-  subspecialty together, the office editor's cap), inside the API's 1 MB request limit. The browser reads only
+  `Spanish`, `doctor`, `insurer:<name>`). A list needs a `name` or a `doctor` column. At most 5,000 rows and 200 characters a cell (400 for `name` and for `tags`
+  and the subspecialty together, 300 for `street`, 500 for `website`, 10,000 for `doctor`), inside the API's 1 MB
+  request limit. The browser reads only
   filled rows and columns (at most 50,000 and 300), so a cell far out or a very wide line never freezes it, and a
   workbook part that declares entities is refused. At most 400 different values of a kind are read one by one in
   the review; the rest are kept as typed and counted.
@@ -155,6 +156,25 @@ and the office page lists them. One person at three offices is one provider link
 - A row with no office name but a doctor is loaded under the doctor. Only a row with neither needs a look.
 - Undo of a load removes the doctors that load added, never one who was already there or is linked elsewhere.
 
+## Your own list, downloaded
+
+**Download your list**, on the same tab, saves the clinic's whole list as `referralfinderx-offices.csv`: every open
+office, one row each, under the column names above, with one `insurer:<name>` column for each plan. The columns match
+by themselves when the file is chosen again, and loading it into an empty directory gives the same offices.
+
+- **Cells are taken as written.** In a file with all of these columns, a street is not split and a phone number is
+  not rewritten. Names still go through the review.
+- **Formulas.** A cell that starts with =, +, - or @ gets an apostrophe in front, so a spreadsheet program shows it as
+  text. The load takes that apostrophe off again.
+- **Doctors** are written as "Rita Ames, MD". Credentials that would not be read that way go in brackets, "Rita Ames
+  [LMHCA]", and are kept as they are.
+- **Line breaks** in a cell are read back as spaces.
+- **Not in the file:** closed offices, hidden plans, notes, wait times, ages seen, your own columns and the dates
+  offices were checked. The load has no column for them. An office with a name and nothing else is in the file, but
+  the load leaves it out.
+- **More than 5,000 offices** load in parts: split the file, keep the column names at the top of each part, and load
+  them one after another.
+
 ## Undo
 
 The load takes the clinic's list lock and makes an undo point first, in one transaction. **Advanced settings > Undo
@@ -166,7 +186,8 @@ added stay (they hold no office).
 
 Each office gets a history row, "Added from your list". The load writes one `directory.list_loaded` row in the
 clinic's Logs with counts only: rows, to add, already there, needs a look, towns and plans added, insurance answers
-and the undo point's id. Never a cell, a column name or a file name.
+and the undo point's id. A download writes one `directory.list_exported` row with the number of offices and plans.
+Never a cell, a column name or a file name.
 
 ## The routes
 
@@ -175,8 +196,9 @@ and the undo point's id. Never a cell, a column name or a file name.
 | GET | `/list-import` | Master | The clinic's open office count, its towns' states, whether the town list is loaded. |
 | POST | `/list-import/preview` | Master | What a load would do. Writes nothing. |
 | POST | `/list-import/apply` | Master | The load. |
+| POST | `/list-export` | Master | The clinic's whole list as a CSV file. No body. |
 
-Both POST routes take `{columns, rows, state, plans, answers}`: `state` is the two-letter state for rows that give
+Both `/list-import` POST routes take `{columns, rows, state, plans, answers}`: `state` is the two-letter state for rows that give
 none; `plans` has one entry per `insurer:` column: `{column}` or `{column, lines}` (the clinic's own plan by the
 heading, one per line), `{column, plan_id}` (one of the clinic's plans), `{column, ref_ids}` or `{column, ref_id}`
 (lines of the insurance list) or `{column, keep: true}` (the clinic's own plan even for a heading the list knows);

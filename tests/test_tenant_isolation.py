@@ -318,6 +318,8 @@ LIST_ROUTES = {
     ("GET", "/logs/event-types"): {},
     # A POST: it writes its own audit row, so it is not a GET.
     ("POST", "/logs/export"): {},
+    # The whole directory as a spreadsheet; a POST for the same reason.
+    ("POST", "/list-export"): {},
 
     ("GET", "/notes"): {},
     ("GET", "/notifications"): {},

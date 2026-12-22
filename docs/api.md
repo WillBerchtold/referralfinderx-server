@@ -143,9 +143,11 @@ first. A made-up sign-in address (`…@users.referralfinderx.internal`) gets no 
 | GET | `/list-import` | Master |
 | POST | `/list-import/preview` | Master |
 | POST | `/list-import/apply` | Master |
+| POST | `/list-export` | Master |
 
 A Master's own spreadsheet of offices, read in the browser; only the chosen columns are sent. The preview writes
-nothing; the load is one transaction with an undo point first. See `docs/list-import.md`.
+nothing; the load is one transaction with an undo point first. `/list-export` streams every open office as a CSV file
+the load reads again, and records the download in Logs. See `docs/list-import.md`.
 
 ### Logs
 

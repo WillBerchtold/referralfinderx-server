@@ -1,0 +1,2 @@
+# A download as the server writes it, CRLF line ends included: a test compares it byte for byte.
+tests/fixtures/list-export/offices.csv -text

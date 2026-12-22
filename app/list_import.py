@@ -11,8 +11,9 @@ sent). This module checks it and writes nothing:
   answers are left unknown and the review names it. Any other column is refused (`column_not_accepted`); a column that reads as
   notes in any spelling (notes, comments, remarks, memo...) is refused with its own sentence. A
   refusal names the column's position, never its header (a header is the clinic's own text).
-* **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell (`MAX_TAGS_CELL` for `tags`, a list of names); the process-wide 1 MB body cap
-  (app/main.py, the middleware's 413) stays in front of any route that takes a list.
+* **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell, or the longer cap `CELL_CAPS` gives the column
+  (an office's name, street and website as long as the office keeps them; `tags` and `doctor`, lists of names); the
+  process-wide 1 MB body cap (app/main.py, the middleware's 413) stays in front of any route that takes a list.
 * **The screens.** `phi_guard.check_value` on every row, then the patient-information screen
   (`screen_for_patient_information`, below) on each row as a dict. A refusal names the row number
   only (its 1-based position in `rows[]`), never a value. Each insurer column's name is kept, so it gets the
@@ -40,6 +41,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from . import markup_guard, phi_guard, plain_answers
+from .schemas import MAX_ADDRESS_LINE, MAX_PROVIDER_NAME, MAX_SUBSPECIALTY, MAX_WEBSITE
 
 MAX_ROWS = 5000
 MAX_COLUMNS = 200
@@ -48,6 +50,11 @@ MAX_CELL = 200
 # A tags cell holds several names ("Sleep studies; EMG; Botox"). They are kept with the subspecialty in one text, the
 # one the office editor saves, so the cap is the editor's (the load also checks the two together).
 MAX_TAGS_CELL = 400
+# A doctor cell names everyone at the office, and a hospital's can name hundreds.
+MAX_DOCTOR_CELL = 10_000
+# The cells with a cap of their own: what the office itself may hold, so a directory's own download loads again.
+CELL_CAPS = {"name": MAX_PROVIDER_NAME, "subspecialty": MAX_SUBSPECIALTY, "street": MAX_ADDRESS_LINE,
+             "website": MAX_WEBSITE, "tags": MAX_TAGS_CELL, "doctor": MAX_DOCTOR_CELL}
 INSURER_PREFIX = "insurer:"
 MAX_INSURER_NAME = 120
 
@@ -336,7 +343,7 @@ def parse_list(columns: list, rows: list) -> ParsedList:
             if cell is not None and not isinstance(cell, (str, int, float)):
                 raise ListRefused(CODE_SHAPE, f"Row {i} has a cell that is not text.", row=i)
             value = _clean(cell)
-            cap = MAX_TAGS_CELL if key == "tags" else MAX_CELL
+            cap = CELL_CAPS.get(key, MAX_CELL)
             if len(value) > cap:
                 raise ListRefused(CODE_CELL, f"Row {i} has a cell longer than {cap} characters.", row=i)
             if key in ("insurer", "unread"):
