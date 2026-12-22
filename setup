@@ -1127,7 +1127,18 @@ swap_in() { # swap_in NEW
     dc restart api sweep >>"$site/logs/restore.log" 2>&1
     restore_failed "ReferralFinderX did not start on the restored data (above), so it went back to the data from before."
   fi
+  clinic_in_database
   site_check || true
+}
+# The commands find the clinic by its short name. Data from another server, or from before the clinic's name was
+# changed, may not have the one made from the answers here, so both names are read from the data now in use.
+clinic_in_database() {
+  found=$(dc exec -T db psql -U rfx -d rfx -qtAF ' ' -c "SELECT slug, name FROM organizations WHERE kind = 'tenant'" \
+    2>>"$site/logs/restore.log")
+  [ "$(printf '%s\n' "$found" | wc -l)" -eq 1 ] || return 0
+  case "${found%% *}" in ""|*[!a-z0-9-]*) return 0 ;; esac
+  put RFX_CLINIC_SLUG "${found%% *}"
+  ! plain_value "${found#* }" 1 || put RFX_CLINIC_NAME "${found#* }"
 }
 
 restore() {

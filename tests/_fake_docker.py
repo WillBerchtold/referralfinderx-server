@@ -13,8 +13,10 @@ import os
 import re
 import runpy
 import socket
+import sqlite3
 import subprocess
 import sys
+from contextlib import closing
 from pathlib import Path
 
 HERE = Path(os.environ["FAKE_DOCKER_DIR"])
@@ -68,6 +70,9 @@ def compose(args: list[str]) -> int:
             env_file = args[1]
         args = args[2:]
     command, rest = args[0], args[1:]
+    if command == "run" and "sh" in rest:
+        note("admin", "on another database", *rest[rest.index("sh") + 3:])
+        return 0
     if command == "run":
         return admin(rest[rest.index("api") + 1:], env_file)
     note(command, *(a for a in rest if "\n" not in a))
@@ -75,9 +80,25 @@ def compose(args: list[str]) -> int:
         web = {k: v for k, v in settings(env_file).items() if k.startswith("VITE_")}
         (HERE / "web.json").write_text(json.dumps(web), encoding="utf-8")
         return 1 if (HERE / "fail-build").exists() else 0
-    if command == "exec" and "pg_dump" in rest:
-        print("a backup")
+    if command == "exec":
+        print(database_answer(" ".join(rest)))
     return 0
+
+
+def database_answer(call: str) -> str:
+    """What the database's container prints: enough for a backup and a restore of the same SQLite file."""
+    if "pg_dump" in call:
+        return "a backup"
+    if "pg_restore --list" in call:
+        return "1; TABLE public schema_migrations rfx\n2; TABLE public organizations rfx"
+    if "df -Pk" in call:
+        return "Filesystem 1024-blocks Used Available\n/dev/disk 99999999 1 99999998"
+    if "count(*) FROM organizations" in call:
+        return "1"
+    if "SELECT slug, name FROM organizations" in call:
+        with closing(sqlite3.connect(HERE / "rfx.db")) as db:
+            return "\n".join(map(" ".join, db.execute("SELECT slug, name FROM organizations WHERE kind = 'tenant'")))
+    return ""
 
 
 def check_address(word: str, env: dict[str, str], on_host: bool) -> int:

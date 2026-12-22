@@ -309,6 +309,21 @@ def test_a_wrong_answer_is_corrected_before_the_first_account_is_made(fresh):
     assert code == 0 and "The first person:" not in screen and "a number from the list" in screen, screen
 
 
+def test_a_restore_takes_the_clinics_names_from_the_data(installed):
+    # A new server, set up under the name the clinic has now, gets the data that was made under the old one.
+    settings = installed.site / "settings.env"
+    settings.write_text(settings.read_text(encoding="utf-8").replace("eastside-community-health", "harbor-health")
+                        .replace("Eastside Community Health", "Harbor Health"), encoding="utf-8")
+    backup = next((installed.site / "backups").iterdir())
+    code, screen = installed.run("restore", str(backup), answers=[("Go on?", "y")])
+    assert code == 0 and "Restored from" in screen, screen
+    assert installed.setting("RFX_CLINIC_SLUG") == "eastside-community-health"
+    assert installed.setting("RFX_CLINIC_NAME") == "Eastside Community Health"
+    code, screen = installed.run("unlock", answers=[
+        ("The Masters of Eastside", "1"), *WHY, ("Their work email", ""), ("Make the link", "")])
+    assert code == 0 and len(LINK.findall(screen)) == 1, screen
+
+
 # --- the checks on the answers ----------------------------------------------------------------------------------
 
 
