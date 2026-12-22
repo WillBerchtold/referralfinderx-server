@@ -19,9 +19,13 @@ will do before it does it.
 
 - **The Master cannot sign in, or never has:** choose them. The setup shows their work address, to correct if it is
   wrong, and prints a single-use setup link, once. The person opens it within 72 hours and signs in at that address.
-  Any link they had before stops working, and they are signed out everywhere.
+  Any link they had before stops working, and they are signed out everywhere. If you change the address, the work
+  account they used before can still sign in until the new link is opened: if it should not, block it in your own
+  sign-in system first.
 - **The Master is disabled:** choose them. The setup asks before it turns their sign-in back on, then makes the link.
-- **The only Master has left:** type 0 and choose who becomes a Master. Then disable the old account in the app.
+- **The only Master has left:** block their work account in your own sign-in system. Then type 0 and choose who becomes
+  a Master, who disables the old account in the app. If nobody else has an account, choose the Master who left instead
+  and type the new person's work address: the link gives them that account, and they change its name in the app.
 
 ## On a server run by hand
 

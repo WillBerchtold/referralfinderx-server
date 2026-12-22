@@ -207,9 +207,11 @@ address (`p.master@eastside.onmicrosoft.com` against
 the mail address:
 
 1. On the ReferralFinderX API registration, open **Token configuration** >
-   **Add optional claim** > **Access**, choose `email` and add it. If Entra
-   offers to turn on the Microsoft Graph `email` permission, accept. The address
-   sent is the **Email** field on the person's screen in **Users**.
+   **Add optional claim** > **Access** and choose `email`. Tick **Turn on the
+   Microsoft Graph email permission**, then **Add**. The address sent is the one
+   in **Users** > the person > **Properties** > **Contact information** >
+   **Email**. If Entra sends none for a person, their setup link is refused as
+   if they had signed in with a different account.
 2. Answer `email` when `./setup install` asks for the claim, or later with
    `./setup change`. (By hand: `OIDC_EMAIL_CLAIM=email`.)
 

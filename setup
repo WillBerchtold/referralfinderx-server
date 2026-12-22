@@ -24,6 +24,9 @@ deploy="$here/deploy"
 site=${RFX_SITE:-$here/site}
 # shellcheck source=deploy/versions.env
 . "$deploy/versions.env"
+# Containers read these as other users: the web server its settings, and with sudo the setup's own jobs. A checkout made
+# under a strict umask (the update of v1.0.1 makes one) keeps them out. All of it is published: no answer, no secret.
+chmod go+rX "$deploy" "$deploy/Caddyfile" "$deploy"/*.py "$deploy/map" "$deploy/map/states.json" 2>/dev/null
 
 project=${RFX_PROJECT:-referralfinderx}
 try_project=${RFX_TRY_PROJECT:-referralfinderx-try}
@@ -678,7 +681,7 @@ change() {
     say "  1  The web address: $(get RFX_WEB_ADDRESS)"
     say "  2  The clinic's name: $(get RFX_CLINIC_NAME)"
     say "  3  The email address on the loading screen: $(get RFX_CONTACT_EMAIL)"
-    say "  4  How people sign in: $(case "$(get RFX_SIGN_IN)" in entra) echo Microsoft Entra ID ;; oidc) get RFX_OIDC_ISSUER ;; esac)"
+    say "  4  How people sign in: $(case "$(get RFX_SIGN_IN)" in (entra) echo Microsoft Entra ID ;; (oidc) get RFX_OIDC_ISSUER ;; esac)"
     say "  5  The states on the map: $(get RFX_MAP_STATES)"
     if account_made; then note "(./setup unlock corrects a Master's work address.)"
     else say "  6  The first person: $(get RFX_PERSON_NAME) $(get RFX_PERSON_EMAIL)"; fi
@@ -698,8 +701,9 @@ change() {
   go_on
 }
 
-# The answers that are built into the web app.
-web_answers() {
+# What the images are built from: this version, and the answers that go into the web app.
+built_from() {
+  printf '%s ' "$RFX_VERSION"
   for each in RFX_WEB_ADDRESS RFX_OIDC_ISSUER RFX_OIDC_CLIENT_ID RFX_OIDC_WEB_SCOPE RFX_APP_NAME RFX_CONTACT_EMAIL; do
     printf '%s ' "$(get $each)"
   done
@@ -714,8 +718,8 @@ go_on() {
   secrets_step
   compose_env
 
-  was_built=$(get RFX_BUILT_VERSION)
-  if ! done_step built || [ "$was_built" != "$RFX_VERSION" ] || [ "$(get RFX_BUILT_FROM)" != "$(web_answers)" ]; then
+  was_built=$(get RFX_BUILT_VERSION)   # the version that runs: written once a new one has started, not before
+  if ! done_step built || [ "$(get RFX_BUILT_FROM)" != "$(built_from)" ]; then
     root=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null)
     free_mb=$(df -Pk "${root:-/}" 2>/dev/null | awk 'NR==2 { print int($4/1024) }')
     if [ -n "$free_mb" ] && [ "$free_mb" -lt 6144 ]; then
@@ -723,8 +727,7 @@ go_on() {
     fi
     step "Building (5 to 15 minutes the first time)"
     quietly build dc build --pull api web || die "The build failed (above). Run ./setup install again; if it fails the same way, see \"When something goes wrong\" in docs/set-up-your-clinic.md."
-    put RFX_BUILT_VERSION "$RFX_VERSION"
-    put RFX_BUILT_FROM "$(web_answers)"
+    put RFX_BUILT_FROM "$(built_from)"
     mark built
   fi
 
@@ -773,6 +776,7 @@ go_on() {
 
   step "Starting"
   quietly start dc up -d --wait --remove-orphans || die "Not everything started (above). ./setup status says what is wrong."
+  put RFX_BUILT_VERSION "$RFX_VERSION"
   mark started
   site_check
   if [ -n "$was_built" ] && [ "$was_built" != "$RFX_VERSION" ]; then
@@ -886,7 +890,7 @@ ask_reason() {
 
 unlock() {
   need_docker
-  [ -n "$(get RFX_BUILT_VERSION)" ] || die "There is no Master here yet: run ./setup install first."
+  done_step started || die "The install has not finished here: run ./setup install first."
   [ -t 0 ] && [ -t 1 ] || die "Run ./setup unlock in a terminal, with its output on the screen (not into a file or a pipe): it asks questions and shows a setup link."
   compose_env
   RFX_VERSION=$(get RFX_BUILT_VERSION)   # the version that runs, even when this folder already holds a newer one
@@ -935,11 +939,13 @@ new_master() {
   admin_say recover status --org "$slug" --advanced || die "The clinic's people could not be read (above)."
   people=$(printf '%s\n' "$said" | grep '; signed in here: ')
   step "Make someone else a Master"
-  [ -z "$people" ] || { say "  The people with Advanced access:"; list_people "$people"; }
-  while :; do
-    ask pick "Who becomes a Master?" "Type ${people:+a number, or }the username of someone you trust with every setting and account." ""
-    [ -n "$pick" ] && break
-  done
+  if [ -n "$people" ]; then say "  The people with Advanced access:"; list_people "$people"
+  else
+    say "  Nobody has Advanced access. If the Master who left is the only one with an account, press Enter, run"
+    say "  ./setup unlock again, choose them, and type the new person's work address: the link gives that person the account."
+  fi
+  ask pick "Who becomes a Master?" "Type ${people:+a number, or }the username of someone you trust with every setting and account, or Enter to stop." ""
+  [ -n "$pick" ] || { say "  Nothing was changed."; return 0; }
   choose "$people" "$pick" || { who=$pick; who_name=$pick; }
   ask_reason
   set -- recover promote-master --org "$slug" --username "$who" --reason "$reason" --actor "$actor"
@@ -948,7 +954,16 @@ new_master() {
   printf '%s\n' "$said" | grep -v '^Dry run: ' | sed 's/^/  /'
   yes_no "  Go on?" n || { say "  Nothing was changed."; return 0; }
   admin_say "$@" --apply || die "$who_name is not a Master (above)."
-  good "$who_name is a Master now, and sees it in the app's account menu"
+  good "$who_name is a Master now"
+  if admin_say recover status --org "$slug" && printf '%s\n' "$said" | grep -q "^$who: disabled"; then
+    if yes_no "  Their account is disabled. Turn their sign-in on?" n; then
+      admin_say recover enable --org "$slug" --username "$who" --reason "$reason" --actor "$actor" --apply \
+        || die "Their sign-in is still off (above)."
+      good "Sign-in is on for $who_name"
+    else
+      say "  Until it is turned on, they cannot sign in."
+    fi
+  fi
   say "  If they cannot sign in, run ./setup unlock again and choose them. Then disable the account of the Master"
   say "  who left: Master settings > Users."
 }
@@ -1088,7 +1103,7 @@ restore_failed() { # restore_failed "what went wrong"
   if [ "${swapped:-0}" = 1 ]; then
     say "  The restored data is in place and ReferralFinderX is running with it. ./setup status says how it is."
   else
-    say "  Your data was not changed, and ReferralFinderX is running with it as before."
+    say "  Your data was not changed."
   fi
   note "(all of it: $site/logs/restore.log)"
   exit 1
@@ -1143,7 +1158,7 @@ clinic_in_database() {
 
 restore() {
   need_docker
-  [ -f "$settings" ] || die "Nothing is installed here: run ./setup install first (it can stop after the questions)."
+  done_step started || die "The install has not finished here: run ./setup install to its end first, then restore."
   compose_env
   mkdir -p "$site/logs"
   : >"$site/logs/restore.log"
@@ -1244,7 +1259,7 @@ update() {
     fi
     [ -n "$target" ] || say "  There is no newer release. Building the version you have again."
     if [ -n "$target" ] && [ "$(git -C "$here" rev-parse "$target^{commit}")" != "$old" ]; then
-      git -C "$here" -c advice.detachedHead=false checkout --quiet "$target" \
+      (umask 022; git -C "$here" -c advice.detachedHead=false checkout --quiet "$target") \
         || die "Could not switch to $target (are there local changes in this folder?). Nothing was changed."
       say "  Updating from $(version_of "$old") to $target. The setup itself may have changed: running the new one."
       exec "$here/setup" update --continue "$old" "$backup_file"
@@ -1260,32 +1275,42 @@ update_continue() {
   # shellcheck source=deploy/versions.env
   . "$deploy/versions.env"
   compose_env
-  db_touched=0
+  # The way back is to the version that ran before, with the backup from before the database was changed. An update
+  # that is run again after it stopped starts from a folder that already holds the new version, and takes a new
+  # backup: what the first run wrote down then stands.
+  was_built=$(get RFX_BUILT_VERSION)
+  ran=${was_built%-dirty}
+  ran_at=$(git -C "$here" rev-parse --verify --quiet "$ran^{commit}" 2>/dev/null)
+  if [ -z "$ran_at" ] || [ "$old" = "$ran_at" ]; then
+    ran=$(version_of "$old")
+    put RFX_UPDATE_BACKUP ""
+  fi
   fail() {
     say ""
     bad "The update stopped: $1"
-    if [ "$db_touched" = 0 ]; then
+    before=$(get RFX_UPDATE_BACKUP)
+    if [ -z "$before" ]; then
       say "  The database was not changed, and the version you had is still running."
-      [ "$old" = "-" ] || say "  To stay on it: git -C \"$here\" checkout $(version_of "$old")"
+      [ "$old" = "-" ] || say "  To stay on it: git -C \"$here\" checkout $ran"
     else
       say "  To go back to how it was before:"
-      [ "$old" = "-" ] || say "    git -C \"$here\" checkout $(version_of "$old")"
-      say "    ./setup restore \"$backup_file\""
+      [ "$old" = "-" ] || say "    git -C \"$here\" checkout $ran"
+      say "    ./setup restore \"$site/backups/$before\""
     fi
     exit 1
   }
   # An installation from before this question is asked it now; until then its page shows the first person's address.
   if [ -t 0 ] && [ -t 1 ]; then changing=1; q_contact; fi
   step "Building $RFX_VERSION"
-  was_built=$(get RFX_BUILT_VERSION)
   quietly build dc build --pull api web || fail "the build failed (above)."
-  put RFX_BUILT_VERSION "$RFX_VERSION"
-  put RFX_BUILT_FROM "$(web_answers)"
-  db_touched=1
+  put RFX_BUILT_FROM "$(built_from)"
+  [ -n "$(get RFX_UPDATE_BACKUP)" ] || put RFX_UPDATE_BACKUP "$(basename "$backup_file")"
   dc stop web api sweep >/dev/null 2>&1
   admin db upgrade || fail "the database could not be upgraded (above)."
   admin db upgrade-reference --apply || fail "the reference data could not be upgraded (above)."
   quietly start dc up -d --wait --remove-orphans || fail "the new version did not start (above)."
+  put RFX_BUILT_VERSION "$RFX_VERSION"
+  put RFX_UPDATE_BACKUP ""
   site_check || true
   good "Updated to $RFX_VERSION."
   if [ -n "$was_built" ] && [ "$was_built" != "$RFX_VERSION" ]; then

@@ -18,6 +18,8 @@ COPY app ./app
 COPY sample-data ./sample-data
 COPY phi_sweep.py ./
 COPY tools/fake_oidc_issuer.py ./tools/
+# A copy keeps the modes it had on the server, and a checkout made under a strict umask lets only its owner read it.
+RUN chmod -R a+rX app sample-data phi_sweep.py tools
 
 USER 10001:10001
 EXPOSE 8000
