@@ -557,7 +557,7 @@ def test_an_old_docker_compose_is_refused_before_any_question(fresh, version, en
 
 
 @pytest.mark.parametrize("containers, said", [
-    ("/home/pat/referralfinderx-server/deploy", "installed from /home/pat/referralfinderx-server. Nothing was changed."),
+    ("/srv/referralfinderx-server/deploy", "installed from /srv/referralfinderx-server. Nothing was changed."),
     ("", "The database of an earlier install is still on this server"),
 ])
 def test_a_second_folder_does_not_install_over_the_first(fresh, containers, said):
