@@ -2,7 +2,8 @@
 
 This page is for the person who looks after a clinic's computers. It takes you from nothing to a working
 ReferralFinderX on your own server, with one command that asks plain questions. Nobody hosts it for you: the copy
-you install is yours, on your server, and its data stays there.
+you install is yours, on your server, and its data stays there. Costs, privacy, backups and who to write to are on
+one page to hand around: [For your IT team](for-your-it-team.md).
 
 ## What it is, and what it is not
 
@@ -10,11 +11,9 @@ ReferralFinderX is a directory of the medical offices your referral team sends p
 specialties, insurance accepted, ages seen, and whether an office is taking new patients. The people who use it
 keep it current, by suggesting changes that a reviewer approves.
 
-- **It holds no patient information, ever.** It is about offices, not patients. It refuses text that looks like
-  patient information, and a daily check clears what gets through, but no check catches everything
-  ([patient-information.md](patient-information.md)). Tell your staff before they start.
-- **It is not a hosted service.** Each clinic or health system runs its own copy. One copy can keep several units
-  apart, each with its own directory, people and logs.
+- **It is not for patient information.** It is about offices, not patients. Tell your staff before they start that
+  they must not type patient information into it. A check refuses some of it, as a safety net and not a guarantee
+  ([patient-information.md](patient-information.md)).
 - **It keeps no passwords.** People sign in with the clinic's own sign-in system, with its second step.
 - **It comes with no directory data.** You load your own list of offices on the first day.
 
@@ -30,21 +29,21 @@ cd referralfinderx-server
 ./setup try
 ```
 
-It ends with a setup link. Open it in a browser on the same computer, choose **Sign in** beside Pat Master on
-the trial's sign-in page (invented people, no password), and look around at <http://localhost:8484>. The trial is
-only for looking: it must never hold real data. End it, and delete everything it made (its data and its own
-images), with `./setup try --stop`.
+It asks nothing, builds for 5 to 15 minutes, and ends with a setup link. Open it in a browser on the same
+computer, choose **Sign in** beside Pat Master on the trial's sign-in page (invented people, no password), and look
+around at <http://localhost:8484>. The map has streets around Milwaukee only. The trial must never hold real data.
+End it, and delete everything it made (its data and its own images), with `./setup try --stop`.
 
 ## What you need
 
 | | What | Cost |
 |---|---|---|
-| A server | Linux with 2 GB of memory and 2 processors, the smallest machine this was proven on; 10 GB of free disk for the program and its data, plus the map's streets (below). Tested on Ubuntu 24.04. | $12 to $24 a month for the cloud plans that meet the minimum (€17.99 at Hetzner), or a machine you already have ([options.md](options.md#a-server)) |
+| A server | Linux with 2 GB of memory and 2 processors, the smallest machine this was proven on; 10 GB of free disk for the program and its data, plus twice the size of the map's streets (32 MB to 1.5 GB a state). Tested on Ubuntu 24.04. | $12 to $24 a month for the cloud plans that meet the minimum (€17.99 at Hetzner), or a machine you already have ([options.md](options.md#a-server)) |
 | Docker | Docker Engine with its Compose plugin (version 2.24 or newer), and Git. Nothing else is installed on the server itself. | Free |
 | A web address | A name such as `referrals.yourclinic.org` in your DNS, pointing to the server's public address. Ports 80 and 443 must reach the server from the internet: the server gets its own HTTPS certificate from Let's Encrypt and renews it by itself. | Usually nothing: a name under your clinic's domain ([options.md](options.md#a-web-address)) |
 | A sign-in system | Microsoft Entra ID, or another OpenID Connect system such as Okta or Keycloak, and someone who can register applications in it. | Often one you already have ([options.md](options.md#a-sign-in-system)) |
 | The first person | The name and work email of the person who will run ReferralFinderX day to day (the first Master). | |
-| An hour | Most of it is waiting while it builds. | |
+| About an hour | The command itself takes 10 to 20 minutes, most of it waiting while it builds. Registering ReferralFinderX in your sign-in system comes first. | |
 
 To put Docker and Git on Ubuntu 24.04 (this is what the guide was tested with), then log out and in again:
 
@@ -54,11 +53,8 @@ sudo apt-get install -y docker.io docker-compose-v2 docker-buildx git
 sudo usermod -aG docker "$USER"
 ```
 
-IPv6 works too: when the server has it, the setup gives the web server's Docker network a private IPv6 range,
-so a visitor over IPv6 is seen with their own address (the sign-in limits and alerts use it), not Docker's. An
-`AAAA` record for the name is then enough.
-
-Mail and an off-site copy of the backups are optional; [options.md](options.md) lists choices for both.
+IPv6 works too, when the server has it: add an `AAAA` record for the name. Mail and an off-site copy of the
+backups are optional; [options.md](options.md) lists choices for both.
 
 ### Before you start: your sign-in system
 
@@ -67,8 +63,8 @@ first.
 
 - **Microsoft Entra ID:** do parts 1 to 7 of [Sign in with Microsoft Entra](sign-in-with-microsoft-entra.md) in
   the Entra admin center. The web app's redirect addresses are `https://<your address>/sign-in/callback` and
-  `https://<your address>/`. Keep the tenant id and the two Application (client) IDs to hand. Parts 8 and 9 are
-  done for you by the setup.
+  `https://<your address>/`. Keep the tenant id and the two Application (client) IDs to hand. Parts 8 to 10
+  are done for you by the setup.
 - **Another OpenID Connect system:** register a public single-page application (code flow with PKCE, no secret)
   with the same two redirect addresses, and an API (audience) with one scope. It must issue JWT access tokens for
   the API; [Other OpenID Connect systems](sign-in-with-microsoft-entra.md#other-openid-connect-systems) lists
@@ -86,9 +82,8 @@ cd referralfinderx-server
 
 It asks the questions below one at a time, each with the reason and, where it can guess, an answer in brackets
 that Enter accepts. Then it builds, starts the database, loads the reference data, makes the first account,
-starts everything and fetches the map. The details of each step go to `site/logs/`. At the very end it prints
-the web address and, last and alone, a **setup link** for the first
-person.
+starts everything and fetches the map. At the very end it prints the web address and, last and alone, a **setup link**
+for the first person.
 
 If anything stops it, a wrong answer, a lost connection or Ctrl-C, run `./setup install` again: it keeps the
 answers and the work already done and goes on from there. Running it again once everything is installed is safe
@@ -99,14 +94,15 @@ Your answers are kept in `site/settings.env`; the database password is made on t
 
 ## The questions, and where to find each answer
 
-1. **The web address people will open,** such as `https://referrals.yourclinic.org`. It must already be in DNS,
-   pointing to this server; the setup checks and asks again if not. Whoever manages your clinic's domain adds the
-   record.
-2. **Your clinic's name,** as it should appear in the app.
+1. **The web address people will open,** such as `https://referrals.yourclinic.org`. It must already be in DNS;
+   the setup asks again if it is not. Whoever manages your clinic's domain adds the record. Check yourself that it
+   points to this server: the setup does not compare the two.
+2. **Your clinic's name,** as it should appear in the app. Here and in question 3, use letters without accents.
 3. **The first person's name.** They get the first account, the Master, and add everyone else in the app.
 4. **Their work email address,** exactly as your sign-in system knows it. For Entra that is the person's sign-in
    name (Entra ID > Users > the person > User principal name); see
-   [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links).
+   [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links). The app's loading screen
+   also shows this address as the one to write to, so anyone who opens the web address can read it.
 5. **How people sign in:** 1 for Microsoft Entra ID, 2 for another OpenID Connect system, 3 if you do not have
    one. Answer 3 stops the setup cleanly and points to [options.md](options.md#a-sign-in-system); your answers so
    far are kept for when you run it again.
@@ -122,8 +118,25 @@ Your answers are kept in `site/settings.env`; the database password is made on t
    The setup checks the values with your sign-in system before it goes on, and asks again, saying which value to
    look at, when one is wrong. Microsoft checks the API id, the scope and the redirect address only when someone
    signs in, so for Entra the first sign-in with the setup link is the last check.
-7. **The states you refer patients to,** as two-letter codes (`RI, MA`). The map gets street detail there; the rest
-   of the country is drawn zoomed out. The setup shows the download size and asks before it fetches anything.
+7. **The states you refer patients to,** as two-letter codes (`RI, MA`), or `none`. The map gets street detail
+   there; the rest of the country is drawn zoomed out. Near the end the setup shows the download size and asks
+   before it fetches anything.
+
+### Changing an answer later
+
+For the web address or the sign-in values, delete the answer's line in `site/settings.env` (`RFX_WEB_ADDRESS`, or
+`RFX_OIDC_ISSUER` for all the sign-in values) and the line `built` in `site/progress`, then run `./setup install`. It
+asks again and builds the web app again, which needs about 6 GB free.
+
+- **A new web address:** change the redirect addresses in your sign-in system too. Setup links not yet used stop
+  working.
+- **A new tenant or issuer:** nobody's account matches any more, the Masters' included. Give a Master a new setup link
+  from the server ([locked-out.md](locked-out.md)); they give everyone else a new one in the app. Correcting only the
+  application IDs or the scope in the same tenant does not do this.
+- **The first person's address:** [locked-out.md](locked-out.md) corrects the account. For the loading screen, change
+  the `RFX_PERSON_EMAIL` line (do not delete it), delete the line `built`, and run `./setup install`.
+- **The states:** `./setup install --states RI,MA`.
+- **The clinic's name:** do not change it this way. The recovery commands would no longer find the clinic.
 
 ### The map's streets
 
@@ -133,27 +146,8 @@ asks that its downloads be copied, not linked to, and keeps each build for about
 copies one ([Protomaps' download page](https://docs.protomaps.com/basemaps/downloads)). The map shows the
 OpenStreetMap credit.
 
-Sizes, as measured for the build of 16 Dec 2026 (the whole country zoomed out adds about 21 MB):
-
-| State | Size | State | Size | State | Size | State | Size |
-|---|---|---|---|---|---|---|---|
-| AK | 1.3 GB | ID | 448 MB | MT | 414 MB | RI | 120 MB |
-| AL | 501 MB | IL | 702 MB | NC | 847 MB | SC | 447 MB |
-| AR | 278 MB | IN | 501 MB | ND | 252 MB | SD | 198 MB |
-| AZ | 515 MB | KS | 314 MB | NE | 270 MB | TN | 449 MB |
-| CA | 1.5 GB | KY | 497 MB | NH | 233 MB | TX | 1.5 GB |
-| CO | 558 MB | LA | 298 MB | NJ | 434 MB | UT | 318 MB |
-| CT | 298 MB | MA | 566 MB | NM | 301 MB | VA | 1.0 GB |
-| DC | 64 MB | MD | 551 MB | NV | 429 MB | VT | 177 MB |
-| DE | 117 MB | ME | 292 MB | NY | 1.5 GB | WA | 730 MB |
-| FL | 1.1 GB | MI | 1.1 GB | OH | 653 MB | WI | 627 MB |
-| GA | 716 MB | MN | 761 MB | OK | 358 MB | WV | 672 MB |
-| HI | 32 MB | MO | 616 MB | OR | 508 MB | WY | 270 MB |
-| IA | 391 MB | MS | 261 MB | PA | 710 MB |  |  |
-
-Each figure covers the state's box with a small margin, at street level (zoom 8 to 15), so neighboring states
-overlap and two together are a little less than their sum. The setup needs about twice the download free on disk
-while it works.
+A state takes 32 MB (Hawaii) to 1.5 GB (California, New York, Texas), most of them 250 to 750 MB, and the rest of
+the country about 21 MB. The setup needs about twice the download free on disk while it works.
 
 Everything else works without the streets. If the download is cut off, the parts already fetched are kept and the
 next `./setup install` goes on from there. To add streets later, or to change the states, run
@@ -162,19 +156,21 @@ next `./setup install` goes on from there. To add streets later, or to change th
 ## Your first day
 
 1. **The first sign-in.** Give the setup link to the first person in person or over a channel you trust. It works
-   once, for their work address, for 72 hours. They open it, choose **Sign in**, and sign in with their work
-   account and its second step. If the link is lost or runs out before they use it, run `./setup install` again:
-   it offers a new one.
+   once, for their work address, for 72 hours. They open it, choose **Sign in with Microsoft** (or **Sign in with your
+   organization**), and sign in with their work account and its second step. If the link is lost or runs out before
+   they use it, run `./setup install` again: it offers a new one.
 2. **Load your spreadsheet.** Most clinics already keep a list of the offices they refer to. In the app:
    **Master settings > Load a spreadsheet**, then choose the file (.xlsx or .csv). Nothing has to be reformatted
    first; the app matches the columns, asks about the ones it is not sure of, and shows what it will load before
    it loads it ([list-import.md](list-import.md)).
 3. **Turn on the map.** **Master settings > Map**, one switch. When it is on, the street addresses of your offices
-   (not the names of offices or doctors) are sent to the U.S. Census Bureau to place them on the map ([map.md](map.md)). Offices it
-   cannot place are listed there, to fix or to place by hand.
-4. **Add people.** **Master settings > Users > Add user**, with each person's name, work address and role (Lite,
-   Basic, Advanced or Master). Each person gets their own setup link to pass on, the same way as the first.
-   Keep the number of Masters small.
+   (not the names of offices or doctors) are sent to the U.S. Census Bureau to place them on the map
+   ([map.md](map.md)). Offices it cannot place are listed there, to fix or to place by hand.
+4. **Make a team.** **Master settings > Teams > Create a team.** Everyone below Master must be on one.
+5. **Add people.** **Master settings > Users > Add a user**, with each person's username, name, work address, access
+   level and team. Lite looks offices up; Basic also suggests changes; Advanced also reviews them; Master also
+   manages people and settings. Each person gets their own setup link to pass on, the same way as the first. Keep
+   the number of Masters small.
 
 ## Keeping it healthy
 
@@ -188,8 +184,8 @@ next `./setup install` goes on from there. To add streets later, or to change th
 Everything starts again by itself when the server restarts.
 
 **Who is told when something breaks.** Nothing tells anyone by itself. Point an uptime monitor (your clinic's
-own, or any free one) at `https://<your address>/api/health`: it answers `{"status": "ok"}` while ReferralFinderX
-is up, and the monitor tells you when it does not.
+own, or any free one) at `https://<your address>/api/health`: it answers `{"status": "ok"}` while the API is up. It
+does not check the database; `./setup status` does, and the nightly line below runs it.
 
 **A daily backup.** The install takes the first backup. For one every night, add one line to the crontab of the
 user who installed it (`crontab -e`), with your own folder and address:
@@ -222,10 +218,15 @@ mail, put the mail settings from [mail.md](mail.md) in a file `site/api.env`, ma
   The certificate needs port 80 to be reachable from the internet.
 - Nobody can sign in as a Master: see [locked-out.md](locked-out.md).
 - The database is damaged or lost: `./setup restore` with the newest file in `site/backups/`.
+- The server is lost, or you are moving to a new one: point the DNS name to the new server, copy `site/api.env` there
+  if you made one, and run `./setup install` with the same answers. Ignore the setup link it prints, and run
+  `./setup restore FILE` with a backup you copied off the old one.
+- Still stuck: [who to write to](for-your-it-team.md#help).
 
 ## Removing it
 
-1. If you may want the data again, run `./setup backup` and copy `site/backups/` off the server.
+1. If you may want the data again, run `./setup backup` and copy `site/backups/` off the server, or
+   [take the offices out as a spreadsheet](upgrade-and-backup.md#taking-the-data-out).
 2. From the folder you installed from, stop it and delete its containers, its data and its images:
 
    ```sh

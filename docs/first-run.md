@@ -1,6 +1,6 @@
 # First run: a new installation
 
-This sets up an empty database, the first clinic and its first Master. Every
+This page is for an installation run by hand; `./setup install` does all of it for you. It sets up an empty database, the first clinic and its first Master. Every
 step runs from a shell on the server, with the server's own settings. None of
 it is reachable over HTTP.
 
@@ -20,18 +20,8 @@ it is reachable over HTTP.
     ([sign-in-with-microsoft-entra.md](sign-in-with-microsoft-entra.md)).
 
   See `docs/auth-providers.md`.
-- `FRONTEND_URL` (optional): where the invite link sends the person. Add it to
-  the Supabase project's allowed redirect addresses. It is also allowed as a
-  browser origin (CORS).
-- `APP_ENV=production` on a production server. It keeps the development
-  sign-in from starting, makes Cloudflare's Turnstile test secrets go to
-  Cloudflare like any other secret, and drops the local dev server's origin
-  from the CORS list. Unset (or `development`, `dev`, `local`, `test`) means a
-  developer's machine; any other value counts as production.
-- `CORS_ORIGINS` (optional): more browser origins allowed to call the API,
-  comma-separated, each a bare origin such as `https://www.example.org` (no
-  path, no wildcard). Unset, only `FRONTEND_URL` and, off production, the
-  local dev server (`http://localhost:5173`) are allowed.
+- `FRONTEND_URL`: the web app's address. The setup or invite link opens there.
+- `APP_ENV=production` on a production server.
 
 `docs/configuration.md` lists every setting; `docs/hosting.md` covers the rest
 of a production server.
@@ -44,9 +34,9 @@ of a production server.
    python -m app.admin db upgrade
    ```
 
-   It prints `Applied: 0001_baseline, 0002_sign_in_setup_links, 0003_geo_town_name_lookup`. Running it again prints `Nothing to
-   do`. `python -m app.admin db status` tells you where the database stands at
-   any time and changes nothing.
+   It prints each revision it applied. Running it again prints `Nothing to do`.
+   `python -m app.admin db status` tells you where the database stands at any
+   time and changes nothing.
 
 2. Load the shared reference data (the U.S. insurance list, the geography and each town's center for the map).
 

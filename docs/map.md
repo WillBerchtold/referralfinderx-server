@@ -27,7 +27,7 @@ lookups), `offices` (open offices), `placed`, `sources` (`census`, `directory`, 
 place offices by hand) and `problem` (null, or `{kind, sentence, retry_at}` when the last file did not come back). It
 never carries a point.
 
-The admin command still turns the map itself on and off, from the server's shell. It never starts an address
+The admin command also turns the map itself on and off, from the server's shell. It never starts an address
 lookup: no address is sent until a Master has turned the switch on in the app.
 
 ```
@@ -115,10 +115,8 @@ never inside a request a person waits on, and never while holding a lock on the 
 [Geocoding Services API](https://geocoding.geo.census.gov/geocoder/Geocoding_Services_API.html) (last updated
 February 2026): a CSV file of at most 10,000 addresses, each line "Unique ID, Street address, City, State, ZIP",
 matched against the benchmark `Public_AR_Current` (the current public address ranges). It needs no key and no
-account: neither page names one, and a file sent with no key was answered. It answers U.S. addresses only. The
-pages state no terms of use or rate limit; the pass sends one file at a time, at most 1,000 addresses by default
-(`ADDRESS_LOOKUP_BATCH`), and backs off as below. See also the
-[Census Geocoder page](https://www.census.gov/programs-surveys/geography/technical-documentation/complete-technical-documentation/census-geocoder.html).
+account, and answers U.S. addresses only. The pass sends one file at a time, at most 1,000 addresses by default
+(`ADDRESS_LOOKUP_BATCH`), and backs off as below.
 
 **What is sent.** Exactly five fields a line, and only what can be recognized as an address (`address_of` in
 `app/map_places.py`, `app/street_line.py`). The parts are built up from what is recognized, never by taking words
@@ -191,9 +189,9 @@ wait, no other clinic's file is sent in that pass either.
 its claim holds. A claim lasts twice the timeout and a minute; when the server stops in the middle, the rows are
 sent again after that. An answer is written only if the row is still that claim's, for the same address.
 
-**Turning it off.** `ADDRESS_LOOKUPS=0` turns every outside lookup off for the whole server, for a system that
-forbids them: the map still turns on, and offices keep the points a directory source gave them. The other settings
-are in [configuration.md](configuration.md).
+**Turning it off.** `ADDRESS_LOOKUPS=0` turns every outside lookup off for the whole server, for a system that forbids
+them (on a `./setup` server, put it in `site/api.env`, then run `./setup install`). The map still turns on, and offices
+keep the points a directory source gave them. The other settings are in [configuration.md](configuration.md).
 
 **Checking it.** `python tools/map_places_check.py --send` sends one file of 51 public buildings
 (`tests/data/map_places/capitols.csv`: a capitol or city hall in every state and DC, each with its Wikidata
@@ -286,7 +284,7 @@ A town with no match gets no center, and its pins are sent without `townCenter`.
 ## Map tiles
 
 `./setup install` fetches the street map for the clinic's states into the server and serves it with the app
-(`docs/set-up-your-clinic.md`, "The map's streets", which lists each state's size). The areas it cuts are in
+([set-up-your-clinic.md](set-up-your-clinic.md#the-maps-streets)). The areas it cuts are in
 `deploy/map/states.json`, made from the shipped geography by `python tools/map_states.py`.
 
 
