@@ -193,6 +193,9 @@ ADMIN_EVENT_TYPES = frozenset({
     # `python -m app.admin org specialty-links`; no route changes it. Same actor and details as the map's switch,
     # with `specialty_links` for the new value.
     "organization.specialty_links_switched",
+    # The clinic's name changed by `python -m app.admin org name`; no route changes it. The actor is the clinic's system
+    # account. Details: `previous` and `current` (the names) and `source`.
+    "organization.renamed",
 })
 
 # Bound on the recorded detail, matching MAX_EVENT_DETAILS_CHARS for client

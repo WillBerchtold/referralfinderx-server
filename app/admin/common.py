@@ -3,6 +3,7 @@ the checks on the names and reasons an administrator types."""
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 from sqlalchemy import create_engine, func, select
@@ -47,9 +48,7 @@ def db_now(db: Session) -> datetime:
     return datetime.now(timezone.utc)
 
 
-# A plain name: letters, then letters, spaces and . ' - (up to 80). Not an
-# address, not a number, nothing a person could hide a secret or a patient in.
-ACTOR_RE = re.compile(r"^[A-Za-z][A-Za-z .'-]{0,79}$")
+MAX_ACTOR = 80
 MAX_REASON = 500
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
 USERNAME_RE = re.compile(r"^[a-z0-9._-]{1,64}$")
@@ -65,9 +64,16 @@ def _screen(field: str, value: str, what: str) -> None:
         raise Refused(f"The {what} looks like it could hold patient details. Write it without them.") from None
 
 
+def _plain_name(name: str) -> bool:
+    """A letter, then letters of any language, spaces and . ' - (up to 80). Not an address, not a number, nothing a
+    person could hide a secret or a patient in."""
+    return 0 < len(name) <= MAX_ACTOR and name[0].isalpha() and all(
+        c.isalpha() or c in " .'’-" or unicodedata.category(c) in ("Mn", "Mc") for c in name)
+
+
 def check_actor(actor: str | None) -> str:
-    actor = " ".join((actor or "").split())
-    if not ACTOR_RE.match(actor):
+    actor = unicodedata.normalize("NFC", " ".join((actor or "").split()))
+    if not _plain_name(actor):
         raise Refused("--actor must be your plain name (letters, spaces, . ' -; up to 80 characters).")
     _screen("admin.actor", actor, "name given with --actor")
     return actor
@@ -88,6 +94,17 @@ def check_slug(slug: str | None) -> str:
     if not SLUG_RE.match(slug):
         raise Refused("--org must be a short name of lowercase letters, digits and dashes, like eastside-health.")
     return slug
+
+
+MAX_ORG_NAME = 120
+
+
+def check_org_name(name: str | None, option: str) -> str:
+    name = " ".join((name or "").split())
+    if not name or len(name) > MAX_ORG_NAME:
+        raise Refused(f"{option} is required, up to {MAX_ORG_NAME} characters.")
+    _screen("admin.org_name", name, "clinic name")
+    return name
 
 
 def mailable(address: str | None) -> bool:

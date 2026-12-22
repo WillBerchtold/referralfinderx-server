@@ -46,6 +46,7 @@ def _parser() -> argparse.ArgumentParser:
     boot.add_argument("--org", required=True, help="the clinic's short name, e.g. eastside-health")
     boot.add_argument("--org-name", required=True, help="the clinic's full name")
     boot.add_argument("--username", required=True, help="the Master's username")
+    boot.add_argument("--name", help="the Master's name, as the app shows it (without it: the username)")
     boot.add_argument("--email", required=True, help="the Master's own mailbox; the invite goes there")
     boot.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
 
@@ -54,6 +55,8 @@ def _parser() -> argparse.ArgumentParser:
                                         "promote-master", "setup-link"))
     rec.add_argument("--org", required=True, help="the clinic's short name")
     rec.add_argument("--username", help="the account to recover (not needed for status)")
+    rec.add_argument("--advanced", action="store_true",
+                     help="status: list the enabled Advanced people instead, who can be made a Master")
     rec.add_argument("--reason", help="who asked, and why, in a few words (kept in the clinic's Logs)")
     rec.add_argument("--actor", help="your plain name (kept in the clinic's Logs)")
     rec.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
@@ -69,6 +72,10 @@ def _parser() -> argparse.ArgumentParser:
 
     org = sub.add_parser("org", help="a clinic's settings that no route changes")
     orgsub = org.add_subparsers(dest="org_command", required=True)
+    oname = orgsub.add_parser("name", help="change a clinic's name (its short name stays)")
+    oname.add_argument("--org", required=True, help="the clinic's short name")
+    oname.add_argument("--name", required=True, help="the clinic's new full name")
+    oname.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
     omap = orgsub.add_parser("map", help="turn a clinic's map on or off (docs/map.md)")
     omap.add_argument("--org", required=True, help="the clinic's short name")
     omap.add_argument("state", choices=("on", "off"))
@@ -225,10 +232,13 @@ def _town_centers(args, engine, out: TextIO) -> int:
 
 
 def _org(args, db: Session, out: TextIO) -> int:
-    from . import org_map, org_specialty_links
+    from . import org_map, org_name, org_specialty_links
 
-    command = org_specialty_links if args.org_command == "specialty-links" else org_map
-    result = command.switch(db, args.org, args.state == "on", apply=args.apply)
+    if args.org_command == "name":
+        result = org_name.rename(db, args.org, args.name, apply=args.apply)
+    else:
+        command = org_specialty_links if args.org_command == "specialty-links" else org_map
+        result = command.switch(db, args.org, args.state == "on", apply=args.apply)
     _say(out, result.sentence())
     if result.was != result.now:
         _say(out, "Recorded in the clinic's Logs." if result.applied
@@ -253,7 +263,7 @@ def _bootstrap(args, db: Session, provider, redirect_to, out: TextIO, link_to_no
     from . import bootstrap
 
     req = bootstrap.Request(org=args.org, org_name=args.org_name, username=args.username, email=args.email,
-                            apply=args.apply, redirect_to=redirect_to)
+                            name=args.name, apply=args.apply, redirect_to=redirect_to)
     org = bootstrap.prepare(db, req)
     _say(out, bootstrap.describe(req, org, provider))
     if not req.apply:
@@ -274,16 +284,20 @@ def _recover(args, db: Session, provider, redirect_to, out: TextIO, link_to_non_
 
     if args.action == "status":
         org = recovery.resolve_org(db, args.org)
-        lines = recovery.masters_status(db, org, provider)
+        lines = recovery.masters_status(db, org, provider, advanced=args.advanced)
         if not lines:
-            _say(out, f"{org.name} has no Master.")
+            _say(out, f"{org.name} has no {'enabled Advanced person' if args.advanced else 'Master'}.")
         for line in lines:
+            # ./setup reads these lines (person_line): the name comes last, since only it can hold a semicolon.
             _say(out, f"{line.username}: {'enabled' if line.enabled else 'disabled'}; second factors: "
-                      f"{line.factors}; signed in here: {line.signed_in}")
+                      f"{line.factors}; signed in here: {line.signed_in}; address: {line.address}; "
+                      f"name: {line.name}")
         return OK
+    if args.advanced:
+        raise Refused("--advanced goes with status only.")
     if not args.username:
         raise Refused("--username is required.")
-    if args.action == "setup-link":
+    if args.action == "setup-link" and args.apply:
         _link_to_terminal_only(out, link_to_non_terminal)
     if args.show_link_once:
         if args.action != "reset-password":

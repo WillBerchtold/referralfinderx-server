@@ -20,8 +20,8 @@ PINNED = {
     ("alerts.py", "_owner_recipients"): "the Python re-check of the same Master recipient list",
     ("alerts.py", "_advanced_recipients"): "Advanced recipients of a server-side recovery alert when the clinic "
                                            "has no other enabled Master",
-    ("admin/recovery.py", "masters_status"): "the clinic's Masters for the admin command's status read; a Master "
-                                             "is never capped",
+    ("admin/recovery.py", "masters_status"): "the clinic's Masters (or Advanced people) for the admin command's "
+                                             "status read; it lists the levels accounts hold",
     ("admin/bootstrap.py", "prepare"): "refuses a second first Master: any account holding the Master role",
     ("phi_sweep.py", "_masters"): "Master recipients of a sweep notice; a Master is never capped",
     ("snapshots.py", "_masters"): "Master recipients of a snapshot notice; a Master is never capped",

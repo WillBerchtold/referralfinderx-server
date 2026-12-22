@@ -85,9 +85,9 @@ that Enter accepts. Then it builds, starts the database, loads the reference dat
 starts everything and fetches the map. At the very end it prints the web address and, last and alone, a **setup link**
 for the first person.
 
-If anything stops it, a wrong answer, a lost connection or Ctrl-C, run `./setup install` again: it keeps the
-answers and the work already done and goes on from there. Running it again once everything is installed is safe
-and changes nothing.
+If anything stops it, such as a lost connection or Ctrl-C, run `./setup install` again: it keeps the answers and the
+work already done and goes on from there. To correct a wrong answer, run `./setup change`. Running the install again
+once everything is installed is safe and changes nothing.
 
 Your answers are kept in `site/settings.env`; the database password is made on the server and kept in
 `site/secrets.env`, which only you can read. Neither is ever printed.
@@ -95,22 +95,25 @@ Your answers are kept in `site/settings.env`; the database password is made on t
 ## The questions, and where to find each answer
 
 1. **The web address people will open,** such as `https://referrals.yourclinic.org`. It must already be in DNS;
-   the setup asks again if it is not. Whoever manages your clinic's domain adds the record. Check yourself that it
-   points to this server: the setup does not compare the two.
-2. **Your clinic's name,** as it should appear in the app. Here and in question 3, use letters without accents.
+   the setup asks again if it is not. Whoever manages your clinic's domain adds the record. When it does not point to
+   this server's own address, the setup shows both and asks. That is normal behind a router or a firewall, and at
+   many cloud providers.
+2. **Your clinic's name,** as it should appear in the app.
 3. **The first person's name.** They get the first account, the Master, and add everyone else in the app.
 4. **Their work email address,** exactly as your sign-in system knows it. For Entra that is the person's sign-in
    name (Entra ID > Users > the person > User principal name); see
-   [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links). The app's loading screen
-   also shows this address as the one to write to, so anyone who opens the web address can read it.
-5. **How people sign in:** 1 for Microsoft Entra ID, 2 for another OpenID Connect system, 3 if you do not have
+   [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links).
+5. **An email address for people who cannot open the app.** The loading screen shows it, so anyone who opens the web
+   address can read it. A shared one is best, such as your help desk's.
+6. **How people sign in:** 1 for Microsoft Entra ID, 2 for another OpenID Connect system, 3 if you do not have
    one. Answer 3 stops the setup cleanly and points to [options.md](options.md#a-sign-in-system); your answers so
    far are kept for when you run it again.
-6. **The sign-in values.**
+7. **The sign-in values.**
    - For Entra: the **tenant id** (Entra ID > Overview > Tenant ID), the **API's Application (client) ID** (the
      ReferralFinderX API registration's Overview, part 1), the **web app's Application (client) ID** (the web app
-     registration's Overview, part 4), and whether a **Conditional Access policy** requires the second step
-     (part 6).
+     registration's Overview, part 4), the claim that holds a person's **work address** (`preferred_username`, unless
+     [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links) says otherwise), and
+     whether a **Conditional Access policy** requires the second step (part 6).
    - For another system: the **issuer** exactly as its tokens name it, the web app's **client id**, the API's
      **audience**, the **scope** the web app asks for, the claim that holds the person's **email** (usually
      `email`), and whether the system itself requires the **second step**.
@@ -118,25 +121,21 @@ Your answers are kept in `site/settings.env`; the database password is made on t
    The setup checks the values with your sign-in system before it goes on, and asks again, saying which value to
    look at, when one is wrong. Microsoft checks the API id, the scope and the redirect address only when someone
    signs in, so for Entra the first sign-in with the setup link is the last check.
-7. **The states you refer patients to,** as two-letter codes (`RI, MA`), or `none`. The map gets street detail
+8. **The states you refer patients to,** as two-letter codes (`RI, MA`), or `none`. The map gets street detail
    there; the rest of the country is drawn zoomed out. Near the end the setup shows the download size and asks
    before it fetches anything.
 
 ### Changing an answer later
 
-For the web address or the sign-in values, delete the answer's line in `site/settings.env` (`RFX_WEB_ADDRESS`, or
-`RFX_OIDC_ISSUER` for all the sign-in values) and the line `built` in `site/progress`, then run `./setup install`. It
-asks again and builds the web app again, which needs about 6 GB free.
+Run `./setup change`. It lists your answers, asks the one you pick again, and then does what follows from it. A new web
+address, contact address or sign-in value builds the web app again, which needs about 6 GB free.
 
 - **A new web address:** change the redirect addresses in your sign-in system too. Setup links not yet used stop
   working.
 - **A new tenant or issuer:** nobody's account matches any more, the Masters' included. Give a Master a new setup link
-  from the server ([locked-out.md](locked-out.md)); they give everyone else a new one in the app. Correcting only the
-  application IDs or the scope in the same tenant does not do this.
-- **The first person's address:** [locked-out.md](locked-out.md) corrects the account. For the loading screen, change
-  the `RFX_PERSON_EMAIL` line (do not delete it), delete the line `built`, and run `./setup install`.
-- **The states:** `./setup install --states RI,MA`.
-- **The clinic's name:** do not change it this way. The recovery commands would no longer find the clinic.
+  with `./setup unlock`; they give everyone else a new one in the app. Correcting only the application IDs or the scope
+  in the same tenant does not do this.
+- **The first person:** once their account is made, `./setup unlock` corrects its work address.
 
 ### The map's streets
 
@@ -150,15 +149,14 @@ A state takes 32 MB (Hawaii) to 1.5 GB (California, New York, Texas), most of th
 the country about 21 MB. The setup needs about twice the download free on disk while it works.
 
 Everything else works without the streets. If the download is cut off, the parts already fetched are kept and the
-next `./setup install` goes on from there. To add streets later, or to change the states, run
-`./setup install --states RI,MA` with your own codes.
+next `./setup install` goes on from there. To add streets later, or to change the states, run `./setup change`.
 
 ## Your first day
 
 1. **The first sign-in.** Give the setup link to the first person in person or over a channel you trust. It works
    once, for their work address, for 72 hours. They open it, choose **Sign in with Microsoft** (or **Sign in with your
    organization**), and sign in with their work account and its second step. If the link is lost or runs out before
-   they use it, run `./setup install` again: it offers a new one.
+   they use it, or their address was wrong, run `./setup unlock` for a new one.
 2. **Load your spreadsheet.** Most clinics already keep a list of the offices they refer to. In the app:
    **Master settings > Load a spreadsheet**, then choose the file (.xlsx or .csv). Nothing has to be reformatted
    first; the app matches the columns, asks about the ones it is not sure of, and shows what it will load before
@@ -177,11 +175,15 @@ next `./setup install` goes on from there. To add streets later, or to change th
 | Command | What it does |
 |---|---|
 | `./setup status` | Says in plain words whether each part is running, whether the address answers, the database size, the map's age, the last backup and the free disk. It ends with "All is well." or with what needs attention, and exits with 1 when something does. |
+| `./setup change` | Changes an answer you gave: the web address, the clinic's name, the contact address, the sign-in values or the states. |
+| `./setup unlock` | Gets a Master back in: lists the Masters and makes a new setup link for one of them, turning a disabled account back on first if you say so. When the only Master has left, it makes someone else a Master ([locked-out.md](locked-out.md)). |
 | `./setup backup` | Takes a backup of the database into `site/backups/` and keeps the newest 14. |
 | `./setup restore FILE` | Puts a backup back. It asks first, then checks the file and reads it into a new database beside the one in use, while ReferralFinderX keeps running; only when the copy is whole and at this version does it switch to it. A damaged, cut-short or wrong file, a full disk or a stop part way changes nothing. The data it replaced is kept until the next backup: `./setup restore --undo` goes back to it. |
 | `./setup update` | Takes a backup, then updates to the newest release, and removes the images of the version before. If the update fails, it says exactly how to go back; the version you had keeps running until the new one has been built. It offers fresh map streets once they are more than 6 months old. |
 
-Everything starts again by itself when the server restarts.
+Everything starts again by itself when the server restarts. To stop it for a while, for work on the server, run
+`docker compose --project-name referralfinderx stop`, and `docker compose --project-name referralfinderx start` when
+you are done: a stop you asked for lasts until you start it, even through a restart.
 
 **Who is told when something breaks.** Nothing tells anyone by itself. Point an uptime monitor (your clinic's
 own, or any free one) at `https://<your address>/api/health`: it answers `{"status": "ok"}` while the API is up. It
@@ -206,7 +208,9 @@ account and office, so keep it where only the people who look after the server c
 mail, put the mail settings from [mail.md](mail.md) in a file `site/api.env`, make it readable by you only
 (`chmod 600 site/api.env`), and run `./setup install` again.
 
-**Updates.** Run `./setup update` when a new release comes out; watch the repository's releases to know.
+**Updates.** Run `./setup update` when a new release comes out; watch the repository's releases to know. Run it
+yourself, in a terminal: a release can ask a question the one before did not have. After 1.0.1 it asks for the email
+address shown to people who cannot open the app.
 
 ## When something goes wrong
 
@@ -216,7 +220,7 @@ mail, put the mail settings from [mail.md](mail.md) in a file `site/api.env`, ma
 - A step that stopped part way: run the same command again.
 - The address does not answer: check that DNS points to this server and that ports 80 and 443 are open to it.
   The certificate needs port 80 to be reachable from the internet.
-- Nobody can sign in as a Master: see [locked-out.md](locked-out.md).
+- Nobody can sign in as a Master: run `./setup unlock` ([locked-out.md](locked-out.md)).
 - The database is damaged or lost: `./setup restore` with the newest file in `site/backups/`.
 - The server is lost, or you are moving to a new one: point the DNS name to the new server, copy `site/api.env` there
   if you made one, and run `./setup install` with the same answers. Ignore the setup link it prints, and run
