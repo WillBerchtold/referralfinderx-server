@@ -19,6 +19,8 @@ import argparse
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -46,10 +48,19 @@ def logical_lines(text: str):
         yield start, " ".join(buf.split())
 
 
-def pypi_digests(name: str, version: str) -> set:
+def pypi_digests(name: str, version: str, pauses=(2, 8)) -> set:
+    """PyPI's sha256 list for this version. A timeout or a server fault is asked again after each pause; an answer
+    such as 404 is final."""
     url = f"https://pypi.org/pypi/{name}/{version}/json"
-    with urllib.request.urlopen(url, timeout=30) as resp:  # noqa: S310 (fixed https host)
-        data = json.load(resp)
+    for pause in (*pauses, None):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resp:  # noqa: S310 (fixed https host)
+                data = json.load(resp)
+            break
+        except OSError as exc:  # URLError, HTTPError and a timeout are all OSErrors
+            if pause is None or (isinstance(exc, urllib.error.HTTPError) and exc.code < 500):
+                raise
+            time.sleep(pause)
     return {f["digests"]["sha256"] for f in data.get("urls", []) if f.get("digests", {}).get("sha256")}
 
 
