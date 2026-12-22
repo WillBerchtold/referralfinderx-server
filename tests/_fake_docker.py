@@ -83,6 +83,7 @@ def compose(args: list[str]) -> int:
     if command == "build":
         web = {k: v for k, v in settings(env_file).items() if k.startswith("VITE_")}
         (HERE / "web.json").write_text(json.dumps(web), encoding="utf-8")
+        (HERE / "web-from").write_text(os.environ["RFX_APP_SOURCE"], encoding="utf-8")
         return 1 if (HERE / "fail-build").exists() else 0
     if command == "exec":
         print(database_answer(" ".join(rest)))

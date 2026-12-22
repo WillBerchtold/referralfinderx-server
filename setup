@@ -1291,10 +1291,20 @@ update() {
       (umask 022; git -C "$here" -c advice.detachedHead=false checkout --quiet "$target") \
         || die "Could not switch to $target (are there local changes in this folder?). Nothing was changed."
       say "  Updating from $(version_of "$old") to $target. The setup itself may have changed: running the new one."
+      forget_app_of "$old"
       exec "$here/setup" update --continue "$old" "$backup_file"
     fi
   fi
   update_continue "$old" "$backup_file"
+}
+
+# compose_env leaves the web app's address in the environment, where app_source takes it for one that somebody set. The
+# setup of the next version must not take it for that, or it builds the web app of the version before. An address that
+# is not the one version $1 pins was set on purpose, and stays.
+forget_app_of() {
+  pins=$(git -C "$here" show "$1:deploy/versions.env" 2>/dev/null) || return 0
+  its_app="$(printf '%s\n' "$pins" | sed -n 's/^RFX_APP_REPO=//p')#$(printf '%s\n' "$pins" | sed -n 's/^RFX_APP_REF=//p')"
+  [ "${RFX_APP_SOURCE:-}" != "$its_app" ] || unset RFX_APP_SOURCE
 }
 
 version_of() { git -C "$here" describe --tags --always "$1" 2>/dev/null || printf '%s' "$1"; }
@@ -1303,6 +1313,7 @@ update_continue() {
   old=$1; backup_file=$2
   # shellcheck source=deploy/versions.env
   . "$deploy/versions.env"
+  forget_app_of "$old"  # 1.0.0 and 1.0.1 do not do it before they run this
   compose_env
   # The way back is to the version that ran before, with the backup from before the database was changed. An update
   # that is run again after it stopped starts from a folder that already holds the new version, and takes a new
