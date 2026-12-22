@@ -6,6 +6,7 @@
 #   ./setup try --stop       end the trial and delete its data
 #   ./setup install          install for your clinic: asks a few questions, then does the rest; safe to run again
 #                            (--states RI,MA changes the states the map has streets for)
+#   ./setup unlock           get a Master back in: shows the Masters and makes a new setup link
 #   ./setup status           is everything healthy, in plain words
 #   ./setup update           take a backup, then update to the newest release
 #   ./setup backup           take a backup of the database now
@@ -52,7 +53,11 @@ exec 3>&1 4>&2
 
 stopped() {
   exec 1>&3 2>&4
-  printf '\n\n%s\n' "Stopped. Nothing is lost: run ./setup ${command:-install} again and it goes on from where it stopped." >&2
+  if [ "${command:-}" = unlock ]; then
+    printf '\n\n%s\n' "Stopped. Run ./setup unlock again to see where things stand." >&2
+  else
+    printf '\n\n%s\n' "Stopped. Nothing is lost: run ./setup ${command:-install} again and it goes on from where it stopped." >&2
+  fi
   show_link
   exit 130
 }
@@ -678,6 +683,131 @@ urllib.request.urlopen(sys.argv[1] + "/api/health", timeout=10, context=ctx)' "$
 }
 
 # ---------------------------------------------------------------------------------------------------------------
+# unlock: a Master who cannot sign in gets a new setup link; when the only Master has left, someone else becomes
+# one (docs/locked-out.md). Every change goes through `python -m app.admin recover`, which records it in the
+# clinic's Logs and alerts the clinic.
+
+# An admin command whose answer the person reads: what it says is kept in $said; a refusal is shown.
+admin_say() {
+  mkdir -p "$site/logs"
+  said=$(dc run --rm -T --no-deps api python -m app.admin "$@" </dev/null 2>"$site/logs/unlock.log") && return 0
+  say ""
+  { grep -E '^(Refused|Failed): ' "$site/logs/unlock.log" || tail -n 15 "$site/logs/unlock.log"; } | sed 's/^/  | /'
+  return 1
+}
+
+# One line of `recover status`, taken apart.
+person_line() {
+  who=${1%%: *}
+  who_state=${1#*: }; who_state=${who_state%%;*}
+  who_signed_in=${1#*; signed in here: }; who_signed_in=${who_signed_in%%;*}
+  who_email=${1#*; address: }; who_email=${who_email%%;*}
+  who_name=${1#*; name: }
+}
+
+list_people() { # list_people "lines of recover status": numbered from 1
+  n=0
+  printf '%s\n' "$1" | while IFS= read -r line; do
+    n=$((n + 1))
+    person_line "$line"
+    label=$who; [ "$who_name" = "$who" ] || label="$who_name ($who)"
+    case "$who_state,$who_signed_in" in
+      disabled,*) how="disabled" ;;
+      *,yes) how="has signed in" ;;
+      *) how="has not signed in yet" ;;
+    esac
+    say "  $n  $label, $who_email: $how"
+  done
+}
+
+choose() { # choose "lines of recover status" NUMBER: that person's line, taken apart
+  case "$2" in ''|0*|*[!0-9]*) return 1 ;; esac
+  chosen=$(printf '%s\n' "$1" | sed -n "$2p")
+  [ -n "$chosen" ] || return 1
+  person_line "$chosen"
+}
+
+ask_reason() {
+  while :; do
+    ask reason "Who asked for this, and why?" "First make sure it is really them, for example by calling the clinic's own number. This is kept in the clinic's Logs: no patient details." "" spaces
+    [ -n "$reason" ] && break
+  done
+  while :; do
+    ask actor "Your own name" "Kept in the clinic's Logs too." "" spaces
+    [ -n "$actor" ] && break
+  done
+}
+
+unlock() {
+  need_docker
+  [ -n "$(get RFX_BUILT_VERSION)" ] || die "There is no Master here yet: run ./setup install first."
+  [ -t 0 ] && [ -t 1 ] || die "Run ./setup unlock in a terminal, with its output on the screen (not into a file or a pipe): it asks questions and shows a setup link."
+  compose_env
+  RFX_VERSION=$(get RFX_BUILT_VERSION)   # the version that runs, even when this folder already holds a newer one
+  slug=$(get RFX_CLINIC_SLUG)
+  quietly start-db dc up -d --wait db || die "The database did not start (above)."
+  admin_say recover status --org "$slug" || die "The Masters could not be read (above). If the install did not finish, run ./setup install again first."
+  masters=$(printf '%s\n' "$said" | grep '; signed in here: ')
+  step "The Masters of $(get RFX_CLINIC_NAME)"
+  if [ -n "$masters" ]; then list_people "$masters"; else say "  There is none."; new_master; return 0; fi
+  while :; do
+    ask pick "Who needs to get back in?" "Type their number, or 0 if the only Master has left: then someone else becomes a Master." ""
+    [ "$pick" != 0 ] || { new_master; return 0; }
+    ! choose "$masters" "$pick" || break
+    bad "Type a number from the list."
+  done
+  if [ "$who_state" = disabled ] && ! yes_no "  $who_name is disabled. Turn their sign-in back on?" n; then
+    say "  Nothing was changed."
+    return 0
+  fi
+  ask_reason
+  if [ "$who_state" = disabled ]; then
+    admin_say recover enable --org "$slug" --username "$who" --reason "$reason" --actor "$actor" --apply \
+      || die "Nothing was changed. Run ./setup unlock again."
+    good "Sign-in is back on for $who_name"
+  fi
+  case "$who_email" in none|*@users.referralfinderx.internal) who_email="" ;; esac   # no address of their own yet
+  while :; do
+    ask email "Their work email address" "The address they sign in with at your organization. The link works for this address only." "$who_email"
+    email=$(printf '%s' "$email" | tr '[:upper:]' '[:lower:]')
+    valid_email "$email" && break
+    bad "That is not an email address."
+  done
+  set -- recover setup-link --org "$slug" --username "$who" --email "$email" --reason "$reason" --actor "$actor"
+  admin_say "$@" || die "No setup link was made. Run ./setup unlock again."
+  say ""
+  printf '%s\n' "$said" | grep -v '^Dry run: ' | sed 's/^/  /'
+  yes_no "  Make the link?" y || { say "  No setup link was made."; return 0; }
+  admin_link dc "$@" --apply || die "No setup link was made (above)."
+  if [ "$who" = "$(get RFX_USERNAME)" ]; then put RFX_PERSON_EMAIL "$email"; mark account; fi
+  setup_link_for="The setup link for $who_name. It works once, for $email, for 72 hours; hand it over in person or over a channel you trust:"
+  show_link
+}
+
+# The only Master has left: someone who already has an account becomes a Master.
+new_master() {
+  admin_say recover status --org "$slug" --advanced || die "The clinic's people could not be read (above)."
+  people=$(printf '%s\n' "$said" | grep '; signed in here: ')
+  step "Make someone else a Master"
+  [ -z "$people" ] || { say "  The people with Advanced access:"; list_people "$people"; }
+  while :; do
+    ask pick "Who becomes a Master?" "Type ${people:+a number, or }the username of someone you trust with every setting and account." ""
+    [ -n "$pick" ] && break
+  done
+  choose "$people" "$pick" || { who=$pick; who_name=$pick; }
+  ask_reason
+  set -- recover promote-master --org "$slug" --username "$who" --reason "$reason" --actor "$actor"
+  admin_say "$@" || die "Nothing was changed. Run ./setup unlock again."
+  say ""
+  printf '%s\n' "$said" | grep -v '^Dry run: ' | sed 's/^/  /'
+  yes_no "  Go on?" n || { say "  Nothing was changed."; return 0; }
+  admin_say "$@" --apply || die "$who_name is not a Master (above)."
+  good "$who_name is a Master now, and sees it in the app's account menu"
+  say "  If they cannot sign in, run ./setup unlock again and choose them. Then disable the account of the Master"
+  say "  who left: Master settings > Users."
+}
+
+# ---------------------------------------------------------------------------------------------------------------
 # status, backup, restore, update
 
 status() {
@@ -1103,11 +1233,12 @@ command=${1:-}
 case "$command" in
   try) try "$@" ;;
   install) install "$@" ;;
+  unlock) unlock ;;
   status) status ;;
   update)
     if [ "${1:-}" = "--continue" ]; then shift; update_continue "$@"; else update "$@"; fi ;;
   backup) backup ;;
   restore) restore "$@" ;;
-  -h|--help|help|"") sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|help|"") sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) die "Unknown command: $command. ./setup help lists them." ;;
 esac

@@ -6,9 +6,9 @@
     python -m app.admin db upgrade-reference [--apply]
     python -m app.admin db load-town-centers (--file PATH | --reference) [--states OH,WI] [--apply]
     python -m app.admin bootstrap --org SLUG --org-name NAME --username NAME --email ADDRESS [--apply]
-    python -m app.admin recover status --org SLUG
+    python -m app.admin recover status --org SLUG [--advanced]
     python -m app.admin recover ACTION --org SLUG --username NAME --reason TEXT --actor NAME [--apply]
-        ACTION: reset-password | reset-mfa | enable | disable | promote-master
+        ACTION: setup-link | enable | disable | promote-master | reset-password | reset-mfa
     python -m app.admin seed --org SLUG --source FOLDER [--apply]
     python -m app.admin source sync --org SLUG [--source FOLDER] [--apply]
     python -m app.admin org map --org SLUG on|off [--apply]

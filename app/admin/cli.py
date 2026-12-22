@@ -54,6 +54,8 @@ def _parser() -> argparse.ArgumentParser:
                                         "promote-master", "setup-link"))
     rec.add_argument("--org", required=True, help="the clinic's short name")
     rec.add_argument("--username", help="the account to recover (not needed for status)")
+    rec.add_argument("--advanced", action="store_true",
+                     help="status: list the enabled Advanced people instead, who can be made a Master")
     rec.add_argument("--reason", help="who asked, and why, in a few words (kept in the clinic's Logs)")
     rec.add_argument("--actor", help="your plain name (kept in the clinic's Logs)")
     rec.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
@@ -274,16 +276,20 @@ def _recover(args, db: Session, provider, redirect_to, out: TextIO, link_to_non_
 
     if args.action == "status":
         org = recovery.resolve_org(db, args.org)
-        lines = recovery.masters_status(db, org, provider)
+        lines = recovery.masters_status(db, org, provider, advanced=args.advanced)
         if not lines:
-            _say(out, f"{org.name} has no Master.")
+            _say(out, f"{org.name} has no {'enabled Advanced person' if args.advanced else 'Master'}.")
         for line in lines:
+            # ./setup reads these lines (person_line): the name comes last, since only it can hold a semicolon.
             _say(out, f"{line.username}: {'enabled' if line.enabled else 'disabled'}; second factors: "
-                      f"{line.factors}; signed in here: {line.signed_in}")
+                      f"{line.factors}; signed in here: {line.signed_in}; address: {line.address}; "
+                      f"name: {line.name}")
         return OK
+    if args.advanced:
+        raise Refused("--advanced goes with status only.")
     if not args.username:
         raise Refused("--username is required.")
-    if args.action == "setup-link":
+    if args.action == "setup-link" and args.apply:
         _link_to_terminal_only(out, link_to_non_terminal)
     if args.show_link_once:
         if args.action != "reset-password":

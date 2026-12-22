@@ -131,9 +131,9 @@ asks again and builds the web app again, which needs about 6 GB free.
 - **A new web address:** change the redirect addresses in your sign-in system too. Setup links not yet used stop
   working.
 - **A new tenant or issuer:** nobody's account matches any more, the Masters' included. Give a Master a new setup link
-  from the server ([locked-out.md](locked-out.md)); they give everyone else a new one in the app. Correcting only the
-  application IDs or the scope in the same tenant does not do this.
-- **The first person's address:** [locked-out.md](locked-out.md) corrects the account. For the loading screen, change
+  with `./setup unlock`; they give everyone else a new one in the app. Correcting only the application IDs or the scope
+  in the same tenant does not do this.
+- **The first person's address:** `./setup unlock` corrects the account. For the loading screen, change
   the `RFX_PERSON_EMAIL` line (do not delete it), delete the line `built`, and run `./setup install`.
 - **The states:** `./setup install --states RI,MA`.
 - **The clinic's name:** do not change it this way. The recovery commands would no longer find the clinic.
@@ -158,7 +158,7 @@ next `./setup install` goes on from there. To add streets later, or to change th
 1. **The first sign-in.** Give the setup link to the first person in person or over a channel you trust. It works
    once, for their work address, for 72 hours. They open it, choose **Sign in with Microsoft** (or **Sign in with your
    organization**), and sign in with their work account and its second step. If the link is lost or runs out before
-   they use it, run `./setup install` again: it offers a new one.
+   they use it, or their address was wrong, run `./setup unlock` for a new one.
 2. **Load your spreadsheet.** Most clinics already keep a list of the offices they refer to. In the app:
    **Master settings > Load a spreadsheet**, then choose the file (.xlsx or .csv). Nothing has to be reformatted
    first; the app matches the columns, asks about the ones it is not sure of, and shows what it will load before
@@ -177,6 +177,7 @@ next `./setup install` goes on from there. To add streets later, or to change th
 | Command | What it does |
 |---|---|
 | `./setup status` | Says in plain words whether each part is running, whether the address answers, the database size, the map's age, the last backup and the free disk. It ends with "All is well." or with what needs attention, and exits with 1 when something does. |
+| `./setup unlock` | Gets a Master back in: lists the Masters and makes a new setup link for one of them, turning a disabled account back on first if you say so. When the only Master has left, it makes someone else a Master ([locked-out.md](locked-out.md)). |
 | `./setup backup` | Takes a backup of the database into `site/backups/` and keeps the newest 14. |
 | `./setup restore FILE` | Puts a backup back. It asks first, then checks the file and reads it into a new database beside the one in use, while ReferralFinderX keeps running; only when the copy is whole and at this version does it switch to it. A damaged, cut-short or wrong file, a full disk or a stop part way changes nothing. The data it replaced is kept until the next backup: `./setup restore --undo` goes back to it. |
 | `./setup update` | Takes a backup, then updates to the newest release, and removes the images of the version before. If the update fails, it says exactly how to go back; the version you had keeps running until the new one has been built. It offers fresh map streets once they are more than 6 months old. |
@@ -216,7 +217,7 @@ mail, put the mail settings from [mail.md](mail.md) in a file `site/api.env`, ma
 - A step that stopped part way: run the same command again.
 - The address does not answer: check that DNS points to this server and that ports 80 and 443 are open to it.
   The certificate needs port 80 to be reachable from the internet.
-- Nobody can sign in as a Master: see [locked-out.md](locked-out.md).
+- Nobody can sign in as a Master: run `./setup unlock` ([locked-out.md](locked-out.md)).
 - The database is damaged or lost: `./setup restore` with the newest file in `site/backups/`.
 - The server is lost, or you are moving to a new one: point the DNS name to the new server, copy `site/api.env` there
   if you made one, and run `./setup install` with the same answers. Ignore the setup link it prints, and run

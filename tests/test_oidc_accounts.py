@@ -458,6 +458,39 @@ def test_bootstrap_prints_the_first_masters_setup_link_once_and_only_to_a_termin
         app.dependency_overrides.clear()
 
 
+def test_a_setup_link_dry_run_needs_no_terminal_and_the_link_itself_still_does(server_db, issuer, monkeypatch):
+    from app.models import SignInSetupLink
+    url, engine = server_db
+    environ = _oidc_environ(url, issuer)
+    provider = install(monkeypatch, issuer)
+    monkeypatch.setattr("app.admin.cli.select_admin_provider", lambda env: provider)
+    org = ["--org", "eastside-health"]
+    code, _, err = _admin(["bootstrap", *org, "--org-name", "Eastside Community Health", "--username", "pat.master",
+                           "--email", "pat@eastside.example.org", "--apply"], environ, link_to_non_terminal=True)
+    assert code == 0, err
+    argv = ["recover", "setup-link", *org, "--username", "pat.master", "--reason", "Pat called the front desk",
+            "--actor", "Jordan Example"]
+    code, out, err = _admin(argv, environ)
+    assert code == 0 and "Dry run: nothing changed" in out and "/sign-in/link" not in out, err
+    code, out, err = _admin([*argv, "--apply"], environ)
+    assert code == 2 and "terminal" in err and "/sign-in/link" not in out
+    with sessionmaker(bind=engine)() as db:
+        assert db.query(SignInSetupLink).count() == 1  # the one from bootstrap
+        steward = User(org_id=db.query(User).one().org_id, username="sam", display_name="Sam Lee", role=Role.steward,
+                       auth_email="sam@eastside.example.org")
+        db.add(steward)
+        db.commit()
+
+    # Who is there, for the person who picks: the Masters, or the Advanced people one of whom can become one.
+    code, out, err = _admin(["recover", "status", *org], environ)
+    assert out.startswith("pat.master: enabled; ") and "address: pat@eastside.example.org; name: pat.master\n" in out
+    assert "sam" not in out
+    code, out, err = _admin(["recover", "status", *org, "--advanced"], environ)
+    assert out.startswith("sam: enabled; ") and out.endswith("address: sam@eastside.example.org; name: Sam Lee\n")
+    code, _, err = _admin([*argv, "--advanced"], environ)
+    assert code == 2 and "--advanced goes with status only" in err
+
+
 def test_a_master_linked_to_supabase_is_not_locked_out_by_the_switch(server_db, issuer, monkeypatch):
     """An installation moving from Supabase to its own identity system: the Master's old link
     (a Supabase account id) signs in to nothing, and the server's `recover setup-link` gets them back."""

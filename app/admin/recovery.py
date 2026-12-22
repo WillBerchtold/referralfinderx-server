@@ -291,16 +291,22 @@ class MasterLine:
     enabled: bool
     factors: str
     signed_in: str
+    address: str
+    name: str
 
 
-def masters_status(db: Session, org: Organization, provider: Provider) -> list[MasterLine]:
+def masters_status(db: Session, org: Organization, provider: Provider, *,
+                   advanced: bool = False) -> list[MasterLine]:
     """Every Master of the clinic, enabled or not, with its second-factor
-    count from the sign-in service and its first sign-in here. Reads only."""
-    masters = clinic_people(db, org.id).filter(User.role == Role.owner).order_by(User.username).all()
+    count from the sign-in service and its first sign-in here; with
+    `advanced`, its enabled Advanced people instead. Reads only."""
+    role = Role.steward if advanced else Role.owner
+    people = clinic_people(db, org.id).filter(User.role == role).order_by(User.username).all()
     return [MasterLine(username=m.username, enabled=m.disabled_at is None,
                        factors=provider.factor_count(m.auth_subject),
-                       signed_in="yes" if m.first_signed_in_at else "not yet")
-            for m in masters]
+                       signed_in="yes" if m.first_signed_in_at else "not yet",
+                       address=m.auth_email or "none", name=_person(m))
+            for m in people if not (advanced and m.disabled_at is not None)]
 
 
 def prepare(db: Session, req: Request) -> tuple[Organization, User]:
