@@ -21,6 +21,7 @@ PATIENCE = 60
 
 class Lab:
     def __init__(self, folder: Path):
+        self.setup = ROOT / "setup"  # a test of an update runs the one in a clone of its own
         self.site = folder / "site"
         self.docker = folder / "docker"
         self.docker.mkdir()
@@ -34,9 +35,10 @@ class Lab:
 
     def run(self, *args: str, answers=(), stop_at: str = "") -> tuple[int, str]:
         """Run `./setup ARGS`; return its exit code and everything on the screen. `answers` are (part of the question,
-        what the person types), in order; "" is Enter alone. With `stop_at`, Ctrl-C once that text comes after the last answer."""
+        what the person types), in order; "" is Enter alone. With `stop_at`, Ctrl-C once that text comes after the last answer.
+        ($RFX_TEST_SH names another shell than /bin/sh. The dash of macOS sits through Ctrl-C at a question; Linux's does not.)"""
         terminal, its_end = pty.openpty()
-        proc = subprocess.Popen([os.environ.get("RFX_TEST_SH", "/bin/sh"), str(ROOT / "setup"), *args],
+        proc = subprocess.Popen([os.environ.get("RFX_TEST_SH", "/bin/sh"), str(self.setup), *args],
                                 stdin=its_end, stdout=its_end, stderr=its_end, env=self.env, start_new_session=True)
         os.close(its_end)
         raw, screen, read_to, todo = b"", "", 0, list(answers)

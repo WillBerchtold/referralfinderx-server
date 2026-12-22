@@ -2,8 +2,12 @@
 SQLite file, and a stand-in for Docker (tests/_setup_lab.py, tests/_fake_docker.py)."""
 from __future__ import annotations
 
+import re
 import shutil
+import subprocess
+import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, select
@@ -11,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Organization, Role, SignInSetupLink, UsageEvent, User
 
-from ._setup_lab import LINK, Lab
+from ._setup_lab import LINK, ROOT, Lab
 
 TENANT = "0d6f3c1e-7b5a-4c2e-9f41-2b8a6e3d9c70"
 API_ID = "5a1e9b2c-3d4f-4e6a-8b7c-9d0e1f2a3b4c"
@@ -152,6 +156,31 @@ def test_unlock_makes_someone_else_a_master_when_the_only_one_has_left(installed
     code, screen = installed.run("unlock", answers=[
         ("Who needs to get back in", "0"), ("Who becomes a Master", "nobody"), *WHY])
     assert code == 1 and "There is no account 'nobody'" in screen, screen
+
+
+def test_unlock_says_how_the_only_account_is_handed_to_someone_else(installed, db):
+    code, screen = installed.run("unlock", answers=[("Who needs to get back in", "0"), ("Who becomes a Master", "")])
+    assert code == 0 and "Nobody has Advanced access" in screen and "Nothing was changed." in screen, screen
+    assert recorded(db) == []
+
+    # What it says to do instead: choose the one who left, and type the new person's address.
+    code, screen = installed.run("unlock", answers=[
+        ("Who needs to get back in", "1"), *WHY, ("Their work email", "sam@eastside.example.org"), ("Make the link", "y")])
+    assert code == 0 and len(LINK.findall(screen)) == 1, screen
+    assert person(db, "pat.rivera").auth_email == "sam@eastside.example.org"
+    assert len(live_links(db, person(db, "pat.rivera"))) == 1
+
+
+@pytest.mark.parametrize("answer, on", [("y", True), ("", False)])
+def test_a_disabled_account_that_becomes_a_master_is_turned_on_only_after_asking(installed, db, answer, on):
+    add_person(db, "sam", Role.steward, disabled_at=datetime.now(timezone.utc))
+    code, screen = installed.run("unlock", answers=[
+        ("Who needs to get back in", "0"), ("Who becomes a Master", "sam"), *WHY, ("Go on?", "y"),
+        ("Turn their sign-in on?", answer)])
+    assert code == 0 and "sam is a Master now" in screen, screen
+    assert person(db, "sam").role == Role.owner and (person(db, "sam").disabled_at is None) == on
+    assert ("Until it is turned on, they cannot sign in." in screen) != on, screen
+    assert recorded(db) == ["promoted_master"] + ["enabled"] * on
 
 
 def test_unlock_asks_again_after_a_wrong_number_and_changes_nothing_on_a_refusal(installed, db):
@@ -322,6 +351,156 @@ def test_a_restore_takes_the_clinics_names_from_the_data(installed):
     code, screen = installed.run("unlock", answers=[
         ("The Masters of Eastside", "1"), *WHY, ("Their work email", ""), ("Make the link", "")])
     assert code == 0 and len(LINK.findall(screen)) == 1, screen
+
+
+def test_a_restore_and_unlock_wait_for_a_finished_install(fresh, tmp_path):
+    code, screen = fresh.run("install", answers=ADDRESS, stop_at="Your clinic's name")
+    assert code == 130, screen
+    backup = tmp_path / "from-the-old-server.dump"
+    backup.write_text("a backup", encoding="utf-8")
+    for command in (["restore", str(backup)], ["unlock"]):
+        code, screen = fresh.run(*command)
+        assert code == 1 and "The install has not finished here: run ./setup install" in screen, screen
+
+
+# --- an update --------------------------------------------------------------------------------------------------
+
+
+def git(folder: Path, *args: str) -> str:
+    who = ["-c", "user.name=A Test", "-c", "user.email=test@example.org", "-c", "advice.detachedHead=false"]
+    env = {"PATH": "/usr/bin:/bin", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
+    return subprocess.run(["git", "-C", str(folder), *who, *args], env=env, check=True, capture_output=True,
+                          text=True).stdout.strip()
+
+
+@pytest.fixture()
+def clinic(installed, tmp_path):
+    """The installation as v1.0.1 left it, run from a clone of its own, with v1.0.2 out."""
+    source = tmp_path / "source"
+    (source / "app").mkdir(parents=True)
+    shutil.copy(ROOT / "setup", source)
+    shutil.copytree(ROOT / "deploy", source / "deploy")
+    git(source, "init", "--quiet")
+    for version in ("v1.0.1", "v1.0.2"):
+        (source / "app" / "version.py").write_text(f'VERSION = "{version}"\n', encoding="utf-8")
+        git(source, "add", ".")
+        git(source, "commit", "--quiet", "-m", version)
+        git(source, "tag", version)
+    git(tmp_path, "clone", "--quiet", str(source), "clinic")
+    git(tmp_path / "clinic", "checkout", "--quiet", "v1.0.1")
+    installed.setup = tmp_path / "clinic" / "setup"
+    change_settings(installed, RFX_BUILT_VERSION="v1.0.1", RFX_CONTACT_EMAIL="")
+    return installed
+
+
+def change_settings(lab: Lab, **values: str) -> None:
+    path = lab.site / "settings.env"
+    text = path.read_text(encoding="utf-8")
+    for name, value in values.items():
+        text = re.sub(rf'^{name}=".*"$', f'{name}="{value}"', text, flags=re.M)
+    path.write_text(text, encoding="utf-8")
+
+
+def update(lab: Lab, **more) -> tuple[int, str, str]:
+    """`./setup update`: its exit code, its screen, and the backup it took."""
+    time.sleep(1.05 - time.time() % 1)  # a backup is named by the second: never the same name twice
+    code, screen = lab.run("update", **more)
+    return code, screen, re.findall(r"Backup: (\S+\.dump)", screen)[0]
+
+
+def way_back(lab: Lab, screen: str) -> str:
+    """Type the way back exactly as the screen gives it; return the backup it named, if it named one."""
+    checkout = re.findall(r"^.*(git -C .* checkout \S+)$", screen, re.M)
+    assert len(checkout) == 1, screen
+    subprocess.run(["/bin/sh", "-c", checkout[0]], check=True, capture_output=True, env=lab.env)
+    restore = re.findall(r'^ +\./setup restore "(.+)"$', screen, re.M)
+    if not restore:
+        return ""
+    code, after = lab.run("restore", restore[0], answers=[("Go on?", "y")])
+    assert code == 0 and "Restored from" in after, after
+    return restore[0]
+
+
+def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clinic):
+    folder = clinic.setup.parent
+    code, screen, _ = update(clinic, stop_at="cannot open the app")
+    assert code == 130 and git(folder, "describe", "--tags") == "v1.0.2", screen  # the folder is ahead of what runs
+
+    # Before the database is touched, there is nothing to restore.
+    clinic.tell("fail-build", "")
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 1 and "The database was not changed" in screen and "restore" not in screen, screen
+    assert screen.strip().endswith("checkout v1.0.1")
+
+    # From the first change on, every failure names the backup from before it, not its own.
+    (clinic.docker / "fail-build").unlink()
+    clinic.tell("fail-admin", "db upgrade")
+    code, screen, before = update(clinic)
+    assert code == 1 and "checkout v1.0.1\n" in screen and f'./setup restore "{before}"' in screen, screen
+    clinic.tell("fail-build", "")
+    code, screen, later = update(clinic)
+    assert code == 1 and later != before, screen
+    assert way_back(clinic, screen) == before
+    assert git(folder, "describe", "--tags") == "v1.0.1"
+
+
+def test_after_going_back_a_new_update_starts_from_there(clinic):
+    clinic.tell("fail-admin", "db upgrade")
+    _, screen, first = update(clinic, answers=CONTACT)
+    assert way_back(clinic, screen) == first
+    code, screen, second = update(clinic)
+    assert code == 1 and second != first and way_back(clinic, screen) == second, screen
+
+    (clinic.docker / "fail-admin").unlink()
+    code, screen, _ = update(clinic)
+    assert code == 0 and "Updated to v1.0.2." in screen, screen
+    assert clinic.setting("RFX_BUILT_VERSION") == "v1.0.2" and clinic.setting("RFX_UPDATE_BACKUP") == ""
+
+
+def private(folder: Path) -> None:
+    """Every file for its owner only, as a checkout under `umask 077` leaves it (the update of v1.0.1 makes one)."""
+    for path in [folder, *folder.rglob("*")]:
+        path.chmod(path.stat().st_mode & 0o700)
+
+
+def closed(paths) -> list[str]:
+    """Those that another user cannot read, or cannot enter."""
+    return [str(p) for p in paths if p.stat().st_mode & (0o005 if p.is_dir() else 0o004) != (0o005 if p.is_dir() else 0o004)]
+
+
+def test_an_update_opens_the_published_files_and_nothing_else(clinic):
+    folder = clinic.setup.parent
+    private(folder)
+    notes = folder / "our-notes.txt"
+    notes.write_text("the clinic's own", encoding="utf-8")
+    notes.chmod(0o600)
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 0, screen
+    deploy = folder / "deploy"
+    assert closed([deploy, deploy / "Caddyfile", *deploy.glob("*.py"), deploy / "map", deploy / "map" / "states.json"]) == []
+    assert closed([folder / "app" / "version.py"]) == []  # what the update itself checked out
+    assert notes.stat().st_mode & 0o077 == 0
+    ours = [clinic.site, *clinic.site.rglob("*")]
+    assert {"settings.env", "secrets.env", "backups", "logs"} <= {p.name for p in ours}
+    assert [str(p) for p in ours if p.stat().st_mode & 0o077 and p.relative_to(clinic.site).parts[:1] != ("map",)] == []
+
+
+def test_the_image_can_read_its_own_files_whatever_modes_they_had(tmp_path):
+    built_as_root = (ROOT / "Dockerfile").read_text(encoding="utf-8").split("\nUSER ")[0].splitlines()
+    copied = [line.split()[1:] for line in built_as_root if line.startswith("COPY ") and "requirements" not in line]
+    assert ["app", "./app"] in copied
+    for source, target in copied:
+        if (ROOT / source).is_dir():
+            shutil.copytree(ROOT / source, tmp_path / target)
+        else:
+            (tmp_path / target).mkdir(exist_ok=True)
+            shutil.copy(ROOT / source, tmp_path / target)
+    private(tmp_path)
+    assert closed(tmp_path.rglob("*"))
+    for line in built_as_root:
+        if line.startswith("RUN chmod "):
+            subprocess.run(["/bin/sh", "-c", line.removeprefix("RUN ")], cwd=tmp_path, check=True)
+    assert closed(tmp_path.rglob("*")) == []
 
 
 # --- the checks on the answers ----------------------------------------------------------------------------------
