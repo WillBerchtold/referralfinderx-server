@@ -26,7 +26,8 @@ site=${RFX_SITE:-$here/site}
 . "$deploy/versions.env"
 # Containers read these as other users: the web server its settings, and with sudo the setup's own jobs. A checkout made
 # under a strict umask (the update of v1.0.1 makes one) keeps them out. All of it is published: no answer, no secret.
-chmod go+rX "$deploy" "$deploy/Caddyfile" "$deploy"/*.py "$deploy/map" "$deploy/map/states.json" 2>/dev/null
+chmod go+rX "$deploy" "$deploy/Caddyfile" "$deploy/check_address.py" "$deploy/check_name.py" \
+  "$deploy/check_sign_in.py" "$deploy/map_plan.py" "$deploy/map" "$deploy/map/states.json" 2>/dev/null
 
 project=${RFX_PROJECT:-referralfinderx}
 try_project=${RFX_TRY_PROJECT:-referralfinderx-try}
@@ -777,6 +778,7 @@ go_on() {
   step "Starting"
   quietly start dc up -d --wait --remove-orphans || die "Not everything started (above). ./setup status says what is wrong."
   put RFX_BUILT_VERSION "$RFX_VERSION"
+  put RFX_UPDATE_BACKUP ""
   mark started
   site_check
   if [ -n "$was_built" ] && [ "$was_built" != "$RFX_VERSION" ]; then
@@ -891,6 +893,7 @@ ask_reason() {
 unlock() {
   need_docker
   done_step started || die "The install has not finished here: run ./setup install first."
+  [ -z "$(get RFX_UPDATE_BACKUP)" ] || die "The last update did not finish, so nobody can sign in yet. Run ./setup update again, or go back as it said. Then run ./setup unlock."
   [ -t 0 ] && [ -t 1 ] || die "Run ./setup unlock in a terminal, with its output on the screen (not into a file or a pipe): it asks questions and shows a setup link."
   compose_env
   RFX_VERSION=$(get RFX_BUILT_VERSION)   # the version that runs, even when this folder already holds a newer one
@@ -943,6 +946,7 @@ new_master() {
   else
     say "  Nobody has Advanced access. If the Master who left is the only one with an account, press Enter, run"
     say "  ./setup unlock again, choose them, and type the new person's work address: the link gives that person the account."
+    say "  The Master who left can still sign in until that link is opened."
   fi
   ask pick "Who becomes a Master?" "Type ${people:+a number, or }the username of someone you trust with every setting and account, or Enter to stop." ""
   [ -n "$pick" ] || { say "  Nothing was changed."; return 0; }
@@ -1115,7 +1119,7 @@ restore_stopped() {
   if [ "${swapped:-0}" = 1 ]; then
     printf '\n\n%s\n' "Stopped. The restored data is in place and ReferralFinderX is running with it." >&2
   else
-    printf '\n\n%s\n' "Stopped. Your data was not changed, and ReferralFinderX is running with it as before." >&2
+    printf '\n\n%s\n' "Stopped. Your data was not changed. ./setup status says how ReferralFinderX is." >&2
   fi
   exit 130
 }
@@ -1142,6 +1146,9 @@ swap_in() { # swap_in NEW
     dc restart api sweep >>"$site/logs/restore.log" 2>&1
     restore_failed "ReferralFinderX did not start on the restored data (above), so it went back to the data from before."
   fi
+  # This version runs now, on this data: an update that failed earlier is over, and its backup is no longer the way back.
+  put RFX_BUILT_VERSION "$RFX_VERSION"
+  put RFX_UPDATE_BACKUP ""
   clinic_in_database
   site_check || true
 }
@@ -1296,6 +1303,7 @@ update_continue() {
       say "  To go back to how it was before:"
       [ "$old" = "-" ] || say "    git -C \"$here\" checkout $ran"
       say "    ./setup restore \"$site/backups/$before\""
+      say "  What was entered after that backup was taken is not in it, and would be lost."
     fi
     exit 1
   }

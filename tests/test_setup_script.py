@@ -161,6 +161,8 @@ def test_unlock_makes_someone_else_a_master_when_the_only_one_has_left(installed
 def test_unlock_says_how_the_only_account_is_handed_to_someone_else(installed, db):
     code, screen = installed.run("unlock", answers=[("Who needs to get back in", "0"), ("Who becomes a Master", "")])
     assert code == 0 and "Nobody has Advanced access" in screen and "Nothing was changed." in screen, screen
+    assert "choose them, and type the new person's work address" in screen, screen
+    assert "The Master who left can still sign in until that link is opened." in screen, screen
     assert recorded(db) == []
 
     # What it says to do instead: choose the one who left, and type the new person's address.
@@ -437,11 +439,35 @@ def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clini
     clinic.tell("fail-admin", "db upgrade")
     code, screen, before = update(clinic)
     assert code == 1 and "checkout v1.0.1\n" in screen and f'./setup restore "{before}"' in screen, screen
-    clinic.tell("fail-build", "")
-    code, screen, later = update(clinic)
-    assert code == 1 and later != before, screen
+    assert "What was entered after that backup was taken is not in it" in screen, screen
+    for part in ("the database could not be upgraded", "the build failed"):
+        if "build" in part:
+            clinic.tell("fail-build", "")
+        code, screen, later = update(clinic)
+        assert code == 1 and part in screen and later != before, screen
+        assert f'./setup restore "{before}"' in screen and f'restore "{later}"' not in screen, screen
+    code, said = clinic.run("unlock")
+    assert code == 1 and "The last update did not finish" in said, said
     assert way_back(clinic, screen) == before
     assert git(folder, "describe", "--tags") == "v1.0.1"
+
+
+@pytest.mark.parametrize("route", ["install", "restore"])
+def test_an_old_backup_is_not_the_way_back_once_the_new_version_runs(clinic, route):
+    clinic.tell("fail-admin", "db upgrade")
+    code, screen, first = update(clinic, answers=CONTACT)
+    assert code == 1 and clinic.setting("RFX_UPDATE_BACKUP") == Path(first).name, screen
+    (clinic.docker / "fail-admin").unlink()
+    # It is brought up another way than it said, and used from then on.
+    if route == "install":
+        code, screen = clinic.run("install", answers=[("Make a new setup link", "")])
+    else:
+        code, screen = clinic.run("restore", first, answers=[("Go on?", "y")])
+    assert code == 0, screen
+    assert clinic.setting("RFX_BUILT_VERSION") == "v1.0.2" and clinic.setting("RFX_UPDATE_BACKUP") == ""
+    clinic.tell("fail-build", "")
+    code, screen, _ = update(clinic)
+    assert code == 1 and "The database was not changed" in screen and "restore" not in screen, screen
 
 
 def test_after_going_back_a_new_update_starts_from_there(clinic):
@@ -474,12 +500,16 @@ def test_an_update_opens_the_published_files_and_nothing_else(clinic):
     notes = folder / "our-notes.txt"
     notes.write_text("the clinic's own", encoding="utf-8")
     notes.chmod(0o600)
+    deploy = folder / "deploy"
+    own = [notes, deploy / "our_backup.py", deploy / ".env"]
+    for path in own[1:]:
+        path.write_text("the clinic's own", encoding="utf-8")
+        path.chmod(0o600)
     code, screen, _ = update(clinic, answers=CONTACT)
     assert code == 0, screen
-    deploy = folder / "deploy"
-    assert closed([deploy, deploy / "Caddyfile", *deploy.glob("*.py"), deploy / "map", deploy / "map" / "states.json"]) == []
+    assert closed([deploy, deploy / "Caddyfile", *(set(deploy.glob("*.py")) - set(own)), deploy / "map", deploy / "map" / "states.json"]) == []
     assert closed([folder / "app" / "version.py"]) == []  # what the update itself checked out
-    assert notes.stat().st_mode & 0o077 == 0
+    assert [str(p) for p in own if p.stat().st_mode & 0o077] == []
     ours = [clinic.site, *clinic.site.rglob("*")]
     assert {"settings.env", "secrets.env", "backups", "logs"} <= {p.name for p in ours}
     assert [str(p) for p in ours if p.stat().st_mode & 0o077 and p.relative_to(clinic.site).parts[:1] != ("map",)] == []
