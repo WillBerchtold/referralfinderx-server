@@ -52,7 +52,7 @@ of a production server.
 
    ```
    python -m app.admin bootstrap --org eastside-health --org-name "Eastside Community Health" \
-       --username pat.master --email pat@example.org
+       --username pat.master --name "Pat Rivera" --email pat@example.org
    ```
 
    Then the same line with `--apply`. With Supabase, Supabase mails the

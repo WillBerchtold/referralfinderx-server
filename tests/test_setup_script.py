@@ -22,7 +22,7 @@ CLINIC = [("Your clinic's name", "Eastside Community Health")]
 PERSON = [("The first person's name", "Pat Rivera"), ("Their work email", "pat@eastside.example.org")]
 CONTACT = [("cannot open the app", "help@eastside.example.org")]
 ENTRA = [("How do people", "1"), ("Your tenant id", TENANT), ("The API's Application", API_ID),
-         ("The web app's Application", WEB_ID), ("Conditional Access", "n")]
+         ("The web app's Application", WEB_ID), ("holds the person's work address", ""), ("Conditional Access", "n")]
 STATES = [("Which states", "none")]
 INSTALL = [*ADDRESS, *CLINIC, *PERSON, *CONTACT, *ENTRA, *STATES]
 WHY = [("Who asked", "Pat called from the front desk"), ("Your own name", "Jordan Example")]
@@ -196,7 +196,7 @@ def test_install_again_changes_nothing_and_builds_nothing(installed):
 
 
 def test_a_new_web_address_builds_the_web_app_again_and_says_what_is_left(installed):
-    installed.tell("dns", "directory.example.org")
+    installed.tell("dns", "directory.example.org 192.0.2.10")
     code, screen = installed.run("change", answers=[
         ("want to change", "1"), ("The web address", "https://directry.example.org"),
         ("is not in DNS yet", "https://directory.example.org"), THAT_IS_ALL, ("Make a new setup link", "y")])
@@ -230,7 +230,7 @@ def test_the_sign_in_values_keep_what_is_not_typed_again(installed):
     new_web_id = "7c3f1d4e-5f6b-4a8c-8d9e-1f2a3b4c5d6e"
     code, screen = installed.run("change", answers=[
         ("want to change", "4"), ("How do people", ""), ("Your tenant id", ""), ("The API's Application", ""),
-        ("The web app's Application", new_web_id), ("Conditional Access", "y"), THAT_IS_ALL, NO_LINK])
+        ("The web app's Application", new_web_id), ("holds the person's work address", ""), ("Conditional Access", "y"), THAT_IS_ALL, NO_LINK])
     assert code == 0 and "nobody can sign in yet" not in screen, screen
     assert installed.built()["VITE_OIDC_CLIENT_ID"] == new_web_id and builds(installed) == 1
     assert installed.setting("RFX_OIDC_AUDIENCE") == API_ID and TENANT in installed.setting("RFX_OIDC_ISSUER")
@@ -242,13 +242,13 @@ def test_a_new_tenant_says_how_people_get_back_in(installed):
     installed.tell("sign-in-rc", "1")
     code, screen = installed.run("change", stop_at="no such tenant", answers=[
         ("want to change", "4"), ("How do people", ""), ("Your tenant id", tenant), ("The API's Application", ""),
-        ("The web app's Application", ""), ("Conditional Access", "")])
+        ("The web app's Application", ""), ("holds the person's work address", ""), ("Conditional Access", "")])
     assert code == 130 and TENANT in installed.setting("RFX_OIDC_ISSUER"), screen  # values that fail are not kept
     installed.tell("sign-in-rc", "0")
     # Stopped between the answer and the work it asks for: the next run does the work and still says what is left.
     code, screen = installed.run("change", stop_at="Which one do you want to change?", answers=[
         ("want to change", "4"), ("How do people", ""), ("Your tenant id", tenant), ("The API's Application", ""),
-        ("The web app's Application", ""), ("Conditional Access", "")])
+        ("The web app's Application", ""), ("holds the person's work address", ""), ("Conditional Access", "")])
     assert code == 130 and tenant in installed.setting("RFX_OIDC_ISSUER"), screen
     code, screen = installed.run("install", answers=[NO_LINK])
     assert code == 0 and "nobody can sign in yet. Run ./setup unlock" in screen, screen
@@ -307,3 +307,65 @@ def test_a_wrong_answer_is_corrected_before_the_first_account_is_made(fresh):
     # From now on the first person is no answer to change here.
     code, screen = fresh.run("change", answers=[("want to change", "6"), THAT_IS_ALL, NO_LINK])
     assert code == 0 and "The first person:" not in screen and "a number from the list" in screen, screen
+
+
+# --- the checks on the answers ----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("version, enough", [
+    ("2.23.3", False), ("v1.29.2", False), ("v2.24.0-desktop.1", True), ("5.5.0", True), ("dev", True)])
+def test_an_old_docker_compose_is_refused_before_any_question(fresh, version, enough):
+    fresh.tell("compose-version", version)
+    code, screen = fresh.run("install", stop_at="The web address people will open")
+    assert code == (130 if enough else 1), screen
+    assert enough or f"Docker Compose 2.24 or later is needed, and this server has {version.lstrip('v')}." in screen
+    assert not (fresh.site / "settings.env").exists()
+
+
+def test_an_address_that_leads_elsewhere_is_said_with_both_addresses(fresh):
+    fresh.tell("dns", "referrals.example.org 203.0.113.9\nright.example.org 192.0.2.10 2001:db8::10")
+    fresh.tell("own-addresses", "192.0.2.10\n2001:db8::10")
+    code, screen = fresh.run("install", stop_at="Your clinic's name", answers=[
+        ("The web address", "referrals.example.org"), ("how this server is reached", ""),
+        ("wait a few minutes, and answer again", "right.example.org")])
+    assert code == 130, screen
+    assert ("referrals.example.org points to 203.0.113.9, but this server's own address is 192.0.2.10 and 2001:db8::10."
+            in screen)
+    assert "right.example.org points to this server" in screen
+    assert fresh.setting("RFX_WEB_ADDRESS") == "https://right.example.org"
+
+
+def test_an_address_behind_a_router_is_accepted_when_the_person_says_so(fresh):
+    fresh.tell("own-addresses", "10.0.0.4")
+    code, screen = fresh.run("install", stop_at="Your clinic's name", answers=[
+        ("The web address", "referrals.example.org"), ("how this server is reached", "y")])
+    assert code == 130 and fresh.setting("RFX_WEB_ADDRESS") == "https://referrals.example.org", screen
+
+
+def test_accented_names_are_kept_as_typed_and_shown_in_the_app(fresh):
+    code, screen = fresh.run("install", answers=[
+        *ADDRESS, ("Your clinic's name", "Clínica Señora de la Paz"),
+        ("The first person's name", "José <Muñoz>"), ("Use 2 to 80 letters", "José Muñoz"),
+        ("Their work email", "jose@eastside.example.org"), *CONTACT, *ENTRA, *STATES])
+    assert code == 0 and "The setup link for José Muñoz." in screen, screen
+    assert (fresh.setting("RFX_CLINIC_SLUG"), fresh.setting("RFX_USERNAME")) == ("clinica-senora-de-la-paz", "jose.munoz")
+    engine = create_engine(fresh.database)
+    with Session(engine) as db:
+        master = db.scalars(select(User).where(User.role == Role.owner)).one()
+        assert (master.display_name, master.username) == ("José Muñoz", "jose.munoz")
+        assert db.scalars(select(Organization.name).where(Organization.kind == "tenant")).one() == "Clínica Señora de la Paz"
+    engine.dispose()
+    code, screen = fresh.run("unlock", answers=[
+        ("José Muñoz", "1"), ("Who asked", "José called"), ("Your own name", "Zoë Núñez"), ("Their work email", ""),
+        ("Make the link", "")])
+    assert code == 0 and len(LINK.findall(screen)) == 1, screen
+
+
+def test_the_claim_with_the_work_address_is_asked_for_entra_too(installed):
+    assert installed.setting("RFX_OIDC_EMAIL_CLAIM") == "preferred_username"
+    code, screen = installed.run("change", answers=[
+        ("want to change", "4"), ("How do people", ""), ("Your tenant id", ""), ("The API's Application", ""),
+        ("The web app's Application", ""), ("holds the person's work address", "mail"),
+        ("It can be email, preferred_username or upn", "email"), ("Conditional Access", ""), THAT_IS_ALL, NO_LINK])
+    assert code == 0 and installed.setting("RFX_OIDC_EMAIL_CLAIM") == "email", screen
+    assert builds(installed) == 0  # the server reads it; the web app was not built from it

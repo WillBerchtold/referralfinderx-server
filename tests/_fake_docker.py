@@ -3,13 +3,16 @@
 It answers the calls the setup makes. The admin command (`python -m app.admin`) and the small Python jobs of deploy/
 are the real ones, run here by this Python on a SQLite file, with the settings deploy/compose.yml would give them.
 A build only notes the web app's build values. Every call is noted in $FAKE_DOCKER_DIR/calls. What a test wants
-answered otherwise is in files beside it: dns, sign-in-rc, fail-build.
+answered otherwise is in files beside it: dns (lines of "name address ..."), own-addresses, compose-version, sign-in-rc,
+fail-build.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import runpy
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -57,6 +60,7 @@ def admin(args: list[str], env_file: str) -> int:
 
 def compose(args: list[str]) -> int:
     if args[0] == "version":
+        print(told("compose-version", "2.24.0"))
         return 0
     env_file = ""
     while args and args[0].startswith("-"):
@@ -76,6 +80,23 @@ def compose(args: list[str]) -> int:
     return 0
 
 
+def check_address(word: str, env: dict[str, str], on_host: bool) -> int:
+    """deploy/check_address.py for real, with this file's answers in place of DNS and of the server's own network."""
+    if word == "own":
+        print(told("own-addresses", "192.0.2.10") if on_host else "172.17.0.2")
+        return 0
+    names = dict(line.split(" ", 1) for line in told("dns", "referrals.example.org 192.0.2.10").splitlines())
+
+    def resolve(name, port, **_):
+        if name not in names:
+            raise socket.gaierror(socket.EAI_NONAME, "not known")
+        return [(None, None, None, "", (address, port)) for address in names[name].split()]
+
+    os.environ.update(env)
+    socket.getaddrinfo = resolve
+    return runpy.run_path(str(ROOT / "deploy" / "check_address.py"))["main"]([word])
+
+
 def python_job(args: list[str]) -> int:
     """`docker run ... <the pinned Python image> python ...`: the jobs of deploy/."""
     given = [args[i + 1] for i, a in enumerate(args) if a == "-e"]
@@ -89,8 +110,8 @@ def python_job(args: list[str]) -> int:
         return rc
     if script.endswith("map_plan.py"):
         return 1  # the map's builds are not reachable from a test
-    if words[:2] == ["python", "-c"] and "getaddrinfo" in words[2]:
-        return 0 if words[3] in told("dns", "referrals.example.org 192.0.2.10").split() else 1
+    if script.endswith("check_address.py"):
+        return check_address(words[-1], env, on_host="--network host" in " ".join(args))
     local = [w.replace("/deploy/", f"{ROOT}/deploy/") for w in words[1:]]
     return subprocess.run([sys.executable, *local], env={**os.environ, **env}).returncode
 

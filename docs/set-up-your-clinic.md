@@ -95,9 +95,10 @@ Your answers are kept in `site/settings.env`; the database password is made on t
 ## The questions, and where to find each answer
 
 1. **The web address people will open,** such as `https://referrals.yourclinic.org`. It must already be in DNS;
-   the setup asks again if it is not. Whoever manages your clinic's domain adds the record. Check yourself that it
-   points to this server: the setup does not compare the two.
-2. **Your clinic's name,** as it should appear in the app. Here and in question 3, use letters without accents.
+   the setup asks again if it is not. Whoever manages your clinic's domain adds the record. When it does not point to
+   this server's own address, the setup shows both and asks. That is normal behind a router or a firewall, and at
+   many cloud providers.
+2. **Your clinic's name,** as it should appear in the app.
 3. **The first person's name.** They get the first account, the Master, and add everyone else in the app.
 4. **Their work email address,** exactly as your sign-in system knows it. For Entra that is the person's sign-in
    name (Entra ID > Users > the person > User principal name); see
@@ -110,8 +111,9 @@ Your answers are kept in `site/settings.env`; the database password is made on t
 7. **The sign-in values.**
    - For Entra: the **tenant id** (Entra ID > Overview > Tenant ID), the **API's Application (client) ID** (the
      ReferralFinderX API registration's Overview, part 1), the **web app's Application (client) ID** (the web app
-     registration's Overview, part 4), and whether a **Conditional Access policy** requires the second step
-     (part 6).
+     registration's Overview, part 4), the claim that holds a person's **work address** (`preferred_username`, unless
+     [Before you hand out links](sign-in-with-microsoft-entra.md#before-you-hand-out-links) says otherwise), and
+     whether a **Conditional Access policy** requires the second step (part 6).
    - For another system: the **issuer** exactly as its tokens name it, the web app's **client id**, the API's
      **audience**, the **scope** the web app asks for, the claim that holds the person's **email** (usually
      `email`), and whether the system itself requires the **second step**.

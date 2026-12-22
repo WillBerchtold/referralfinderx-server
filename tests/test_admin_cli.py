@@ -226,6 +226,34 @@ def test_a_fresh_database_is_built_bootstrapped_and_serves_its_master(served, si
     _no_secret(up.out, done.out, done.err, caplog.text)
 
 
+def test_the_first_master_has_the_name_that_was_typed(tmp_path):
+    url = f"sqlite:///{tmp_path / 'dev.db'}"
+    environ = {"DATABASE_URL": url, "AUTH_DEV_MODE": "1", "APP_ENV": "development"}
+    assert admin(url, "db", "upgrade", environ=environ).code == 0
+    for name, why in (("Data Hygiene Engine", "reserved"), ("Pat <b>", "--name was refused"), ("P" * 121, "longer"),
+                      ("Pat DOB 01/02/1990", "patient details")):
+        done = admin(url, *BOOT, "--name", name, "--apply", environ=environ)
+        assert done.code == 2 and why in done.err, done.err
+    dry = admin(url, *BOOT, "--name", "José  Muñoz", environ=environ)
+    assert dry.code == 0 and "the Master José Muñoz, pat.master <pat@example.org>" in dry.out
+    assert admin(url, *BOOT, "--name", "José  Muñoz", "--apply", environ=environ).code == 0
+    with Session(create_engine(url)) as db:
+        assert db.scalars(select(User.display_name).where(User.role == Role.owner)).one() == "José Muñoz"
+
+
+@pytest.mark.parametrize("actor, accepted", [
+    ("Zoë Núñez", True), ("D’Arcy O'Neil-Smith Jr.", True), ("山田 花子", True), ("Zoe\u0301", True),
+    ("Pat 4", False), ("pat@example.org", False), (".Pat", False), ("Pat\u202e", False), ("P" * 81, False), ("", False)])
+def test_who_ran_the_command_is_a_plain_name_in_any_language(actor, accepted):
+    from app.admin.common import Refused, check_actor
+
+    if accepted:
+        assert check_actor(actor)
+    else:
+        with pytest.raises(Refused, match="plain name"):
+            check_actor(actor)
+
+
 def test_bootstrap_on_a_development_database_needs_no_sign_in_service(tmp_path):
     url = f"sqlite:///{tmp_path / 'dev.db'}"
     environ = {"DATABASE_URL": url, "AUTH_DEV_MODE": "1", "APP_ENV": "development"}

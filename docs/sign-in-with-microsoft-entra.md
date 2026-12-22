@@ -203,9 +203,15 @@ A setup link works only when the address Entra sends equals the address
 entered in ReferralFinderX. Entra sends the person's sign-in name, the **User
 principal name** in **Entra ID** > **Users**. If it differs from their mail
 address (`p.master@eastside.onmicrosoft.com` against
-`pat@eastside.example.org`), enter the sign-in name. (An installation run by
-hand can set `OIDC_EMAIL_CLAIM=email` instead, and add the `email` optional
-claim to the API registration's access tokens.)
+`pat@eastside.example.org`), either enter the sign-in name, or have Entra send
+the mail address:
+
+1. On the ReferralFinderX API registration, open **Token configuration** >
+   **Add optional claim** > **Access**, choose `email` and add it. If Entra
+   offers to turn on the Microsoft Graph `email` permission, accept. The address
+   sent is the **Email** field on the person's screen in **Users**.
+2. Answer `email` when `./setup install` asks for the claim, or later with
+   `./setup change`. (By hand: `OIDC_EMAIL_CLAIM=email`.)
 
 ## 8. The API's settings
 
@@ -384,8 +390,8 @@ tried with a real tenant yet. Check all of them in yours before you rely on it.
 - [x] `auth_time` is in that access token; it stays the same after a silent
       renewal; and it is newer after a sign-in the app started with
       `prompt=login` (an ended session, or a setup link).
-- [x] `preferred_username` holds the person's work address (if not, an
-      installation run by hand can set `OIDC_EMAIL_CLAIM`).
+- [x] `preferred_username` holds the person's work address (if not, see
+      "Before you hand out links" above).
 - [x] With `OIDC_SECOND_STEP=token`, `amr` holds `mfa` after a real second
       step, and a token without it is refused.
 - [ ] With the Conditional Access policy on, a sign-in without the second

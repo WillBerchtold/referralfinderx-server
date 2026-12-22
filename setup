@@ -72,6 +72,12 @@ need_docker() {
     die "Docker is installed but this account cannot use it. Run ./setup with sudo, or add this account to the docker group (sudo usermod -aG docker \$USER, then sign in again)."
   fi
   docker compose version >/dev/null 2>&1 || die "Docker Compose is missing. Install the docker-compose-plugin package with Docker (docs/set-up-your-clinic.md)."
+  has=$(docker compose version --short 2>/dev/null); has=${has#v}
+  major=${has%%.*}; minor=${has#*.}; minor=${minor%%.*}
+  case "$major$minor" in ""|*[!0-9]*) return 0 ;; esac   # not a version number, so nothing to compare
+  if [ "$major" -lt 2 ] || { [ "$major" -eq 2 ] && [ "$minor" -lt 24 ]; }; then
+    die "Docker Compose 2.24 or later is needed, and this server has $has. Update it (docs/set-up-your-clinic.md, \"What you need\"), then run this again."
+  fi
 }
 
 # The version this folder holds, for image names: the release tag, the commit, or "local".
@@ -194,7 +200,17 @@ yes_no() { # yes_no "question" default(y|n)
 
 valid_email() { printf '%s' "$1" | grep -Eq '^[^@[:space:]"$`\\]{1,64}@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'; }
 guid() { printf '%s' "$1" | grep -Eqi '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; }
-safe_text() { printf '%s' "$1" | grep -Eq "^[A-Za-z0-9 .,'&()/+-]{2,80}\$"; }
+
+# A name as it is typed ($typed), and in plain letters a to z ($plain) for the short names made from it.
+check_name() { # check_name NAME
+  looked=$(py -e RFX_NAME="$1" "$RFX_PYTHON_IMAGE" python -I /deploy/check_name.py)
+  case $? in
+    0) ;;
+    3) bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; return 1 ;;
+    *) die "The name could not be checked (above)." ;;
+  esac
+  typed=$(printf '%s\n' "$looked" | sed -n 1p); plain=$(printf '%s\n' "$looked" | sed -n 2p)
+}
 
 # Each question is asked once. With "again" (./setup change) it is asked anew, with the answer it has in brackets.
 
@@ -217,11 +233,24 @@ q_address() { # q_address [again]
       bad "That is not a web address. Give a name such as https://referrals.yourclinic.org, with no path after it."
       continue
     fi
-    if ! py "$RFX_PYTHON_IMAGE" python -c 'import socket,sys; socket.getaddrinfo(sys.argv[1], 443)' "$hostname_only" >/dev/null 2>&1; then
-      bad "$hostname_only is not in DNS yet. Add a record for it that points to this server's public address, wait a few minutes, and answer again."
-      continue
-    fi
-    good "$hostname_only is in DNS"
+    own=$(py --network host "$RFX_PYTHON_IMAGE" python -I /deploy/check_address.py own 2>/dev/null)
+    leads=$(py -e RFX_OWN_ADDRESSES="$own" "$RFX_PYTHON_IMAGE" python -I /deploy/check_address.py "$hostname_only")
+    case $? in
+      0) good "$leads" ;;
+      3)
+        say "  $leads"
+        say "  That is right only if a router, a firewall or your cloud provider passes ports 80 and 443 on to this server."
+        if ! yes_no "  Is that how this server is reached?" n; then
+          say "  Change the DNS record to this server's address, wait a few minutes, and answer again."
+          guess=$address
+          continue
+        fi ;;
+      4) say "  $leads" ;;
+      5)
+        bad "$hostname_only is not in DNS yet. Add a record for it that points to this server's public address, wait a few minutes, and answer again."
+        continue ;;
+      *) die "The address could not be checked (above)." ;;
+    esac
     case "$(get RFX_WEB_ADDRESS)" in ""|"$address") ;; *) mark new-address ;; esac   # said at the end (go_on)
     put RFX_HOST "$hostname_only"
     case "$host" in *:*) put RFX_HTTPS_SUFFIX ":${host##*:}" ;; *) put RFX_HTTPS_SUFFIX "" ;; esac
@@ -238,13 +267,14 @@ q_clinic() { # q_clinic [again]
   [ -n "${1:-}" ] || [ -z "$(get RFX_CLINIC_NAME)" ] || return 0
   while :; do
     ask name "2. Your clinic's name" "Shown in the app and in its records. Letters, digits, spaces and . , ' & ( ) - only." "$(get RFX_CLINIC_NAME)" spaces
-    if ! safe_text "$name"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
+    check_name "$name" || continue
+    name=$typed
     if account_made; then
       mark rename-pending   # the database gets it in go_on
       put RFX_CLINIC_NAME "$name"
       return 0
     fi
-    slug=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | sed "s/&/and/g; s/[^a-z0-9]\\{1,\\}/-/g; s/^-//; s/-\$//" | cut -c1-40 | sed 's/-$//')
+    slug=$(printf '%s' "$plain" | sed "s/&/and/g; s/[^a-z0-9]\\{1,\\}/-/g; s/^-//; s/-\$//" | cut -c1-40 | sed 's/-$//')
     [ "${#slug}" -ge 2 ] || slug="clinic"
     put RFX_CLINIC_SLUG "$slug"
     put RFX_CLINIC_NAME "$name"
@@ -257,8 +287,7 @@ q_person() { # q_person [again]
   [ -n "${1:-}" ] || [ -z "$(get RFX_PERSON_EMAIL)" ] || return 0
   while :; do
     ask person "3. The first person's name" "They get the first account, the Master, and add everyone else in the app." "$(get RFX_PERSON_NAME)" spaces
-    if ! safe_text "$person"; then bad "Use 2 to 80 letters, digits, spaces and . , ' & ( ) - only."; continue; fi
-    break
+    check_name "$person" && break
   done
   while :; do
     ask email "4. Their work email address" "The address they sign in with at your organization. The setup link works for this address only." "$(get RFX_PERSON_EMAIL)"
@@ -266,7 +295,8 @@ q_person() { # q_person [again]
     valid_email "$email" && break
     bad "That is not an email address."
   done
-  user=$(printf '%s' "$person" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]\{1,\}/./g; s/^\.//; s/\.$//' | cut -c1-40)
+  person=$typed
+  user=$(printf '%s' "$plain" | sed 's/[^a-z0-9]\{1,\}/./g; s/^\.//; s/\.$//' | cut -c1-40)
   [ -n "$user" ] || user=$(printf '%s' "${email%@*}" | tr -c 'a-z0-9._-\n' '.')
   put RFX_PERSON_NAME "$person"
   put RFX_USERNAME "$user"
@@ -294,15 +324,23 @@ check_sign_in() { # check_sign_in ISSUER CLIENT_ID SCOPE: prints the checks; ret
   return $rc
 }
 
+q_claim() { # q_claim "question" "why" default
+  while :; do
+    ask claim "$1" "$2" "$3"
+    case "$claim" in email|preferred_username|upn) return 0 ;; esac
+    bad "It can be email, preferred_username or upn."
+  done
+}
+
 q_sign_in() { # q_sign_in [again]
   issuer=$(get RFX_OIDC_ISSUER)
   [ -n "${1:-}" ] || [ -z "$issuer" ] || return 0
   web=$(get RFX_WEB_ADDRESS)
   # Each value has the last answer in brackets: what is in use, or what was just typed and did not pass the check.
-  tenant=""; api_id=""; web_id=""; client_id=""; audience=""; web_scope=""; claim=""
+  tenant=""; api_id=""; web_id=""; client_id=""; audience=""; web_scope=""; claim=""; entra_claim=""
   if [ "$(get RFX_SIGN_IN)" = entra ]; then
     tenant=${issuer#https://login.microsoftonline.com/}; tenant=${tenant%/v2.0}; issuer=""
-    api_id=$(get RFX_OIDC_AUDIENCE); web_id=$(get RFX_OIDC_CLIENT_ID)
+    api_id=$(get RFX_OIDC_AUDIENCE); web_id=$(get RFX_OIDC_CLIENT_ID); entra_claim=$(get RFX_OIDC_EMAIL_CLAIM)
   else
     client_id=$(get RFX_OIDC_CLIENT_ID); audience=$(get RFX_OIDC_AUDIENCE); web_scope=$(get RFX_OIDC_WEB_SCOPE)
     claim=$(get RFX_OIDC_EMAIL_CLAIM)
@@ -336,8 +374,11 @@ q_sign_in() { # q_sign_in [again]
       api_scope="access_as_user"
       web_scope="api://$api_id/access_as_user"
       audience=$api_id
-      claim=""
-      if yes_no "  $(title "7d. Does a Conditional Access policy require the second step for the ReferralFinderX API (part 6)?")" "$second"; then second=y; else second=n; fi
+      q_claim "7d. The claim that holds the person's work address" \
+        "preferred_username is the name they sign in to Microsoft with. If that is not their email address, you can use email instead: \"Before you hand out links\" in the same guide says what to add in Entra first." \
+        "${entra_claim:-preferred_username}"
+      entra_claim=$claim
+      if yes_no "  $(title "7e. Does a Conditional Access policy require the second step for the ReferralFinderX API (part 6)?")" "$second"; then second=y; else second=n; fi
       step "Checking these values with Microsoft"
       if check_sign_in "$issuer" "$web_id" "$web_scope"; then break; fi
       say "  Fix it in the Entra admin center or here, and answer again."
@@ -353,7 +394,7 @@ q_sign_in() { # q_sign_in [again]
       ask client_id "7b. The web app's client id" "The public client (no secret) you registered for ReferralFinderX's web app." "$client_id"
       ask audience "7c. The API's audience" "The value your system puts in the API's access tokens as aud." "$audience"
       ask web_scope "7d. The scope the web app asks for" "The API's scope, as your system names it (for example rfx-api/access)." "$web_scope"
-      ask claim "7e. The claim that holds the person's email address" "Usually email." "${claim:-email}"
+      q_claim "7e. The claim that holds the person's email address" "Usually email." "${claim:-email}"
       if yes_no "  $(title "7f. Does your system itself require the second step for this app?")" "$second"; then second=y; else second=n; fi
       api_scope=$web_scope
       step "Checking these values with your sign-in system"
@@ -705,8 +746,8 @@ go_on() {
         || die "No new setup link could be made (above)."
     else
       mark account-tried
-      admin_link dc bootstrap --org "$slug" --org-name "$(get RFX_CLINIC_NAME)" \
-        --username "$user" --email "$email" --apply \
+      admin_link dc bootstrap --org "$slug" --org-name="$(get RFX_CLINIC_NAME)" \
+        --username "$user" --name="$(get RFX_PERSON_NAME)" --email "$email" --apply \
         || { unmark account-tried; die "The first account could not be made (above). ./setup change corrects an answer."; }
     fi
     mark account
@@ -723,7 +764,7 @@ go_on() {
     fi
   fi
   if done_step rename-pending; then
-    admin org name --org "$(get RFX_CLINIC_SLUG)" --name "$(get RFX_CLINIC_NAME)" --apply \
+    admin org name --org "$(get RFX_CLINIC_SLUG)" --name="$(get RFX_CLINIC_NAME)" --apply \
       || die "The clinic's name could not be changed (above)."
     unmark rename-pending
     good "the clinic's name is now $(get RFX_CLINIC_NAME)"
@@ -1305,7 +1346,7 @@ try() {
   if ! done_step sample; then
     tadmin db load-reference --insurance sample || die "The reference data could not be loaded (above)."
     admin_link dctry bootstrap --org eastside-health --org-name "Eastside Community Health" \
-      --username pat.master --email pat.master@eastside.example.org --apply \
+      --username pat.master --name "Pat Master" --email pat.master@eastside.example.org --apply \
       || die "The sample clinic could not be made (above)."
     tadmin seed --org eastside-health --source sample-data --apply || die "The sample directory could not be loaded (above)."
     tadmin org map --org eastside-health on --apply || die "The map could not be turned on (above)."

@@ -46,6 +46,7 @@ def _parser() -> argparse.ArgumentParser:
     boot.add_argument("--org", required=True, help="the clinic's short name, e.g. eastside-health")
     boot.add_argument("--org-name", required=True, help="the clinic's full name")
     boot.add_argument("--username", required=True, help="the Master's username")
+    boot.add_argument("--name", help="the Master's name, as the app shows it (without it: the username)")
     boot.add_argument("--email", required=True, help="the Master's own mailbox; the invite goes there")
     boot.add_argument("--apply", action="store_true", help="make the change (without it: a dry run)")
 
@@ -262,7 +263,7 @@ def _bootstrap(args, db: Session, provider, redirect_to, out: TextIO, link_to_no
     from . import bootstrap
 
     req = bootstrap.Request(org=args.org, org_name=args.org_name, username=args.username, email=args.email,
-                            apply=args.apply, redirect_to=redirect_to)
+                            name=args.name, apply=args.apply, redirect_to=redirect_to)
     org = bootstrap.prepare(db, req)
     _say(out, bootstrap.describe(req, org, provider))
     if not req.apply:

@@ -19,13 +19,14 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from .. import audit, sign_in_links, ticket_flow
+from .. import audit, markup_guard, sign_in_links, ticket_flow
 from ..auth_provider import AuthProvider as Provider
 from ..auth_provider import ProviderError
 from ..models import AdminAction, Organization, Role, User
 from .common import EMAIL_RE, USERNAME_RE, Failed, Refused, _screen, check_org_name, check_slug, mailable
 
 COMMAND = "bootstrap"
+MAX_NAME = 120
 
 
 @dataclass
@@ -34,6 +35,7 @@ class Request:
     org_name: str
     username: str
     email: str
+    name: str | None = None  # the person's name as the app shows it; without one, their username
     apply: bool = False
     redirect_to: str | None = None
 
@@ -46,6 +48,14 @@ def _check(req: Request) -> None:
     if not USERNAME_RE.match(req.username):
         raise Refused("--username must be lowercase letters, digits, '.', '_' or '-' (up to 64).")
     _screen("admin.username", req.username, "username")
+    req.name = " ".join((req.name or "").split()) or req.username
+    if len(req.name) > MAX_NAME:
+        raise Refused(f"--name is longer than {MAX_NAME} characters.")
+    try:
+        markup_guard.check_person_name("admin.name", req.name)
+    except markup_guard.MarkupRefused as exc:
+        raise Refused(f"--name was refused. {exc.message}") from None
+    _screen("admin.name", req.name, "person's name")
     req.email = (req.email or "").strip().lower()
     _screen("admin.email", req.email, "email")
     if not EMAIL_RE.match(req.email) or not mailable(req.email):
@@ -78,7 +88,8 @@ def describe(req: Request, org: Organization | None, provider: Provider) -> str:
         invite = "asks Supabase to mail the invite to that address"
     else:
         invite = "signs in locally with that address (development sign-in)"
-    return f"Creates {clinic} with the Master {req.username} <{req.email}>, and {invite}."
+    named = "" if req.name == req.username else f"{req.name}, "
+    return f"Creates {clinic} with the Master {named}{req.username} <{req.email}>, and {invite}."
 
 
 def apply(db: Session, req: Request, org: Organization | None, provider: Provider, show_link=None) -> User:
@@ -108,7 +119,7 @@ def apply(db: Session, req: Request, org: Organization | None, provider: Provide
             db.flush()
         ticket_flow.ensure_clinic_structure(db, org.id)
         master = User(org_id=org.id, username=req.username, email=req.email, auth_email=req.email,
-                      auth_subject=subject, display_name=req.username, role=Role.owner)
+                      auth_subject=subject, display_name=req.name, role=Role.owner)
         db.add(master)
         db.flush()
         audit.record(db, master, "user.created", subject_id=master.id, username=master.username,
