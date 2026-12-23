@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from .. import engine_user
 from ..auth import require_verified_user
 from ..db import get_db
 from ..models import Notification, Team, User
@@ -58,7 +59,7 @@ def _resolve_names(db: Session, user: User, rows: list[Notification]) -> list[No
     teams = ({t.id: t.name or "" for t in db.query(Team).filter(Team.org_id == user.org_id,
                                                                   Team.id.in_(team_ids)).all()}
              if team_ids else {})
-    actors = ({u.id: (u.display_name or u.username or "")
+    actors = ({u.id: engine_user.shown_name(u)
                for u in db.query(User).filter(User.org_id == user.org_id, User.id.in_(actor_ids)).all()}
               if actor_ids else {})
     out = []

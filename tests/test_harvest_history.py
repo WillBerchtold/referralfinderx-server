@@ -2,12 +2,12 @@
 
 The data engine writes these rows straight to Postgres, so what the API does with the
 row it leaves behind is what these tests pin down: the row reads as a harvest
-fill in the office timeline and the changelog, names the data hygiene engine
+fill in the office timeline and the changelog, names "ReferralFinderX (automatic)"
 rather than an account, keeps its provenance out of
 the field list, and never reaches the review queue, "my requests", or the
 request-count insights.
 
-End users see only the value and one note naming the data hygiene engine and a date: a
+End users see only the value and one note naming the system and a date: a
 clinic caller of any role reads the engine on both ends and no provenance --
 no partner or model name, no trial, no page address. That holds for every reader.
 """
@@ -18,6 +18,7 @@ import pytest
 
 from app.models import ChangeRequest
 from app.serializers import INSURANCE_VERIFIED_METHOD
+from app.system_name import SYSTEM_NAME
 
 from .conftest import auth_headers
 
@@ -29,8 +30,8 @@ OWNER = "owner@example.org"
 # read time, never rewritten in the database.
 SENTENCE = ("Applied 16 Sep 2026 from the harvest pipeline (collected by Collector-Needle, "
             "checked by Checker-Needle; recorded by Recorder-Needle). Not a user-submitted request.")
-ENGINE = "ReferralFinderX data hygiene engine"
-ENGINE_SENTENCE = "Applied by the ReferralFinderX data hygiene engine. Not a user-submitted request."
+ENGINE = "ReferralFinderX (automatic)"
+ENGINE_SENTENCE = "Applied by ReferralFinderX (automatic). Not a user-submitted request."
 
 
 def _harvest_row(db_session, office, fields=None, summary=SENTENCE):
@@ -166,11 +167,9 @@ def test_a_harvest_fill_never_enters_the_review_queue(client, seeded, db_session
 # --- the engine's name, never "harvest"/"pipeline" --
 
 
-def test_the_engine_name_is_the_insurance_lines_constant():
-    from app.routers import history, offices
-    assert ENGINE == INSURANCE_VERIFIED_METHOD
-    assert history.PIPELINE_VERIFIER == INSURANCE_VERIFIED_METHOD
-    assert offices.PIPELINE_VERIFIER == INSURANCE_VERIFIED_METHOD
+def test_there_is_one_name_for_the_system():
+    from app.routers import history
+    assert ENGINE == SYSTEM_NAME == INSURANCE_VERIFIED_METHOD
     assert history.ENGINE_SUMMARY == ENGINE_SENTENCE
 
 

@@ -16,7 +16,7 @@ The setup, and the API: the server that stores a clinic's directory, its people 
 
 ## What is not in it
 
-- **The data engine** that collects office details from outside sources and checks them is not included. The API has a seam for one instead: a **directory source** (`DirectorySource`) is how you bring your own data, from a folder of JSON files or from code you write ([docs/directory-source.md](docs/directory-source.md)).
+- **A program that finds and checks offices by itself.** Your team checks its own offices. To bring in data you already have, use a **directory source** (`DirectorySource`), from a folder of JSON files or from code you write ([docs/directory-source.md](docs/directory-source.md)).
 - **The web app.** The screens people use live in the companion web app, in its own repository: [referralfinderx-app](https://github.com/WillBerchtold/referralfinderx-app).
 - **Any real directory data.** The sample directory in `sample-data/` is invented. A team that runs this builds its own directory.
 

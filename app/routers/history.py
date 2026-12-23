@@ -40,7 +40,6 @@ from sqlalchemy.orm import Session, selectinload
 from .. import age_filter, engine_user, reserved_read, scheduled_closures, specialty_links
 from ..auth import require_role
 from ..db import get_db
-from ..engine_user import ENGINE_AUTHOR
 from ..models import (
     AgeRange,
     ChangeRequest,
@@ -56,7 +55,7 @@ from ..models import (
 )
 from ..normalize_office import SPECIALTIES_KEY
 from ..schemas import HistoryPage, OfficeHistory
-from ..serializers import INSURANCE_VERIFIED_METHOD
+from ..system_name import SYSTEM_NAME
 from .change_requests import (
     CLOSURE_FIELDS,
     LIFECYCLE_TYPES,
@@ -286,46 +285,45 @@ def _changes(
     return out
 
 
-# The pseudo-name a harvest fill reads under: the same words the insurance
-# line already prints, from the one constant. It is never a person: no badge,
-# no account, no contributor mark.
-PIPELINE_VERIFIER = INSURANCE_VERIFIED_METHOD
-ENGINE_SUMMARY = f"Applied by the {INSURANCE_VERIFIED_METHOD}. Not a user-submitted request."
-# Every engine event reads as this one fixed sentence: the stored
+# A harvest fill is a kind of row this version reads and never writes: a
+# database filled by an earlier system may hold some. It reads under the one
+# name for what was not done by a person (`SYSTEM_NAME`).
+ENGINE_SUMMARY = f"Applied by {SYSTEM_NAME}. Not a user-submitted request."
+# Every harvest fill reads as this one fixed sentence: the stored
 # `changes_summary` is never read out to anyone. A word list would let a
 # source code such as "seed-007" or a bare page address through, so stored
 # text is not filtered at all, and no old or future wording can pass. Rows an
 # older fill path wrote keep their stored sentence in the database. Who
-# decided an engine fill: the engine, never the party that applied it, for
-# every reader.
+# decided a fill: `SYSTEM_NAME`, never the party that applied it, for every
+# reader.
 
 # The change types only the system writes: no signed-in route creates one. A
-# row of either kind with no submitter is the engine's own work, never a
+# row of either kind with no submitter is the system's own work, never a
 # deleted account's (otherwise a `clinic_seed` row would read "Submitted by
 # someone no longer listed"). The web app's engine-event check follows the
 # same rule.
 #
 # `clinic_list` is a system type too (no signed-in route writes one), but it is the clinic's own
-# list, NOT the engine's work: it never reads as the data hygiene engine and
+# list, NOT the system's work: it never reads as automatic and
 # never as a person. `is_engine_row` exempts it (`NOT_ENGINE_SYSTEM_TYPES`),
-# and so must every other engine predicate (the web app's included).
+# and so must every other such predicate (the web app's included).
 CLINIC_LIST = "clinic_list"
 SYSTEM_CHANGE_TYPES = ("harvest_apply", "clinic_seed", CLINIC_LIST, "directory_seed")
 NOT_ENGINE_SYSTEM_TYPES = frozenset({CLINIC_LIST})
 
 
 def is_engine_row(cr: ChangeRequest, engine_ids=frozenset()) -> bool:
-    """True when the data hygiene engine, not a person, wrote `cr`.
+    """True when the system, not a person, wrote `cr`.
 
     A harvest fill always is. A clinic seed is when no account submitted it;
     should a person ever submit one, their name stays on it. So is a row the
-    organization's own engine account (`engine_ids`) submitted, or
+    organization's own system account (`engine_ids`) submitted, or
     decided when nobody submitted it (the office stamp, a two-touch flag).
     A `clinic_list` row never is: it reads as their list."""
     if cr.change_type == "harvest_apply":
         return True
     if cr.change_type in NOT_ENGINE_SYSTEM_TYPES:
-        return False  # the clinic's own list is never the engine's work
+        return False  # the clinic's own list is never the system's work
     if cr.submitted_by:
         return cr.submitted_by in engine_ids
     if cr.processed_by and cr.processed_by in engine_ids:
@@ -334,8 +332,8 @@ def is_engine_row(cr: ChangeRequest, engine_ids=frozenset()) -> bool:
 
 
 def pipeline_verified(office: Office, rows: list[ChangeRequest], engine_ids=frozenset()) -> bool:
-    """Whether the office's verified badge was set by the data hygiene engine rather
-    than by a person: the verifier is the organization's engine user (`engine_ids`), or no verifier is recorded and a harvest fill was applied on the
+    """Whether the office's verified badge was set by the system rather than by a
+    person (only a database filled by an earlier one can say so): the verifier is the organization's system account (`engine_ids`), or no verifier is recorded and a harvest fill was applied on the
     same day the badge was set (the apply step sets both in one
     transaction). A deleted verifier also nulls the column, which is why the
     same-day fill is required rather than the null alone."""
@@ -383,8 +381,8 @@ def _schedule_ends(db: Session, org_id: str, rows: list[ChangeRequest]) -> dict[
 
 def _closure_detail(cr: ChangeRequest, schedule_ends: Optional[dict] = None) -> Optional[dict]:
     """The closure metadata a lifecycle request carried, or None. A close approved for a later
-    day carries `takes_effect_on` (that day); once the hourly pass has closed the office, `applied_by` (the data
-    hygiene engine); and, when the closing day ended without closing it, `schedule_ended` ("cancelled" by a
+    day carries `takes_effect_on` (that day); once the hourly pass has closed the office, `applied_by`
+    ("ReferralFinderX (automatic)"); and, when the closing day ended without closing it, `schedule_ended` ("cancelled" by a
     steward or "dropped" by the pass). Null otherwise."""
     if cr.change_type not in LIFECYCLE_TYPES:
         return None
@@ -398,7 +396,7 @@ def _closure_detail(cr: ChangeRequest, schedule_ends: Optional[dict] = None) -> 
         "notes": _text(detail.get("notes")),
         "successor_office_id": detail.get("successor_office_id") or None,
         "takes_effect_on": takes_effect_on,
-        "applied_by": ENGINE_AUTHOR if ended == "applied" else None,
+        "applied_by": SYSTEM_NAME if ended == "applied" else None,
         "schedule_ended": ended if ended in ("cancelled", "dropped") else None,
     }
 
@@ -414,8 +412,8 @@ def _event(
     directly": the client prints "Edited directly by" and the person from
     `submitted_by`, so no name is baked into a sentence.
 
-    An engine fill reads as the engine on both ends, with no provenance
-    block, for every reader."""
+    A row the system wrote reads "ReferralFinderX (automatic)" on both ends,
+    with no provenance block, for every reader."""
     ids = _office_ids(cr)
     if cr.status == "Applied":
         outcome = "applied"
@@ -432,21 +430,21 @@ def _event(
     provenance = None
     if cr.change_type == "harvest_apply":
         # No account proposed or decided it: the pipeline staged the value. A
-        # reader sees the engine on both ends and no provenance.
-        actor = PIPELINE_VERIFIER
-        decided_by = PIPELINE_VERIFIER
+        # reader sees the system on both ends and no provenance.
+        actor = SYSTEM_NAME
+        decided_by = SYSTEM_NAME
         summary = ENGINE_SUMMARY
     elif is_engine_row(cr, engine_ids):
-        # A clinic seed the engine wrote: the engine on both ends, the same as
+        # An office the directory source added, or an older clinic seed: the system on both ends, the same as
         # a harvest fill, but its stored summary is a fixed sentence and stays -- unless it stored a provenance
         # block, which a clinic never reads.
-        actor = PIPELINE_VERIFIER
-        decided_by = PIPELINE_VERIFIER
+        actor = SYSTEM_NAME
+        decided_by = SYSTEM_NAME
         if isinstance(cr.payload, dict) and PROVENANCE_KEY in cr.payload:
             summary = ENGINE_SUMMARY
     elif isinstance(cr.payload, dict) and PROVENANCE_KEY in cr.payload:
         # Any other row that stored a provenance block (a hand edit in the
-        # database) reads as the engine's sentence to a clinic, the same as
+        # database) reads as the fixed sentence to a clinic, the same as
         # change_requests._sealed_view does.
         summary = ENGINE_SUMMARY
     changes = _changes(cr, office, ages_ctx, spec_names)
@@ -559,14 +557,13 @@ def office_history(
 
     closure = office.closure
     verifier = office.verified_by
-    # A badge the pipeline set names the pipeline, not nobody: for those
+    # A badge an earlier system set names the system, not nobody: for those
     # offices "verified" means "applied and marked trusted", and the record
     # has to say which kind it is.
-    verified_by = (verifier.display_name or verifier.username) if verifier else None
+    verified_by = engine_user.shown_name(verifier) if verifier else None
     engine_ids = engine_user.engine_ids(db, user.org_id)
-    engine_stamped = office.verified_by_id is not None and office.verified_by_id in engine_ids
-    if engine_stamped or (verified_by is None and pipeline_verified(office, rows)):
-        verified_by = PIPELINE_VERIFIER
+    if verified_by is None and pipeline_verified(office, rows):
+        verified_by = SYSTEM_NAME
     schedule_ends = _schedule_ends(db, user.org_id, page)
     # The office's closing day still ahead, who approved it and when; null when none.
     scheduled = db.query(OfficeScheduledClosure).filter(
@@ -592,10 +589,7 @@ def office_history(
             "reason": closure.reason,
             "notes": closure.notes,
             "successor_office_id": closure.successor_office_id,
-            "recorded_by": (
-                (closure.recorded_by.display_name or closure.recorded_by.username)
-                if closure.recorded_by else None
-            ),
+            "recorded_by": engine_user.shown_name(closure.recorded_by) if closure.recorded_by else None,
             "recorded_at": closure.recorded_at,
         },
         "total": total,

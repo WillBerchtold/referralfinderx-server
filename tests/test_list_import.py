@@ -37,7 +37,7 @@ NEW_COLUMNS = ["street", "postal code", "website"]
 WITH_NEW = LIST_COLUMNS + NEW_COLUMNS
 SPECIALTIES = ["Cardiology", "Dermatology", "Neurology", "Urology", "Podiatry"]
 HOME_TOWNS = ["Waukesha", "New Berlin", "Caledonia", "Sheboygan", "Twin Lakes", "Jefferson", "Brookfield"]
-ENGINE = "ReferralFinderX data hygiene engine"
+ENGINE = "ReferralFinderX (automatic)"
 
 # The fingerprint of fictional_rows(900) sent with the ten original columns; pinned so the list rules in
 # app/list_import.py never change it.
@@ -454,7 +454,7 @@ def test_a_lead_outside_the_states_is_not_added_and_is_counted(db_session, seede
 
 def test_the_history_row_reads_as_the_clinics_list_not_as_a_person_or_the_engine(client, db_session, seeded):
     """One `clinic_list` row per added office, no submitter, not queued; the clinic's history route returns it as
-    that type and names neither a person nor the data hygiene engine."""
+    that type and names neither a person nor the system."""
     org = _clinic(db_session, seeded)
     _report, added, _before = _match_and_add(db_session, org)
     rows = db_session.query(ChangeRequest).filter_by(org_id=org.id, change_type="clinic_list").all()

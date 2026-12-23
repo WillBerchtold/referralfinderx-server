@@ -3,8 +3,9 @@ from typing import Any, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import object_session
 
-from . import insurance_tree_read
+from . import engine_user, insurance_tree_read
 from .models import Office
+from .system_name import SYSTEM_NAME
 
 # Every OfficeOut column typed as a plain `str` (schemas.py), never
 # `Optional[str]` -- so a stored database NULL there is not a valid value to
@@ -24,8 +25,9 @@ def _text(value: object) -> str:
 # Insurance attribution: the one fixed label every office's
 # `insurance_verified.method` carries. A constant, never a value from
 # `insurance_status_sources.source_class` -- that table is never read for a
-# response, at any access level.
-INSURANCE_VERIFIED_METHOD = "ReferralFinderX data hygiene engine"
+# response, at any access level. Nothing in this repository writes a plan's
+# date; a database that already holds some keeps reading them.
+INSURANCE_VERIFIED_METHOD = SYSTEM_NAME
 
 # Whether `office_insurance_status.verified_at` exists in this process's
 # database. None until the first office is serialized, then the catalog's
@@ -300,7 +302,7 @@ def _closure(office: Office) -> Optional[dict]:
         "reason": c.reason,
         "notes": c.notes,
         "successor_office_id": c.successor_office_id,
-        "recorded_by": (who.display_name or who.username) if who else None,
+        "recorded_by": _account_name(who),
         "recorded_at": c.recorded_at,
     }
 
@@ -319,17 +321,14 @@ def _same_clinic_person(office: Office, user):
     return user
 
 
-def _verifier_name(office: Office) -> str | None:
-    user = _same_clinic_person(office, office.verified_by)
-    if user is None:
-        return None
-    # The organization's engine account reads as the engine, by its reserved
-    # username (a display name is not trusted for this).
-    from .engine_user import is_engine_username  # engine_user imports this module's byline
+def _account_name(user) -> str | None:
+    """The name to show for an account, None for none. The organization's system
+    account reads "ReferralFinderX (automatic)", whatever name its row holds."""
+    return engine_user.shown_name(user) if user is not None else None
 
-    if is_engine_username(user.username or ""):
-        return INSURANCE_VERIFIED_METHOD
-    return user.display_name or user.username
+
+def _verifier_name(office: Office) -> str | None:
+    return _account_name(_same_clinic_person(office, office.verified_by))
 
 
 # --- Grouped view -----------------------------------------------------------

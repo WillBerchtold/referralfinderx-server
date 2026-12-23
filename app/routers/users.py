@@ -401,7 +401,7 @@ def update_user(
 
     # A changed display name is held to the name rule before anything moves
     # (Supabase included); the same name resent unchanged -- an older one too
-    # -- still saves. The engine's signature is reserved too.
+    # -- still saves. The system's own name is reserved too.
     if body.display_name is not None and body.display_name != target.display_name:
         markup_guard.check_person_name("display_name", body.display_name)
 

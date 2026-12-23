@@ -38,6 +38,7 @@ from ..models import (
     TicketMessage,
     User,
 )
+from ..system_name import shown_name
 from ..ticket_schemas import (
     AssignIn,
     CategoryIn,
@@ -143,7 +144,7 @@ def _row(db, viewer: User, t: SupportTicket, teams, counts, events, messages, na
         team_id=t.team_id, team_name=ticket_flow.team_label(team), team_kind=team.kind if team else None,
         team_archived=bool(team is not None and team.archived_at is not None),
         user_id=t.user_id,
-        submitted_by=(submitter or {}).get("name") or t.submitted_by_name or "",
+        submitted_by=(submitter or {}).get("name") or shown_name(t.submitted_by_name),
         raised_by_app=t.user_id is None and ticket_flow.is_system_raised(db, t),
         holder_id=t.assignee_id,
         holder_name=(holder or {}).get("name", ""),
@@ -220,7 +221,7 @@ def _detail(db: Session, user: User, t: SupportTicket, notice: str = "") -> Tick
         who = names.get(m.author_id) if m.author_id else None
         messages.append(TicketMessageOut(
             id=m.id, kind=m.kind or "reply", author_id=m.author_id,
-            author_name=(who or {}).get("name") or m.author_name or "",
+            author_name=(who or {}).get("name") or shown_name(m.author_name),
             from_submitter=(m.author_id is not None and m.author_id == t.user_id)
             or (m.author_id is None and t.user_id is None and m.author_name == t.submitted_by_name),
             body=m.body or "", removed=(m.body or "") == "", created_at=m.created_at,
@@ -231,13 +232,13 @@ def _detail(db: Session, user: User, t: SupportTicket, notice: str = "") -> Tick
         subject = names.get(e.subject_user_id) if e.subject_user_id else None
         event_rows.append(TicketEventOut(
             id=e.id, type=e.type, actor_kind=e.actor_kind, actor_id=e.actor_id,
-            actor_name=(actor or {}).get("name") or e.actor_name or "",
+            actor_name=(actor or {}).get("name") or shown_name(e.actor_name),
             from_team_id=e.from_team_id,
             from_team_name=ticket_flow.team_label(teams.get(e.from_team_id)) if e.from_team_id else None,
             to_team_id=e.to_team_id,
             to_team_name=ticket_flow.team_label(teams.get(e.to_team_id)) if e.to_team_id else None,
             subject_user_id=e.subject_user_id,
-            subject_user_name=(subject or {}).get("name") or e.subject_user_name or "",
+            subject_user_name=(subject or {}).get("name") or shown_name(e.subject_user_name),
             from_value=e.from_value, to_value=e.to_value, created_at=e.created_at,
         ))
     return TicketDetailOut(

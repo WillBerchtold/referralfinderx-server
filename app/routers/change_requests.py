@@ -12,6 +12,7 @@ from .. import (  # link_scheme: the one website rule
     ages,
     audit,
     clinic_tags,
+    engine_user,
     geo_write,
     link_scheme,
     markup_guard,
@@ -65,6 +66,7 @@ from ..schemas import (
     ChangeRequestOut,
     RejectIn,
 )
+from ..system_name import SYSTEM_NAME
 from ..unique_clash import lock_rows
 from .offices import _apply_insurance_and_custom
 
@@ -1013,7 +1015,7 @@ def _user_labels(db: Session, org_id: str, ids) -> dict[str, str]:
     rows = db.query(User.id, User.display_name, User.username).filter(
         User.id.in_(wanted), User.org_id == org_id
     ).all()
-    return {uid: (display or username) for uid, display, username in rows}
+    return {uid: engine_user.account_name(username, display) for uid, display, username in rows}
 
 
 def _office_ids(cr: ChangeRequest) -> list[int]:
@@ -1058,9 +1060,9 @@ def _serialize(
     """ChangeRequestOut carries new_values, which is computed rather than stored.
 
     Sealed answers: the answer never carries `payload._provenance` (who
-    collected and checked a value, and its source pages), and a row the
-    engine wrote -- or any row that stored a provenance block -- reads the
-    engine and the engine's sentence instead of its stored names and summary
+    collected and checked a value, and its source pages), and a harvest
+    fill -- or any row that stored a provenance block -- reads the
+    system's name and one fixed sentence instead of its stored names and summary
     (`_sealed_view`). The default seals: the safe answer for a caller that
     forgets to pass it. The database row is never changed.
     """
@@ -1119,13 +1121,13 @@ def _serialize(
 
 def _sealed_view(cr: ChangeRequest, out: dict) -> None:
     """A clinic caller's view of one serialized request: no
-    `_provenance` in the payload; an engine fill names the data hygiene
-    engine as submitter and decider; and the summary of an
-    engine fill, or of any row that stored a provenance block, is always
-    the engine's fixed sentence (`history.ENGINE_SUMMARY`) -- the stored
+    `_provenance` in the payload; a harvest fill reads
+    "ReferralFinderX (automatic)" as submitter and decider; and the summary of a
+    harvest fill, or of any row that stored a provenance block, is always
+    the fixed sentence (`history.ENGINE_SUMMARY`) -- the stored
     text is never read out, so no wording can pass. Mutates
     `out` only; `cr` is left as stored."""
-    from .history import ENGINE_SUMMARY, PIPELINE_VERIFIER  # history imports this module
+    from .history import ENGINE_SUMMARY  # history imports this module
 
     payload = cr.payload if isinstance(cr.payload, dict) else None
     had_provenance = bool(payload) and PROVENANCE_KEY in payload
@@ -1134,8 +1136,8 @@ def _sealed_view(cr: ChangeRequest, out: dict) -> None:
     if cr.change_type == "harvest_apply" or had_provenance:
         out["changes_summary"] = ENGINE_SUMMARY
     if cr.change_type == "harvest_apply":
-        out["submitted_by"] = PIPELINE_VERIFIER
-        out["processed_by"] = PIPELINE_VERIFIER
+        out["submitted_by"] = SYSTEM_NAME
+        out["processed_by"] = SYSTEM_NAME
 
 
 def _typed_value(payload, field: str) -> str:
@@ -1379,11 +1381,11 @@ def list_my_change_requests(db: Session = Depends(get_db), user: User = Depends(
 
 def _get_pending(db: Session, org_id: str, request_id: str) -> ChangeRequest:
     """The request approve, reject and withdraw act on. A row nobody
-    submitted for review -- an engine fill (`harvest_apply`), an ages seed
+    submitted for review -- a harvest fill (`harvest_apply`), an ages seed
     (`clinic_seed`), a direct edit (UNREVIEWED_CHANGE_TYPES) -- is not in
     the review queue (`GET /change-requests`, `/mine`) and is not
     actionable either: it answers the same 404 as an unknown id, for every
-    caller (a no-op answer would serialize an engine fill's raw provenance
+    caller (a no-op answer would serialize a harvest fill's raw provenance
     to any Basic account that knew its id)."""
     cr = db.query(ChangeRequest).filter(
         ChangeRequest.id == request_id, ChangeRequest.org_id == org_id,

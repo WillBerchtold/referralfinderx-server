@@ -1,5 +1,5 @@
 """Every roster reads `clinic_people` (app/clinic_people.py), the one query
-that lists a clinic's people (and never the data hygiene engine's account).
+that lists a clinic's people (and never its system account).
 The scan below keeps every `users` query in the app on that path or on a
 pinned site.
 """

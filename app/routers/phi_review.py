@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from .. import (
     audit,
+    engine_user,
     phi,
     phi_guard,
     phi_sweep,  # noqa: F401  (unused here; kept so the router loads the same modules as before)
@@ -18,6 +19,7 @@ from .. import (
 from ..auth import require_role
 from ..db import get_db
 from ..models import Office, PersonalNote, Role, SupportTicket, TicketMessage, UsageEvent, User
+from ..system_name import SYSTEM_NAME, shown_name
 
 router = APIRouter(tags=["phi-review"])
 
@@ -102,6 +104,9 @@ def _label(display_name: Optional[str], username: Optional[str], fallback: Optio
     `fallback` is the name written onto the row at deletion time -- a ticket
     outlives its submitter, so a thread whose author is gone still reads.
     """
+    if engine_user.is_engine_username(username or ""):
+        return SYSTEM_NAME
+    fallback = shown_name(fallback)
     return (phi_guard.safe_label(display_name, phi_guard.PROSE_RULES) or phi_guard.safe_label(username)
             or phi_guard.safe_label(fallback, phi_guard.PROSE_RULES)).strip() or "Unknown"
 

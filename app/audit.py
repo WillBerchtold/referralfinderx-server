@@ -161,13 +161,13 @@ ADMIN_EVENT_TYPES = frozenset({
     # `user.*` row), `credits` and `giver_kind` -- never the reason.
     "contributors.credits_awarded",
     # Scheduled closures (app/scheduled_closures.py): the hourly pass closing an office on the day a steward approved
-    # (the actor is the clinic's data hygiene engine account), and a steward cancelling a closing day before it
+    # (the actor is the clinic's system account), and a steward cancelling a closing day before it
     # comes (DELETE /offices/{office_id}/scheduled-closure). Details: `office_id`, `request_id` and the day
     # (`closed_on` / `closing_on`) -- ids and a date, never the reason or notes.
     "scheduled_closure.applied",
     "scheduled_closure.cancelled",
     # The pass deleting a closing day it could not apply (the office was closed another way, or is no longer the
-    # clinic's): the engine account, ids and the day only.
+    # clinic's): the system account, ids and the day only.
     "scheduled_closure.dropped",
     # Sign-in links: the account itself linking its Microsoft work account
     # (POST /me/sign-in-links/microsoft/finish), removing the link (DELETE /me/sign-in-links/microsoft), and a refused

@@ -68,11 +68,11 @@ def test_every_role_sees_the_attribution_and_never_the_citation(client, dated_of
         assert resp.status_code == 200, email
         body = resp.json()
         assert body["insurance_verified"] == {
-            "method": "ReferralFinderX data hygiene engine",
+            "method": "ReferralFinderX (automatic)",
             "verified_at": "2026-10-07",
         }, email
         text = resp.text
-        assert "ReferralFinderX data hygiene engine" in text
+        assert "ReferralFinderX (automatic)" in text
         assert "2026-10-07" in text
         for leaked in (QUOTE, "example.test", "source_class", "system_site", "fetched_at"):
             assert leaked not in text, (email, leaked)
@@ -83,7 +83,7 @@ def test_the_list_carries_the_same_object(client, dated_office):
     assert resp.status_code == 200
     row = next(o for o in resp.json() if o["id"] == dated_office.id)
     assert row["insurance_verified"] == {
-        "method": "ReferralFinderX data hygiene engine",
+        "method": "ReferralFinderX (automatic)",
         "verified_at": "2026-10-07",
     }
     assert QUOTE not in resp.text and "example.test" not in resp.text

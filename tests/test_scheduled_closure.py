@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import event, text
 
 from app import scheduled_closures as sc
-from app.engine_user import ENGINE_AUTHOR, engine_user_id
+from app.engine_user import engine_user_id
 from app.main import app
 from app.models import (
     ChangeRequest,
@@ -27,6 +27,7 @@ from app.models import (
     UsageEvent,
     User,
 )
+from app.system_name import SYSTEM_NAME
 
 from .conftest import auth_headers
 
@@ -356,7 +357,7 @@ def test_a_master_row_is_never_closed_by_the_pass(db_session, seeded):
 
 # --- history ---------------------------------------------------------------------------------------
 
-def test_history_shows_the_closing_day_then_the_engine_on_the_day(client, seeded, db_session):
+def test_history_shows_the_closing_day_then_the_system_on_the_day(client, seeded, db_session):
     office = seeded["offices"]["cardio_pdvc"]
     day, request_id = _schedule(client, office.id, days=4)
     before = client.get(f"/offices/{office.id}/history", headers=STEWARD).json()
@@ -373,11 +374,11 @@ def test_history_shows_the_closing_day_then_the_engine_on_the_day(client, seeded
     assert after["scheduled_closure"] is None and after["is_closed"] is True
     event_after = next(e for e in after["events"] if e["id"] == request_id)
     assert event_after["closure"]["takes_effect_on"] == day.isoformat()
-    assert event_after["closure"]["applied_by"] == ENGINE_AUTHOR == "Data hygiene engine"
+    assert event_after["closure"]["applied_by"] == SYSTEM_NAME == "ReferralFinderX (automatic)"
     assert event_after["decided_by"] == "steward", "the approver line is unchanged"
     assert after["closure"]["closed_on"] == day.isoformat() and after["closure"]["recorded_by"] == "steward"
     page = client.get("/history", headers=STEWARD).json()
-    assert next(e for e in page["events"] if e["id"] == request_id)["closure"]["applied_by"] == ENGINE_AUTHOR
+    assert next(e for e in page["events"] if e["id"] == request_id)["closure"]["applied_by"] == SYSTEM_NAME
 
 
 def test_a_close_for_today_carries_no_takes_effect_on(client, seeded):
