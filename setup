@@ -674,7 +674,7 @@ no_secrets() {
     {
       for (i = 1; i <= n; i++) $0 = without($0, hide[i])
       gsub(/:\/\/[^ ]*@/, "://(hidden)@")
-      gsub(/[Bb]earer +[^ ,"\047]+|eyJ[A-Za-z0-9._-]+/, "(hidden)")
+      gsub(/[Bb][Ee][Aa][Rr][Ee][Rr] +[^ ,"\047]+|[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]["\047]?: *["\047]?[Bb][Aa][Ss][Ii][Cc] +[^ ,"\047]+|eyJ[A-Za-z0-9._-]+/, "(hidden)")
       gsub(/[?&]code=[^ &"\047]+/, "?code=(hidden)")
       while (match(tolower($0), /(password|passwd|secret|token|key)["\047]?[=:] *("[^"]*"|\047[^\047]*\047|["\047]?[^ ,"\047]+)/))
         $0 = substr($0, 1, RSTART - 1) "(hidden)" substr($0, RSTART + RLENGTH)

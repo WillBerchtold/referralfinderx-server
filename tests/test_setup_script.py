@@ -540,15 +540,16 @@ def test_an_update_that_does_not_start_shows_the_log_of_the_part_that_failed_and
         *(f"line {n}" for n in range(1, 16)), "Authorization: Bearer ferry-22", "GET /sign-in/back?code=ferry-23&state=1",
         "password='ferry 24 slip'", "id eyJhbGciOi.eyJzdWIi.c2ln", f"connecting to postgresql://rfx:{password}@db:5432/rfx",
         f"tried {password} twice", "mail.example.org did not take quay lamp (7) for clinic", "{'password': 'harbor9', 'port': 5432}",
+        "AUTHORIZATION: BEARER ferry-25", "authorization: basic ferry26==",
         "RuntimeError: Refusing to start: SMTP_PORT must be a number."]))
     code, screen, before = update(clinic, answers=CONTACT)
     assert code == 1, screen
     shown = screen[screen.index("is unhealthy"):screen.index("The update stopped: the new version did not start (above).")]
     assert "\n  API: the last lines of its own log\n" in shown and "a line of" not in shown, screen
     assert re.findall(r"^  \| (.*)$", shown, re.M) == [
-        *(f"line {n}" for n in range(10, 16)), "Authorization: (hidden)", "GET /sign-in/back?code=(hidden)&state=1",
+        *(f"line {n}" for n in range(12, 16)), "Authorization: (hidden)", "GET /sign-in/back?code=(hidden)&state=1",
         "(hidden)", "id (hidden)", "connecting to postgresql://(hidden)@db:5432/rfx", "tried (hidden) twice",
-        "mail.example.org did not take (hidden) for clinic", "{'(hidden), 'port': 5432}",
+        "mail.example.org did not take (hidden) for clinic", "{'(hidden), 'port': 5432}", "AUTHORIZATION: (hidden)", "(hidden)",
         "RuntimeError: Refusing to start: SMTP_PORT must be a number."], screen
     assert "(more of it: docker compose --project-name rfx-test logs api)" in shown, screen
     for secret in (password, "quay lamp", "harbor9", "ferry", "eyJ"):
