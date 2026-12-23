@@ -53,6 +53,9 @@ what that load added.
 New patients, children and Spanish are kept as the list says them (`status_of`): yes is accepted, no is declined,
 a yes or no followed by more ("yes - 3 month wait") is that, and a word that answers that column ("Sí" for Spanish,
 "Kids only" for children) is read; anything else (blank, "Waitlist", "12+", "call", "?") is unknown.
+
+A wait time is kept as typed. Ages seen are read by `ages.read_cell`; a cell it cannot read is left blank and named
+in `blanked`, like a ZIP code.
 """
 from __future__ import annotations
 
@@ -69,6 +72,7 @@ from sqlalchemy import func, text
 from sqlalchemy.orm import Session
 
 from . import (
+    ages,
     audit,
     geo_names,
     list_import,
@@ -82,6 +86,7 @@ from . import (
 from .geo_write import find_or_make_town
 from .list_import import STATE_NAMES, ListLead, ListRefused
 from .models import (
+    AgeRange,
     GeoTown,
     InsuranceNode,
     InsurancePlan,
@@ -109,6 +114,23 @@ SAME_AS_ROW = "Same office as row {row}: the same name, town and specialty, and 
 DOCTOR_JOINS = "Same office as row {row}, with another doctor: {doctor} is added to it."
 ALREADY_HERE = ("Already in your directory: an office with the same name, town and specialty, and no phone, fax or "
                 "street that differs. It was not changed.")
+# What is said beside a wait or ages cell of an added office (`blanked`). Two rows of one office can say different things,
+# and so can one row's children answer and its ages: what cannot be told is left blank, never chosen.
+AGES_UNREAD = ("These ages could not be read, so they are not loaded. Write them like “5 to 12”, “18 and over” or "
+               "“All ages”.")
+AGES_DIFFER = "Row {row} says “{ages}” for the same office, so the office’s ages are left blank."
+WAITS_DIFFER = "Row {row} says “{wait}” for the same office, and that wait is kept."
+WAIT_IS_A_DATE = ("This is only a date. It is kept as typed. Excel can turn “2-3” into a date: write “2 to 3 weeks” if "
+                  "that is what was meant.")
+NO_CHILDREN = "This row says no children, and its ages include children, so the ages are left blank."
+NO_CHILDREN_ROW = "Row {row} says no children, and these ages include children, so the office’s ages are left blank."
+SEES_CHILDREN = "This row says it sees children, and its ages start at 18 or later, so the ages are left blank."
+SEES_CHILDREN_ROW = ("Row {row} says the office sees children, and these ages start at 18 or later, so the office’s ages "
+                     "are left blank.")
+# In the directory's own download both answers are kept, as the directory holds them, and the row is named.
+NO_CHILDREN_KEPT = "This row says no children, and its ages include children. Both are kept, so check which is right."
+SEES_CHILDREN_KEPT = ("This row says it sees children, and its ages start at 18 or later. Both are kept, so check which is "
+                      "right.")
 # The most different values of one kind (specialties, subspecialties, tags, insurance headings) read against the
 # standard names in one load; the rest are kept as typed, and the review says how many.
 MAX_DISTINCT = 400
@@ -286,6 +308,18 @@ class LoadLead(ListLead):
     no_town: bool = False
     # The doctors the row names (a list kept by doctor), and those of its repeats.
     doctors: list = field(default_factory=list)
+    # The wait for a visit, as typed; and the ages seen, as typed and as read (None: the cell cannot be read). Each with
+    # the row it came from, which is a later one when the office's first row has a blank cell.
+    booking_delay: str = ""
+    wait_row: int = 0
+    ages_seen: str = ""
+    age_ranges: Optional[list] = None
+    ages_row: int = 0
+    # Every cell that gave these ages (rows of one office can write the same ages two ways); whether another row
+    # gave different ones; and the rows that said yes or no to children: [(row, Status)].
+    ages_cells: list = field(default_factory=list)
+    ages_differ: bool = False
+    children_rows: list = field(default_factory=list)
 
 
 @dataclass
@@ -316,7 +350,11 @@ class LoadReport:
     to_add: list = field(default_factory=list)      # [{row, name, town, state}]
     already: list = field(default_factory=list)     # [{row, name, reason}]
     look: list = field(default_factory=list)        # [{row, reason}]
-    blanked: list = field(default_factory=list)     # [{row, field}]: added, that cell left blank
+    # A cell of an added office left blank, or kept with something to say: [{row, name, field, typed, reason}]
+    # (`reason` empty: the cell could not be read).
+    blanked: list = field(default_factory=list)
+    # How each different ages cell was read, in the words an office page uses: [{typed, read_as, offices}].
+    ages_read: list = field(default_factory=list)
     towns_added: int = 0
     # The typed values the review lists, one per value (app/list_names.py): [{kind, typed, state, offices, outcome,
     # standard, suggestions, chosen}] (`chosen`: the accepted value, "keep", or None).
@@ -358,6 +396,7 @@ class LoadReport:
     def out(self) -> dict:
         return {**self.counts(), "added": self.added, "applied": self.applied, "snapshot_id": self.snapshot_id,
                 "adding": self.to_add, "already": self.already, "look": self.look, "blanked": self.blanked,
+                "ages_read": self.ages_read,
                 "unknown_specialties": self.unknown_specialties, "towns_loaded": self.towns_loaded,
                 "names": self.names, "new_plans": self.new_plans,
                 "no_town": self.no_town, "state_chosen": self.state_chosen, "unread": self.unread,
@@ -610,6 +649,23 @@ def _said(text: str) -> str:
     return "" if (text or "").strip().casefold() in _NOTHING else text
 
 
+def _wait(text: str, own_list: bool) -> str:
+    """A wait time as typed. "None" is an answer here (no wait), and the clinic's own download is kept whole."""
+    return text if own_list or text.strip().casefold() == "none" else _said(text)
+
+
+_MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|"
+          r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
+# "2026-02-03", "2/3/2026", "3-Feb", "3 Feb 2026", "Feb-03", "February 3, 2026".
+_ONLY_A_DATE = re.compile(rf"\d{{4}}-\d\d?-\d\d?|\d\d?[/-]\d\d?[/-]\d{{2,4}}|\d\d?[ -]{_MONTH}(?:[ -]\d{{2,4}})?|"
+                          rf"{_MONTH}[ -]\d{{1,4}}(?:,? \d{{4}})?", re.I)
+
+
+def _typed_key(text: str) -> str:
+    """A cell as typed, case and spacing aside ("<18" and "18+" stay two cells)."""
+    return " ".join((text or "").casefold().split())
+
+
 def _number(text: str) -> str:
     """A phone or fax as typed; a cell with no digit in it ("n/a", "none") is no number."""
     return text if any(c.isdigit() for c in text or "") else ""
@@ -646,8 +702,14 @@ def _leads(parsed) -> list[LoadLead]:
             postal_code=_said(row["postal_code"]), website=_said(row["website"]), tags=row["tags"], county=" ".join(row["county"].split()),
             statuses={kind: status_of(row[cell], kind, cell in binary) for cell, kind in _STATUS_CELLS},
             insurers=dict(row["insurers"] or {}), typed_state=row["state"],
-            doctors=doctors_in(row["doctor"], parsed.own_list)))
+            doctors=doctors_in(row["doctor"], parsed.own_list), booking_delay=_wait(row["wait_time"], parsed.own_list),
+            ages_seen=_said(row["ages_seen"])))
         lead = out[-1]
+        lead.age_ranges = ages.read_cell(lead.ages_seen) if lead.ages_seen else None
+        lead.wait_row = lead.ages_row = lead.row_no
+        lead.ages_cells = [lead.ages_seen]
+        if lead.statuses["pedi"] != Status.unknown:
+            lead.children_rows = [(lead.row_no, lead.statuses["pedi"])]
         if not _fold(lead.provider_name) and lead.doctors:
             # A row with a doctor and no office name: the office is named after the doctor, as it would be when
             # added by hand.
@@ -1153,6 +1215,8 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
         if any(seen.same(other) for other in directory.get(key, ())):
             report.already.append({"row": lead.row_no, "name": lead.provider_name, "reason": ALREADY_HERE})
             continue
+        if lead.ages_seen and lead.age_ranges is None:
+            _note(report, lead, "ages seen", lead.ages_seen, AGES_UNREAD)
         twin = next((other for other in kept.get(key, ()) if seen.same(other)), None)
         if twin is not None:
             first = lead_of_row[twin.row]
@@ -1174,6 +1238,7 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
                        for k, cols in columns_of.items() if len(cols) > 1]
     made: set = set()
     people: set = set()
+    readings: dict = {}
     held_geoids = {g for (g,) in db.query(Town.geoid).filter(Town.org_id == org.id, Town.geoid.isnot(None))}
     held_own = {((s or "").upper(), (n or "").casefold()) for n, s in db.query(Town.name, Town.state).filter(
         Town.org_id == org.id, Town.geoid.is_(None))}
@@ -1191,9 +1256,16 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
             report.towns_added += 1
             made.add(("geo", lead.geoid))
         if lead.postal_code and not list_import_add._kept_zip(lead.postal_code):
-            report.blanked.append({"row": lead.row_no, "field": "ZIP code"})
+            _note(report, lead, "ZIP code", lead.postal_code)
         if lead.website and not list_import_add._kept_website(lead.website):
-            report.blanked.append({"row": lead.row_no, "field": "website"})
+            _note(report, lead, "website", lead.website)
+        if _ONLY_A_DATE.fullmatch(lead.booking_delay.strip()):
+            _note(report, lead, "wait time", lead.booking_delay, WAIT_IS_A_DATE, lead.wait_row)
+        _settle_ages(lead, parsed.own_list, report)
+        for cell in lead.ages_cells if lead.age_ranges else ():
+            read = readings.setdefault(_typed_key(cell), {
+                "typed": cell, "read_as": ages.format_ranges(ages.read_cell(cell) or []), "offices": 0})
+            read["offices"] += 1
         agreed, disagreed = _combined_answers(lead, keys)
         report.insurance_answers += len(agreed)
         people.update(d.key for d in lead.doctors)
@@ -1205,16 +1277,68 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
     report.new_plans = _plans_to_add(db, org, chosen) if adding else []
     report.plans_added = len(report.new_plans)
     report.disagree.sort(key=lambda d: d["row"])
+    report.blanked.sort(key=lambda b: b["row"])
+    report.ages_read = sorted(readings.values(), key=lambda r: (-r["offices"], r["typed"]))
     report.doctors = len(people)
     held = _clinic_doctors(db, org.id)
     report.doctors_added = len(people - set(held))
     return adding, chosen
 
 
+def _note(report: LoadReport, lead: LoadLead, cell: str, typed: str, reason: str = "", row: int = 0) -> None:
+    """Names a cell of an added office in the review: its row, the office, what was typed and why."""
+    report.blanked.append({"row": row or lead.row_no, "name": lead.provider_name, "field": cell, "typed": typed,
+                           "reason": reason})
+
+
+def _same_ages(one: list, other: list) -> bool:
+    """Whether two readings are the same ages, however they are cut ("5 to 12; 13 to 17" is "5 to 17")."""
+    def joined(ranges: list) -> list:
+        return ages.join_ranges([{"min_age_months": m, "under_age_months": u} for m, u in ranges])
+    return joined(one) == joined(other)
+
+
+def _settle_ages(lead: LoadLead, own_list: bool, report: LoadReport) -> None:
+    """The office's ages once every row of it is read: left blank where two rows gave different ones, and where a row
+    said no to children beside ages that include them, or yes beside ages that start at 18 or later. The children
+    answer is kept. In the directory's own download both are what the directory holds: both are kept, and named."""
+    if lead.ages_differ:
+        lead.age_ranges = None
+    if not lead.age_ranges:
+        return
+    children = min(low for low, _ in lead.age_ranges) < 18 * 12
+    against = Status.declined if children else Status.accepted
+    row = next((n for n, said in sorted(lead.children_rows, key=lambda r: r[0] != lead.ages_row) if said == against), None)
+    if row is None:
+        return
+    if own_list:
+        _note(report, lead, "ages seen", lead.ages_seen, NO_CHILDREN_KEPT if children else SEES_CHILDREN_KEPT,
+              lead.ages_row)
+        return
+    here, elsewhere = (NO_CHILDREN, NO_CHILDREN_ROW) if children else (SEES_CHILDREN, SEES_CHILDREN_ROW)
+    _note(report, lead, "ages seen", lead.ages_seen, here if row == lead.ages_row else elsewhere.format(row=row),
+          lead.ages_row)
+    lead.age_ranges = None
+
+
 def _join(first: LoadLead, other: LoadLead, keys: dict, chosen: dict, report: LoadReport) -> list:
     """A repeat row joins the office of the row it repeats: its doctors, tags and insurance answers are added to
-    it. Where the two rows differ on a plan the answer is left unknown, and the review says so. Returns the doctors
-    it added."""
+    it, and its wait and ages where the rows above have none. Where the two rows differ on a plan the answer is left
+    unknown, and the review says so; a different wait or different ages are named too. Returns the doctors it added."""
+    if other.booking_delay and not first.booking_delay:
+        first.booking_delay, first.wait_row = other.booking_delay, other.row_no
+    elif other.booking_delay and _typed_key(other.booking_delay) != _typed_key(first.booking_delay):
+        _note(report, other, "wait time", other.booking_delay,
+              WAITS_DIFFER.format(row=first.wait_row, wait=first.booking_delay))
+    if other.age_ranges and not first.age_ranges:
+        first.age_ranges, first.ages_seen, first.ages_row = other.age_ranges, other.ages_seen, other.row_no
+        first.ages_cells = other.ages_cells
+    elif other.age_ranges and _same_ages(first.age_ranges, other.age_ranges):
+        first.ages_cells = first.ages_cells + other.ages_cells
+    elif other.age_ranges:
+        first.ages_differ = True
+        _note(report, other, "ages seen", other.ages_seen, AGES_DIFFER.format(row=first.ages_row, ages=first.ages_seen))
+    first.children_rows = first.children_rows + other.children_rows
     had = {d.key for d in first.doctors}
     new = [d for d in other.doctors if d.key not in had]
     first.doctors = first.doctors + new
@@ -1353,6 +1477,8 @@ def load(db: Session, user: User, columns: list, rows: list, *, state: str = "",
                 for k, plan in zip(column_keys, plans_of):
                     plan_by_key[k] = plan
             for office, lead in zip(added.added, added.added_leads):
+                db.add_all(AgeRange(org_id=org.id, office_id=office.id, min_age_months=low, under_age_months=under)
+                           for low, under in lead.age_ranges or ())
                 agreed, _ = _combined_answers(lead, keys)
                 # Two keys can still land on one plan (a plan the person chose that is linked to a line another
                 # column names): one answer per plan, and only where they agree.
@@ -1391,7 +1517,8 @@ def directory_state(db: Session, user: User) -> dict:
     insurance list knows (and the other names people write for them), folded: a column whose cells mostly name them
     is read as a list of insurance plans, whatever it is called. `specialties` are the specialty names and their
     other spellings ("Cardiologist", "Ortho"), so a column whose cells name specialties is read as the specialty
-    whatever it is called."""
+    whatever it is called. `columns` are the column names this server takes, so a newer web app never sends one it
+    would refuse."""
     org = db.get(Organization, user.org_id)
     index = standard_names.insurance_index(db)
     insurers = sorted(set(index.names) | {"medicaid", "medicare"}) if index is not None else []
@@ -1400,7 +1527,8 @@ def directory_state(db: Session, user: User) -> dict:
                      if (s or "").upper() in STATE_NAMES})
     return {"offices": offices, "can_load": org is not None and org.kind == "tenant",
             "towns_loaded": db.query(GeoTown.geoid).first() is not None, "states": states,
-            "tags": _standard_tags(), "insurers": insurers, "specialties": _specialty_words()}
+            "tags": _standard_tags(), "insurers": insurers, "specialties": _specialty_words(),
+            "columns": list(list_import.COLUMNS)}
 
 
 def _standard_tags() -> list[str]:

@@ -30,8 +30,8 @@ To take a load back, see [Undo](#undo).
 - **Master only, own clinic only.** No route takes an organization.
 - **Only the chosen columns are sent**, under the list's own names (`name`, `town`, `state`, `phone`, `fax`,
   `county`, `specialty`, `subspecialty`, `tags`, `street`, `postal code`, `website`, `new patients`, `children`,
-  `Spanish`, `doctor`, `insurer:<name>`). A list needs a `name` or a `doctor` column. At most 5,000 rows and 200 characters a cell (400 for `tags` and the
-  subspecialty together, the office editor's cap), inside the API's 1 MB request limit. The browser reads only
+  `Spanish`, `doctor`, `wait time`, `ages seen`, `insurer:<name>`). A list needs a `name` or a `doctor` column. At most 5,000 rows and 200 characters a cell (400 for `tags` and the
+  subspecialty together and 120 for `wait time`, the office editor's caps), inside the API's 1 MB request limit. The browser reads only
   filled rows and columns (at most 50,000 and 300), so a cell far out or a very wide line never freezes it, and a
   workbook part that declares entities is refused. At most 400 different values of a kind are read one by one in
   the review; the rest are kept as typed and counted.
@@ -78,6 +78,26 @@ To take a load back, see [Undo](#undo).
   Spanish; "Kids only" for children; "18+" for children is no) is read. Blank or anything else ("Waitlist", "12+",
   "?") is unknown, never a guessed yes. Insurance cells: Y and N are kept against the chosen plan; blank or U is
   unknown. A ZIP or website that cannot be read is left blank and said.
+- **Wait time** is how long a new patient waits for a visit, the same line as on the office's page. It is kept as typed: "2
+  weeks", "<1 week", "None". "N/A", "Unknown" and "?" are left blank. In a column headed with one unit ("Wait (weeks)")
+  the app adds it to a bare number: "4" is sent as "4 weeks". A wait that is only a date ("3-Feb") is kept and named in
+  the review, because a spreadsheet program can turn "2-3" into one.
+- **Ages seen** are the ages the whole office sees, as a range or up to four: "5 to 12", "Ages 5 through 12", "18 and
+  over", "18+", "18 plus", "Under 18", "<18", "Birth to 5", "6 months to 4 years", "Adults", "Adults (18+)", "All
+  ages", or "0 to 12; 65 and over" with ";" between two. The last age is included, so "5 to 12" is until the 13th
+  birthday; only "0 to 3" by itself is until the third, as early childhood programs use it. "Over 18" is 18 and over,
+  as adults; "over" a younger age could start at that age or the next, so it is not read. An office page reads them
+  back in its own words ("Ages 5 through 12"). "5-12" is read too, but a spreadsheet program can turn it into a date.
+  A cell that cannot be read so ("Children", "ask"), or ranges that overlap, leaves the ages blank. The review lists
+  how each different cell was read, with its number of offices, and names each row whose ages could not be read, with
+  the office and what was typed.
+- **Ages and the children answer.** A row that says no to children beside ages that start below 18, or yes beside ages
+  that start at 18 or later, keeps its answer, has its ages left blank, and is named in the review.
+- **A blank cell never clears anything.** A load adds offices and never changes one already there, so neither a blank
+  nor a filled cell touches what an office already has. On a new office a blank cell leaves the field blank.
+- **Rows of one office.** Where a row repeats an office above it, its wait time and ages fill what the rows above left
+  blank. Ages that differ leave the office's ages blank; a wait that differs is not used, and the first one is kept. Both
+  are named in the review. A children answer in one row is held against the ages in another in the same way.
 - **Patient information** refuses the whole spreadsheet, naming the row (or the insurance column), never the value.
 
 ## Yes or no answers: one closed rule
@@ -103,8 +123,8 @@ Headings:
 
 - A yes or no field is matched without asking only by a heading of its own closed list ("New patients",
   "Accepting new pts?", "Peds", "Spanish (Y/N)"). Any other heading that points to it ("Closed to new patients",
-  "Spanish interpreter needed", "Ages seen" is not one) is asked, nothing chosen: "Y is loaded as: taking new
-  patients", or the reverse.
+  "Spanish interpreter needed") is asked, nothing chosen: "Y is loaded as: taking new patients", or the reverse.
+- "Age" alone is asked, never matched as the ages seen: such a column may hold a patient's age.
 - A single-plan column is matched without asking only when its whole heading is a plan or program the standard
   list knows (or one of the clinic's own plans), or it sits under an insurer group heading. Any other heading,
   including a known plan with more words ("Medicaid termed", "Aetna dropped"), is asked, nothing chosen.
@@ -161,8 +181,9 @@ and the office page lists them. One person at three offices is one provider link
 office, one row each, under the column names above, with one `insurer:<name>` column for each plan. The columns match
 by themselves when the file is chosen again, and loading it into an empty directory gives the same offices.
 
-The app knows the file by its header row, which has all sixteen columns, and tells the server (`own_list`). The rules
-here are for that file only; any other spreadsheet is read as described above.
+The app knows the file by its header row, which has every column (a file from a server before `wait time` and `ages
+seen` lacks those two and is still known), and tells the server (`own_list`). The rules here are for that file only; any
+other spreadsheet is read as described above.
 
 - **Cells are taken as written.** A street is not split and a phone number is not rewritten. Names still go through
   the review.
@@ -174,10 +195,14 @@ here are for that file only; any other spreadsheet is read as described above.
   text. The load takes that apostrophe off again.
 - **Doctors** are written as "Rita Ames, MD", with ";" between two. Credentials that would not be read that way go in
   brackets, "Rita Ames [LMHCA]", and are kept as they are.
-- **Line breaks** in a cell are read back as spaces.
-- **Not in the file:** closed offices, hidden plans, notes, wait times, ages seen, an office's second and later
-  specialties, site labels, NPI and license numbers, links to a group or practice, your own columns and the dates
-  offices were checked. The file is not a backup; see [upgrade-and-backup.md](upgrade-and-backup.md).
+- **Wait time** is what the office has, "N/A" included. **Ages seen** are in the words of the office page, with " · "
+  between two ranges, and are read back as the same ranges. Where the children answer goes against them, both are
+  kept and the review names the row.
+- **Line breaks** in a cell, and several spaces in a row, are read back as one space.
+- **Not in the file:** closed offices, hidden plans, notes, ages for one program or one doctor, where the ages came from,
+  an office's second and later specialties, site labels, NPI and license numbers, links to a group or practice, your own
+  columns and the dates offices were checked. The file is not a backup; see
+  [upgrade-and-backup.md](upgrade-and-backup.md).
 - **What the load leaves out or joins.** An office with a name and nothing else is in the file, but is not loaded. Two
   offices with the same name, town and specialty load as one when they have no different phone, fax or street: one of
   them has none, or only their site labels differ.
@@ -202,7 +227,7 @@ Never a cell, a column name or a file name.
 
 | Method | Path | Least role | What it does |
 |---|---|---|---|
-| GET | `/list-import` | Master | The clinic's open office count, its towns' states, whether the town list is loaded. |
+| GET | `/list-import` | Master | The clinic's open office count, its towns' states, whether the town list is loaded, and the names of the columns this server takes (`columns`). |
 | POST | `/list-import/preview` | Master | What a load would do. Writes nothing. |
 | POST | `/list-import/apply` | Master | The load. |
 | POST | `/list-export` | Master | The clinic's whole list as a CSV file. No body. |
@@ -217,7 +242,12 @@ the clinic's own downloaded list; `state` is the two-letter state for rows that 
 `no_town`, each with its row number), `names` (each typed value with its kind, state, office count, outcome,
 standard name, suggestions, the answer applied and its `ref`; an insurer heading that asks its lines has
 `ask_lines` and each suggestion `in_state`), `new_plans`, `unclear` (the yes or no cells that were not a plain
-answer, `[{text, count}]`), `unread_columns` and, after a load, `added` and `snapshot_id`.
+answer, `[{text, count}]`), `unread_columns` and, after a load, `added` and `snapshot_id`. `ages_read` is how each
+different ages cell was read, `[{typed, read_as, offices}]`. Each `blanked` entry has the office's `name`, the `field`,
+what was `typed` and the `reason` in words (empty when the cell simply could not be read).
+
+A column the server does not know refuses the list, so the web app offers `wait time` and `ages seen` only when `columns`
+names them; a server from before the two answers no `columns`.
 
 The outcomes come from one function, `app/list_names.py`'s `suggest`, which reads `app/standard_names.py` with the
 row's state, ZIP and county and the database's insurance list; the clinic's own towns are found first.

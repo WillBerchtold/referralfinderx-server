@@ -1,8 +1,8 @@
 """A Master downloads the clinic's whole list (app/list_export.py, POST /list-export) and the list import reads it back.
 
 The round trip is the point: a directory with accents, commas, quotes, leading zeros, formula-like cells, several
-doctors, plans with names that read like something else, twin towns, parts of towns and a town of the clinic's own is
-downloaded, loaded into another clinic's empty directory, and compared office by office.
+doctors, wait times in any words, ages of every kind, plans with names that read like something else, twin towns, parts
+of towns and a town of the clinic's own is downloaded, loaded into another clinic's empty directory, and compared office by office.
 `fixtures/list-export/offices.csv` is that download, byte for byte, and `offices-as-read.json` is what the web app
 sends for it: the app's own tests hold the same two files, so the pair is proved from both sides.
 
@@ -24,6 +24,7 @@ from sqlalchemy import event
 
 from app import geo_reference, list_export, list_import, list_load
 from app.models import (
+    AgeRange,
     InsurancePlan,
     Office,
     OfficeInsuranceNodeAnswer,
@@ -34,6 +35,7 @@ from app.models import (
     Role,
     Snapshot,
     Status,
+    Tag,
     Town,
     UsageEvent,
     User,
@@ -57,28 +59,34 @@ LINKED = f"Ashcombe Health{DASH}Commercial"
 NAMED = ("Remarkable Health", "Takes Medicaid?", "Non-Medicaid", "Out of Network Plans")
 LONG_STREET = "1 Long Example Way, " + "Building " * 25 + "Z"
 
-# name, town key, the office's other fields, doctors, {plan: answer}
+# name, town key, the office's other fields (`ages`: its ranges, in months), doctors, {plan: answer}
 OFFICES = [
     ("Clínica Peña & Núñez Example", "warwick",
      dict(specialty="Cardiology", subspecialty="Electrophysiology, Heart failure", phone="0401 555 0101",
           fax="00401-555-0102", address_line='10 Post Road, Suite 4, "Bay" Building', postal_code="02886",
-          website="https://clinica-pena.example", new_patients=Y, pedi=N, spanish=Y),
+          website="https://clinica-pena.example", new_patients=Y, pedi=N, spanish=Y,
+          booking_delay="4 to 6 weeks; sooner for a \"stat\" referral, call first", ages=[(216, None)]),
      [("José Ñandú", "MD"), ("Ana-María D'Souza", "DO, PHD")], {LINKED: Y, "Harbor Example Plan": N}),
     ('"Eyes, Etc." Example', "warwick",
-     dict(specialty="Ophthalmology", phone="401-555-0103", postal_code="02886-1234", new_patients=N),
+     dict(specialty="Ophthalmology", phone="401-555-0103", postal_code="02886-1234", new_patients=N,
+          booking_delay="<2 weeks", ages=[(0, 6), (24, 36), (60, 156), (780, None)]),
      [("Rita Ames", "LMHCA"), ("Sam Bowen Jr.", ""), ("Lee Cho (Tuesdays)", "M.D."), ("Bea Bowen", "MD / PhD")],
      {"Harbor Example Plan": Y, "Remarkable Health": Y, "Takes Medicaid?": N, "Non-Medicaid": Y}),
     ("=HYPERLINK(1) Example", "wakefield",
      dict(specialty="Dermatology", subspecialty="-Moles", phone="+1 617 555 0104", fax="-617-555-0105",
-          address_line="@ the Example Mall", pedi=Y), [], {}),
-    ("'=Quoted Example", "wakefield", dict(specialty="Dermatology", address_line="'+5 Example Street"), [], {}),
-    ("'Tis Example Clinic", "hamilton mercer", dict(specialty="Podiatry", phone="609-555-0106", postal_code="08690"),
+          address_line="@ the Example Mall", pedi=Y, booking_delay="+/- 3 weeks", ages=[(0, 216)]), [], {}),
+    ("'=Quoted Example", "wakefield", dict(specialty="Dermatology", address_line="'+5 Example Street",
+                                            ages=[(0, None)]), [], {}),
+    ("'Tis Example Clinic", "hamilton mercer", dict(specialty="Podiatry", phone="609-555-0106", postal_code="08690",
+                                                    booking_delay="None", ages=[(6, 72)]),
      [], {LINKED: N}),
-    ("Shore Feet Example", "hamilton mercer", dict(specialty="Podiatry", phone="609-555-0107"), [], {}),
+    ("Shore Feet Example", "hamilton mercer", dict(specialty="Podiatry", phone="609-555-0107", booking_delay="unknown",
+                                                   ages=[(60, 156), (156, 216)]), [], {}),
     ("Shore Feet Example", "hamilton atlantic", dict(specialty="Podiatry", phone="609-555-0107"), [], {}),
     ("Shore Feet Example", "hamilton atlantic", dict(specialty="Podiatry", phone="609-555-0108"), [], {}),
     ("Village Bones Example", "waukesha village",
-     dict(specialty="Orthopedics", subspecialty="Hand; wrist (adults)", phone="262-555-0109"), [], {}),
+     dict(specialty="Orthopedics", subspecialty="Hand; wrist (adults)", phone="262-555-0109",
+          booking_delay="x" * 120, ages=[(1, 2), (6, 24)]), [], {}),
     ("City Bones Example", "waukesha city", dict(specialty="Orthopedics", phone="262-555-0110"), [],
      {"Remarkable Health": N, "Takes Medicaid?": Y, "Non-Medicaid": N, "Out of Network Plans": Y}),
     ("Nowhere Clinic Example", "own", dict(specialty="Example Healing", phone="401-555-0111"), [], {}),
@@ -114,10 +122,14 @@ def _fill(db, org) -> None:
     for name, where, fields, doctors, answers in OFFICES:
         town = towns[where]
         place = WAKEFIELD_NARR if where == "wakefield" else None
+        ages = fields.get("ages", ())
         office = Office(org_id=org.id, provider_name=name, town_id=town.id, place_alias_id=place,
-                        location="Wakefield (Narragansett)" if place else shown.get(town.geoid, town.name), **fields)
+                        location="Wakefield (Narragansett)" if place else shown.get(town.geoid, town.name),
+                        **{k: v for k, v in fields.items() if k != "ages"})
         db.add(office)
         db.flush()
+        db.add_all(AgeRange(org_id=org.id, office_id=office.id, min_age_months=low, under_age_months=under)
+                   for low, under in ages)
         for full_name, credentials in doctors:
             provider = Provider(org_id=org.id, full_name=full_name, credentials=credentials,
                                 last_name=full_name.split()[-1])
@@ -146,7 +158,9 @@ def _picture(db, org_id: str) -> list:
     db.expire_all()
     towns = {t.id: (t.name, t.state, t.county, t.geoid) for t in db.query(Town).filter_by(org_id=org_id)}
     plans = {p.id: (p.name, p.insurance_node_id) for p in db.query(InsurancePlan).filter_by(org_id=org_id)}
-    doctors, answers = {}, {}
+    doctors, answers, ages = {}, {}, {}
+    for row in db.query(AgeRange).filter(AgeRange.org_id == org_id, AgeRange.office_id.isnot(None)):
+        ages.setdefault(row.office_id, []).append((row.min_age_months, row.under_age_months, row.tag_id))
     for link, person in db.query(OfficeProvider, Provider).join(
             Provider, Provider.id == OfficeProvider.provider_id).filter(OfficeProvider.org_id == org_id):
         doctors.setdefault(link.office_id, []).append((person.full_name, person.credentials))
@@ -155,7 +169,7 @@ def _picture(db, org_id: str) -> list:
             answers.setdefault(row.office_id, []).append((*plans[row.plan_id], row.status))
     return sorted(((o.provider_name, o.specialty, o.subspecialty, o.location, towns.get(o.town_id), o.place_alias_id,
                     o.address_line, o.postal_code, o.phone, o.fax, o.website, o.new_patients, o.pedi, o.spanish,
-                    sorted(doctors.get(o.id, [])), sorted(answers.get(o.id, []), key=str))
+                    o.booking_delay, sorted(ages.get(o.id, []), key=str), sorted(doctors.get(o.id, [])), sorted(answers.get(o.id, []), key=str))
                    for o in db.query(Office).filter_by(org_id=org_id)), key=str)
 
 
@@ -228,6 +242,21 @@ def test_what_the_web_app_sends_for_the_file_loads_as_the_same_directory(client,
     assert _picture(db_session, directory["empty"].id) == _picture(db_session, directory["first"].id)
 
 
+def test_ages_for_one_program_or_one_doctor_are_not_in_the_file(client, db_session, directory):
+    """The column speaks for the whole office, so neither may stand in it."""
+    org_id = directory["first"].id
+    office = db_session.query(Office).filter_by(provider_name="City Bones Example").one()
+    doctor = db_session.query(Provider).filter_by(org_id=org_id, full_name="Rita Ames").one()
+    tag = Tag(org_id=org_id, name="Example Sports Program", tag_type="service")
+    db_session.add(tag)
+    db_session.flush()
+    db_session.add_all([
+        AgeRange(org_id=org_id, office_id=office.id, min_age_months=120, under_age_months=216, tag_id=tag.id),
+        AgeRange(org_id=org_id, provider_id=doctor.id, min_age_months=144, under_age_months=None)])
+    db_session.commit()
+    assert _download(client) == (FIXTURES / "offices.csv").read_bytes().decode("utf-8")
+
+
 def test_a_line_break_stays_in_the_file_and_is_read_back_as_a_space(client, db_session, directory):
     """The directory's own screens never save a line break, but an older row may hold one."""
     office = db_session.query(Office).filter_by(provider_name="City Bones Example").one()
@@ -285,7 +314,7 @@ def test_a_cell_that_starts_like_a_formula_gets_an_apostrophe(typed, written):
 
 def test_no_cell_of_the_file_starts_like_a_formula(client, directory):
     rows = list(csv.reader(io.StringIO(_download(client).removeprefix("\ufeff"), newline="")))
-    assert sum(v.startswith("'") for row in rows for v in row) == 8
+    assert sum(v.startswith("'") for row in rows for v in row) == 9
     assert [v for row in rows for v in row if v.lstrip().startswith(("=", "+", "-", "@"))] == []
 
 
@@ -442,7 +471,7 @@ def test_a_large_list_is_read_a_piece_at_a_time_with_nothing_left_open(db_sessio
         counts.append(len(seen))
         seen.clear()
     assert len(pieces) == 1 + 3
-    assert counts[0] == 0 and max(counts) <= 4
+    assert counts[0] == 0 and max(counts) <= 5
     assert len(_as_read("".join(pieces))["rows"]) == len(OFFICES)
 
 

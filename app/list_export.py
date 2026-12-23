@@ -11,6 +11,8 @@ says so with the load (`own_list`), so the rules for brackets, long cells, plan 
   "Rita Ames [LMHCA]", which it takes as written.
 * **Subspecialty and tags** are one text on the office. It goes under `tags` when it is a plain list of names, else
   as it stands under `subspecialty`.
+* **Ages seen** are the office's own, in the words the directory shows. Ages for one program or one doctor are not in
+  the file: the column speaks for the whole office.
 * **Formulas.** A spreadsheet program runs a cell that starts with = + - or @. Such a cell gets an apostrophe in
   front, and one that already has apostrophes there gets one more, so taking one off gives back what was written.
 
@@ -27,9 +29,10 @@ from collections.abc import Iterator
 from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
-from . import geo_reference, insurance_tree, insurance_tree_read, list_load, reserved_read, standard_names
+from . import ages, geo_reference, insurance_tree, insurance_tree_read, list_load, reserved_read, standard_names
 from .list_import import INSURER_PREFIX
 from .models import (
+    AgeRange,
     Office,
     OfficeInsuranceNodeAnswer,
     OfficeInsuranceStatus,
@@ -41,7 +44,7 @@ from .models import (
 
 # The import's names for its columns (list_import.COLUMNS), in the order a person reads an office.
 COLUMNS = ("name", "specialty", "subspecialty", "tags", "doctor", "street", "town", "state", "postal code", "county",
-           "phone", "fax", "website", "new patients", "children", "Spanish")
+           "phone", "fax", "website", "new patients", "wait time", "children", "ages seen", "Spanish")
 CHUNK_OFFICES = 500
 
 _ANSWER = {Status.accepted: "Yes", Status.declined: "No"}
@@ -142,11 +145,11 @@ class Export:
         found = {row.id: row for row in self._offices(
             Office.id, Office.provider_name, Office.specialty, Office.subspecialty, Office.location, Office.phone,
             Office.fax, Office.new_patients, Office.pedi, Office.spanish, Office.website, Office.address_line,
-            Office.postal_code, Office.town_id, Office.place_alias_id).filter(Office.id.in_(ids))}
+            Office.postal_code, Office.town_id, Office.place_alias_id, Office.booking_delay).filter(Office.id.in_(ids))}
         town_ids = {row.town_id for row in found.values() if row.town_id}
         towns = {t.id: t for t in self.db.query(Town.id, Town.name, Town.state, Town.county, Town.geoid).filter(
             Town.org_id == self.org_id, Town.id.in_(town_ids))} if town_ids else {}
-        doctors, answers = self._doctors(ids), self._answers(ids)
+        doctors, answers, seen = self._doctors(ids), self._answers(ids), self._ages(ids)
         out = []
         for office_id in ids:
             row = found.get(office_id)
@@ -157,7 +160,8 @@ class Export:
             answered = answers.get(office_id, {})
             out.append([row.provider_name, row.specialty, subspecialty, tags, "; ".join(doctors.get(office_id, ())),
                         row.address_line, town, state, row.postal_code, county, row.phone, row.fax, row.website,
-                        *(_ANSWER.get(s, "") for s in (row.new_patients, row.pedi, row.spanish)),
+                        _ANSWER.get(row.new_patients, ""), row.booking_delay, _ANSWER.get(row.pedi, ""),
+                        ages.format_ranges(seen.get(office_id, [])), _ANSWER.get(row.spanish, ""),
                         *(_ANSWER.get(answered.get(name), "") for _id, name, _node in self.plans)])
         return out
 
@@ -169,6 +173,14 @@ class Export:
                 .filter(OfficeProvider.org_id == self.org_id, OfficeProvider.office_id.in_(ids))
                 .order_by(OfficeProvider.office_id, func.lower(Provider.last_name), Provider.full_name, Provider.id)):
             out.setdefault(office_id, []).append(doctor_text(full_name, credentials or ""))
+        return out
+
+    def _ages(self, ids: list) -> dict:
+        out: dict = {}
+        for office_id, low, under in self.db.query(
+                AgeRange.office_id, AgeRange.min_age_months, AgeRange.under_age_months).filter(
+                AgeRange.org_id == self.org_id, AgeRange.office_id.in_(ids), AgeRange.tag_id.is_(None)):
+            out.setdefault(office_id, []).append((low, under))
         return out
 
     def _answers(self, ids: list) -> dict:

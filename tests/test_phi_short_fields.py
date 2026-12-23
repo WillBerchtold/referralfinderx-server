@@ -443,7 +443,7 @@ def test_review_screen_labels_the_short_column_removals(client, db_session, seed
     phi_sweep.run(db_session, org_id=seeded["org"].id)
     body = client.get("/phi-review", headers=OWNER).json()
     labels = {r["field_label"] for r in body["removals"]}
-    assert {"Office name", "Booking delay", "Website", "Display name", "Display preferences", "Saved filter name",
+    assert {"Office name", "Wait time", "Website", "Display name", "Display preferences", "Saved filter name",
             "Saved filter", "Area name", "Custom column name"} <= labels
 
 
