@@ -48,11 +48,11 @@ from ..schemas import (  # the typed town
     SimilarOffice,
 )
 from ..serializers import (
-    INSURANCE_VERIFIED_METHOD,
     insurance_statuses_loader,
     serialize_office,
     serialize_office_group,
 )
+from ..system_name import SYSTEM_NAME
 from ..unique_clash import lock_rows
 
 # The static (non-insurance, non-custom) office columns a direct edit can
@@ -980,11 +980,6 @@ def list_closed_offices(
     return [serialize_office(o, extras.get(o.id)) for o in rows]
 
 
-# The engine's name, never a person's; mirrors routers/history.py, from
-# the same constant.
-PIPELINE_VERIFIER = INSURANCE_VERIFIED_METHOD
-
-
 def _pipeline_verified(db: Session, office: Office) -> bool:
     """Whether the verified badge was set by a harvest fill rather than by a
     person: no verifier recorded, and a fill applied to this office on the
@@ -1041,11 +1036,11 @@ def get_office(office_id: int, db: Session = Depends(get_db), user: User = Depen
     if office is None:
         raise HTTPException(404, "Office not found")
     data = _serialize_one(db, user, office)
-    # A badge the pipeline set names the engine, so the record's gloss can
-    # say the data hygiene engine filled it rather than "checked" by nobody.
+    # A badge an earlier system set reads "ReferralFinderX (automatic)", so the
+    # record does not say it was checked by nobody.
     # The timeline route makes the same call from its own rows.
     if data["verified_by"] is None and _pipeline_verified(db, office):
-        data["verified_by"] = PIPELINE_VERIFIER
+        data["verified_by"] = SYSTEM_NAME
     data["address_line"] = (office.address_line or "").strip() or None
     # Whether Suggest a change offers the Office name box (the server refuses it anyway).
     data["name_editable"] = office_rename.name_editable(db, office)

@@ -16,7 +16,7 @@ to the vocabulary; an unknown one kept as typed and listed), subspecialty as typ
 and website (a ZIP or website that is not one is left blank and counted), children and Spanish only when the list
 says "Yes"; new patients left blank (a clinic's value alone never shows or hides an office); no notes and no
 insurer (a Y/N column has no line). Each gets one history row of the system type `clinic_list`
-(app/routers/history.py: neither a person nor the data hygiene engine). Leads outside `states` are counted and
+(app/routers/history.py: neither a person nor the system). Leads outside `states` are counted and
 left out, as are in-state rows with no name and repeats of one name and town (each counted, and named in the
 sentence when there are any).
 

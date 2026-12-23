@@ -32,6 +32,8 @@ from typing import Optional
 
 from pydantic_core import PydanticCustomError
 
+from . import system_name
+
 NAME_MESSAGE = "Names, web addresses and phone numbers can't contain < or >."
 TEXT_MESSAGE = "This can't contain text that looks like web page code, such as <b>. A < on its own is fine."
 ERROR_TYPE = "markup_refused"
@@ -94,29 +96,20 @@ def check_text(field: str, value: object) -> None:
         raise MarkupRefused(field, TEXT_MESSAGE)
 
 
-# --- a person's name: the engine's signature is reserved -------------------------
+# --- a person's name: the system's own name is reserved --------------------------
 
-# The engine signs its ticket messages "Data hygiene engine", and a draft a
-# person edits "<name> and Data hygiene engine" (`ticket_flow.ENGINE_NAME`,
-# copied here because this module imports nothing of
-# the app). A message whose author was deleted keeps only its name, so a person
-# named either way would read as the engine. Case and spacing are ignored.
-ENGINE_SIGNATURE = "Data hygiene engine"
-RESERVED_NAME_MESSAGE = "That name is reserved for the data hygiene engine."
-_ENGINE_KEY = ENGINE_SIGNATURE.casefold()
-_ENGINE_SUFFIX_KEY = f" and {_ENGINE_KEY}"
-
-
-def engine_signature_reserved(value: str) -> bool:
-    """True when `value` is the engine's signature, or ends the way a shared one does."""
-    key = " ".join(value.split()).casefold()
-    return key == _ENGINE_KEY or key.endswith(_ENGINE_SUFFIX_KEY)
+# What ReferralFinderX does by itself reads "ReferralFinderX (automatic)", and
+# older rows and ticket messages may still hold the names earlier versions
+# used, alone or as "<name> and ...". A person named any of those ways would
+# read as the system (`system_name.reserved`: capitals, spacing and brackets
+# are ignored).
+RESERVED_NAME_MESSAGE = "That name is reserved for what ReferralFinderX does by itself."
 
 
 def check_person_name(field: str, value: object) -> None:
-    """The name rule, then the engine's reserved signature: for a person's display name."""
+    """The name rule, then the system's reserved name: for a person's display name."""
     check_name(field, value)
-    if isinstance(value, str) and engine_signature_reserved(value):
+    if isinstance(value, str) and system_name.reserved(value):
         raise MarkupRefused(field, RESERVED_NAME_MESSAGE)
 
 
@@ -130,16 +123,16 @@ def name_value(value):
     return value
 
 
-def engine_signature_value(value):
-    """A pydantic field validator: the engine's reserved signature, as a 422 `markup_refused`."""
-    if isinstance(value, str) and engine_signature_reserved(value):
+def system_name_value(value):
+    """A pydantic field validator: the system's reserved name, as a 422 `markup_refused`."""
+    if isinstance(value, str) and system_name.reserved(value):
         raise PydanticCustomError(ERROR_TYPE, RESERVED_NAME_MESSAGE)
     return value
 
 
 def person_name_value(value):
     """A pydantic field validator: `check_person_name`, as a 422 `markup_refused`."""
-    return engine_signature_value(name_value(value))
+    return system_name_value(name_value(value))
 
 
 def text_value(value):

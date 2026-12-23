@@ -45,7 +45,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import get_history
 
-from . import audit, markup_guard, phi_guard, teams_access, ticket_tech
+from . import audit, engine_user, markup_guard, phi_guard, teams_access, ticket_tech
 from .models import (
     LOCKED_CATEGORIES,
     ROUTED_CATEGORIES,
@@ -124,16 +124,16 @@ def _aware(value: datetime | None) -> datetime | None:
 # which marks every system ticket's first message as authored by the name
 # with no author id.
 _SYSTEM_NAMES: dict[str, str] = {"Prior-auth source watch": "Prior-auth source watch",
-                                 # A name older messages may carry.
+                                 # A name older messages may carry. Stored, never shown: a reader
+                                 # goes through `system_name.shown_name`.
                                  "Data hygiene engine": "Data hygiene engine"}
-ENGINE_NAME = "Data hygiene engine"
 # Older messages a person edited before sending may be signed
 # "<display name> and Data hygiene engine".
-_SIGNED_SUFFIX = " and " + ENGINE_NAME
+_SIGNED_SUFFIX = " and Data hygiene engine"
 
 
 def is_system_author(name: str | None) -> bool:
-    """True for a name the app itself writes under (`_SYSTEM_NAMES`), and for an engine draft a person edited and
+    """True for a name the app itself writes under (`_SYSTEM_NAMES`), and for an older draft a person edited and
     sent, "<name> and Data hygiene engine" (a non-blank name before the suffix). The one test of `_SYSTEM_NAMES`
     membership: every reader goes through it."""
     if not isinstance(name, str) or not name:
@@ -265,7 +265,7 @@ def people(db: Session, org_id: str, user_ids: Iterable[str]) -> dict[str, dict]
     rows = db.query(User).filter(User.id.in_(ids), User.org_id == org_id).all()
     out: dict[str, dict] = {}
     for r in rows:
-        out[r.id] = {"name": (r.display_name or r.username or "")}
+        out[r.id] = {"name": engine_user.shown_name(r)}
     return out
 
 

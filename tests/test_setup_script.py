@@ -504,6 +504,80 @@ def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clini
     assert "did not finish" not in said, said
 
 
+def test_a_stop_before_the_old_version_is_stopped_only_says_to_go_on(clinic):
+    clinic.tell("ctrl-c-at", "build --pull api web")
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 130 and "Stopped. Nothing is lost: run ./setup update again and it goes on from where it stopped." in screen, screen
+    assert "nobody can sign in" not in screen, screen
+
+
+@pytest.mark.parametrize("at", ["admin db upgrade", "up -d --wait --remove-orphans"])
+def test_a_stop_after_the_old_version_is_stopped_says_that_nobody_can_sign_in(clinic, at):
+    said_so = ("Stopped. Nothing is lost, but nobody can sign in until the update has finished: run ./setup update again.\n"
+               "To go back to how it was before instead, ./setup status shows how.\n")
+    clinic.tell("ctrl-c-at", at)
+    code, screen, before = update(clinic, answers=CONTACT)
+    assert code == 130 and said_so in screen, screen
+    # The old version stays stopped while the update is run again, also before its own first change.
+    clinic.tell("ctrl-c-at", "build --pull api web")
+    code, screen, _ = update(clinic)
+    assert code == 130 and said_so in screen, screen
+    code, said = clinic.run("status")
+    assert code == 1 and f'./setup restore "{before}"' in said, said
+    (clinic.docker / "ctrl-c-at").unlink()
+    code, screen, _ = update(clinic)
+    assert code == 0 and "Updated to v1.0.2." in screen, screen
+
+
+def test_an_update_that_does_not_start_shows_the_log_of_the_part_that_failed_and_nothing_secret(clinic):
+    password = re.findall(r"^POSTGRES_PASSWORD=(.+)$", (clinic.site / "secrets.env").read_text(encoding="utf-8"), re.M)[0]
+    (clinic.site / "api.env").write_text('SMTP_HOST=mail.example.org\nSMTP_PASSWORD="quay lamp (7)"\n', encoding="utf-8")
+    clinic.tell("fail-up", "container rfx-test-api-1 is unhealthy")
+    for part, state in (("db", "running healthy"), ("api", "running unhealthy"), ("web", "created "), ("sweep", "exited ")):
+        clinic.tell(f"containers-{part}", state)
+        clinic.tell(f"log-{part}", f"a line of {part}")
+    clinic.tell("log-api", "\n".join([
+        *(f"line {n}" for n in range(1, 16)), "Authorization: Bearer ferry-22", "GET /sign-in/back?code=ferry-23&state=1",
+        "password='ferry 24 slip'", "id eyJhbGciOi.eyJzdWIi.c2ln", f"connecting to postgresql://rfx:{password}@db:5432/rfx",
+        f"tried {password} twice", "mail.example.org did not take quay lamp (7) for clinic", "{'password': 'harbor9', 'port': 5432}",
+        "AUTHORIZATION: BEARER ferry-25", "authorization: basic ferry26==",
+        "RuntimeError: Refusing to start: SMTP_PORT must be a number."]))
+    code, screen, before = update(clinic, answers=CONTACT)
+    assert code == 1, screen
+    shown = screen[screen.index("is unhealthy"):screen.index("The update stopped: the new version did not start (above).")]
+    assert "\n  API: the last lines of its own log\n" in shown and "a line of" not in shown, screen
+    assert re.findall(r"^  \| (.*)$", shown, re.M) == [
+        *(f"line {n}" for n in range(12, 16)), "Authorization: (hidden)", "GET /sign-in/back?code=(hidden)&state=1",
+        "(hidden)", "id (hidden)", "connecting to postgresql://(hidden)@db:5432/rfx", "tried (hidden) twice",
+        "mail.example.org did not take (hidden) for clinic", "{'(hidden), 'port': 5432}", "AUTHORIZATION: (hidden)", "(hidden)",
+        "RuntimeError: Refusing to start: SMTP_PORT must be a number."], screen
+    assert "(more of it: docker compose --project-name rfx-test logs api)" in shown, screen
+    for secret in (password, "quay lamp", "harbor9", "ferry", "eyJ"):
+        assert secret not in screen
+    assert f'./setup restore "{before}"' in screen, screen
+
+
+def test_an_api_that_stops_at_once_and_starts_again_is_named(clinic):
+    # Between two tries Docker calls it "running" and says nothing of its health.
+    clinic.tell("fail-up", "container rfx-test-api-1 is unhealthy")
+    clinic.tell("containers", "running healthy")
+    clinic.tell("containers-api", "running ")
+    clinic.tell("log-api", "ValueError: the reason")
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 1 and "API: the last lines of its own log\n  | ValueError: the reason\n" in screen, screen
+    code, said = clinic.run("status")
+    assert "API: starting" in said and "API: running" not in said, said
+
+
+def test_an_update_that_does_not_start_names_the_web_server_where_the_api_runs(clinic):
+    clinic.tell("fail-up", "container rfx-test-web-1 is unhealthy")
+    clinic.tell("containers", "running healthy")
+    clinic.tell("containers-web", "restarting ")
+    clinic.tell("log-web", "Error: adapting config: no such directive")
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 1 and "Web server: the last lines of its own log\n  | Error: adapting config: no such directive\n" in screen, screen
+
+
 def test_status_says_how_to_start_what_was_stopped_on_purpose(installed):
     installed.tell("containers", "exited ")
     code, said = installed.run("status")

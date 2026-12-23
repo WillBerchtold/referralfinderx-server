@@ -76,7 +76,7 @@ def test_allow_list_is_exactly_the_agreed_types():
         "contributor_tier_reached",
         # A Master's training nudge (ids only). See app/training.py.
         "training_nudge",
-        # The data hygiene engine checked a request (payload carries the sentence).
+        # Nothing creates one now; a database that holds some still lists them.
         "request_checked",
     }
 

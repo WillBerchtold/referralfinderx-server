@@ -12,7 +12,7 @@ from . import markup_guard, phi_guard
 # already built in directory_schemas.py for the /directory/* routes -- one
 # pydantic class per name, not two.
 from .directory_schemas import DerivedValues, SpecialtyMatch, SpecialtyName, StatusOut
-from .engine_user import ENGINE_USERNAME_PREFIX, is_engine_username
+from .engine_user import is_engine_username
 from .models import Role, Status, TicketCategory, TicketStatus
 
 _USERNAME_RE = re.compile(r"^[a-z0-9._-]+$")
@@ -422,50 +422,6 @@ class ChangeRequestCreate(BaseModel):
         return v
 
 
-class VerificationFieldOut(BaseModel):
-    # One checked field, as the clinic sees it. The value
-    # read from the public page only -- never the quote, the URL, the reason
-    # code, the page title or the source.
-    field: str
-    status: str
-    value: str
-    # What the clinic typed for this field (the request's own value), so the
-    # reviewer sees both side by side. Present only on a field whose result came with a source
-    # class (a result stored earlier keeps the old shape). It reads the request's stored value, so after an
-    # approve that took the checked value it equals `value`.
-    typed: str = ""
-    # `clinic_reported` only: the month another clinic reported it, "YYYY-MM", never a day.
-    reported_month: Optional[str] = None
-
-
-class VerificationOut(BaseModel):
-    # The request's check, when it has a job. `state` is
-    # the job state, `checked_at` the job's return, `fields` one entry per
-    # stored result. Omitted entirely when the request has no job.
-    state: str
-    checked_at: Optional[datetime] = None
-    # Past the window with no check back; the credit line's date
-    # (`YYYY-MM-DD`, Eastern), never `checked_at`.
-    late: bool = False
-    # Sent (true) only for a `needs_person` job the engine posted with nothing to
-    # compare (`late` is then false); absent for every other job. No reason code is ever sent.
-    unchecked: bool = False
-    credit_date: Optional[str] = None
-    fields: list[VerificationFieldOut] = []
-    # An `add_offices` request only: one entry per site job, in site order. Site 0 also
-    # stays at this level. Absent for every other request.
-    sites: Optional[list["VerificationSiteOut"]] = None
-
-
-class VerificationSiteOut(BaseModel):
-    site_index: int
-    town: str = ""
-    verification: VerificationOut
-
-
-VerificationOut.model_rebuild()
-
-
 class ChangeRequestOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -501,13 +457,6 @@ class ChangeRequestOut(BaseModel):
     created_at: datetime
     # Always null now: kept so the field the app reads stays in the response.
     changed_count: Optional[int] = None
-    # Present only when the request has a verify job (the
-    # routes below exclude unset, so a missing job omits the key rather
-    # than sending null).
-    verification: Optional[VerificationOut] = None
-    # On `/change-requests/mine` only, for a request that has a check: one of
-    # four fixed sentences. Omitted when there is no check.
-    state_line: Optional[str] = None
 
     # Both moments to the second, zone kept. Microseconds put many random 6-digit runs on a full `?status=all`
     # page, and a scanner's template-injection check matched its expected product inside one (a false positive).
@@ -552,8 +501,7 @@ class HistoryChange(BaseModel):
     after: str
     current: Optional[str] = None
     still_applies: Optional[bool] = None
-    # "Checked by the ReferralFinderX data hygiene engine · {date}" on a field
-    # the reviewer took as the engine's checked value; null on every other row. No source.
+    # Always null now: kept so the field the app reads stays in the response.
     checked_by: Optional[str] = None
 
 
@@ -571,7 +519,7 @@ class HistoryClosureDetail(BaseModel):
     successor_office_id: Optional[int] = None
     # On an approved close whose day was after its approval day, "YYYY-MM-DD"; null otherwise.
     takes_effect_on: Optional[str] = None
-    # "Data hygiene engine" once the hourly pass has closed the office on that day; else null.
+    # "ReferralFinderX (automatic)" once the hourly pass has closed the office on that day; else null.
     applied_by: Optional[str] = None
     # "cancelled" (a steward) or "dropped" (the pass: the office was closed another way, or left
     # the clinic) when the closing day ended without closing the office; else null. `takes_effect_on` stays.
@@ -594,7 +542,7 @@ class HistoryProvenance(BaseModel):
     where a pipeline-written value came from. Read from the payload's
     `_provenance`; the local check-file paths in it stay out, they are the
     pipeline's own bookkeeping. No answer carries it:
-    every caller reads null here and the engine's name as the decider.
+    every caller reads null here and "ReferralFinderX (automatic)" as the decider.
     """
     collector: list[str] = []
     checker: list[str] = []
@@ -1053,8 +1001,9 @@ def _normalized_username(v: str) -> str:
     if v.startswith(DEMO_USERNAME_PREFIX):
         raise ValueError(f'Username may not start with "{DEMO_USERNAME_PREFIX}" -- that prefix is reserved')
     if is_engine_username(v):
-        # The data hygiene engine's own account (app/engine_user.py).
-        raise ValueError(f'Username may not start with "{ENGINE_USERNAME_PREFIX}" -- that prefix is reserved')
+        # The organization's system account (app/engine_user.py). The prefix is not said: it names nothing a
+        # clinic has.
+        raise ValueError("That username is reserved. Choose another")
     return v
 
 
@@ -1103,7 +1052,7 @@ class UserCreate(BaseModel):
         return _normalized_username(v)
 
     # A new account's name, the name rule;
-    # and never the engine's signature (markup_guard.check_person_name).
+    # and never the system's reserved name (markup_guard.check_person_name).
     _markup_display_name = field_validator("display_name")(markup_guard.person_name_value)
     _phi_username = field_validator("username")(phi_guard.name_value)
     _phi_display_name = field_validator("display_name")(phi_guard.prose_value)

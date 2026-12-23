@@ -696,7 +696,7 @@ def update_me(body: MeUpdate, request: Request, db: Session = Depends(get_db),
             raise HTTPException(403, _SIGN_IN_AGAIN_FOR_EMAIL)
     if body.display_name is not None and body.display_name != user.display_name:
         # A changed name is held to the name rule before anything is set; the
-        # same name resent saves as before. The engine's signature is reserved
+        # same name resent saves as before. The system's own name is reserved
         # too.
         markup_guard.check_person_name("display_name", body.display_name)
     if "ui_prefs" in body.model_fields_set and body.ui_prefs is not None:

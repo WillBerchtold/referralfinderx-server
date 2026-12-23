@@ -260,7 +260,7 @@ def get_current_user(
                 user.auth_subject = subject
                 db.commit()
         if user is not None and is_engine_username(user.username):
-            # Defense in depth: the data hygiene engine's account (app/engine_user.py)
+            # Defense in depth: the organization's system account (app/engine_user.py)
             # never signs in, even if its disabled mark were cleared and a login attached.
             raise HTTPException(status.HTTP_403_FORBIDDEN, "engine_identity")
         if user is None:

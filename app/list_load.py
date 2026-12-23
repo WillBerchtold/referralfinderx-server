@@ -54,8 +54,8 @@ New patients, children and Spanish are kept as the list says them (`status_of`):
 a yes or no followed by more ("yes - 3 month wait") is that, and a word that answers that column ("Sí" for Spanish,
 "Kids only" for children) is read; anything else (blank, "Waitlist", "12+", "call", "?") is unknown.
 
-A wait time is kept as typed. Ages seen are read by `ages.read_cell`; a cell it cannot read is left blank and named
-in `blanked`, like a ZIP code.
+A wait time is kept as typed; one that is only a date, or only a number with no unit, is named in `blanked`. Ages seen
+are read by `ages.read_cell`; a cell it cannot read is left blank and named in `blanked`, like a ZIP code.
 """
 from __future__ import annotations
 
@@ -122,6 +122,8 @@ AGES_DIFFER = "Row {row} says “{ages}” for the same office, so the office’
 WAITS_DIFFER = "Row {row} says “{wait}” for the same office, and that wait is kept."
 WAIT_IS_A_DATE = ("This is only a date. It is kept as typed. Excel can turn “2-3” into a date: write “2 to 3 weeks” if "
                   "that is what was meant.")
+WAIT_HAS_NO_UNIT = ("This is only a number, with no unit. It is kept as typed. Write it with its unit, like “4 days” or "
+                    "“4 weeks”.")
 NO_CHILDREN = "This row says no children, and its ages include children, so the ages are left blank."
 NO_CHILDREN_ROW = "Row {row} says no children, and these ages include children, so the office’s ages are left blank."
 SEES_CHILDREN = "This row says it sees children, and its ages start at 18 or later, so the ages are left blank."
@@ -659,6 +661,8 @@ _MONTH = (r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|
 # "2026-02-03", "2/3/2026", "3-Feb", "3 Feb 2026", "Feb-03", "February 3, 2026".
 _ONLY_A_DATE = re.compile(rf"\d{{4}}-\d\d?-\d\d?|\d\d?[/-]\d\d?[/-]\d{{2,4}}|\d\d?[ -]{_MONTH}(?:[ -]\d{{2,4}})?|"
                           rf"{_MONTH}[ -]\d{{1,4}}(?:,? \d{{4}})?", re.I)
+# "4", "0", "2-3", "2 to 3", "6+": a wait whose heading names no unit (under "Wait (weeks)" the app sends "4 weeks").
+_ONLY_A_NUMBER = re.compile(r"\d+(?:\.\d+)?(?:\s*(?:-|–|to)\s*\d+(?:\.\d+)?)?\+?", re.I)
 
 
 def _typed_key(text: str) -> str:
@@ -1259,8 +1263,9 @@ def _plan(db: Session, org: Organization, parsed, choice: str, plans: Optional[l
             _note(report, lead, "ZIP code", lead.postal_code)
         if lead.website and not list_import_add._kept_website(lead.website):
             _note(report, lead, "website", lead.website)
-        if _ONLY_A_DATE.fullmatch(lead.booking_delay.strip()):
-            _note(report, lead, "wait time", lead.booking_delay, WAIT_IS_A_DATE, lead.wait_row)
+        for only, reason in ((_ONLY_A_DATE, WAIT_IS_A_DATE), (_ONLY_A_NUMBER, WAIT_HAS_NO_UNIT)):
+            if only.fullmatch(lead.booking_delay.strip()):
+                _note(report, lead, "wait time", lead.booking_delay, reason, lead.wait_row)
         _settle_ages(lead, parsed.own_list, report)
         for cell in lead.ages_cells if lead.age_ranges else ():
             read = readings.setdefault(_typed_key(cell), {
