@@ -126,7 +126,7 @@ GUARDED_SHORT_COLUMNS: dict[str, dict[str, tuple[str, ...]]] = {
 FIELD_LABELS: dict[tuple[str, str], str] = {
     ("offices", "provider_name"): "Office name",
     ("offices", "website"): "Website",
-    ("offices", "booking_delay"): "Booking delay",
+    ("offices", "booking_delay"): "Wait time",
     ("users", "display_name"): "Display name",
     ("users", "ui_prefs"): "Display preferences",
     ("saved_filters", "name"): "Saved filter name",
@@ -136,7 +136,7 @@ FIELD_LABELS: dict[tuple[str, str], str] = {
     ("support_tickets", "tech_details"): "Ticket technical details",
     ("change_requests", "payload.provider_name"): "Office name",
     ("change_requests", "payload.website"): "Website",
-    ("change_requests", "payload.booking_delay"): "Booking delay",
+    ("change_requests", "payload.booking_delay"): "Wait time",
     ("offices", "notes"): "Office notes",
     ("personal_notes", "text"): "Personal note",
     ("office_closures", "reason"): "Closure reason",

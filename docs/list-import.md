@@ -78,7 +78,7 @@ To take a load back, see [Undo](#undo).
   Spanish; "Kids only" for children; "18+" for children is no) is read. Blank or anything else ("Waitlist", "12+",
   "?") is unknown, never a guessed yes. Insurance cells: Y and N are kept against the chosen plan; blank or U is
   unknown. A ZIP or website that cannot be read is left blank and said.
-- **Wait time** is how long a new patient waits for a visit, the office's *Booking delay*. It is kept as typed: "2
+- **Wait time** is how long a new patient waits for a visit, the same line as on the office's page. It is kept as typed: "2
   weeks", "<1 week", "None". "N/A", "Unknown" and "?" are left blank. In a column headed with one unit ("Wait (weeks)")
   the app adds it to a bare number: "4" is sent as "4 weeks". A wait that is only a date ("3-Feb") is kept and named in
   the review, because a spreadsheet program can turn "2-3" into one.
