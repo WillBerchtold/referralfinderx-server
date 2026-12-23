@@ -479,6 +479,7 @@ def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clini
     assert screen.strip().endswith("checkout v1.0.1")
     _, said = clinic.run("status")
     assert "Version: v1.0.1" in said and "This folder holds v1.0.2, which does not run yet" in said, said
+    assert said.count("checkout v1.0.1") == 1, said
 
     # From the first change on, every failure names the backup from before it, not its own.
     (clinic.docker / "fail-build").unlink()
@@ -508,6 +509,36 @@ def test_status_says_how_to_start_what_was_stopped_on_purpose(installed):
     code, said = installed.run("status")
     assert code == 1 and "Web server: stopped" in said, said
     assert said.strip().endswith("To start it again: docker compose --project-name rfx-test start"), said
+
+
+def test_status_says_how_to_start_the_one_part_that_stopped(installed):
+    installed.tell("containers", "running healthy")
+    installed.tell("containers-web", "exited ")
+    code, said = installed.run("status")
+    assert code == 1 and "Web server: stopped" in said and "Everything is stopped" not in said, said
+    assert "To start what is stopped: docker compose --project-name rfx-test start" in said, said
+
+
+def test_the_backup_from_before_a_failed_update_outlives_the_nightly_ones(clinic):
+    clinic.env["RFX_KEEP_BACKUPS"] = "2"
+    clinic.tell("fail-admin", "db upgrade")
+    code, screen, before = update(clinic, answers=CONTACT)
+    assert code == 1 and f'./setup restore "{before}"' in screen, screen
+    (clinic.docker / "fail-admin").unlink()
+    nightly = []
+    for _ in range(4):
+        time.sleep(1.05 - time.time() % 1)
+        code, screen = clinic.run("backup")
+        assert code == 0, screen
+        nightly += re.findall(r"Backup: (\S+\.dump)", screen)
+    kept = {str(path) for path in (clinic.site / "backups").glob("*.dump")}
+    assert kept == {before, *nightly[-2:]}
+    _, said = clinic.run("status")
+    assert way_back(clinic, said) == before
+    # Once that is behind it, the old backup goes like any other.
+    time.sleep(1.05 - time.time() % 1)
+    code, screen = clinic.run("backup")
+    assert code == 0 and not Path(before).exists(), screen
 
 
 @pytest.mark.parametrize("route", ["install", "restore"])

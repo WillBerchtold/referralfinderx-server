@@ -88,7 +88,7 @@ def compose(args: list[str]) -> int:
     if command == "exec":
         print(database_answer(" ".join(rest)))
     if command == "ps":
-        print(told("containers", ""))
+        print(told(f"containers-{rest[-1]}", told("containers", "")))
     return 0
 
 

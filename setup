@@ -1065,12 +1065,13 @@ status() {
   note "Version: ${ran:-$RFX_VERSION}"
   say ""
   if unfinished_update; then return 1; fi
-  [ "${ran:-$RFX_VERSION}" = "$RFX_VERSION" ] || note "This folder holds $RFX_VERSION, which does not run yet. ./setup update finishes the update."
+  [ "${ran:-$RFX_VERSION}" = "$RFX_VERSION" ] || note "This folder holds $RFX_VERSION, which does not run yet. ./setup update finishes the update; to stay on $ran: git -C \"$here\" checkout ${ran%-dirty}"
   if [ "$stopped" -eq 4 ]; then
     say "${red}Everything is stopped.${off} To start it again: docker compose --project-name $project start"
     return 1
   fi
   if [ "$problems" -eq 0 ]; then say "${green}All is well.${off}"; return 0; fi
+  [ "$stopped" -eq 0 ] || say "  To start what is stopped: docker compose --project-name $project start"
   say "${red}$problems thing(s) need attention.${off} docs/set-up-your-clinic.md, \"When something goes wrong\", says what to do."
   return 1
 }
@@ -1101,9 +1102,13 @@ backup() {
   done
   # A copy left half-made by a restore that was cut off (the server lost power, say) only takes disk.
   pg -c 'DROP DATABASE IF EXISTS rfx_restore WITH (FORCE)' >/dev/null 2>&1 || true
-  # Keep the newest ones here; older ones go. Copy them off this server too (docs/set-up-your-clinic.md).
+  # Keep the newest ones here; older ones go. Copy them off this server too (docs/set-up-your-clinic.md). The one
+  # from before an update that did not finish is the way back: it stays until that update is behind us.
+  way_back_file=$(get RFX_UPDATE_BACKUP)
   # shellcheck disable=SC2012 # the backup names are ours: no spaces or new lines
-  ls -t "$site/backups/"*.dump 2>/dev/null | tail -n +$((keep_backups + 1)) | while IFS= read -r old; do rm -f "$old"; done
+  ls -t "$site/backups/"*.dump 2>/dev/null | tail -n +$((keep_backups + 1)) | while IFS= read -r old; do
+    [ "$(basename "$old")" = "$way_back_file" ] || rm -f "$old"
+  done
   last_backup=$file
 }
 
