@@ -8,7 +8,7 @@ transaction:
 2. the source's offices whose `ref` no office of the organization holds yet (so a second run adds nothing twice);
 3. a snapshot of the directory (action `directory_seed`): restoring it removes the offices this run added, as
    long as nobody has changed them since (app/snapshots.py);
-4. a town row for each of their towns the organization does not have yet;
+4. each office's town (`_ensure_towns`): the Census town, or a row that keeps the name as written;
 5. the organization's own directory match (`list_import_add.match`): an office it already holds under the same
    name and town, or the same phone, is not added again;
 6. the add, carrying each record's `ref` into `offices.source_ref`, its map point into `offices.lat`/`lon`, and its
@@ -34,8 +34,10 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from .. import audit, engine_user, list_import_add, snapshots
+from .. import audit, engine_user, geo_names, list_import_add, snapshots
+from ..geo_write import find_or_make_town
 from ..models import (
+    GeoTown,
     InsuranceNode,
     InsurancePlan,
     Office,
@@ -78,6 +80,7 @@ class SeedLead:
     statuses: Optional[dict] = None
     children: str = ""
     spanish: str = ""
+    town_id: Optional[int] = None   # its towns row (`_ensure_towns`)
 
 
 def notes_of(office: SourceOffice) -> str:
@@ -130,20 +133,33 @@ class SeedReport:
                 f"{self.closed} closed; {self.offered} offered by the source.")
 
 
-def _ensure_towns(db: Session, org: Organization, offices: list[SourceOffice]) -> int:
-    """A towns row for each (town, state) of `offices` the organization lacks. Returns how many were made."""
-    have = list_import_add._towns_by_name(db, org.id)
-    made = 0
-    for office in offices:
-        key = list_import_add._town_key(office.town)
-        if any(state == office.state for _tid, state in have.get(key, [])):
-            continue
-        town = Town(org_id=org.id, name=office.town, state=office.state, county=office.county, is_active=True)
-        db.add(town)
-        db.flush()
-        have.setdefault(key, []).append((town.id, office.state))
-        made += 1
-    return made
+def _ensure_towns(db: Session, org: Organization, leads: list[SeedLead], offices: list[SourceOffice]) -> int:
+    """Gives every lead its towns row: the Census town its office is in (`geo_names.only_town`), else a row of the
+    organization's own with the name as written, one for each name and state. Such a row says a county only when its
+    offices agree on it. Returns how many rows were made."""
+    count = db.query(Town).filter(Town.org_id == org.id).count
+    before = count()
+    filed: dict = {None: None}  # {GEOID: towns.id, or None when the database does not hold that town}
+    held = db.query(Town).filter(Town.org_id == org.id, Town.geoid.is_(None)).order_by(Town.id.desc())
+    own = {(t.state, list_import_add._town_key(t.name)): t for t in held}
+    made = set()
+    for lead, office in zip(leads, offices):
+        geoid = geo_names.only_town(office.town, office.state, zip5=office.postal_code[:5], county=office.county)
+        if geoid not in filed:
+            filed[geoid] = find_or_make_town(db, org.id, geoid).id if db.get(GeoTown, geoid) else None
+        lead.town_id = filed[geoid]
+        if lead.town_id is None:
+            key = (office.state, list_import_add._town_key(office.town))
+            if key not in own:
+                own[key] = Town(org_id=org.id, name=office.town, state=office.state, county=office.county,
+                                is_active=True)
+                db.add(own[key])
+                db.flush()
+                made.add(key)
+            elif key in made and own[key].county != office.county:
+                own[key].county = ""
+            lead.town_id = own[key].id
+    return count() - before
 
 
 def _line_node(lines_by_insurer: dict, insurer: str, line: str) -> Optional[InsuranceNode]:
@@ -240,8 +256,8 @@ def seed(db: Session, org: Organization, source: DirectorySource, *, apply: bool
                 db, org.id, snapshots.SOURCE_SEED_ACTION,
                 f"Before adding up to {len(fresh)} offices from the directory source")
             report.snapshot_id = snap.id
-            report.towns_added = _ensure_towns(db, org, fresh)
             leads = [lead_from(i, o) for i, o in enumerate(fresh, start=1)]
+            report.towns_added = _ensure_towns(db, org, leads, fresh)
             matched = list_import_add.match(db, org, leads)
             report.already_in_directory = len(leads) - len(matched.excluded_leads)
             added = list_import_add.add_offices(

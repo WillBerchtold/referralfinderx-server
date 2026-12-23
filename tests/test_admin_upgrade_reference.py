@@ -10,7 +10,19 @@ from sqlalchemy.orm import Session
 
 from app import geo_reference, insurer_reference
 from app.admin import cli
-from app.models import GeoPlace, GeoReference, GeoTown, InsuranceNode, InsurerReference, Organization, Town, TownCenter
+from app.models import (
+    GeoPlace,
+    GeoReference,
+    GeoTown,
+    InsuranceNode,
+    InsurerReference,
+    Office,
+    Organization,
+    Town,
+    TownCenter,
+)
+
+from .geo_rows import found_by_the_list
 
 
 def _run(url, *argv):
@@ -87,6 +99,55 @@ def test_a_dropped_row_still_in_use_refuses_the_whole_move(tmp_path):
         assert db.scalars(select(GeoReference.version)).all() == ["census-2020.1"]
         assert db.get(GeoTown, "5599999") is not None
         assert db.scalar(select(func.count()).select_from(GeoTown).where(GeoTown.state == "TX")) == 0
+    engine.dispose()
+
+
+def test_a_stored_town_without_its_census_number_gets_it_once(tmp_path):
+    """Only when one Census town of the state carries the name. The county is never read: an earlier version kept it
+    from the first of the offices on the row."""
+    url = f"sqlite:///{tmp_path / 'clinic.db'}"
+    assert _run(url, "db", "upgrade")[0] == 0
+    assert _run(url, "db", "load-reference", "--insurance", "sample")[0] == 0
+    engine = create_engine(url)
+    madison, columbus, hartford = "5548000", "3918000", "0911037070"
+    stored = [("Columbus", "OH", "Delaware County", None), ("hartford", "CT", "Hartford County", None),
+              # Two towns carry the name, whatever the county says; in Texas the other is Warren City.
+              ("Rochester", "NY", "Ulster Co.", None), ("Lincoln", "ME", "Penobscot County", None),
+              ("Springfield", "NJ", "Union County", None), ("Warren", "TX", "", None),
+              # No town carries it, no state is given, or another row of the clinic has the number.
+              ("Nowhereville", "WI", "", None), ("Saint Paul", "MN", "", None), ("Columbus", "", "", None),
+              ("Madison", "WI", "", None), ("Madison", "WI", "Dane County", madison)]
+    with Session(engine) as db:
+        db.add(Organization(id="org-1", name="Example Clinic", slug="ex"))
+        db.flush()
+        for name, state, county, geoid in stored:
+            town = Town(org_id="org-1", name=name, state=state, county=county, geoid=geoid)
+            db.add(town)
+            db.flush()
+            db.add(Office(org_id="org-1", provider_name=f"Example {town.id}", location=name, town_id=town.id))
+        db.commit()
+
+    def towns():
+        with Session(engine) as db:
+            return [(t.name, t.state, t.county, t.geoid) for t in db.query(Town).order_by(Town.id)]
+
+    def listed():
+        with Session(engine) as db:
+            return found_by_the_list(db, "org-1")
+
+    before = listed()
+    code, out, err = _run(url, "db", "upgrade-reference")
+    assert code == 0 and "2 stored towns would get their Census number" in out, err
+    assert towns() == stored
+    code, out, err = _run(url, "db", "upgrade-reference", "--apply")
+    assert code == 0 and "2 stored towns got their Census number" in out, err
+    assert towns() == [("Columbus", "OH", "Delaware County", columbus),
+                       ("hartford", "CT", "Hartford County", hartford), *stored[2:]]
+    after = listed()  # the counties of the two towns are new in the list; every town finds what it found before
+    assert {after.pop("Franklin County") is not None, after.pop("Capitol Planning Region") is not None} == {True}
+    assert after == before
+    code, out, _ = _run(url, "db", "upgrade-reference", "--apply")
+    assert code == 0 and "Census number" not in out
     engine.dispose()
 
 

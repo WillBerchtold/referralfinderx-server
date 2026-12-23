@@ -75,7 +75,9 @@ file's `sources` list names each one with its checksum.
 `python -m app.admin db load-reference` loads it into `geo_counties`, `geo_towns` and `geo_places` on a new
 database. A database that holds an older version moves with `python -m app.admin db upgrade-reference --apply`
 (a dry run without `--apply`): new rows are added and changed ones updated in one transaction; a clinic's offices
-and towns are not touched. The same command moves an older insurance tree.
+and towns are not touched, except that a town stored under a Census town's name without its GEOID gets it, when only
+one town of the state carries that name. Any other town without a GEOID stays as it is and can still be searched. The
+same command moves an older insurance tree.
 
 **How a typed town becomes the standard one.** When someone types a town, `app/geo_names.py` compares it with the
 towns and other names of the state, ignoring case, accents, punctuation, "St."/"Saint" and similar shorthands,

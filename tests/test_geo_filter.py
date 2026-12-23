@@ -24,6 +24,8 @@ from app.models import (
     Town,
 )
 
+from .geo_rows import found_by_the_list, load_geo
+
 BOSTON, WARWICK_RI, WARWICK_MA = "2502507000", "4400374300", "2501173265"
 BRISTOL_RI, BRISTOL_CT, SOUTH_KINGSTOWN = "4400109280", "0914008490", "4400967460"
 GEOIDS = (BOSTON, WARWICK_RI, WARWICK_MA, BRISTOL_RI, BRISTOL_CT, SOUTH_KINGSTOWN)
@@ -305,3 +307,22 @@ def test_an_office_whose_town_row_has_no_geoid_is_found_by_text_or_town_name(db_
     # One function: the option count follows the same rule.
     counts = {o["id"]: o["count"] for o in geo_filter.place_options(db_session, org)}
     assert counts[f"town:{WARWICK_RI}"] == len(got)
+
+
+def test_the_list_offers_every_town_the_filter_finds_offices_in(db_session):
+    """A town row without a Census number, under a name that one, two or no Census towns carry."""
+    columbus, rochesters = "3918000", ("3605563000", "3611163011")
+    load_geo(db_session, (columbus, *rochesters, "2758000", "3403970020", "3400569990"))
+    org = Organization(name="Synthetic Old Rows", slug="synthetic-old-rows")
+    db_session.add(org)
+    db_session.flush()
+    for name, state, county in (("Columbus", "OH", "Delaware County"), ("Rochester", "NY", "Monroe"),
+                                ("Saint Paul", "MN", ""), ("Springfield", "NJ", "Union")):
+        town = Town(org_id=org.id, name=name, state=state, county=county)
+        db_session.add(town)
+        db_session.flush()
+        db_session.add(Office(org_id=org.id, provider_name=name, location=name, town_id=town.id))
+    db_session.commit()
+    assert found_by_the_list(db_session, org.id) == {
+        "Columbus": {"Columbus"}, "Saint Paul": {"Saint Paul"}, "Springfield": {"Springfield"},
+        **{geo_reference.town(g)["label"]: {"Rochester"} for g in rochesters}}
