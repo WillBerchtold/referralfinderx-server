@@ -59,6 +59,7 @@ from app.sources.seed import SEED_CHANGE_TYPE, SEED_EVENT, SeedRefused, notes_of
 from app.sources.sync import SYNC_EVENT, sync
 
 from .conftest import auth_headers
+from .geo_rows import found_by_the_list
 
 # The small eight-office example (sample-data/small/): most seed tests here run on it, so they stay quick. The
 # full sample directory beside it (528 offices) has its own seed tests below and is the map tests'
@@ -733,3 +734,42 @@ def test_the_seed_and_sync_commands(tmp_path):
     code, _out, err = _admin(url, "seed", "--org", "no-such-clinic", "--source", str(SAMPLE))
     assert code == cli.REFUSED
     engine.dispose()
+
+
+def test_a_town_without_its_number_is_found_before_and_after_the_seed_and_the_upgrade(built, tmp_path):
+    """Rows an earlier version kept without a Census number, offices of such towns seeded now, and the upgrade."""
+    def admin(*argv):
+        out, err = io.StringIO(), io.StringIO()
+        url = built.url.render_as_string(hide_password=False)
+        assert cli.main(list(argv), environ={"DATABASE_URL": url}, stdout=out, stderr=err) == 0, err.getvalue()
+        return out.getvalue()
+
+    admin("db", "load-reference", "--insurance", "sample")
+    old = {("Columbus", "OH"): "3918000", ("Rochester", "NY"): None, ("Saint Paul", "MN"): None,
+           ("Springfield", "NJ"): None}
+    source = FileSource(folder(tmp_path / "src", [
+        office("a", town="Rochester", state="NY", county="Monroe", zip="14604"),
+        office("b", town="Rochester", state="NY", county="Monroe", zip="14626"),
+        office("c", town="Lincoln", state="ME", county="Penobscot", zip=""),
+        office("d", town="Lincoln", state="ME", county="", zip="")]))
+    with Session(built) as db:
+        org = _clinic(db, "older")
+        for name, state in old:
+            row = Town(org_id=org.id, name=name, state=state)
+            db.add(row)
+            db.flush()
+            db.add(Office(org_id=org.id, provider_name=f"Old {name}", location=name, town_id=row.id))
+        db.commit()
+        found = found_by_the_list(db, org.id)
+        assert found["Columbus"] == {"Old Columbus"} and found["Saint Paul"] == {"Old Saint Paul"}
+        assert seed(db, org, source, apply=True).added == 4
+        assert db.query(Office).filter(Office.org_id == org.id, Office.town_id.is_(None)).count() == 0
+        found_by_the_list(db, org.id)
+    assert "1 stored town got its Census number." in admin("db", "upgrade-reference", "--apply")
+    with Session(built) as db:
+        org_id = db.query(Organization.id).filter_by(slug="older").scalar()
+        held = [(t.name, t.state, t.geoid) for t in db.query(Town).filter_by(org_id=org_id).order_by(Town.id)]
+        assert held[:4] == [(*town, geoid) for town, geoid in old.items()]
+        assert held[4:] == [("Rochester", "NY", "3605563000"), ("Lincoln", "ME", "2301939475"),
+                            ("Lincoln", "ME", None)]
+        found_by_the_list(db, org_id)

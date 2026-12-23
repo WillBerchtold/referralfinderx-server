@@ -509,15 +509,16 @@ def test_a_stop_before_the_old_version_is_stopped_only_says_to_go_on(clinic):
     code, screen, _ = update(clinic, answers=CONTACT)
     assert code == 130 and "Stopped. Nothing is lost: run ./setup update again and it goes on from where it stopped." in screen, screen
     assert "nobody can sign in" not in screen, screen
-    # The next run finishes it, and says so. Once it has finished, one more finds nothing newer.
+    # The folder is ahead of the version that runs. Once that is built, one more run finds nothing newer.
     (clinic.docker / "ctrl-c-at").unlink()
     going_on = "The update to v1.0.2 did not finish, so it is being finished now."
     code, screen, _ = update(clinic)
-    assert code == 0 and going_on in screen and "no newer release" not in screen, screen
+    assert code == 0 and "This folder already holds v1.0.2, so it is being built now." in screen, screen
+    assert going_on not in screen and "no newer release" not in screen, screen
     code, screen, _ = update(clinic)
     assert code == 0 and "There is no newer release. Building the version you have again." in screen, screen
     assert going_on not in screen, screen
-    # Also when building the same version again was what stopped.
+    # Stopped after its backup was written down, an update did not finish.
     clinic.tell("ctrl-c-at", "admin db upgrade")
     assert update(clinic)[0] == 130
     (clinic.docker / "ctrl-c-at").unlink()

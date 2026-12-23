@@ -102,34 +102,53 @@ class MatchReport:
                 "identified": self.identified, "excluded": self.excluded, "conflicts": self.conflicts}
 
 
-def _directory(db: Session, org_id: str):
-    """The organization's open offices, keyed by (name, town) and by phone.
-    Three columns and the town name: nothing is returned to a caller."""
-    rows = (db.query(Office.id, Office.provider_name, Office.phone, Office.location, Town.name)
+def _numbered_towns(db: Session, org_id: str) -> set[int]:
+    """The organization's towns rows that carry a Census number."""
+    return {i for (i,) in db.query(Town.id).filter(Town.org_id == org_id, Town.geoid.isnot(None))}
+
+
+def _same_town(a: tuple, b: tuple) -> bool:
+    """Whether two offices' towns, each (its towns row when that carries a Census number, its spelling), are one: the
+    same number when both have one ("St. Paul" and "Saint Paul"; not the two Lincolns of Maine), else the same
+    spelling."""
+    return a[0] == b[0] if a[0] and b[0] else a[1] == b[1]
+
+
+def _town_of(lead, numbered: set[int]) -> tuple:
+    row = getattr(lead, "town_id", None)
+    return row if row in numbered else None, _town_key(lead.location)
+
+
+def _directory(db: Session, org_id: str, numbered: set[int]):
+    """The organization's open offices with their towns, by name, and by phone.
+    Four columns and the town name: nothing is returned to a caller."""
+    rows = (db.query(Office.id, Office.provider_name, Office.phone, Office.location, Office.town_id, Town.name)
             .outerjoin(Town, Town.id == Office.town_id)
             .filter(Office.org_id == org_id, Office.is_closed.is_(False)).all())
-    by_name_town: dict[tuple[str, str], list[int]] = {}
+    by_name: dict[str, list[tuple[int, tuple]]] = {}
     by_phone: dict[str, list[int]] = {}
     phone_of: dict[int, str] = {}
-    for office_id, name, phone, location, town in rows:
-        key = (_name_key(name), _town_key(town or location))
-        by_name_town.setdefault(key, []).append(office_id)
+    for office_id, name, phone, location, town_id, town in rows:
+        place = (town_id if town_id in numbered else None, _town_key(town or location))
+        by_name.setdefault(_name_key(name), []).append((office_id, place))
         p = _phone_key(phone)
         phone_of[office_id] = p
         if p:
             by_phone.setdefault(p, []).append(office_id)
-    return by_name_town, by_phone, phone_of
+    return by_name, by_phone, phone_of
 
 
 def match(db: Session, org: Organization, leads: list) -> MatchReport:
     """The counts for one organization's leads. Reads the organization's directory; writes nothing. The excluded
     leads come back on `excluded_leads`."""
     report = MatchReport(leads=len(leads))
-    by_name_town, by_phone, phone_of = _directory(db, org.id)
+    numbered = _numbered_towns(db, org.id)
+    by_name, by_phone, phone_of = _directory(db, org.id, numbered)
     landed: dict[int, int] = {}
     for lead in leads:
         lead_phone = _phone_key(lead.phone)
-        named = by_name_town.get((_name_key(lead.provider_name), _town_key(lead.location)), [])
+        place = _town_of(lead, numbered)
+        named = [i for i, at in by_name.get(_name_key(lead.provider_name), []) if _same_town(at, place)]
         phoned = by_phone.get(lead_phone, []) if lead_phone else []
         office_id: Optional[int] = None
         if len(named) == 1:
@@ -409,7 +428,8 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
     links = specialty_links.save_paths_write_links(db, org.id)
     result = ListAdded()
     unknown: list[str] = []
-    seen: set[tuple[str, str, str]] = set()
+    numbered = _numbered_towns(db, org.id)
+    seen: dict[tuple[str, str], list[tuple]] = {}  # the towns of each name and state
     used_refs: Optional[set] = None  # the source ids `org`'s offices hold, read on first need
     # With no links to write, nothing in the loop needs a row it adds: the offices are written together in one flush
     # (one batched insert), and their history rows after it. With links, one office at a time.
@@ -454,14 +474,16 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
         if not placed:
             result.town_not_found += 1  # a town not of the row's state, or not of their states
             continue
-        key = (_name_key(lead.provider_name), _town_key(lead.location), state)
-        if not key[0]:
+        name = _name_key(lead.provider_name)
+        if not name:
             result.nameless += 1  # a row with no name is not an office
             continue
-        if key in seen and not repeats_checked:
-            result.repeated += 1  # two rows for one practice at one place make one office
-            continue
-        seen.add(key)
+        if not repeats_checked:
+            place, others = _town_of(lead, numbered), seen.setdefault((name, state), [])
+            if any(_same_town(at, place) for at in others):
+                result.repeated += 1  # two rows for one practice at one place make one office
+                continue
+            others.append(place)
         typed = (getattr(lead, "specialty", "") or "").strip()
         subspecialty = (getattr(lead, "subspecialty", "") or "").strip()
         normalized = None

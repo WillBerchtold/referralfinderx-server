@@ -83,7 +83,7 @@ the app, or with `POST /snapshots/{id}/restore`.
 
    Every pending revision runs in one transaction. If one fails, the database is left as it was, and the command
    says why. Then bring the shared reference data to this version (below). The same command adds the Census number
-   to a stored town that lacks it, so people can search by that town:
+   to a stored town that lacks it, when only one town of its state carries the name:
 
    ```sh
    python -m app.admin db upgrade-reference --apply

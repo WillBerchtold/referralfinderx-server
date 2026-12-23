@@ -204,11 +204,6 @@ def _county_ids(ix: _StateIndex, county) -> set | None:
     return ix.counties.get(k) or ix.counties.get(bare_county(k)) or set()
 
 
-def has_county(state: str, county: str) -> bool:
-    """Whether the state's list has a county of this name."""
-    return bool(_county_ids(_index(state), county))
-
-
 def _narrow(geoids: set, ix: _StateIndex, zip5: str | None, county_ids: set | None) -> set:
     out = set(geoids)
     if county_ids is not None:
@@ -219,6 +214,31 @@ def _narrow(geoids: set, ix: _StateIndex, zip5: str | None, county_ids: set | No
         if held:
             out = held
     return out
+
+
+def _named(ix: _StateIndex, k: str) -> set:
+    """Every town of the state the name (a `key`) can mean."""
+    b = bare(k)
+    if b == k:
+        # No type word typed: every town whose name, without its type word, is the name ("Lebanon" is both
+        # Lebanon borough and Lebanon Township).
+        return ix.exact.get(k, set()) | ix.loose.get(k, set())
+    # A type word typed ("Union City", "Lebanon Township", "City of Boston") is kept when it names a town.
+    return set(ix.exact.get(k, set())) or (ix.exact.get(b, set()) | ix.loose.get(b, set()))
+
+
+def only_town(text: str, state: str, *, zip5: str = "", county: str = "") -> str | None:
+    """The GEOID of the one town of the state that carries this name, for a caller with nobody to ask; None for no
+    town or several. Of several, the one in the county, when the state's list has that county, and then the one that
+    holds the ZIP. A name one town carries is that town, whatever the county and the ZIP say."""
+    state = (state or "").strip().upper()
+    if state not in STATE_NAMES:
+        return None
+    ix = _index(state)
+    towns = _named(ix, key(text))
+    if len(towns) > 1:
+        towns = _narrow(towns, ix, zip5, _county_ids(ix, county) or None)
+    return next(iter(towns)) if len(towns) == 1 else None
 
 
 def resolve(text: str, state: str, *, zip5: str | None = None, county: str | None = None) -> Resolution:
@@ -242,14 +262,7 @@ def resolve(text: str, state: str, *, zip5: str | None = None, county: str | Non
 
     b = bare(k)
     forms = [k] if b == k else [k, b]
-    if b == k:
-        # No type word typed: every town whose name, without its type word, is the name ("Lebanon" is both
-        # Lebanon borough and Lebanon Township).
-        hits = ix.exact.get(k, set()) | ix.loose.get(k, set())
-    else:
-        # A type word typed ("Union City", "Lebanon Township", "City of Boston") is kept when it names a town.
-        hits = set(ix.exact.get(k, set())) or (ix.exact.get(b, set()) | ix.loose.get(b, set()))
-
+    hits = _named(ix, k)
     if hits:
         found = _narrow(hits, ix, zip5, county_ids)
         if len(found) == 1:

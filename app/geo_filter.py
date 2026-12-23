@@ -308,9 +308,9 @@ def reference_options(db: Session, org_id: str) -> list[dict]:
 
 
 def place_options(db: Session, org_id: str) -> list[dict]:
-    """GET /catalog/places' options: the org's towns with at least one office the empty search finds, their
-    counties, the places some office of the org carries, and the org's areas (active regions holding towns). Each
-    `count` is `option_counts` over the empty search (open offices, the directory's own rules)."""
+    """GET /catalog/places' options: every town the filter finds an office of the empty search in, the counties it
+    finds one in, the places some office of the org carries, and the org's areas (active regions holding towns).
+    Each `count` is `option_counts` over the empty search (open offices, the directory's own rules)."""
     from . import filter_counts
     base = filter_counts.matching_offices(db, org_id, filter_counts.empty_query(), Office.id).subquery()
     counts = option_counts(db, org_id, select(base.c.id))
@@ -319,21 +319,20 @@ def place_options(db: Session, org_id: str) -> list[dict]:
         return {"id": id_, "kind": kind, "label": label, "state": state or None,
                 "county_id": county_id, "parent": parent, "town_id": town_id, "count": counts.get(id_, 0)}
 
+    def found(kind):
+        return sorted(key.partition(":")[2] for key in counts if key.startswith(f"{kind}:"))
+
     options = []
-    county_ids = set()
     # A town option carries the org's own towns.id (one row per geoid, uq (org_id, geoid)) so the app can log the
-    # picked town for GET /analytics/demand.
-    for town_id, geoid, label, state, county_id in db.execute(
-            select(Town.id, Town.geoid, GeoTown.label, GeoTown.state, GeoTown.county_id)
-            .join(GeoTown, GeoTown.geoid == Town.geoid)
-            .where(Town.org_id == org_id, Town.geoid.isnot(None))).all():
-        if counts.get(f"town:{geoid}", 0) > 0:
-            options.append(option(f"town:{geoid}", "town", label, state, county_id=county_id, town_id=town_id))
-            county_ids.add(county_id)
-    if county_ids:
-        for fips, name, state in db.execute(
-                select(GeoCounty.id, GeoCounty.name, GeoCounty.state).where(GeoCounty.id.in_(sorted(county_ids)))):
-            options.append(option(f"county:{fips}", "county", name, state))
+    # picked town for GET /analytics/demand; None when its offices' town rows have no geoid.
+    town_ids = dict(db.execute(select(Town.geoid, Town.id).where(Town.org_id == org_id, Town.geoid.isnot(None))).all())
+    for geoid, label, state, county_id in db.execute(
+            select(GeoTown.geoid, GeoTown.label, GeoTown.state, GeoTown.county_id)
+            .where(GeoTown.geoid.in_(found("town")))):
+        options.append(option(f"town:{geoid}", "town", label, state, county_id=county_id, town_id=town_ids.get(geoid)))
+    for fips, name, state in db.execute(
+            select(GeoCounty.id, GeoCounty.name, GeoCounty.state).where(GeoCounty.id.in_(found("county")))):
+        options.append(option(f"county:{fips}", "county", name, state))
     # The clinic's own towns (kept as typed, no Census town): listed as towns, keyed by their row.
     for town_id, name, state in db.execute(
             select(Town.id, Town.name, Town.state).where(Town.org_id == org_id, own_town(Town))).all():

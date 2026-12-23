@@ -4,8 +4,8 @@ A real deployment loads the whole reference; a test loads only the towns it name
 counties and every other name of theirs), so the foreign keys from towns.geoid and
 offices.place_alias_id hold.
 """
-from app import geo_reference
-from app.models import GeoCounty, GeoPlace, GeoTown
+from app import geo_filter, geo_reference
+from app.models import GeoCounty, GeoPlace, GeoTown, Office
 
 WARWICK_RI = "4400374300"
 PROVIDENCE_RI = "4400759000"
@@ -39,3 +39,18 @@ def load_geo(session, geoids=DEFAULT_TOWNS) -> None:
         if p["geoid"] in wanted:
             session.add(GeoPlace(**{k: p[k] for k in geo_reference.PLACE_FIELDS}))
     session.flush()
+
+
+def found_by_the_list(session, org_id) -> dict:
+    """{option label: its offices} of the "Town or county" list, once every option finds an office and every office
+    with a town is found by an option."""
+    found = {}
+    for option in geo_filter.place_options(session, org_id):
+        rows = session.query(Office.provider_name).filter(
+            Office.org_id == org_id, geo_filter.location_clause(org_id, [option["id"]])).all()
+        found[option["label"]] = {name for (name,) in rows}
+        assert len(rows) == option["count"] > 0, option
+    with_town = {n for (n,) in session.query(Office.provider_name).filter(Office.org_id == org_id,
+                                                                          Office.town_id.isnot(None))}
+    assert with_town <= set().union(*found.values()), with_town
+    return found

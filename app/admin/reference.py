@@ -278,18 +278,16 @@ def _release_insurance(db: Session, gone: set, have: dict, successors: dict) -> 
 
 
 def _number_towns(db: Session) -> int:
-    """Files each clinic town that carries a Census town's name but not its number (stored by an earlier version's
-    `seed`), so it can be searched. One whose name and county do not settle it, or whose number another row of the
-    clinic holds, stays as it is. Returns how many got it."""
-    from .. import geo_filter, list_load, standard_names
+    """Gives each clinic town stored under a Census town's name without its number (by an earlier version's `seed`)
+    that number, when one town of the state carries the name. Any other stays as it is and is found under each town
+    of its name (app/geo_filter.py). Its county is not read: it may be that of one of several offices. Returns how
+    many got it."""
+    from .. import geo_filter, geo_names
 
     numbered = 0
     for town in db.query(Town).filter(Town.geoid.is_(None), ~geo_filter.own_town(Town)).order_by(Town.id).all():
-        found = list_load.town_answer(town.name, town.state, county=town.county)
-        if found.outcome != standard_names.STANDARD or found.standard.get("place_id"):
-            continue
-        geoid = found.standard["geoid"]
-        if db.query(Town.id).filter(Town.org_id == town.org_id, Town.geoid == geoid).first() is None:
+        geoid = geo_names.only_town(town.name, town.state)
+        if geoid and db.query(Town.id).filter(Town.org_id == town.org_id, Town.geoid == geoid).first() is None:
             town.geoid = geoid
             db.flush()
             numbered += 1

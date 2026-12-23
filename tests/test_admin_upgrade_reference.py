@@ -8,7 +8,7 @@ import io
 from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.orm import Session
 
-from app import geo_filter, geo_reference, insurer_reference
+from app import geo_reference, insurer_reference
 from app.admin import cli
 from app.models import (
     GeoPlace,
@@ -21,6 +21,8 @@ from app.models import (
     Town,
     TownCenter,
 )
+
+from .geo_rows import found_by_the_list
 
 
 def _run(url, *argv):
@@ -101,17 +103,20 @@ def test_a_dropped_row_still_in_use_refuses_the_whole_move(tmp_path):
 
 
 def test_a_stored_town_without_its_census_number_gets_it_once(tmp_path):
-    """A town stored under a Census town's name but without its number could not be searched. A name two towns carry,
-    one the reference does not have, one the clinic spells its own way (searched under that spelling), and one whose
-    number another row of the clinic holds stay as they are."""
+    """Only when one Census town of the state carries the name. The county is never read: an earlier version kept it
+    from the first of the offices on the row."""
     url = f"sqlite:///{tmp_path / 'clinic.db'}"
     assert _run(url, "db", "upgrade")[0] == 0
     assert _run(url, "db", "load-reference", "--insurance", "sample")[0] == 0
     engine = create_engine(url)
-    madison, milwaukee, hartford = "5548000", "5553000", "0911037070"
-    stored = [("Milwaukee", "WI", "Milwaukee County", None), ("hartford", "CT", "Hartford County", None),
-              ("Lincoln", "ME", "", None), ("Nowhereville", "WI", "", None), ("Saint Paul", "MN", "", None),
-              ("Milwaukee", "", "", None), ("Madison", "WI", "", None), ("Madison", "WI", "Dane County", madison)]
+    madison, columbus, hartford = "5548000", "3918000", "0911037070"
+    stored = [("Columbus", "OH", "Delaware County", None), ("hartford", "CT", "Hartford County", None),
+              # Two towns carry the name, whatever the county says; in Texas the other is Warren City.
+              ("Rochester", "NY", "Ulster Co.", None), ("Lincoln", "ME", "Penobscot County", None),
+              ("Springfield", "NJ", "Union County", None), ("Warren", "TX", "", None),
+              # No town carries it, no state is given, or another row of the clinic has the number.
+              ("Nowhereville", "WI", "", None), ("Saint Paul", "MN", "", None), ("Columbus", "", "", None),
+              ("Madison", "WI", "", None), ("Madison", "WI", "Dane County", madison)]
     with Session(engine) as db:
         db.add(Organization(id="org-1", name="Example Clinic", slug="ex"))
         db.flush()
@@ -126,20 +131,21 @@ def test_a_stored_town_without_its_census_number_gets_it_once(tmp_path):
         with Session(engine) as db:
             return [(t.name, t.state, t.county, t.geoid) for t in db.query(Town).order_by(Town.id)]
 
-    def options():
+    def listed():
         with Session(engine) as db:
-            return {o["id"]: o["count"] for o in geo_filter.place_options(db, "org-1")}
+            return found_by_the_list(db, "org-1")
 
-    assert f"town:{milwaukee}" not in options()
+    before = listed()
     code, out, err = _run(url, "db", "upgrade-reference")
     assert code == 0 and "2 stored towns would get their Census number" in out, err
     assert towns() == stored
     code, out, err = _run(url, "db", "upgrade-reference", "--apply")
     assert code == 0 and "2 stored towns got their Census number" in out, err
-    assert towns() == [("Milwaukee", "WI", "Milwaukee County", milwaukee),
+    assert towns() == [("Columbus", "OH", "Delaware County", columbus),
                        ("hartford", "CT", "Hartford County", hartford), *stored[2:]]
-    found = options()
-    assert found[f"town:{milwaukee}"] == 2 and found[f"town:{hartford}"] == 1 and found[f"town:{madison}"] == 2
+    after = listed()  # the counties of the two towns are new in the list; every town finds what it found before
+    assert {after.pop("Franklin County") is not None, after.pop("Capitol Planning Region") is not None} == {True}
+    assert after == before
     code, out, _ = _run(url, "db", "upgrade-reference", "--apply")
     assert code == 0 and "Census number" not in out
     engine.dispose()

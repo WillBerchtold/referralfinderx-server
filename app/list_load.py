@@ -413,13 +413,10 @@ class LoadReport:
 # ---------------------------------------------------------------------------
 
 def town_answer(text: str, state: str, zip5: str = "", county: str = "") -> standard_names.Answer:
-    """A town nobody is asked about (the directory's own download, a directory source's office, a town already
-    stored): the standard-names answer, and past it three questions the row has already answered:
+    """A town of the directory's own download: the standard-names answer, and past it two questions the row has already
+    answered:
     a county that settles the name outranks a ZIP whose land lies in the next town (one post office often serves
-    both), a county the state's list does not have (Connecticut's old ones) decides nothing, and a part of a town
-    written as the directory shows it ("Jamaica Plain (Boston)") is that place."""
-    if not geo_names.has_county(state, county):
-        county = ""
+    both), and a part of a town written as the directory shows it ("Jamaica Plain (Boston)") is that place."""
     got = standard_names.answer(text, "town", state, zip5=zip5 or None, county=county or None)
     if got.outcome == standard_names.STANDARD:
         return got
