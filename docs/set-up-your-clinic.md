@@ -177,7 +177,7 @@ next `./setup install` goes on from there. To add streets later, or to change th
 | `./setup status` | Says in plain words whether each part is running, whether the address answers, the database size, the map's age, the last backup and the free disk. It ends with "All is well." or with what needs attention, and exits with 1 when something does. |
 | `./setup change` | Changes an answer you gave: the web address, the clinic's name, the contact address, the sign-in values or the states. |
 | `./setup unlock` | Gets a Master back in: lists the Masters and makes a new setup link for one of them, turning a disabled account back on first if you say so. When the only Master has left, it makes someone else a Master ([locked-out.md](locked-out.md)). |
-| `./setup backup` | Takes a backup of the database into `site/backups/` and keeps the newest 14. |
+| `./setup backup` | Takes a backup of the database into `site/backups/` and keeps the newest 14. The one from before an update that did not finish stays as well, until an update has finished or you have gone back. |
 | `./setup restore FILE` | Puts a backup back. It asks first, then checks the file and reads it into a new database beside the one in use, while ReferralFinderX keeps running; only when the copy is whole and at this version does it switch to it. A damaged, cut-short or wrong file, a full disk or a stop part way changes nothing. The data it replaced is kept until the next backup: `./setup restore --undo` goes back to it. |
 | `./setup update` | Takes a backup, then updates to the newest release, and removes the images of the version before. If the update fails, it says exactly how to go back; the version you had keeps running until the new one has been built. It offers fresh map streets once they are more than 6 months old. |
 
@@ -218,6 +218,10 @@ address shown to people who cannot open the app.
 - The full output of the build and of each start is in `site/logs/`; when a step fails, the setup shows its last
   lines either way.
 - A step that stopped part way: run the same command again.
+- An update failed and nobody can sign in: `./setup status` shows how to try it again, and the two commands that bring
+  back the version and the data from before it.
+- Everything was stopped on purpose, or did not start with the server:
+  `docker compose --project-name referralfinderx start`.
 - The address does not answer: check that DNS points to this server and that ports 80 and 443 are open to it.
   The certificate needs port 80 to be reachable from the internet.
 - Nobody can sign in as a Master: run `./setup unlock` ([locked-out.md](locked-out.md)).

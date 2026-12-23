@@ -154,8 +154,9 @@ def test_unlock_makes_someone_else_a_master_when_the_only_one_has_left(installed
         ("Who needs to get back in", "0"), ("Who becomes a Master", "kim"), *WHY, ("Go on?", "")])
     assert code == 0 and "Nothing was changed." in screen and person(db, "kim").role == Role.lite, screen
     code, screen = installed.run("unlock", answers=[
-        ("Who needs to get back in", "0"), ("Who becomes a Master", "nobody"), *WHY])
-    assert code == 1 and "There is no account 'nobody'" in screen, screen
+        ("Who needs to get back in", "0"), ("Who becomes a Master", "nobody"), ("There is no account 'nobody'", "")])
+    assert code == 0 and "Nothing was changed." in screen and "Who asked for this" not in screen, screen
+    assert recorded(db) == ["promoted_master"]
 
 
 def test_unlock_says_how_the_only_account_is_handed_to_someone_else(installed, db):
@@ -478,6 +479,7 @@ def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clini
     assert screen.strip().endswith("checkout v1.0.1")
     _, said = clinic.run("status")
     assert "Version: v1.0.1" in said and "This folder holds v1.0.2, which does not run yet" in said, said
+    assert said.count("checkout v1.0.1") == 1, said
 
     # From the first change on, every failure names the backup from before it, not its own.
     (clinic.docker / "fail-build").unlink()
@@ -491,10 +493,52 @@ def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clini
         code, screen, later = update(clinic)
         assert code == 1 and part in screen and later != before, screen
         assert f'./setup restore "{before}"' in screen and f'restore "{later}"' not in screen, screen
+    # The screen may be closed by now: both commands say the way back again, and it works as they say it.
     code, said = clinic.run("unlock")
-    assert code == 1 and "The last update did not finish" in said, said
-    assert way_back(clinic, screen) == before
+    assert code == 1 and "The last update did not finish" in said and f'./setup restore "{before}"' in said, said
+    code, said = clinic.run("status")
+    assert code == 1 and "The last update did not finish" in said and "All is well" not in said, said
+    assert way_back(clinic, said) == before
     assert git(folder, "describe", "--tags") == "v1.0.1"
+    _, said = clinic.run("status")
+    assert "did not finish" not in said, said
+
+
+def test_status_says_how_to_start_what_was_stopped_on_purpose(installed):
+    installed.tell("containers", "exited ")
+    code, said = installed.run("status")
+    assert code == 1 and "Web server: stopped" in said, said
+    assert said.strip().endswith("To start it again: docker compose --project-name rfx-test start"), said
+
+
+def test_status_says_how_to_start_the_one_part_that_stopped(installed):
+    installed.tell("containers", "running healthy")
+    installed.tell("containers-web", "exited ")
+    code, said = installed.run("status")
+    assert code == 1 and "Web server: stopped" in said and "Everything is stopped" not in said, said
+    assert "To start what is stopped: docker compose --project-name rfx-test start" in said, said
+
+
+def test_the_backup_from_before_a_failed_update_outlives_the_nightly_ones(clinic):
+    clinic.env["RFX_KEEP_BACKUPS"] = "2"
+    clinic.tell("fail-admin", "db upgrade")
+    code, screen, before = update(clinic, answers=CONTACT)
+    assert code == 1 and f'./setup restore "{before}"' in screen, screen
+    (clinic.docker / "fail-admin").unlink()
+    nightly = []
+    for _ in range(4):
+        time.sleep(1.05 - time.time() % 1)
+        code, screen = clinic.run("backup")
+        assert code == 0, screen
+        nightly += re.findall(r"Backup: (\S+\.dump)", screen)
+    kept = {str(path) for path in (clinic.site / "backups").glob("*.dump")}
+    assert kept == {before, *nightly[-2:]}
+    _, said = clinic.run("status")
+    assert way_back(clinic, said) == before
+    # Once that is behind it, the old backup goes like any other.
+    time.sleep(1.05 - time.time() % 1)
+    code, screen = clinic.run("backup")
+    assert code == 0 and not Path(before).exists(), screen
 
 
 @pytest.mark.parametrize("route", ["install", "restore"])

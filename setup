@@ -910,10 +910,29 @@ ask_reason() {
   done
 }
 
+# After an update that failed once the database was touched: the version that ran before, and the backup from before.
+way_back() { # way_back VERSION ("" when this folder is not a git copy)
+  say "  To go back to how it was before:"
+  [ -z "$1" ] || say "    git -C \"$here\" checkout $1"
+  say "    ./setup restore \"$site/backups/$(get RFX_UPDATE_BACKUP)\""
+  say "  What was entered after that backup was taken is not in it, and would be lost."
+}
+
+# The same, on a later day: the version that ran is the one written down when it last started.
+unfinished_update() {
+  [ -n "$(get RFX_UPDATE_BACKUP)" ] || return 1
+  before=$(get RFX_BUILT_VERSION)
+  before=${before%-dirty}
+  git -C "$here" rev-parse --verify --quiet "$before^{commit}" >/dev/null 2>&1 || before=""
+  bad "The last update did not finish, so nobody can sign in yet."
+  say "  To try it again: ./setup update"
+  way_back "$before"
+}
+
 unlock() {
   need_docker
   done_step started || die "The install has not finished here: run ./setup install first."
-  [ -z "$(get RFX_UPDATE_BACKUP)" ] || die "The last update did not finish, so nobody can sign in yet. Run ./setup update again, or go back as it said. Then run ./setup unlock."
+  if unfinished_update; then say "  Then run ./setup unlock."; exit 1; fi
   [ -t 0 ] && [ -t 1 ] || die "Run ./setup unlock in a terminal, with its output on the screen (not into a file or a pipe): it asks questions and shows a setup link."
   compose_env
   RFX_VERSION=$(get RFX_BUILT_VERSION)   # the version that runs, even when this folder already holds a newer one
@@ -968,9 +987,14 @@ new_master() {
     say "  ./setup unlock again, choose them, and type the new person's work address: the link gives that person the account."
     say "  The Master who left can still sign in until that link is opened."
   fi
-  ask pick "Who becomes a Master?" "Type ${people:+a number, or }the username of someone you trust with every setting and account, or Enter to stop." ""
-  [ -n "$pick" ] || { say "  Nothing was changed."; return 0; }
-  choose "$people" "$pick" || { who=$pick; who_name=$pick; }
+  while :; do
+    ask pick "Who becomes a Master?" "Type ${people:+a number, or }the username of someone you trust with every setting and account, or Enter to stop." ""
+    [ -n "$pick" ] || { say "  Nothing was changed."; return 0; }
+    ! choose "$people" "$pick" || break
+    who=$pick; who_name=$pick
+    # A dry run, which changes and records nothing: a name nobody has is said now, not after the next two questions.
+    ! admin_say recover promote-master --org "$slug" --username "$who" --reason "Looking up the username" --actor "Setup" || break
+  done
   ask_reason
   set -- recover promote-master --org "$slug" --username "$who" --reason "$reason" --actor "$actor"
   admin_say "$@" || die "Nothing was changed. Run ./setup unlock again."
@@ -999,7 +1023,7 @@ status() {
   need_docker
   [ -f "$settings" ] || die "Nothing is installed here yet: run ./setup install."
   compose_env
-  problems=0
+  problems=0; stopped=0
   step "ReferralFinderX at $(get RFX_WEB_ADDRESS)"
   for svc in db api web sweep; do
     case $svc in db) label="Database" ;; api) label="API" ;; web) label="Web server" ;; sweep) label="Daily patient-information sweep" ;; esac
@@ -1008,6 +1032,7 @@ status() {
       "running healthy"|"running ") good "$label: running" ;;
       "running starting") note "$label: starting" ;;
       "") bad "$label: not created (run ./setup install)"; problems=$((problems + 1)) ;;
+      exited*) bad "$label: stopped"; problems=$((problems + 1)); stopped=$((stopped + 1)) ;;
       *) bad "$label: $state"; problems=$((problems + 1)) ;;
     esac
   done
@@ -1038,9 +1063,15 @@ status() {
   if [ "$free_mb" -gt 2048 ]; then good "Disk: $free_mb MB free"; else bad "Disk: only $free_mb MB free"; problems=$((problems + 1)); fi
   ran=$(get RFX_BUILT_VERSION)   # the version that runs, even when this folder already holds a newer one
   note "Version: ${ran:-$RFX_VERSION}"
-  [ "${ran:-$RFX_VERSION}" = "$RFX_VERSION" ] || note "This folder holds $RFX_VERSION, which does not run yet. ./setup update finishes the update."
   say ""
+  if unfinished_update; then return 1; fi
+  [ "${ran:-$RFX_VERSION}" = "$RFX_VERSION" ] || note "This folder holds $RFX_VERSION, which does not run yet. ./setup update finishes the update; to stay on $ran: git -C \"$here\" checkout ${ran%-dirty}"
+  if [ "$stopped" -eq 4 ]; then
+    say "${red}Everything is stopped.${off} To start it again: docker compose --project-name $project start"
+    return 1
+  fi
   if [ "$problems" -eq 0 ]; then say "${green}All is well.${off}"; return 0; fi
+  [ "$stopped" -eq 0 ] || say "  To start what is stopped: docker compose --project-name $project start"
   say "${red}$problems thing(s) need attention.${off} docs/set-up-your-clinic.md, \"When something goes wrong\", says what to do."
   return 1
 }
@@ -1071,9 +1102,13 @@ backup() {
   done
   # A copy left half-made by a restore that was cut off (the server lost power, say) only takes disk.
   pg -c 'DROP DATABASE IF EXISTS rfx_restore WITH (FORCE)' >/dev/null 2>&1 || true
-  # Keep the newest ones here; older ones go. Copy them off this server too (docs/set-up-your-clinic.md).
+  # Keep the newest ones here; older ones go. Copy them off this server too (docs/set-up-your-clinic.md). The one
+  # from before an update that did not finish is the way back: it stays until that update is behind us.
+  way_back_file=$(get RFX_UPDATE_BACKUP)
   # shellcheck disable=SC2012 # the backup names are ours: no spaces or new lines
-  ls -t "$site/backups/"*.dump 2>/dev/null | tail -n +$((keep_backups + 1)) | while IFS= read -r old; do rm -f "$old"; done
+  ls -t "$site/backups/"*.dump 2>/dev/null | tail -n +$((keep_backups + 1)) | while IFS= read -r old; do
+    [ "$(basename "$old")" = "$way_back_file" ] || rm -f "$old"
+  done
   last_backup=$file
 }
 
@@ -1200,7 +1235,7 @@ restore() {
   step "Restore"
   say "  This replaces everything in the database (every account, office and log) with the backup"
   say "  $file, taken $(date -r "$file" '+%Y-%m-%d %H:%M' 2>/dev/null || stat -c %y "$file" | cut -c1-16)."
-  say "  ReferralFinderX keeps running on the data it has until the backup has been read and checked."
+  say "  Nothing changes until the backup has been read and checked."
   if [ -t 0 ]; then
     yes_no "  Go on?" n || die "Nothing was changed."
   elif [ "${2:-}" != --yes ]; then
@@ -1328,15 +1363,12 @@ update_continue() {
   fail() {
     say ""
     bad "The update stopped: $1"
-    before=$(get RFX_UPDATE_BACKUP)
-    if [ -z "$before" ]; then
+    if [ -z "$(get RFX_UPDATE_BACKUP)" ]; then
       say "  The database was not changed, and the version you had is still running."
       [ "$old" = "-" ] || say "  To stay on it: git -C \"$here\" checkout $ran"
     else
-      say "  To go back to how it was before:"
-      [ "$old" = "-" ] || say "    git -C \"$here\" checkout $ran"
-      say "    ./setup restore \"$site/backups/$before\""
-      say "  What was entered after that backup was taken is not in it, and would be lost."
+      [ "$old" != "-" ] || ran=""
+      way_back "$ran"
     fi
     exit 1
   }

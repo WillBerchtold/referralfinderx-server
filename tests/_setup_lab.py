@@ -35,19 +35,20 @@ class Lab:
 
     def run(self, *args: str, answers=(), stop_at: str = "") -> tuple[int, str]:
         """Run `./setup ARGS`; return its exit code and everything on the screen. `answers` are (part of the question,
-        what the person types), in order; "" is Enter alone. With `stop_at`, Ctrl-C once that text comes after the last answer.
+        what the person types), in order; "" is Enter alone. With `stop_at`, Ctrl-C once that text comes after the last answer,
+        and again every two seconds: dash misses a Ctrl-C that lands just as it begins to read an answer.
         ($RFX_TEST_SH names another shell than /bin/sh. The dash of macOS sits through Ctrl-C at a question; Linux's does not.)"""
         terminal, its_end = pty.openpty()
         proc = subprocess.Popen([os.environ.get("RFX_TEST_SH", "/bin/sh"), str(self.setup), *args],
                                 stdin=its_end, stdout=its_end, stderr=its_end, env=self.env, start_new_session=True)
         os.close(its_end)
         raw, screen, read_to, todo = b"", "", 0, list(answers)
-        deadline = time.monotonic() + PATIENCE
+        deadline, press = time.monotonic() + PATIENCE, 0.0
         try:
             while True:
-                if stop_at and not todo and stop_at in screen[read_to:]:
+                if stop_at and not todo and stop_at in screen[read_to:] and time.monotonic() > press and proc.poll() is None:
                     os.killpg(proc.pid, signal.SIGINT)
-                    stop_at = ""
+                    press = time.monotonic() + 2
                 if todo and todo[0][0] in screen[read_to:] and screen.endswith("> "):
                     read_to = len(screen)
                     os.write(terminal, (todo.pop(0)[1] + "\n").encode())
