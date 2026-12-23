@@ -654,6 +654,48 @@ quietly() {
   return 1
 }
 
+# Standard input with nothing secret in it: the passwords and keys of the two files that hold them, the sign-in part of
+# an address (postgresql://user:password@db), and what follows "password=" and the like.
+no_secrets() {
+  set --
+  for file in "$secrets" "$site/api.env"; do [ ! -f "$file" ] || set -- "$@" "$file"; done
+  awk '
+    function without(line, word,   at, done) {
+      while (at = index(line, word)) { done = done substr(line, 1, at - 1) "(hidden)"; line = substr(line, at + length(word)) }
+      return done line
+    }
+    !input {
+      if (toupper($0) !~ /^[A-Z0-9_]*(PASS|SECRET|KEY|TOKEN)[A-Z0-9_]*=/) next
+      value = substr($0, index($0, "=") + 1)
+      gsub(/^["\047]|["\047]$/, "", value)
+      if (length(value) > 3) hide[++n] = value
+      next
+    }
+    {
+      for (i = 1; i <= n; i++) $0 = without($0, hide[i])
+      gsub(/:\/\/[^ ]*@/, "://(hidden)@")
+      while (match(tolower($0), /(password|passwd|secret|token|key)["\047]?[=:] *["\047]?[^ ,"\047]+/))
+        $0 = substr($0, 1, RSTART - 1) "(hidden)" substr($0, RSTART + RLENGTH)
+      print
+    }' "$@" input=1 -
+}
+
+# After a start that failed: the first part that did not come up, and the end of its own log, where the reason is.
+# (Compose only says that its container is unhealthy.)
+why_not_started() {
+  for svc in db api web sweep; do
+    state=$(dc ps -a --format '{{.State}} {{.Health}}' "$svc" 2>/dev/null | head -n 1)
+    case "$state" in "running healthy"|"running "|created*|"") continue ;; esac
+    lines=$(dc logs --no-color --no-log-prefix --tail 15 "$svc" 2>&1 | no_secrets)
+    [ -n "$lines" ] || return 0
+    say ""
+    say "  $(part_name "$svc"): the last lines of its own log"
+    printf '%s\n' "$lines" | sed 's/^/  | /'
+    note "(more of it: docker compose --project-name $project logs $svc)"
+    return 0
+  done
+}
+
 # A database on this server that was not made from this folder: installing here would start this folder's version on it,
 # with a password that does not open it.
 only_one_here() {
@@ -1023,6 +1065,10 @@ new_master() {
 # ---------------------------------------------------------------------------------------------------------------
 # status, backup, restore, update
 
+part_name() {
+  case $1 in db) say "Database" ;; api) say "API" ;; web) say "Web server" ;; sweep) say "Daily patient-information sweep" ;; esac
+}
+
 status() {
   need_docker
   [ -f "$settings" ] || die "Nothing is installed here yet: run ./setup install."
@@ -1030,7 +1076,7 @@ status() {
   problems=0; stopped=0
   step "ReferralFinderX at $(get RFX_WEB_ADDRESS)"
   for svc in db api web sweep; do
-    case $svc in db) label="Database" ;; api) label="API" ;; web) label="Web server" ;; sweep) label="Daily patient-information sweep" ;; esac
+    label=$(part_name "$svc")
     state=$(dc ps -a --format '{{.State}} {{.Health}}' "$svc" 2>/dev/null | head -n 1)
     case "$state" in
       "running healthy"|"running ") good "$label: running" ;;
@@ -1385,7 +1431,7 @@ update_continue() {
   dc stop web api sweep >/dev/null 2>&1
   admin db upgrade || fail "the database could not be upgraded (above)."
   admin db upgrade-reference --apply || fail "the reference data could not be upgraded (above)."
-  quietly start dc up -d --wait --remove-orphans || fail "the new version did not start (above)."
+  quietly start dc up -d --wait --remove-orphans || { why_not_started; fail "the new version did not start (above)."; }
   put RFX_BUILT_VERSION "$RFX_VERSION"
   put RFX_UPDATE_BACKUP ""
   site_check || true

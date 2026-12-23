@@ -5,7 +5,8 @@ are the real ones, run here by this Python on a SQLite file, with the settings d
 A build only notes the web app's build values. Every call is noted in $FAKE_DOCKER_DIR/calls. What a test wants
 answered otherwise is in files beside it: containers (the state and health of each of ours, such as "exited "), dns
 (lines of "name address ..."), own-addresses, compose-version, sign-in-rc, volume-list and ps-list (what is on the
-server already), fail-build, fail-admin (the words of the admin command that fails, such as "db upgrade"), ctrl-c-at (the
+server already), fail-build, fail-up (what Compose says as the start of all the parts fails), log-api and the like (a
+container's own log), fail-admin (the words of the admin command that fails, such as "db upgrade"), ctrl-c-at (the
 noted call during which the person presses Ctrl-C), map-build (the map's newest build: without it none can be reached),
 map-stops (its download breaks off).
 """
@@ -92,6 +93,11 @@ def compose(args: list[str]) -> int:
         return 1 if (HERE / "fail-build").exists() else 0
     if command == "exec":
         print(database_answer(" ".join(rest)))
+    if command == "up" and "db" not in rest and (HERE / "fail-up").exists():
+        print(told("fail-up", ""))
+        return 1
+    if command == "logs":
+        print("\n".join(told(f"log-{rest[-1]}", "").splitlines()[-int(rest[rest.index("--tail") + 1]):]))
     if command == "ps":
         print(told(f"containers-{rest[-1]}", told("containers", "")))
     return 0
