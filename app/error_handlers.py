@@ -116,6 +116,7 @@ _VALUE_ERROR_LITERAL_SENTENCES = [
     # app/schemas.py
     "Enter a valid email address",
     "That address is reserved and cannot be used here",
+    "That username is reserved. Choose another",
     "specialties must be a list of names",
     "specialties holds more than 10 names",
     "specialties cannot hold a blank name",

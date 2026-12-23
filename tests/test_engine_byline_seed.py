@@ -1,9 +1,9 @@
-"""A clinic seed the engine wrote reads as the engine, not a deleted account.
+"""A clinic seed the system wrote reads as the system, not a deleted account.
 
 Seed rows (`clinic_seed`, `submitted_by` null, `processed_by` null) must not read
 "Submitted by someone no longer listed" in a clinic's Directory history -- the wording for a deleted
 account. Only the system writes `clinic_seed` and `harvest_apply`, so such a
-row with no submitter is the data hygiene engine's: the engine on both ends
+row with no submitter is the system's: "ReferralFinderX (automatic)" on both ends
 for every reader (as a harvest fill does). The stored row is unchanged, and so is its
 summary. A person's request whose account was later deleted
 still reads as nobody listed.
@@ -15,7 +15,7 @@ from app.models import ChangeRequest
 from .conftest import auth_headers
 
 STEWARD = "steward@example.org"
-ENGINE = "ReferralFinderX data hygiene engine"
+ENGINE = "ReferralFinderX (automatic)"
 SEED_SUMMARY = ("Ages corrected from Birth through 18 to All ages. "
                 "The Pedi mark meant the office sees children too.")
 

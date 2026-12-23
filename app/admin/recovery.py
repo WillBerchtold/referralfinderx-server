@@ -81,7 +81,7 @@ def resolve_target(db: Session, org: Organization, username: str) -> User:
     if target is None:
         raise Refused(f"There is no account {username!r} at {org.name}.")
     if engine_user.is_engine_account(target):
-        raise Refused("That is the data engine's system account; it is never recovered.")
+        raise Refused("That is the organization's system account; it is never recovered.")
     return target
 
 

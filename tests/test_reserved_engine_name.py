@@ -1,21 +1,28 @@
-"""A person's name can never be the engine's signature.
+"""A person's name can never be the system's own.
 
-The engine signs its ticket messages "Data hygiene engine" and an edited draft
-"<name> and Data hygiene engine". Once a person is deleted, their old messages
-keep only the name, so a name of either shape would read as the engine. Every
-door that sets a person's display name refuses both (case and spacing ignored)
-with a 422 `markup_refused` that writes nothing; names that only look alike
-still save. Every value here is synthetic.
+What ReferralFinderX does by itself reads "ReferralFinderX (automatic)"; older
+rows and ticket messages may hold the names earlier versions used, alone or as
+"<name> and Data hygiene engine". A person named any of those ways would read
+as the system. Every door that sets a person's display name refuses them
+(capitals, spacing and brackets ignored) with a 422 `markup_refused` that
+writes nothing; names that only look alike still save. Every value here is
+synthetic.
 """
 import pytest
 
-from app import markup_guard, ticket_flow
+from app import markup_guard, system_name
 
 from .conftest import auth_headers
 from .test_markup_guard import CASES as MARKUP_CASES
 from .test_phi_guard_routes import OWNER, _do, _table_counts
 
 RESERVED = (
+    "ReferralFinderX (automatic)",
+    "referralfinderx  (AUTOMATIC)",
+    "ReferralFinderX(automatic)",
+    "ReferralFinderX automatic",
+    "Pat and ReferralFinderX (automatic)",
+    "ReferralFinderX data hygiene engine",
     "Data hygiene engine",
     "data hygiene engine",
     "  Data   hygiene engine ",
@@ -29,17 +36,25 @@ ALLOWED = (
     "Pat and Data hygiene engines",
     "Pat Data hygiene engine",  # no " and ": not the shape a shared signature has
     "Pat Smith",
+    "Pat Smith (automatic referrals)",
+    "",
 )
 ROUTES = ("me_display_name", "user_update_display_name", "user_create_display_name")
 
 
-def test_the_reserved_word_is_the_engines_signature():
-    assert markup_guard.ENGINE_SIGNATURE == ticket_flow.ENGINE_NAME
+def test_the_shown_name_and_every_earlier_one_are_reserved():
+    for name in (system_name.SYSTEM_NAME, *system_name.EARLIER_SYSTEM_NAMES):
+        assert system_name.reserved(name)
+        assert system_name.reserved(f"Pat Smith and {name}")
+
+
+def test_the_refusal_is_in_plain_words():
+    assert markup_guard.RESERVED_NAME_MESSAGE == "That name is reserved for what ReferralFinderX does by itself."
 
 
 @pytest.mark.parametrize("value", RESERVED)
-def test_the_engines_signature_is_reserved(value):
-    assert markup_guard.engine_signature_reserved(value)
+def test_the_systems_name_is_reserved(value):
+    assert system_name.reserved(value)
     with pytest.raises(markup_guard.MarkupRefused) as refused:
         markup_guard.check_person_name("display_name", value)
     assert refused.value.message == markup_guard.RESERVED_NAME_MESSAGE
@@ -47,7 +62,7 @@ def test_the_engines_signature_is_reserved(value):
 
 @pytest.mark.parametrize("value", ALLOWED)
 def test_names_that_only_look_alike_pass(value):
-    assert not markup_guard.engine_signature_reserved(value)
+    assert not system_name.reserved(value)
     markup_guard.check_person_name("display_name", value)
 
 
@@ -57,9 +72,10 @@ def test_a_person_name_still_keeps_the_name_rule():
     assert refused.value.message == markup_guard.NAME_MESSAGE
 
 
-@pytest.mark.parametrize("value", ("Data hygiene engine", "Jordan P. and Data hygiene engine"))
+@pytest.mark.parametrize("value", ("ReferralFinderX (automatic)", "Data hygiene engine",
+                                   "Jordan P. and Data hygiene engine"))
 @pytest.mark.parametrize("case_name", ROUTES)
-def test_every_name_door_refuses_the_signature(client, db_session, seeded, case_name, value):
+def test_every_name_door_refuses_the_systems_name(client, db_session, seeded, case_name, value):
     method, url, json_body, headers = MARKUP_CASES[case_name](client, db_session, seeded, value)
     before = _table_counts(db_session)
     resp = _do(client, method, url, json_body, headers)

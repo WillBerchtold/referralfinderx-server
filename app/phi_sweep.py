@@ -1034,7 +1034,7 @@ def _short_rows(db, table: str, org_id):
             q = q.filter(Office.org_id == org_id)
         return ((o, o.org_id, None, o) for o in q.yield_per(500))
     if table == "users":
-        # Through clinic_people, the one roster query: the data hygiene engine's own account is no person.
+        # Through clinic_people, the one roster query: the organization's system account is no person.
         from .clinic_people import clinic_people
 
         org_ids = [org_id] if org_id else [oid for (oid,) in db.query(Organization.id).order_by(Organization.id)]

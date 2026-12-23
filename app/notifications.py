@@ -75,10 +75,8 @@ NOTIFY_TYPES = frozenset({
     # identity). The client renders one fixed sentence, shown as from that
     # Master; GET /notifications resolves `actor_name` when read.
     "training_nudge",
-    # The data hygiene engine checked a request. One per returned job, to the
-    # submitter and the clinic's Advanced users. Payload `{request_id, change_type, offices,
-    # office_count, author_name: "Data hygiene engine", text}`; the client prints `text` as
-    # written and the signature from `author_name`.
+    # Nothing in this version creates one: an automatic check of a request was a
+    # part of an earlier system. Kept so a database that holds some still lists them.
     "request_checked",
 })
 

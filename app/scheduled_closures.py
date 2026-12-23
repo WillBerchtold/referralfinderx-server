@@ -5,7 +5,7 @@ approval stores one `office_scheduled_closures` row and changes nothing on the o
 results and in every count, until its day. This module's hourly pass (`apply_due`) then closes each office whose
 day has come, through `apply_closure`, the same closing write the approval makes for a day today or past: the
 office's flag, its `office_closures` row (reason, notes and successor read from the approved request's payload with
-the approval's own guards), the touch stamp and one audit row, signed by the organization's data hygiene engine
+the approval's own guards), the touch stamp and one audit row, signed by the organization's system
 account. The scheduled row is deleted in the same commit, one commit per office, so a second run changes nothing.
 
 "Today" for closures is the Eastern day (`today_eastern`); a closure opens at the start of its day, Eastern. A day
@@ -95,7 +95,7 @@ def apply_closure(db: Session, office: Office, *, closed_on: date, reason: str, 
                   successor_office_id: int | None, recorded_by_id: str | None, actor: User, at: datetime) -> None:
     """The one closing write, shared by an approval (a day today or past) and the pass: the office's flag, its
     closure row and the touch stamp. `recorded_by_id` is the steward who approved it; `actor` is who made the
-    change now (the steward, or the engine on the day). No commit."""
+    change now (the steward, or the system account on the day). No commit."""
     before = office.is_closed
     office.is_closed = True
     closure = db.query(OfficeClosure).filter_by(office_id=office.id).first()
@@ -138,8 +138,8 @@ def _apply_one(db: Session, office_id: int, today: date, at: datetime) -> str:
     org = db.get(Organization, row.org_id)
     if office is None or office.org_id != row.org_id or office.is_closed or org is None or org.kind == "core":
         # Not an open office of the same clinic any more: nothing to close. The row goes, with one audit row
-        # (ids only) signed by the clinic's engine account so the history can say the closing day ended; nothing
-        # else changes. Never in the shared directory, which has no engine account and never had a closing day.
+        # (ids only) signed by the clinic's system account so the history can say the closing day ended; nothing
+        # else changes. Never in the shared directory, which has no system account and never had a closing day.
         if org is not None and org.kind != "core":
             engine = db.get(User, engine_user.get_or_create(db, row.org_id))
             audit.record(db, engine, DROPPED_EVENT, office_id=row.office_id, request_id=row.change_request_id,
@@ -159,7 +159,7 @@ def _apply_one(db: Session, office_id: int, today: date, at: datetime) -> str:
 
 
 def _ensure_engine_users(db: Session, org_ids: list[str]) -> None:
-    """Each clinic's engine account, made in its own short commit before any office row is taken: two processes
+    """Each clinic's system account, made in its own short commit before any office row is taken: two processes
     making the same account at once collide on its unique name, and the loser simply finds the winner's (the
     collision is never inside an office's transaction, where it would cost that office this pass)."""
     for org_id in org_ids:

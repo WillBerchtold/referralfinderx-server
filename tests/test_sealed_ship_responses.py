@@ -2,8 +2,8 @@
 word or a source address.
 
 The rule: a clinic caller -- every clinic role, card visitors included --
-sees a value plus at most one note naming the "ReferralFinderX data hygiene
-engine" and a date. Never the name of a tool or model that checked the data
+sees a value plus at most one note naming "ReferralFinderX
+(automatic)" and a date. Never the name of a tool or model that checked the data
 (SEALED_WORDS below), a trial or batch name (`trial-`, `seed-`, `batch`),
 the words "harvest" or "pipeline", or a source page address or quote from
 provenance, tag origins or citations. A person's NPI may still read
@@ -122,7 +122,7 @@ REGISTRY_HOST = "npiregistry.cms.hhs.gov"
 # Quotes and page titles the engine stores beside a source.
 QUOTE_NEEDLES = ("QUOTE-NEEDLE-INSURANCE", "TITLE-NEEDLE-SOURCE")
 
-ENGINE = "ReferralFinderX data hygiene engine"
+ENGINE = "ReferralFinderX (automatic)"
 SEALED_SUMMARY = (
     "Applied 16 Sep 2026 from the harvest pipeline (collected by Collector-Needle, checked by Checker-Needle "
     "and a Reviewer-Needle pass; recorded by Recorder-Needle with Tool-Needle-One, Tool-Needle-Two and "

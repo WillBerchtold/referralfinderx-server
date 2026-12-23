@@ -230,7 +230,8 @@ def test_the_first_master_has_the_name_that_was_typed(tmp_path):
     url = f"sqlite:///{tmp_path / 'dev.db'}"
     environ = {"DATABASE_URL": url, "AUTH_DEV_MODE": "1", "APP_ENV": "development"}
     assert admin(url, "db", "upgrade", environ=environ).code == 0
-    for name, why in (("Data Hygiene Engine", "reserved"), ("Pat <b>", "--name was refused"), ("P" * 121, "longer"),
+    for name, why in (("Data Hygiene Engine", "reserved"), ("ReferralFinderX (automatic)", "reserved"),
+                      ("Pat <b>", "--name was refused"), ("P" * 121, "longer"),
                       ("Pat DOB 01/02/1990", "patient details")):
         done = admin(url, *BOOT, "--name", name, "--apply", environ=environ)
         assert done.code == 2 and why in done.err, done.err
@@ -419,7 +420,7 @@ def test_status_lists_the_masters_and_their_factors(locked_out, signin):
 
 @pytest.mark.parametrize("argv,needle", [
     (("--username", "data-hygiene-engine-eastside", "--reason", "x y", "--actor", "Jordan Example"),
-     "data engine's system account"),
+     "organization's system account"),
     (("--username", "pat.master", "--reason", "x y", "--actor", "jordan@example.org"), "plain name"),
     (("--username", "pat.master", "--reason", "", "--actor", "Jordan Example"), "--reason is required"),
     (("--username", "nobody", "--reason", "x y", "--actor", "Jordan Example"), "no account 'nobody'"),
