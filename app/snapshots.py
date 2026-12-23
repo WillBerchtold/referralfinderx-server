@@ -1208,8 +1208,9 @@ def remove_seeded_offices(db, org_id: str, snapshot: Snapshot) -> int:
     used: set = set()
     # A closure names its successor office: {successor id: the closed offices naming it}.
     successor_of: dict = {}
-    # A spreadsheet load links its offices to the doctors it named: those links go with the office.
-    links = _SEED_LINK_TABLES | ({"office_providers"} if snapshot.action == LIST_LOAD_ACTION else set())
+    # A spreadsheet load links its offices to the doctors it named and stores the ages they see: both go with the
+    # office. A person's change to either stamps the office, as above.
+    links = _SEED_LINK_TABLES | ({"office_providers", "age_ranges"} if snapshot.action == LIST_LOAD_ACTION else set())
     for table, column in _office_reference_columns():
         if table.name in links and column.name == "office_id":
             continue

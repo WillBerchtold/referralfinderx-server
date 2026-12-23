@@ -1700,6 +1700,54 @@ def join_ranges(items) -> list[tuple[int, Optional[int], Optional[int]]]:
     return joined
 
 
+_ONE_AGE_ONLY = re.compile(r"(?:ages? )?([0-9]{1,3})( months?)? only", re.I)
+# Short ways to write a cell, put in the words `read_sentence` reads: "Adults (18+)", "<18", "18 plus", "over 18".
+# "Over" is read from 18 up, where it means adults; "over 12" could start at 12 or at 13, so it is not read.
+_CELL_SHORT_FORMS = (
+    (re.compile(r"adults? ?\(([^()]+)\)", re.I), r"adults \1"),
+    (re.compile(r"< ?([0-9].*)"), r"under \1"),
+    (re.compile(r"([0-9]{1,3}(?: years?| yrs?| months?)?) ?plus", re.I), r"\1 and over"),
+    (re.compile(r"over ((?:1[89]|[2-9][0-9])(?: years?| yrs?)?)", re.I), r"\1 and over"),
+)
+
+
+def read_cell(text: str) -> Optional[list[Range]]:
+    """The ages a spreadsheet's "ages seen" cell names, or None when it does not say them plainly. Reads every
+    wording `format_ranges` writes back as the same ranges, and what `read_sentence` reads for sure ("5-12",
+    "18 and up", "Adults"), with the short forms above. Several are separated by " · " or ";". Like every
+    reading, ranges that overlap are refused, and ranges that touch stay as written."""
+    whole = _straighten_quotes(text or "").replace("&", " and ").strip()
+    rows: list[Range] = []
+    parts = [p.strip() for p in re.split("[·;]", whole) if p.strip()]
+    if not parts:
+        return None
+    for part in parts:
+        for form, words in _CELL_SHORT_FORMS:
+            short = form.fullmatch(part)
+            if short:
+                part = short.expand(words)
+                break
+        one = _ONE_AGE_ONLY.fullmatch(part)
+        if one:
+            low = _to_months(int(one.group(1)), "months" if one.group(2) else "years")
+            rows.append((low, low + (1 if one.group(2) else 12)))
+        elif part.casefold() == "all":
+            rows.append((0, None))
+        elif len(parts) > 1 and _is_birth_to_three(part):
+            # Alone, "0-3" is under 3; beside "4-12" it is through 3. Cut apart like this it could be either.
+            return None
+        else:
+            reading = read_sentence(f"Ages seen: {part}", subject="office")
+            if reading.outcome != "clear":
+                return None
+            rows += reading.rows or []
+    try:
+        return [(m, u) for m, u, _ in validate_ranges(
+            [{"min_age_months": m, "under_age_months": u} for m, u in rows])]
+    except AgeRangeValidationError:
+        return None
+
+
 # ---------------------------------------------------------------------------
 # 9. Canonical tokens
 # ---------------------------------------------------------------------------

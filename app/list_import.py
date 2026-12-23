@@ -4,14 +4,15 @@ A list arrives as allow-listed columns and rows of cells (a CSV read by the call
 sent). This module checks it and writes nothing:
 
 * **The column allow-list.** Exactly these names: `name`, `specialty`, `subspecialty`, `tags`, `town`, `county`,
-  `state`, `phone`, `fax`, `new patients`, `children`, `Spanish`, `street`, `postal code`, `website`,
-  and one `insurer:<name>` column per insurer. An insurer cell is read by the closed yes or no rule
+  `state`, `phone`, `fax`, `new patients`, `children`, `Spanish`, `street`, `postal code`, `website`, `doctor`,
+  `wait time`, `ages seen`, and one `insurer:<name>` column per insurer. An insurer cell is read by the closed yes or no rule
   (app/plain_answers.py): a plain yes or no is stored, anything else is unknown and counted for the review, and no
   cell ever refuses the list. An insurer column whose name says NOT ("Ins NOT accepted") is not read at all: its
   answers are left unknown and the review names it. Any other column is refused (`column_not_accepted`); a column that reads as
   notes in any spelling (notes, comments, remarks, memo...) is refused with its own sentence. A
   refusal names the column's position, never its header (a header is the clinic's own text).
-* **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell (`MAX_TAGS_CELL` for `tags`, a list of names); the process-wide 1 MB body cap
+* **Caps.** At most `MAX_ROWS` rows and `MAX_CELL` characters a cell (`MAX_TAGS_CELL` for `tags`, a list of names,
+  and `MAX_BOOKING_DELAY` for `wait time`, the office editor's cap); the process-wide 1 MB body cap
   (app/main.py, the middleware's 413) stays in front of any route that takes a list.
 * **The directory's own download** (app/list_export.py), sent with `own_list`, is read by two rules of its own: a cell
   may be as long as the office keeps it (`OWN_CELL_CAPS`), and an insurer column is a plan of the clinic whatever its
@@ -43,7 +44,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from . import markup_guard, phi_guard, plain_answers
-from .schemas import MAX_ADDRESS_LINE, MAX_PROVIDER_NAME, MAX_SUBSPECIALTY, MAX_WEBSITE
+from .schemas import MAX_ADDRESS_LINE, MAX_BOOKING_DELAY, MAX_PROVIDER_NAME, MAX_SUBSPECIALTY, MAX_WEBSITE
 
 MAX_ROWS = 5000
 MAX_COLUMNS = 200
@@ -52,17 +53,21 @@ MAX_CELL = 200
 # A tags cell holds several names ("Sleep studies; EMG; Botox"). They are kept with the subspecialty in one text, the
 # one the office editor saves, so the cap is the editor's (the load also checks the two together).
 MAX_TAGS_CELL = 400
-CELL_CAPS = {"tags": MAX_TAGS_CELL}
+CELL_CAPS = {"tags": MAX_TAGS_CELL, "wait_time": MAX_BOOKING_DELAY}
 # The directory's own download holds what an office may hold, and its doctor cell names everyone at the office.
 MAX_DOCTOR_CELL = 10_000
 OWN_CELL_CAPS = {"name": MAX_PROVIDER_NAME, "subspecialty": MAX_SUBSPECIALTY, "street": MAX_ADDRESS_LINE,
-                 "website": MAX_WEBSITE, "tags": MAX_TAGS_CELL, "doctor": MAX_DOCTOR_CELL}
+                 "website": MAX_WEBSITE, "tags": MAX_TAGS_CELL, "doctor": MAX_DOCTOR_CELL,
+                 "wait_time": MAX_BOOKING_DELAY}
 INSURER_PREFIX = "insurer:"
 MAX_INSURER_NAME = 120
 
 # The cell columns, in the list's canonical order (the column allow-list below maps its names onto these).
 CELL_COLUMNS = ("name", "specialty", "subspecialty", "town", "state", "phone", "fax", "new_patients", "children",
-                "spanish", "street", "postal_code", "website", "tags", "county", "doctor")
+                "spanish", "street", "postal_code", "website", "tags", "county", "doctor", "wait_time", "ages_seen")
+# The cells a clinic writes in its own words, where "<" is one of them ("<2 weeks", "<18"): only web-page code is
+# refused there, as in the office editor. In every other cell a "<" or ">" is refused.
+_FREE_TEXT = frozenset({"wait_time", "ages_seen"})
 
 # The canonical column names a caller sends, and the cell each one fills.
 COLUMNS: dict[str, str] = {
@@ -84,6 +89,10 @@ COLUMNS: dict[str, str] = {
     # A list kept by doctor: the person who sees patients at the office (several in one cell, split by ; or a
     # line break).
     "doctor": "doctor",
+    # How long a new patient waits for a visit, in the clinic's own words (the office's booking delay).
+    "wait time": "wait_time",
+    # The ages the office sees, in the words the directory shows them in (ages.read_cell).
+    "ages seen": "ages_seen",
 }
 assert set(COLUMNS.values()) == set(CELL_COLUMNS)
 
@@ -298,9 +307,11 @@ def _screen_row(row_no: int, cells: dict, passed: Optional[set] = None) -> None:
             f"Row {row_no} looks like it holds patient information. Nothing was kept; clean that row and "
             "choose the file again.",
             row=row_no) from None
-    for value in fresh.values():
-        if isinstance(value, str) and markup_guard.name_refused(value):
-            raise ListRefused(CODE_CELL, f"Row {row_no}: {markup_guard.NAME_MESSAGE}", row=row_no)
+    for column, value in fresh.items():
+        refused, message = ((markup_guard.text_refused, markup_guard.TEXT_MESSAGE) if column in _FREE_TEXT
+                            else (markup_guard.name_refused, markup_guard.NAME_MESSAGE))
+        if isinstance(value, str) and refused(value):
+            raise ListRefused(CODE_CELL, f"Row {row_no}: {message}", row=row_no)
     if passed is not None:
         passed.update(fresh.items())
 

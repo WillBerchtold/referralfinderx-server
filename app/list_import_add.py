@@ -423,11 +423,16 @@ def add_offices(db: Session, org: Organization, leads: Iterable, states: Iterabl
             payload=_seed_payload(office) if change_type != CLINIC_LIST else {"provider_name": office.provider_name, "specialty": office.specialty,
                      "subspecialty": office.subspecialty, "location": office.location, "phone": office.phone,
                      "fax": office.fax, "pedi": office.pedi.value, "spanish": office.spanish.value,
-                     # The street and website only when typed, so a list office without them reads in the
-                     # clinic's timeline exactly as one with neither.
+                     # The street, website, wait and ages only when typed, so a list office without them reads in
+                     # the clinic's timeline exactly as one with none.
                      **({"address_line": office.address_line} if office.address_line else {}),
                      "postal_code": office.postal_code,
                      **({"website": office.website} if office.website else {}),
+                     **({"booking_delay": office.booking_delay} if office.booking_delay else {}),
+                     # The ages the caller stores with the office (app/list_load.py), in the shape an edit records.
+                     **({"age_ranges": [{"min_age_months": low, "under_age_months": under, "tag_id": None}
+                                        for low, under in lead.age_ranges]}
+                        if getattr(lead, "age_ranges", None) else {}),
                      "state": _own_state(lead),
                      # The specialty as TYPED ("Pulm / Sleep") when it is not the stored name; "specialty" stays
                      # the stored name, so the clinic's timeline text is the stored one.
