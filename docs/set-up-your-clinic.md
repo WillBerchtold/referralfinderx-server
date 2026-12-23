@@ -218,6 +218,10 @@ address shown to people who cannot open the app.
 - The full output of the build and of each start is in `site/logs/`; when a step fails, the setup shows its last
   lines either way.
 - A step that stopped part way: run the same command again.
+- An update failed and nobody can sign in: `./setup status` shows how to try it again, and the two commands that bring
+  back the version and the data from before it.
+- Everything was stopped on purpose, or did not start with the server:
+  `docker compose --project-name referralfinderx start`.
 - The address does not answer: check that DNS points to this server and that ports 80 and 443 are open to it.
   The certificate needs port 80 to be reachable from the internet.
 - Nobody can sign in as a Master: run `./setup unlock` ([locked-out.md](locked-out.md)).

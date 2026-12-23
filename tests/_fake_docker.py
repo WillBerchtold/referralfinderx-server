@@ -3,7 +3,7 @@
 It answers the calls the setup makes. The admin command (`python -m app.admin`) and the small Python jobs of deploy/
 are the real ones, run here by this Python on a SQLite file, with the settings deploy/compose.yml would give them.
 A build only notes the web app's build values. Every call is noted in $FAKE_DOCKER_DIR/calls. What a test wants
-answered otherwise is in files beside it: dns (lines of "name address ..."), own-addresses, compose-version, sign-in-rc,
+answered otherwise is in files beside it: containers (the state and health of each of ours, such as "exited "), dns (lines of "name address ..."), own-addresses, compose-version, sign-in-rc,
 volume-list and ps-list (what is on the server already), fail-build, fail-admin (the words of the admin command that
 fails, such as "db upgrade"), map-build (the map's newest build: without it none can be reached), map-stops (its download
 breaks off).
@@ -87,6 +87,8 @@ def compose(args: list[str]) -> int:
         return 1 if (HERE / "fail-build").exists() else 0
     if command == "exec":
         print(database_answer(" ".join(rest)))
+    if command == "ps":
+        print(told("containers", ""))
     return 0
 
 
