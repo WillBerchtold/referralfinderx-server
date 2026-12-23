@@ -36,12 +36,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import and_, delete, func, insert, or_, select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from .. import geo_reference, insurer_reference
-from ..models import Base, GeoCounty, GeoPlace, GeoReference, GeoTown, InsuranceNode, InsurerReference, Town
+from ..models import Base, GeoCounty, GeoPlace, GeoReference, GeoTown, InsuranceNode, InsurerReference, Office, Town
 from .common import Refused
 
 BATCH = 500
@@ -280,12 +280,17 @@ def _release_insurance(db: Session, gone: set, have: dict, successors: dict) -> 
 def _number_towns(db: Session) -> int:
     """Gives each clinic town stored under a Census town's name without its number (by an earlier version's `seed`)
     that number, when one town of the state carries the name. Any other stays as it is and is found under each town
-    of its name (app/geo_filter.py). Its county is not read: it may be that of one of several offices. Returns how
-    many got it."""
+    of its name (app/geo_filter.py). A town spelled another way ("Saint Paul" for "St. Paul") gets it only when
+    every office there came from the directory source: the clinic may have kept its own spelling on purpose. No office
+    is moved: beside a town that holds the number already, the other spelling stays a town of its own. Its county is
+    not read: it may be that of one of several offices. Returns how many got it."""
     from .. import geo_filter, geo_names
 
+    here = db.query(Office.id).filter(Office.town_id == Town.id)
+    seeded = and_(here.filter(Office.source_ref.isnot(None)).exists(), ~here.filter(Office.source_ref.is_(None)).exists())
     numbered = 0
-    for town in db.query(Town).filter(Town.geoid.is_(None), ~geo_filter.own_town(Town)).order_by(Town.id).all():
+    for town in db.query(Town).filter(Town.geoid.is_(None),
+                                      or_(~geo_filter.own_town(Town), seeded)).order_by(Town.id).all():
         geoid = geo_names.only_town(town.name, town.state)
         if geoid and db.query(Town.id).filter(Town.org_id == town.org_id, Town.geoid == geoid).first() is None:
             town.geoid = geoid
