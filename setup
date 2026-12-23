@@ -655,7 +655,7 @@ quietly() {
 }
 
 # Standard input with nothing secret in it: the passwords and keys of the two files that hold them, the sign-in part of
-# an address (postgresql://user:password@db), and what follows "password=" and the like.
+# an address (postgresql://user:password@db), sign-in tokens and codes, and what follows "password=" and the like.
 no_secrets() {
   set --
   for file in "$secrets" "$site/api.env"; do [ ! -f "$file" ] || set -- "$@" "$file"; done
@@ -674,10 +674,19 @@ no_secrets() {
     {
       for (i = 1; i <= n; i++) $0 = without($0, hide[i])
       gsub(/:\/\/[^ ]*@/, "://(hidden)@")
-      while (match(tolower($0), /(password|passwd|secret|token|key)["\047]?[=:] *["\047]?[^ ,"\047]+/))
+      gsub(/[Bb]earer +[^ ,"\047]+|eyJ[A-Za-z0-9._-]+/, "(hidden)")
+      gsub(/[?&]code=[^ &"\047]+/, "?code=(hidden)")
+      while (match(tolower($0), /(password|passwd|secret|token|key)["\047]?[=:] *("[^"]*"|\047[^\047]*\047|["\047]?[^ ,"\047]+)/))
         $0 = substr($0, 1, RSTART - 1) "(hidden)" substr($0, RSTART + RLENGTH)
       print
     }' "$@" input=1 -
+}
+
+# Whether a part is up, from what Docker says of it. The database and the API say so themselves ("healthy"); for a
+# moment after each start they are "running" without it, also one that stops at once and is started again and again.
+is_up() { # is_up PART STATE
+  case "$1 ${2% }" in *" running healthy"|"web running"|"sweep running") return 0 ;; esac
+  return 1
 }
 
 # After a start that failed: the first part that did not come up, and the end of its own log, where the reason is.
@@ -685,7 +694,8 @@ no_secrets() {
 why_not_started() {
   for svc in db api web sweep; do
     state=$(dc ps -a --format '{{.State}} {{.Health}}' "$svc" 2>/dev/null | head -n 1)
-    case "$state" in "running healthy"|"running "|created*|"") continue ;; esac
+    if is_up "$svc" "$state"; then continue; fi
+    case "$state" in created*|"") continue ;; esac
     lines=$(dc logs --no-color --no-log-prefix --tail 15 "$svc" 2>&1 | no_secrets)
     [ -n "$lines" ] || return 0
     say ""
@@ -1078,9 +1088,9 @@ status() {
   for svc in db api web sweep; do
     label=$(part_name "$svc")
     state=$(dc ps -a --format '{{.State}} {{.Health}}' "$svc" 2>/dev/null | head -n 1)
+    if is_up "$svc" "$state"; then good "$label: running"; continue; fi
     case "$state" in
-      "running healthy"|"running ") good "$label: running" ;;
-      "running starting") note "$label: starting" ;;
+      "running starting"|"running "|running) note "$label: starting" ;;
       "") bad "$label: not created (run ./setup install)"; problems=$((problems + 1)) ;;
       exited*) bad "$label: stopped"; problems=$((problems + 1)); stopped=$((stopped + 1)) ;;
       *) bad "$label: $state"; problems=$((problems + 1)) ;;
