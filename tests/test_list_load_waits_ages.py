@@ -197,9 +197,16 @@ def test_the_directorys_own_download_keeps_a_children_answer_beside_any_ages_and
 
 @pytest.mark.parametrize("wait", ["3-Feb", "2026-02-03", "2/3/2026", "Feb-03", "3 February 2026", "Feb 3, 2026"])
 def test_a_wait_that_is_only_a_date_is_kept_and_named(client, db_session, seeded, wait):
-    loaded = _both(client, [_row(1, wait), _row(2, "2-3"), _row(3, "May"), _row(4, "not until Feb 3"), _row(5, "3 months")])
+    loaded = _both(client, [_row(1, wait), _row(2, "2-3 weeks"), _row(3, "May"), _row(4, "not until Feb 3"), _row(5, "3 months")])
     assert _notes(loaded) == [(1, "Quay 1 Example", "wait time", wait, list_load.WAIT_IS_A_DATE)]
     assert _kept(db_session)["Quay 1 Example"] == (wait, [])
+
+
+@pytest.mark.parametrize("wait", ["4", "0", " 12 ", "1.5", "2-3", "2 – 3", "2 to 3", "6+"])
+def test_a_wait_that_is_only_a_number_is_kept_and_named(client, db_session, seeded, wait):
+    loaded = _both(client, [_row(1, wait), _row(2, "4 weeks"), _row(3, "about 4"), _row(4, "None"), _row(5, "")])
+    assert _notes(loaded) == [(1, "Quay 1 Example", "wait time", wait.strip(), list_load.WAIT_HAS_NO_UNIT)]
+    assert _kept(db_session)["Quay 1 Example"] == (wait.strip(), [])
 
 
 def test_the_history_row_names_them(client, db_session, seeded):

@@ -81,7 +81,8 @@ To take a load back, see [Undo](#undo).
 - **Wait time** is how long a new patient waits for a visit, the same line as on the office's page. It is kept as typed: "2
   weeks", "<1 week", "None". "N/A", "Unknown" and "?" are left blank. In a column headed with one unit ("Wait (weeks)")
   the app adds it to a bare number: "4" is sent as "4 weeks". A wait that is only a date ("3-Feb") is kept and named in
-  the review, because a spreadsheet program can turn "2-3" into one.
+  the review, because a spreadsheet program can turn "2-3" into one. So is a wait that is only a number ("4") in a column
+  whose heading names no unit.
 - **Ages seen** are the ages the whole office sees, as a range or up to four: "5 to 12", "Ages 5 through 12", "18 and
   over", "18+", "18 plus", "Under 18", "<18", "Birth to 5", "6 months to 4 years", "Adults", "Adults (18+)", "All
   ages", or "0 to 12; 65 and over" with ";" between two. The last age is included, so "5 to 12" is until the 13th
