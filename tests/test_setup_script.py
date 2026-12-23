@@ -312,7 +312,35 @@ def test_a_change_that_stopped_is_finished_by_the_next_run(installed):
 def test_other_states_do_not_build_the_web_app_again(installed):
     code, screen = installed.run("change", answers=[
         ("want to change", "5"), ("Which states", "ri, xx"), ("Not a state: XX", "ri, ma"), THAT_IS_ALL, NO_LINK])
-    assert code == 0 and installed.setting("RFX_MAP_STATES") == "RI,MA" and builds(installed) == 0, screen
+    assert "The map" in screen and code == 0 and installed.setting("RFX_MAP_STATES") == "RI,MA" and builds(installed) == 0, screen
+
+
+MAP_NO = ("Download it now?", "n")
+
+
+def test_a_no_to_the_maps_download_is_not_a_download_that_stopped(installed):
+    installed.tell("map-build", "20261222")
+    code, screen = installed.run("install", answers=[NO_LINK, MAP_NO])
+    assert code == 0 and "about 21 MB to download" in screen, screen
+    code, screen = installed.run("change", answers=[
+        ("want to change", "3"), ("cannot open the app", "desk@eastside.example.org"), THAT_IS_ALL, NO_LINK])
+    assert code == 0 and "The map" not in screen and "Download it now?" not in screen, screen  # nobody came for the map
+    code, screen = installed.run("install", answers=[NO_LINK, MAP_NO])
+    assert code == 0 and "the download that stopped" not in screen, screen
+
+
+def test_a_map_download_that_stopped_goes_on_with_its_build(installed):
+    installed.tell("map-build", "20261222")
+    installed.tell("map-stops", "")
+    code, screen = installed.run("install", answers=[NO_LINK, ("Download it now?", "")])
+    assert code == 0 and "The download stopped" in screen, screen
+    (installed.docker / "map-stops").unlink()
+    installed.tell("map-build", "20261223")
+    code, screen = installed.run("install", answers=[NO_LINK, ("Download it now?", "")])
+    assert code == 0 and "Going on with the download that stopped (build 20261222)" in screen, screen
+    assert "The map's streets are in place" in screen and list((installed.site / "map" / "parts").iterdir()) == []
+    code, screen = installed.run("install", answers=[NO_LINK])
+    assert code == 0 and "The map" not in screen, screen
 
 
 def test_an_installation_from_before_is_asked_for_its_contact_address(installed):
@@ -383,6 +411,10 @@ def git(folder: Path, *args: str) -> str:
                           text=True).stdout.strip()
 
 
+APP = "https://github.com/WillBerchtold/referralfinderx-app.git#"
+APP_OF = {"v1.0.1": "1" * 40, "v1.0.2": "2" * 40}
+
+
 @pytest.fixture()
 def clinic(installed, tmp_path):
     """The installation as v1.0.1 left it, run from a clone of its own, with v1.0.2 out."""
@@ -393,6 +425,9 @@ def clinic(installed, tmp_path):
     git(source, "init", "--quiet")
     for version in ("v1.0.1", "v1.0.2"):
         (source / "app" / "version.py").write_text(f'VERSION = "{version}"\n', encoding="utf-8")
+        pins = (ROOT / "deploy" / "versions.env").read_text(encoding="utf-8")
+        pins = re.sub(r"^RFX_APP_REF=.*$", f"RFX_APP_REF={APP_OF[version]}", pins, flags=re.M)
+        (source / "deploy" / "versions.env").write_text(pins, encoding="utf-8")
         git(source, "add", ".")
         git(source, "commit", "--quiet", "-m", version)
         git(source, "tag", version)
@@ -491,6 +526,28 @@ def test_after_going_back_a_new_update_starts_from_there(clinic):
     code, screen, _ = update(clinic)
     assert code == 0 and "Updated to v1.0.2." in screen, screen
     assert clinic.setting("RFX_BUILT_VERSION") == "v1.0.2" and clinic.setting("RFX_UPDATE_BACKUP") == ""
+
+
+def test_an_update_builds_the_web_app_of_the_version_it_goes_to(clinic):
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 0 and clinic.web_from() == APP + APP_OF["v1.0.2"], screen
+    code, screen = clinic.run("update", "v1.0.1")
+    assert code == 0 and clinic.web_from() == APP + APP_OF["v1.0.1"], screen
+
+
+def test_the_web_app_that_1_0_1_hands_on_is_not_built_again(clinic):
+    folder = clinic.setup.parent
+    old = git(folder, "rev-parse", "HEAD")
+    git(folder, "checkout", "--quiet", "v1.0.2")
+    clinic.env["RFX_APP_SOURCE"] = APP + APP_OF["v1.0.1"]  # as its compose_env left it
+    code, screen = clinic.run("update", "--continue", old, "a-backup.dump", answers=CONTACT)
+    assert code == 0 and clinic.web_from() == APP + APP_OF["v1.0.2"], screen
+
+
+def test_a_web_app_set_on_purpose_is_built_by_every_version(clinic):
+    clinic.env["RFX_APP_SOURCE"] = "https://git.example.org/our-app.git#main"
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 0 and clinic.web_from() == "https://git.example.org/our-app.git#main", screen
 
 
 def private(folder: Path) -> None:

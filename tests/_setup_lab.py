@@ -88,6 +88,10 @@ class Lab:
         """The values the web app was last built with."""
         return json.loads((self.docker / "web.json").read_text(encoding="utf-8"))
 
+    def web_from(self) -> str:
+        """Where the web app was last built from."""
+        return (self.docker / "web-from").read_text(encoding="utf-8")
+
     def tell(self, name: str, value: str) -> None:
         (self.docker / name).write_text(value, encoding="utf-8")
 
