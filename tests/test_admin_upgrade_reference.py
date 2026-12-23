@@ -8,9 +8,19 @@ import io
 from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.orm import Session
 
-from app import geo_reference, insurer_reference
+from app import geo_filter, geo_reference, insurer_reference
 from app.admin import cli
-from app.models import GeoPlace, GeoReference, GeoTown, InsuranceNode, InsurerReference, Organization, Town, TownCenter
+from app.models import (
+    GeoPlace,
+    GeoReference,
+    GeoTown,
+    InsuranceNode,
+    InsurerReference,
+    Office,
+    Organization,
+    Town,
+    TownCenter,
+)
 
 
 def _run(url, *argv):
@@ -87,6 +97,51 @@ def test_a_dropped_row_still_in_use_refuses_the_whole_move(tmp_path):
         assert db.scalars(select(GeoReference.version)).all() == ["census-2020.1"]
         assert db.get(GeoTown, "5599999") is not None
         assert db.scalar(select(func.count()).select_from(GeoTown).where(GeoTown.state == "TX")) == 0
+    engine.dispose()
+
+
+def test_a_stored_town_without_its_census_number_gets_it_once(tmp_path):
+    """A town stored under a Census town's name but without its number could not be searched. A name two towns carry,
+    one the reference does not have, one the clinic spells its own way (searched under that spelling), and one whose
+    number another row of the clinic holds stay as they are."""
+    url = f"sqlite:///{tmp_path / 'clinic.db'}"
+    assert _run(url, "db", "upgrade")[0] == 0
+    assert _run(url, "db", "load-reference", "--insurance", "sample")[0] == 0
+    engine = create_engine(url)
+    madison, milwaukee, hartford = "5548000", "5553000", "0911037070"
+    stored = [("Milwaukee", "WI", "Milwaukee County", None), ("hartford", "CT", "Hartford County", None),
+              ("Lincoln", "ME", "", None), ("Nowhereville", "WI", "", None), ("Saint Paul", "MN", "", None),
+              ("Milwaukee", "", "", None), ("Madison", "WI", "", None), ("Madison", "WI", "Dane County", madison)]
+    with Session(engine) as db:
+        db.add(Organization(id="org-1", name="Example Clinic", slug="ex"))
+        db.flush()
+        for name, state, county, geoid in stored:
+            town = Town(org_id="org-1", name=name, state=state, county=county, geoid=geoid)
+            db.add(town)
+            db.flush()
+            db.add(Office(org_id="org-1", provider_name=f"Example {town.id}", location=name, town_id=town.id))
+        db.commit()
+
+    def towns():
+        with Session(engine) as db:
+            return [(t.name, t.state, t.county, t.geoid) for t in db.query(Town).order_by(Town.id)]
+
+    def options():
+        with Session(engine) as db:
+            return {o["id"]: o["count"] for o in geo_filter.place_options(db, "org-1")}
+
+    assert f"town:{milwaukee}" not in options()
+    code, out, err = _run(url, "db", "upgrade-reference")
+    assert code == 0 and "2 stored towns would get their Census number" in out, err
+    assert towns() == stored
+    code, out, err = _run(url, "db", "upgrade-reference", "--apply")
+    assert code == 0 and "2 stored towns got their Census number" in out, err
+    assert towns() == [("Milwaukee", "WI", "Milwaukee County", milwaukee),
+                       ("hartford", "CT", "Hartford County", hartford), *stored[2:]]
+    found = options()
+    assert found[f"town:{milwaukee}"] == 2 and found[f"town:{hartford}"] == 1 and found[f"town:{madison}"] == 2
+    code, out, _ = _run(url, "db", "upgrade-reference", "--apply")
+    assert code == 0 and "Census number" not in out
     engine.dispose()
 
 

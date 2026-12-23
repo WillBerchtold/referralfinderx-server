@@ -204,6 +204,11 @@ def _county_ids(ix: _StateIndex, county) -> set | None:
     return ix.counties.get(k) or ix.counties.get(bare_county(k)) or set()
 
 
+def has_county(state: str, county: str) -> bool:
+    """Whether the state's list has a county of this name."""
+    return bool(_county_ids(_index(state), county))
+
+
 def _narrow(geoids: set, ix: _StateIndex, zip5: str | None, county_ids: set | None) -> set:
     out = set(geoids)
     if county_ids is not None:

@@ -1381,7 +1381,16 @@ update() {
     if [ -z "${1:-}" ] && [ -n "$target" ] && git -C "$here" merge-base --is-ancestor "$target" "$old"; then
       target=""
     fi
-    [ -n "$target" ] || say "  There is no newer release. Building the version you have again."
+    if [ -z "$target" ]; then
+      # An update that stopped has left its backup written down, or a folder ahead of the version that runs.
+      ran=$(get RFX_BUILT_VERSION)
+      ran_at=$(git -C "$here" rev-parse --verify --quiet "${ran%-dirty}^{commit}" 2>/dev/null) || ran_at=$old
+      if [ -n "$(get RFX_UPDATE_BACKUP)" ] || [ "$ran_at" != "$old" ]; then
+        say "  The update to $RFX_VERSION did not finish, so it is being finished now."
+      else
+        say "  There is no newer release. Building the version you have again."
+      fi
+    fi
     if [ -n "$target" ] && [ "$(git -C "$here" rev-parse "$target^{commit}")" != "$old" ]; then
       (umask 022; git -C "$here" -c advice.detachedHead=false checkout --quiet "$target") \
         || die "Could not switch to $target (are there local changes in this folder?). Nothing was changed."

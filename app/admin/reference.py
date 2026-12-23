@@ -21,8 +21,9 @@ transaction: rows the new version adds are inserted, rows whose values changed
 are updated, and rows it no longer has are deleted only when nothing in the
 database points at them (an office's town); rows dropped together never hold
 each other. If any such row is still in use, nothing is changed and the command
-says how many. A clinic's own rows (offices, towns) are never touched, with one
-exception: a clinic's insurance plan or answer on an insurance node the new list
+says how many. A clinic's own rows (offices, towns) are never touched, with two
+exceptions: a town stored without its Census number gets it (`_number_towns`), and
+a clinic's insurance plan or answer on an insurance node the new list
 drops moves to the node the list names as its successor, or, with none, the
 plan stays as the clinic's own, unlinked, with every office answer it showed
 written onto it (`_release_insurance`); the output gives the counts. A set that is
@@ -40,7 +41,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from .. import geo_reference, insurer_reference
-from ..models import Base, GeoCounty, GeoPlace, GeoReference, GeoTown, InsuranceNode, InsurerReference
+from ..models import Base, GeoCounty, GeoPlace, GeoReference, GeoTown, InsuranceNode, InsurerReference, Town
 from .common import Refused
 
 BATCH = 500
@@ -276,6 +277,25 @@ def _release_insurance(db: Session, gone: set, have: dict, successors: dict) -> 
             f"after their effect was written")
 
 
+def _number_towns(db: Session) -> int:
+    """Files each clinic town that carries a Census town's name but not its number (stored by an earlier version's
+    `seed`), so it can be searched. One whose name and county do not settle it, or whose number another row of the
+    clinic holds, stays as it is. Returns how many got it."""
+    from .. import geo_filter, list_load, standard_names
+
+    numbered = 0
+    for town in db.query(Town).filter(Town.geoid.is_(None), ~geo_filter.own_town(Town)).order_by(Town.id).all():
+        found = list_load.town_answer(town.name, town.state, county=town.county)
+        if found.outcome != standard_names.STANDARD or found.standard.get("place_id"):
+            continue
+        geoid = found.standard["geoid"]
+        if db.query(Town.id).filter(Town.org_id == town.org_id, Town.geoid == geoid).first() is None:
+            town.geoid = geoid
+            db.flush()
+            numbered += 1
+    return numbered
+
+
 def upgrade(engine: Engine, *, apply: bool = False, insurance: str | None = None) -> list[str]:
     """Move each set to the version this code carries (see the module docstring). Lines in plain words.
     `insurance` names the list to load when the database holds none (default sample); a database that holds one
@@ -317,6 +337,10 @@ def upgrade(engine: Engine, *, apply: bool = False, insurance: str | None = None
                 db.execute(insert(s.version_table.__table__).values(version=ref.version, sha256=ref.sha256))
                 verb = "moved" if apply else "would move"
                 lines.append(f"{s.label}: {verb} from {was} ({'; '.join(plan)}).")
+            numbered = _number_towns(db)
+            if numbered:
+                lines.append(f"{numbered} stored {'town' if numbered == 1 else 'towns'} "
+                             f"{'got' if apply else 'would get'} {'its' if numbered == 1 else 'their'} Census number.")
             if apply:
                 tx.commit()
             else:

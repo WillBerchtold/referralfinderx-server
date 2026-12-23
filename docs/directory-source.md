@@ -60,7 +60,7 @@ passes the same screens a clinic's own list passes: the patient-information guar
 | `name` | yes | Text, up to 200 characters. |
 | `town` | yes | The town's name alone ("Columbus", not "Columbus, OH"), up to 200 characters. |
 | `state` | yes | Two-letter US state code. |
-| `county` | no | Text, up to 200 characters; kept on the town row the seed makes. |
+| `county` | no | Text, up to 200 characters. It helps tell two towns of one name apart, and is kept on a town row that has no Census number. |
 | `specialty`, `subspecialty` | no | Text, up to 200 characters. The specialty goes through the vocabulary as a list row's does. |
 | `street` | no | The street address, up to 200 characters. |
 | `zip` | no | `12345` or `12345-6789`. |
@@ -144,7 +144,9 @@ one transaction it:
    or `POST /snapshots/{id}/restore` as a Master) removes the offices this seed added, with the insurance answers
    and closed state it gave them, except any someone has edited, closed, verified, noted or filed a request about
    since. Plans it added to the organization are hidden, as every restore hides a plan added after its snapshot;
-3. makes a town row for each town the organization does not have yet;
+3. finds each office's town as the spreadsheet load does (`docs/data-model.md`) and makes a row for a town the
+   organization does not have yet. A town the geography settles carries its Census number, so people can search and
+   filter by it; any other name, and a part of a town, is kept as written, as a town of the organization's own;
 4. leaves out an office the organization already holds under the same name and town, or the same phone;
 5. adds the rest as the organization's own offices, carrying `ref` (into `offices.source_ref`), the map point
    (into `offices.lat` and `offices.lon`) and the notes line (above), each with one history row, "Added from the

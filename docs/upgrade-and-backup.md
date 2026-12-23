@@ -82,7 +82,12 @@ the app, or with `POST /snapshots/{id}/restore`.
    ```
 
    Every pending revision runs in one transaction. If one fails, the database is left as it was, and the command
-   says why.
+   says why. Then bring the shared reference data to this version (below). The same command adds the Census number
+   to a stored town that lacks it, so people can search by that town:
+
+   ```sh
+   python -m app.admin db upgrade-reference --apply
+   ```
 
 5. Start the new version. It refuses to start unless the database is at exactly the revision its code expects,
    so an old process cannot run against a newer schema, and a new process cannot run before `db upgrade`.
