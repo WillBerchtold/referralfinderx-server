@@ -176,7 +176,7 @@ def _official_parts(name: str) -> tuple:
 
 
 def bare_county(k: str) -> str:
-    for tail in (" county", " parish", " borough", " census area", " planning region", " city and borough",
+    for tail in (" county", " co", " parish", " borough", " census area", " planning region", " city and borough",
                  " municipality"):
         if k.endswith(tail) and len(k) > len(tail):
             return k[: -len(tail)]

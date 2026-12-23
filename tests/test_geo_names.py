@@ -74,6 +74,7 @@ def test_washington_township_needs_its_county_or_zip():
     towns = _unsettled("Washington Township", "NJ")
     assert {"3400377135", "3402777240"} <= towns
     assert _town("Washington Township", "NJ", county="Morris") == "3402777240"
+    assert _town("Washington Township", "NJ", county="Morris Co.") == "3402777240"
     assert _town("Washington Township", "NJ", zip5="07676") == "3400377135"
     assert len(_unsettled("Washington", "NJ")) == 6   # the borough and five townships
 

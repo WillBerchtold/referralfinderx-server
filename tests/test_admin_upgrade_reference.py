@@ -151,6 +151,32 @@ def test_a_stored_town_without_its_census_number_gets_it_once(tmp_path):
     engine.dispose()
 
 
+def test_a_town_spelled_another_way_gets_its_number_only_from_the_directory_source(tmp_path):
+    """"Saint Paul" for the Census's "St. Paul": a clinic may have kept that spelling on purpose, the source did not."""
+    url = f"sqlite:///{tmp_path / 'clinic.db'}"
+    assert _run(url, "db", "upgrade")[0] == 0
+    assert _run(url, "db", "load-reference", "--insurance", "sample")[0] == 0
+    engine = create_engine(url)
+    stored = {"Saint Paul": ("a", "b"), "Saint Cloud": (None,), "Saint Peter": ("c", None), "Saint James": ()}
+    with Session(engine) as db:
+        db.add(Organization(id="org-1", name="Example Clinic", slug="ex"))
+        db.flush()
+        for name, refs in stored.items():
+            town = Town(org_id="org-1", name=name, state="MN")
+            db.add(town)
+            db.flush()
+            for ref in refs:
+                db.add(Office(org_id="org-1", provider_name=f"Example {name} {ref}", location=name, town_id=town.id,
+                              source_ref=ref))
+        db.commit()
+    code, out, err = _run(url, "db", "upgrade-reference", "--apply")
+    assert code == 0 and "1 stored town got its Census number" in out, err
+    with Session(engine) as db:
+        held = {t.name: t.geoid for t in db.query(Town)}
+        assert held == {"Saint Paul": "2758000", "Saint Cloud": None, "Saint Peter": None, "Saint James": None}
+    engine.dispose()
+
+
 def test_every_town_center_loads_from_the_reference(tmp_path):
     url, engine = _older(tmp_path)
     code, out, err = _run(url, "db", "load-town-centers", "--reference", "--states", "WI")
