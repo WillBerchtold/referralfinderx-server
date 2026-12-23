@@ -3,10 +3,11 @@
 It answers the calls the setup makes. The admin command (`python -m app.admin`) and the small Python jobs of deploy/
 are the real ones, run here by this Python on a SQLite file, with the settings deploy/compose.yml would give them.
 A build only notes the web app's build values. Every call is noted in $FAKE_DOCKER_DIR/calls. What a test wants
-answered otherwise is in files beside it: containers (the state and health of each of ours, such as "exited "), dns (lines of "name address ..."), own-addresses, compose-version, sign-in-rc,
-volume-list and ps-list (what is on the server already), fail-build, fail-admin (the words of the admin command that
-fails, such as "db upgrade"), map-build (the map's newest build: without it none can be reached), map-stops (its download
-breaks off).
+answered otherwise is in files beside it: containers (the state and health of each of ours, such as "exited "), dns
+(lines of "name address ..."), own-addresses, compose-version, sign-in-rc, volume-list and ps-list (what is on the
+server already), fail-build, fail-admin (the words of the admin command that fails, such as "db upgrade"), ctrl-c-at (the
+noted call during which the person presses Ctrl-C), map-build (the map's newest build: without it none can be reached),
+map-stops (its download breaks off).
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import json
 import os
 import re
 import runpy
+import signal
 import socket
 import sqlite3
 import subprocess
@@ -33,6 +35,9 @@ def told(name: str, default: str) -> str:
 def note(*words: str) -> None:
     with (HERE / "calls").open("a", encoding="utf-8") as f:
         f.write(" ".join(words) + "\n")
+    if " ".join(words) == told("ctrl-c-at", ""):
+        os.killpg(0, signal.SIGINT)  # the terminal sends it to the setup and to this command alike
+        signal.pause()
 
 
 def settings(env_file: str) -> dict[str, str]:

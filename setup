@@ -59,6 +59,10 @@ stopped() {
   exec 1>&3 2>&4
   if [ "${command:-}" = unlock ]; then
     printf '\n\n%s\n' "Stopped. Run ./setup unlock again to see where things stand." >&2
+  elif [ "${command:-}" = update ] && [ -n "$(get RFX_UPDATE_BACKUP)" ]; then
+    # From the moment the old version is stopped until the new one runs.
+    printf '\n\n%s\n%s\n' "Stopped. Nothing is lost, but nobody can sign in until the update has finished: run ./setup update again." \
+      "To go back to how it was before instead, ./setup status shows how." >&2
   else
     printf '\n\n%s\n' "Stopped. Nothing is lost: run ./setup ${command:-install} again and it goes on from where it stopped." >&2
   fi

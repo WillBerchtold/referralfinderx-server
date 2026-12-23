@@ -504,6 +504,31 @@ def test_an_update_that_stopped_and_then_failed_names_the_version_that_ran(clini
     assert "did not finish" not in said, said
 
 
+def test_a_stop_before_the_old_version_is_stopped_only_says_to_go_on(clinic):
+    clinic.tell("ctrl-c-at", "build --pull api web")
+    code, screen, _ = update(clinic, answers=CONTACT)
+    assert code == 130 and "Stopped. Nothing is lost: run ./setup update again and it goes on from where it stopped." in screen, screen
+    assert "nobody can sign in" not in screen, screen
+
+
+@pytest.mark.parametrize("at", ["admin db upgrade", "up -d --wait --remove-orphans"])
+def test_a_stop_after_the_old_version_is_stopped_says_that_nobody_can_sign_in(clinic, at):
+    said_so = ("Stopped. Nothing is lost, but nobody can sign in until the update has finished: run ./setup update again.\n"
+               "To go back to how it was before instead, ./setup status shows how.\n")
+    clinic.tell("ctrl-c-at", at)
+    code, screen, before = update(clinic, answers=CONTACT)
+    assert code == 130 and said_so in screen, screen
+    # The old version stays stopped while the update is run again, also before its own first change.
+    clinic.tell("ctrl-c-at", "build --pull api web")
+    code, screen, _ = update(clinic)
+    assert code == 130 and said_so in screen, screen
+    code, said = clinic.run("status")
+    assert code == 1 and f'./setup restore "{before}"' in said, said
+    (clinic.docker / "ctrl-c-at").unlink()
+    code, screen, _ = update(clinic)
+    assert code == 0 and "Updated to v1.0.2." in screen, screen
+
+
 def test_status_says_how_to_start_what_was_stopped_on_purpose(installed):
     installed.tell("containers", "exited ")
     code, said = installed.run("status")
